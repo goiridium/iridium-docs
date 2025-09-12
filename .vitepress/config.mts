@@ -48,6 +48,8 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/forms/' },
+          { text: 'Text', link: '/v1/forms/components/text' },
+
         ]
       },
       {
@@ -76,6 +78,13 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Iridium', link: '/v1/drivers/' },
+        ]
+      },
+      {
+        text: 'Advanced',
+        collapsed: true,
+        items: [
+          { text: 'Field Lifecycle', link: '/v1/advanced/field_lifecycle' },
         ]
       },
       {
