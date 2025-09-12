@@ -8,9 +8,17 @@ export default defineConfig({
   lastUpdated: true,
   appearance: 'dark',
   themeConfig: {
+    siteTitle: 'Iridium Docs',
+    logo: '/anvil.svg',
     nav: [
       { text: 'Site', link: 'https://iridiumgo.dev' },
-      { text: 'Demo', link: 'https://iridiumgo.dev' }
+      { text: 'Demo', link: 'https://iridiumgo.dev' },
+      {
+        text: 'Version',
+        items: [
+          { text: 'V1', link: '/', activeMatch: '/v1' },
+        ]
+      }
     ],
     search: {
       provider: 'local'
@@ -19,73 +27,74 @@ export default defineConfig({
       message: 'Released under the MIT License.',
       copyright: 'Copyright © 2025-present August Sosick'
     },
-    sidebar: [
+        sidebar: [
       {
         text: 'Getting Started',
         collapsed: true,
         items: [
-          { text: 'Install', link: '/pages/getting-started/' },
+          { text: 'Install', link: '/v1/getting-started/' },
         ],
       },
       {
         text: 'Resources',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/resources/' },
+          { text: 'Intro', link: '/v1/resources/' },
+          { text: 'Other', link: '/v1/resources/other' },
         ]
       },
       {
         text: 'Forms',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/forms/' },
+          { text: 'Intro', link: '/v1/forms/' },
         ]
       },
       {
         text: 'Tables',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/tables/' },
+          { text: 'Intro', link: '/v1/tables/' },
         ]
       },
       {
         text: 'Actions',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/actions/' },
+          { text: 'Intro', link: '/v1/actions/' },
         ]
       },
       {
         text: 'Widgets',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/widgets/' },
+          { text: 'Intro', link: '/v1/widgets/' },
         ]
       },
       {
         text: 'Drivers',
         collapsed: true,
         items: [
-          { text: 'Iridium', link: '/pages/drivers/' },
+          { text: 'Iridium', link: '/v1/drivers/' },
         ]
       },
       {
         text: 'Customization',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/pages/customization/' },
+          { text: 'Intro', link: '/v1/customization/' },
         ]
       }
     ],
+
 
     editLink: {
       pattern: 'https://github.com/iridiumgo/iridium-specs/tree/main/:path'
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/asosick' }
+      { icon: 'github', link: 'https://github.com/iridiumgo/iridium' }
     ]
   },
-  titleTemplate: 'Iridium Docs',
   head: [
     ['link', { rel: 'icon', href: '/icon.ico' }],
     ['link', { rel: 'canonical', href: 'https://docs.iridiumgo.dev/' }],
