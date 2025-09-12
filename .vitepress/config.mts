@@ -1,15 +1,16 @@
 import { defineConfig } from 'vitepress'
 
+
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "Iridium Docs",
   description: "Documentation for Iridium",
   lastUpdated: true,
+  appearance: 'dark',
   themeConfig: {
-    // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Docs', link: '/pages/introduction/' },
-      { text: 'Demo', link: '/markdown-examples' }
+      { text: 'Site', link: 'https://iridiumgo.dev' },
+      { text: 'Demo', link: 'https://iridiumgo.dev' }
     ],
     search: {
       provider: 'local'
@@ -20,16 +21,11 @@ export default defineConfig({
     },
     sidebar: [
       {
-        text: 'Introduction',
-        collapsed: true,
-        items: [
-          { text: 'Iridium', link: '/pages/introduction/' },
-        ]
-      },
-      {
         text: 'Getting Started',
         collapsed: true,
-        link: '/pages/getting-started/',
+        items: [
+          { text: 'Install', link: '/pages/getting-started/' },
+        ],
       },
       {
         text: 'Resources',
