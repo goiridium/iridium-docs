@@ -78,8 +78,28 @@ export default defineConfig({
       }
     ],
 
+    editLink: {
+      pattern: 'https://github.com/iridiumgo/iridium-specs/tree/main/:path'
+    },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/asosick' }
     ]
-  }
+  },
+  titleTemplate: 'Iridium Docs',
+  head: [
+    ['link', { rel: 'icon', href: '/icon.ico' }],
+    ['link', { rel: 'canonical', href: 'https://docs.iridiumgo.dev/' }],
+    ['meta', { name: 'keywords', content: 'golang, go, documentation, admin panel, htmx, templ, alpine.js, gorm, shadcn, developer tools, web framework' }],
+    ['meta', { name: 'author', content: 'August Sosick' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:url', content: 'https://docs.iridiumgo.dev/' }],
+    ['meta', { property: 'og:title', content: 'Iridium Docs' }],
+    ['meta', { property: 'og:description', content: 'Documentation for Iridium' }],
+    ['meta', { property: 'og:image', content: 'https://iridiumgo.dev/og-image.png' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:url', content: 'https://docs.iridiumgo.dev/' }],
+    ['meta', { name: 'twitter:title', content: 'Iridium Docs' }],
+    ['meta', { name: 'twitter:description', content: 'Documentation for Iridium' }],
+    ['meta', { name: 'twitter:image', content: 'https://iridiumgo.dev/og-image.png' }],
+  ],
 })
