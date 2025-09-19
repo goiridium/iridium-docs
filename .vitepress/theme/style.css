@@ -38,10 +38,10 @@
   --vp-c-default-3: var(--vp-c-gray-3);
   --vp-c-default-soft: var(--vp-c-gray-soft);
 
-  --vp-c-tip-1: var(--vp-c-brand-1);
-  --vp-c-tip-2: var(--vp-c-brand-2);
-  --vp-c-tip-3: var(--vp-c-brand-3);
-  --vp-c-tip-soft: var(--vp-c-brand-soft);
+  --vp-c-tip-1:  #0e166b;
+  --vp-c-tip-2: #0e166b;
+  --vp-c-tip-3: #0e166b;
+  --vp-c-tip-soft: #0e166b;
 
   /* Keep existing warning/danger colors */
   --vp-c-warning-1: #d97706;

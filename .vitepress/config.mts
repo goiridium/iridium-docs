@@ -32,6 +32,7 @@ export default defineConfig({
         text: 'Getting Started',
         collapsed: true,
         items: [
+          { text: 'Intro', link: '/' },
           { text: 'Install', link: '/v1/getting-started/' },
           { text: 'Scaffolding', link: '/v1/getting-started/cli' },
           { text: 'Code Gen', link: '/v1/getting-started/code_gen' },
@@ -123,6 +124,11 @@ export default defineConfig({
         text: 'Plugins',
         collapsed: true,
         link: '/v1/plugins/',
+      },
+      {
+        text: 'Deployment',
+        collapsed: true,
+        link: '/v1/deployment/',
       },
     ],
 
