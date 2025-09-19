@@ -33,6 +33,8 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Install', link: '/v1/getting-started/' },
+          { text: 'Scaffolding', link: '/v1/getting-started/cli' },
+          { text: 'Code Gen', link: '/v1/getting-started/code_gen' },
         ],
       },
       {
@@ -48,8 +50,21 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/forms/' },
-          { text: 'Text', link: '/v1/forms/components/text' },
-
+          { text: 'Components', link: '/v1/forms/components/', collapsed: false, items: [
+            { text: 'Text', link: '/v1/forms/components/text' },
+            { text: 'DateTime', link: '/v1/forms/components/date_time' },
+            { text: 'Select', link: '/v1/forms/components/select' },
+            { text: 'Radio', link: '/v1/forms/components/radio' },
+            { text: 'Slider', link: '/v1/forms/components/slider' },
+            { text: 'Text Area', link: '/v1/forms/components/text_area' },
+            { text: 'File Upload', link: '/v1/forms/components/file_upload' },
+          ] },
+          {text: 'Layouts', link: '/v1/forms/layouts', collapsed:false, items: [
+            { text: 'Grid', link: '/v1/forms/layouts/grid' },
+            { text: 'Section', link: '/v1/forms/layouts/section' },
+            { text: 'Tabs', link: '/v1/forms/layouts/tabs' },
+          ]},
+          { text: 'Validation', link: '/v1/forms/validation' },
         ]
       },
       {
@@ -64,6 +79,13 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/actions/' },
+        ]
+      },
+      {
+        text: 'Notifications',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/notifications/' },
         ]
       },
       {
@@ -92,8 +114,16 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/customization/' },
+          { text: 'Themes', link: '/v1/customization/themes' },
+          { text: 'Icons', link: '/v1/customization/icons' },
+          { text: 'Translations', link: '/v1/customization/translations' },
         ]
-      }
+      },
+      {
+        text: 'Plugins',
+        collapsed: true,
+        link: '/v1/plugins/',
+      },
     ],
 
 
