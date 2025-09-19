@@ -39,6 +39,13 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Panels',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/panels/' },
+        ]
+      },
+      {
         text: 'Resources',
         collapsed: true,
         items: [
@@ -66,6 +73,7 @@ export default defineConfig({
             { text: 'Tabs', link: '/v1/forms/layouts/tabs' },
           ]},
           { text: 'Validation', link: '/v1/forms/validation' },
+          { text: 'Reactivity', link: '/v1/forms/reactivity' },
         ]
       },
       {
@@ -97,6 +105,13 @@ export default defineConfig({
         ]
       },
       {
+        text: 'Authentication',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/authentication/' },
+        ]
+      },
+      {
         text: 'Drivers',
         collapsed: true,
         items: [
@@ -121,14 +136,27 @@ export default defineConfig({
         ]
       },
       {
+        text: 'Deployment',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/deployment/' },
+          { text: 'Desktop App', link: '/v1/deployment/desktop' },
+        ]
+      },
+      {
+        text: 'Contributing',
+        collapsed: true,
+        link: '/v1/contributing',
+      },
+      {
         text: 'Plugins',
         collapsed: true,
         link: '/v1/plugins/',
       },
       {
-        text: 'Deployment',
+        text: 'Supporting Iridium',
         collapsed: true,
-        link: '/v1/deployment/',
+        link: '/v1/support',
       },
     ],
 

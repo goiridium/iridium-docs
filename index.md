@@ -18,7 +18,7 @@ Iridium's goal is to give you intelligent defaults and options for 95% of your a
 
 
 ### Alternatives
-Iridium is early in development and hence is probably not the right fit for a production application today. (hey, contributions are welcome to push it there!)
+Iridium is early in development and hence is probably not the right fit for a production application today. (hey, [contributions](/v1/contributing.md) are welcome to push it there!)
 
 Looking for alternatives? Comfortable with some Laravel? Please check-out the wonderful:
 * 💡 [FilamentPHP](https://filamentphp.com)
