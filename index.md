@@ -1,3 +1,6 @@
+---
+footer: true
+---
 # Introducting Iridium
 Iridium is a SSR (server-side rendered), HATEOAS, UI framework for golang. Built with HTMX, Alpine.js, & styled like Shadcn.
 
