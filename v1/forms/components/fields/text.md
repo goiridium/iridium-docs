@@ -58,7 +58,7 @@ FormInput("name").
 ## Icons
 Text Inputs can have prefix or postfix icons included inside the text input container.
 
-For a list of avaliable icons, please see our [icons section](../../customization/icons.md)
+For a list of avaliable icons, please see our [icons section](../../../customization/icons.md)
 ### Prefix Icons
 ```go
 FormInput("name").
