@@ -75,6 +75,7 @@ export default defineConfig({
           ]},
           { text: 'Validation', link: '/v1/forms/validation' },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
+          { text: 'Hooks', link: '/v1/forms/hooks' },
         ]
       },
       {
