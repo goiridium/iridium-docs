@@ -60,19 +60,22 @@ export default defineConfig({
         items: [
           { text: 'Intro', link: '/v1/forms/' },
           { text: 'Components', link: '/v1/forms/components/', collapsed: false, items: [
-            { text: 'Text', link: '/v1/forms/components/text' },
-            { text: 'DateTime', link: '/v1/forms/components/date_time' },
-            { text: 'Select', link: '/v1/forms/components/select' },
-            { text: 'Radio', link: '/v1/forms/components/radio' },
-            { text: 'Slider', link: '/v1/forms/components/slider' },
-            { text: 'Text Area', link: '/v1/forms/components/text_area' },
-            { text: 'File Upload', link: '/v1/forms/components/file_upload' },
+            { text: 'Fields', link: '/v1/forms/components/fields', collapsed: false, items: [
+              { text: 'Text', link: '/v1/forms/components/fields/text' },
+              { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
+              { text: 'Select', link: '/v1/forms/components/fields/select' },
+              { text: 'Radio', link: '/v1/forms/components/fields/radio' },
+              { text: 'Slider', link: '/v1/forms/components/fields/slider' },
+              { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
+              { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
+            ]},
+            {text: 'Layouts', link: '/v1/forms/components/layouts', collapsed:false, items: [
+              { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
+              { text: 'Section', link: '/v1/forms/components/layouts/section' },
+              { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
+            ]},
           ] },
-          {text: 'Layouts', link: '/v1/forms/layouts', collapsed:false, items: [
-            { text: 'Grid', link: '/v1/forms/layouts/grid' },
-            { text: 'Section', link: '/v1/forms/layouts/section' },
-            { text: 'Tabs', link: '/v1/forms/layouts/tabs' },
-          ]},
+          
           { text: 'Validation', link: '/v1/forms/validation' },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
           { text: 'Hooks', link: '/v1/forms/hooks' },
