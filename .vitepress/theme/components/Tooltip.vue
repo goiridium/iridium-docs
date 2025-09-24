@@ -1,13 +1,22 @@
-// .vitepress/theme/components/Tooltip.vue
 <template>
   <span 
     class="tooltip"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
-    <span class="tooltip-trigger" ref="triggerEl">
-      <slot name="text">{{ text }}</slot>
+    <span 
+      class="tooltip-trigger"
+      :class="{ 'text-trigger': !!text || $slots.text, 'icon-trigger': !text && !$slots.text }"
+      ref="triggerEl"
+    >
+      <template v-if="text || $slots.text">
+        <slot name="text">{{ text }}</slot>
+      </template>
+      <template v-else>
+        <span class="tooltip-icon">?</span>
+      </template>
     </span>
+
     <div 
       class="tooltip-box" 
       ref="tooltipEl"
@@ -18,7 +27,6 @@
     </div>
   </span>
 </template>
-
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
 
@@ -157,5 +165,35 @@ function updatePosition() {
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 13px;
+}
+
+.tooltip-trigger.text-trigger {
+  cursor: help;
+  font-weight: 500;
+  border-bottom: 1px dotted;
+}
+
+/* Icon triggers should not have underline */
+.tooltip-trigger.icon-trigger {
+  border-bottom: none;
+}
+
+/* Circular ? icon */
+.tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg-soft);
+  border-radius: 50%;
+  border: 1px solid var(--vp-c-divider);
+  cursor: help;
+  line-height: 1;
+  text-align: center;
+  user-select: none;
 }
 </style>

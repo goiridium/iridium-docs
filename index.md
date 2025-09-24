@@ -26,7 +26,7 @@ Iridium's goal is to give you intelligent defaults and options for 95% of your a
 
 
 ### Alternatives
-Iridium is early in development and hence is probably not the right fit for a production application <Tooltip text="today." tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
+Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
 
 Looking for alternatives? Comfortable with some Laravel? Please check-out the wonderful:
 * 💡 [FilamentPHP](https://filamentphp.com)
