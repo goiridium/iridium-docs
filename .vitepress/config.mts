@@ -96,6 +96,13 @@ export default defineConfig({
         ]
       },
       {
+        text: 'Pages',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/pages/index.md' },
+        ]
+      },
+      {
         text: 'Notifications',
         collapsed: true,
         items: [
