@@ -70,3 +70,5 @@ Therefore, now when you click on your copy icon, you'll grab the value of the in
 ### When attributes aren't enough
 Trying to do something and attributes just can't cut it? It's time to talk [overriding](./resolution_pipeline.md).
 
+### Attributes can be messy
+If you're turned off by inlining your scripts, perhaps you'd rather [override](resolution_pipeline.md) your components or call out to a JS script. Iridium is built off a lot of inline scripting (that is what Alpine.js is), but it's not for everything/everyone and can get a little sloppy. We load in custom JS scripts for certain things too! Rules are made to be broken!
