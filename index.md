@@ -4,18 +4,10 @@ footer: true
 # Introducting Iridium
 
 Iridium is a <Tooltip 
-  text="SSR Framework" 
+  text="SSR" 
   tip="Server Side Rendered"
-/>, <Tooltip text="HATEOAS" tip="Hypermedia as the engine of application state. However, there is client side state for certain complex components"/> 
+/>, <Tooltip text="HATEOAS based" tip="Hypermedia as the engine of application state. With exceptions for complex components"/> 
 UI framework for golang. Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
-<!-- Iridium is a
-<Tooltip text="SSR">
-  <template #content>
-    Server Side Rendered with [VitePress docs](https://vitepress.dev) support.
-  </template>
-</Tooltip>
-framework for Go.
-, <Tooltip text="HATEOAS" tip="Hypermedia as the engine of application state. However, there is client side state for certain complex components"/>, UI framework for golang. Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/). -->
 
 ::: danger NOTICE
 Iridium is pre-alpha currently. It's APIs and documentation are subject to change rapidly prior to it's V1 launch. Feel free to try it out, but expect lots of breaking changes & bugs as it settles into its first version.
