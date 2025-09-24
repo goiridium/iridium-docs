@@ -3,16 +3,11 @@ footer: true
 ---
 # Introducting Iridium
 
-Iridium is an 
-<Infobox>
-    <template #trigger>SSR Framework</template>
-    <template #content>
-        <p>Server Side Rendered with full support for <a href="google.ca">Whatever</a></p>
-        <p>It enables fast, dynamic applications built in Go.</p>
-    </template>
-</Infobox>
-for Go. A <Tooltip text="HATEOAS" tip="Hypermedia as the engine of application state."/> UI framework.
-
+Iridium is a <Tooltip 
+  text="SSR Framework" 
+  tip="Server Side Rendered"
+/>, <Tooltip text="HATEOAS" tip="Hypermedia as the engine of application state. However, there is client side state for certain complex components"/> 
+UI framework for golang. Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
 <!-- Iridium is a
 <Tooltip text="SSR">
   <template #content>
@@ -39,7 +34,7 @@ Iridium's goal is to give you intelligent defaults and options for 95% of your a
 
 
 ### Alternatives
-Iridium is early in development and hence is probably not the right fit for a production application today. (hey, [contributions](/v1/contributing.md) are welcome to push it there!)
+Iridium is early in development and hence is probably not the right fit for a production application <Tooltip text="today." tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
 
 Looking for alternatives? Comfortable with some Laravel? Please check-out the wonderful:
 * 💡 [FilamentPHP](https://filamentphp.com)
