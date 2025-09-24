@@ -26,9 +26,9 @@ TextInput("first_name").
 ### Nesting
 Navigation is done by relative string paths. Here's an example with a layout, which nests fields inside itself
 ```go 
-TextInput("name")
-    .Live()
-    .AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
+TextInput("name").
+    Live().
+    AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
         names := strings.Split(value, " ")
         if len(names) < 2 {
             return value, errors.New("Name does not have a last name")
@@ -92,3 +92,8 @@ You're probably wondering, and yes, you absolutely can chain together `AfterStat
 
 This will blow up your stack and panic your app, so please be mindful of this pitfall. Please test your forms before shipping them!
 :::
+
+#### Chain Validation
+When interacting with a form component via a `live` request, that & only that fields validation is run. However, if that field affects other fields as well by setting their values, the validation callbacks on those fields will run as well.
+
+Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
