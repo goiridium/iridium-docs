@@ -1,7 +1,8 @@
-# Field Lifecycle
+# Resolution Pipeline
 ::: warning Note
 If you intend to use Iridium's defaults, you can easily skip this section of documentation. Once/If you get into a deeper layer of customization, understanding a form's lifecycle can help you change Iridium to fit your requirements.
 
+Also if you need a small tweak, perhaps a simple [attribute](./attributes.md) will suit you better.
 :::
 
 Iridium uses a structured way to inject the current form context & request information into your resource, form, table, etc. definitions at runtime to eventually produce a final `.templ` component that can be rendered to the front-end.

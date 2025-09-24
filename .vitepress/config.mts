@@ -127,7 +127,8 @@ export default defineConfig({
         text: 'Advanced',
         collapsed: true,
         items: [
-          { text: 'Field Lifecycle', link: '/v1/advanced/field_lifecycle' },
+          { text: 'Resolution Pipeline', link: '/v1/advanced/resolution_pipeline' },
+          { text: 'Attributes', link: '/v1/advanced/attributes' },
         ]
       },
       {
