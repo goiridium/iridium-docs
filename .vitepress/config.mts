@@ -139,6 +139,9 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/drivers/' },
+          { text: 'GORM', link: '/v1/drivers/gorm.md' },
+          { text: 'Arrays', link: '/v1/drivers/arrays.md' },
+          { text: 'Custom', link: '/v1/drivers/custom.md' },
         ]
       },
       {
