@@ -1,14 +1,12 @@
 # Installation
 
-You can install the lastest version of iridium (when finally publically released) via
+You can install the latest version of Iridium (when finally publically released) via
 ```sh
 go get github.com/iridiumgo/iridium
 ```
 
-::: tip
-In a rush? See our live demo to see what Iridium can do.
-
-Need a working example with code? You can also clone our demo repository & run it locally to experiment.
-:::
-
-## Building your f
+## Next Steps
+1. I want to quickly setup a new app. [Here](./first_steps/cli.md)
+1. I want to set up an app manually. [Here](./first_steps/manual.md)
+2. I want to see the app running first. [Live Demo]()
+3. I want an example application I can run myself. [Demo source]()

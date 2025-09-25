@@ -38,8 +38,12 @@ export default defineConfig({
         items: [
           { text: 'Intro', link: '/' },
           { text: 'Install', link: '/v1/getting-started/' },
-          { text: 'Scaffolding', link: '/v1/getting-started/cli' },
+          { text: 'First Steps', items: [
+            { text: 'Scaffolding', link: '/v1/getting-started/first_steps/cli' },
+            { text: 'Manual', link: '/v1/getting-started/first_steps/manual' },
+          ]},
           { text: 'Code Gen', link: '/v1/getting-started/code_gen' },
+          { text: 'Best Practicies', link: '/v1/getting-started/best_practices.md' },
         ],
       },
       {
@@ -89,7 +93,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/tables/' },
-          { text: 'Columns', link: '/v1/tables/', items: [
+          { text: 'Columns', link: '/v1/tables/columns', items: [
             { text: 'Text', link: '/v1/tables/columns/text' },
             { text: 'Boolean', link: '/v1/tables/columns/boolean' },
           ]},

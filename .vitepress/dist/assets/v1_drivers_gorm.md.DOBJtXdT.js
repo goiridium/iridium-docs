@@ -1,0 +1,1 @@
+import{_ as e,c as r,o as t}from"./chunks/framework.C4nOkCZI.js";const _=JSON.parse('{"title":"","description":"","frontmatter":{},"headers":[],"relativePath":"v1/drivers/gorm.md","filePath":"v1/drivers/gorm.md","lastUpdated":1758812606000}'),a={name:"v1/drivers/gorm.md"};function o(s,c,d,n,i,m){return t(),r("div")}const f=e(a,[["render",o]]);export{_ as __pageData,f as default};
