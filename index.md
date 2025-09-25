@@ -3,10 +3,7 @@ footer: true
 ---
 # Introducting Iridium
 
-Iridium is a <Tooltip 
-  text="SSR" 
-  tip="Server Side Rendered"
-/>, <Tooltip text="HATEOAS based" tip="Hypermedia as the engine of application state. With exceptions for complex components"/> 
+Iridium is a <Tooltip text="SSR" tip="<a href='https://developer.mozilla.org/en-US/docs/Glossary/SSR' target='_'>Server Side Rendered</a>"/>, <Tooltip text="HATEOAS-based" tip="<a href='https://htmx.org/essays/hateoas/' target='_'>Hypermedia as the engine of application state.</a> Iridium is HATEOAS-based because we handle some complex state client side in Alpine.js."/> 
 UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
 
 ::: danger NOTICE
@@ -28,5 +25,8 @@ Iridium's goal is to give you intelligent defaults and options for 95% of your a
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
 
-Looking for alternatives? Comfortable with some Laravel? Please check-out the wonderful:
-* 💡 [FilamentPHP](https://filamentphp.com)
+* Comfortable with some Laravel and need an excellent admin panel builder? Filament was our inspiration!
+  * 💡 [FilamentPHP](https://filamentphp.com)
+* Want to build everything yourself? 
+  * Our style sheets are forked from the lovely [BasecoatUI](https://basecoatui.com)
+  * We forked some prebuilt tailwind + alpine components from the awesome [PinesUI](https://devdojo.com/pines)
