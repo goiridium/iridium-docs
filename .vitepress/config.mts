@@ -7,6 +7,9 @@ export default defineConfig({
   description: "Documentation for Iridium",
   lastUpdated: true,
   appearance: 'dark',
+  sitemap: {
+    hostname: 'https://docs.iridiumgo.dev'
+  },
   themeConfig: {
     siteTitle: 'Iridium',
     logo: '/anvil.svg',
