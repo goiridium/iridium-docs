@@ -1,1 +1,45 @@
 # Resources
+Resources group together related pages that generally interact with a single source of data, like a database data.
+
+A typical resource will have `List`, `View`, `Edit`, & `Create` pages that provide users a location to perform traditional <Tooltip text="CRUD" tip="Create, Read, Update, Delete"/> operations. 
+
+### Pages
+Resources themselves have no renderable content, they simple contain links to related pages. These pages can contain tables, forms, widgets, and custom components. You are also able to define any number of pages under your resource, and are not require to have the traditional `CRUD` pages.
+
+
+## Building a Resource
+It's generally recommended to place your resource definition inside a new go file.
+
+:::tip Type Generation
+To generate type aliases for your resource, please include & run the following at the top of your new resource file.
+```go
+//go:generate go run github.com/asosick/iridium/cmd/generate/resource -type=User -source=app/models/user.go
+```
+:::
+
+### Example
+The following basic resource is being created for a `Users` struct that interfaces with a GORM model.
+
+```go
+// user_resource.go
+
+func NewUserResource() UserResource {
+    // Register your types
+	batch.RegisterUserType[models.User]()
+	// Create a GORM driver for your underlying struct
+    gormDriver := drivers.NewGormDriver[models.User](database.DB)
+
+	r := Resource("Users").
+		Driver(gormDriver).
+		Icon(icons.Users).
+		Table(*UserResourceTable()).
+		Form(*userResourceForm()).
+	r.Pages(
+		r.NewListPage(),
+		r.NewViewPage(),
+		r.NewCreatePage(),
+		r.NewEditPage(),
+	)
+	return r
+}
+```

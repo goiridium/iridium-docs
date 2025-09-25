@@ -86,6 +86,16 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/tables/' },
+          { text: 'Columns', link: '/v1/tables/', items: [
+            { text: 'Text', link: '/v1/tables/columns/text' },
+            { text: 'Boolean', link: '/v1/tables/columns/boolean' },
+          ]},
+          { text: 'Filters', link: '/v1/tables/filters', items: [
+            { text: 'Text', link: '/v1/tables/filters/text' },
+            { text: 'Select', link: '/v1/tables/filters/select' },
+            { text: 'Dates', link: '/v1/tables/filters/date' },
+          ]},
+          { text: 'Actions', link: '/v1/tables/actions', items:[],},
         ]
       },
       {
@@ -99,7 +109,11 @@ export default defineConfig({
         text: 'Pages',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/pages/index.md' },
+          { text: 'Intro', link: '/v1/pages/index.md',},
+          { text: 'Dashboard', link: '/v1/pages/dashboard.md',},
+          { text: 'Custom', link: '/v1/pages/custom.md',},
+          { text: 'External', link: '/v1/pages/external.md',},
+          { text: 'Resource', link: '/v1/pages/resource.md',},
         ]
       },
       {
@@ -113,7 +127,18 @@ export default defineConfig({
         text: 'Widgets',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/widgets/' },
+          { text: 'Intro', link: '/v1/widgets/', items: [
+            { text: 'Stats', link: '/v1/widgets/stats' },
+            { text: 'Chart', link: '/v1/widgets/charts' },
+            { text: 'Custom', link: '/v1/widgets/custom' },
+          ]},
+        ]
+      },
+      {
+        text: 'Drivers',
+        collapsed: true,
+        items: [
+          { text: 'Intro', link: '/v1/drivers/' },
         ]
       },
       {
@@ -121,13 +146,6 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/authentication/' },
-        ]
-      },
-      {
-        text: 'Drivers',
-        collapsed: true,
-        items: [
-          { text: 'Iridium', link: '/v1/drivers/' },
         ]
       },
       {
