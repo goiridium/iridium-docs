@@ -1,12 +1,8 @@
 ---
 layout: home
 hero:
-  name: Iridium
-  text: A Go Admin Panel Builder
-  tagline: 
-  image:
-    src: /anvil-raw.svg
-    alt: Iridium
+  name: Iridium Docs
+  tagline: A Go Admin Panel Builder
   actions:
     - theme: brand
       text: What is Iridium?
@@ -44,7 +40,7 @@ features:
         dark: /svg/zap-light.svg
         light: /svg/zap.svg
     title: Actions
-    details: Segment your application for different users.
+    details: Perform actions from your forms, tables, and pages.
     link: /v1/actions
 
   - icon:
@@ -58,7 +54,7 @@ features:
         dark: /svg/ethernet-port-light.svg
         light: /svg/ethernet-port.svg
     title: Drivers
-    details: Display your data through chart or stat widgets.
+    details: Choose or create your own data source layer.
     link: /v1/drivers
 
   - icon:
@@ -66,13 +62,13 @@ features:
         light: /svg/paintbrush.svg
         
     title: Customization
-    details: Display your data through chart or stat widgets.
+    details: Style & override Iridium how your users expect.
     link: /v1/customization
 
   - icon:
         dark: /svg/send-light.svg
         light: /svg/send.svg
     title: Deployment
-    details: Display your data through chart or stat widgets.
+    details: Deploy Iridium via a binary or desktop application.
     link: /v1/deployment
 ---
