@@ -5,7 +5,6 @@
     @pointerleave="handlePointerLeave"
     @focusin="handleFocusIn"
     @focusout="handleFocusOut"
-    @click="handleClick"
   >
     <span 
       class="tooltip-trigger"
@@ -15,6 +14,7 @@
       role="button"
       :aria-haspopup="'dialog'"
       :aria-expanded="isVisible"
+      @click="handleClick"           
     >
       <template v-if="text || $slots.text">
         <slot name="text">{{ text }}</slot>
@@ -35,6 +35,10 @@
         'align-right': alignRight
       }"
       :style="tooltipStyles"
+      @pointerdown.stop           
+      @click.stop                 
+      @touchstart.stop             
+      @touchend.stop
     >
       <slot name="tip" v-if="$slots.tip"></slot>
       <div v-else v-html="tip"></div>
@@ -90,20 +94,25 @@ function handleFocusIn() {
   show()
 }
 
-function handleFocusOut() {
+// Only hide when focus moves completely outside trigger + tooltip
+function handleFocusOut(e: FocusEvent) {
+  const next = e.relatedTarget as Node | null
+  const insideTrigger = !!(triggerEl.value && next && triggerEl.value.contains(next))
+  const insideTooltip = !!(tooltipEl.value && next && tooltipEl.value.contains(next))
+  if (insideTrigger || insideTooltip) return
+  if (isTouchDevice) return
   hide()
 }
 
+// Touch-friendly toggle on the trigger only
 function handleClick(e: MouseEvent) {
-  // Touch toggle to avoid iOS first-tap hover quirks
   if (!isTouchDevice) return
-  const target = e.target as Node
   if (!isVisible.value) {
     show()
   } else {
-    if (tooltipEl.value && !tooltipEl.value.contains(target)) {
-      hide()
-    }
+    // Second tap on trigger closes
+    const target = e.target as Node
+    if (tooltipEl.value && !tooltipEl.value.contains(target)) hide()
   }
 }
 
@@ -117,7 +126,6 @@ function getViewport() {
 function updatePosition() {
   if (!triggerEl.value || !tooltipEl.value) return
 
-  // Reset
   alignLeft.value = false
   alignRight.value = false
   dynamicWidth.value = ''
@@ -127,7 +135,6 @@ function updatePosition() {
   const gap = 8
   const viewportPadding = 16
 
-  // Vertical placement using visual viewport
   const topInVV = triggerRect.top - offsetTop
   const bottomInVV = triggerRect.bottom - offsetTop
   const tooltipRect = tooltipEl.value.getBoundingClientRect()
@@ -135,15 +142,12 @@ function updatePosition() {
   const spaceBelow = vpH - bottomInVV
   positionBelow.value = spaceAbove < tooltipRect.height + gap && spaceBelow > spaceAbove
 
-  // Horizontal sizing and alignment
   const triggerCenter = (triggerRect.left - offsetLeft) + triggerRect.width / 2
   const availableWidth = vpW - (2 * viewportPadding)
 
-  // Measure intrinsic width with max cap; avoid JS 'max-content'
   tooltipEl.value.style.width = ''
   tooltipEl.value.style.maxWidth = `${Math.min(350, availableWidth)}px`
 
-  // Force reflow to measure
   const naturalWidth = tooltipEl.value.getBoundingClientRect().width
   const half = naturalWidth / 2
   const leftEdgeCentered = triggerCenter - half
@@ -225,6 +229,7 @@ onBeforeUnmount(() => {
   touch-action: manipulation;
 }
 
+/* Hug short content but allow horizontal growth up to a cap */
 .tooltip-box {
   position: absolute;
   bottom: 100%;
@@ -232,10 +237,8 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
   margin-bottom: 4px;
 
-  /* Shrink-wrap short content, expand until the cap */
   inline-size: max-content;
   max-inline-size: min(44ch, calc(100vw - 32px));
-  /* No min-inline-size, so short content hugs neatly */
   display: inline-block;
   box-sizing: border-box;
 
@@ -248,7 +251,6 @@ onBeforeUnmount(() => {
   font-size: 14px;
   line-height: 1.4;
 
-  /* Strong wrapping so long tokens don’t force narrow columns */
   white-space: normal;
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -257,18 +259,11 @@ onBeforeUnmount(() => {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s, visibility 0.2s;
+  touch-action: manipulation; /* hint tap-only interactions */
 }
 
-.tooltip-box.align-left {
-  left: 0;
-  transform: translateX(0);
-}
-
-.tooltip-box.align-right {
-  left: auto;
-  right: 0;
-  transform: translateX(0);
-}
+.tooltip-box.align-left { left: 0; transform: translateX(0); }
+.tooltip-box.align-right { left: auto; right: 0; transform: translateX(0); }
 
 .tooltip-box.position-below {
   bottom: auto;
@@ -280,9 +275,10 @@ onBeforeUnmount(() => {
 .tooltip-box.show {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
+  pointer-events: auto; /* allow interactions when shown */
 }
 
+/* Make the buffer non-interactive so it never swallows taps */
 .tooltip-box::before {
   content: '';
   position: absolute;
@@ -291,6 +287,7 @@ onBeforeUnmount(() => {
   right: 0; 
   height: 8px;
   background: transparent;
+  pointer-events: none; /* critical for mobile hit-testing */
 }
 
 .tooltip-box.position-below::before {
@@ -301,10 +298,10 @@ onBeforeUnmount(() => {
 .tooltip-box :deep(a) {
   color: var(--vp-c-brand-1);
   font-weight: 500;
+  text-decoration: underline;
 }
 
 .tooltip-box :deep(p) { margin: 0; }
-
 .tooltip-box :deep(p:not(:last-child)) { margin-bottom: 3px; }
 
 .tooltip-box :deep(code) {
@@ -320,7 +317,6 @@ onBeforeUnmount(() => {
   font-weight: 500;
   border-bottom: 1px dotted;
 }
-
 .tooltip-trigger.icon-trigger { border-bottom: none; }
 
 .tooltip-icon {
@@ -347,11 +343,6 @@ onBeforeUnmount(() => {
     font-size: 13px;
     padding: 6px 8px;
     max-width: calc(100vw - 24px);
-  }
-
-  .tooltip-box.align-left,
-  .tooltip-box.align-right {
-    min-width: 200px;
   }
 }
 </style>
