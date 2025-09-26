@@ -1,5 +1,12 @@
 # About
+Iridium is an MIT licensed open-source project. 
 
+## Licenses
+### Iridium License
+* [Iridium License](https://github.com/iridiumgo/iridium/blob/main/LICENSE.md)
+
+### Iridium Icons License
+* [Iridium Icons License](https://github.com/iridiumgo/iridium-icons/blob/main/LICENSE.md)
 
 ### Iridium Specs License
 * [Iridium Specs License](https://github.com/iridiumgo/iridium-specs?tab=MIT-1-ov-file)

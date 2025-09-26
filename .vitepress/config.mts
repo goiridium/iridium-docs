@@ -21,7 +21,11 @@ export default defineConfig({
         items: [
           { text: 'V1', link: '/', activeMatch: '/v1' },
         ]
-      }
+      },
+      {
+          text: 'About',
+          link: 'about',
+      },  
       
     ],
     search: {
@@ -68,7 +72,7 @@ export default defineConfig({
           { text: 'Intro', link: '/v1/forms/' },
           { text: 'Components', collapsed: false, items: [
             {text: 'Introduction', link: '/v1/forms/components/index.md'},
-            { text: 'Fields', collapsed: false, items: [
+            { text: 'Fields',  link:'/v1/forms/components/fields', collapsed: false, items: [
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
               { text: 'Text', link: '/v1/forms/components/fields/text' },
               { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
@@ -78,7 +82,7 @@ export default defineConfig({
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
               { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
             ]},
-            {text: 'Layouts', collapsed:false, items: [
+            {text: 'Layouts', link:'/v1/forms/components/layouts', collapsed:false, items: [
               {text: 'Introduction', link: '/v1/forms/components/layouts/index.md'},
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
               { text: 'Section', link: '/v1/forms/components/layouts/section' },
@@ -96,11 +100,13 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/tables/' },
-          { text: 'Columns', link: '/v1/tables/columns', items: [
+          { text: 'Columns', link: '/v1/tables/columns', collapsed:false, items: [
+            {text: 'Introduction', link: '/v1/tables/columns/index.md'},
             { text: 'Text', link: '/v1/tables/columns/text' },
             { text: 'Boolean', link: '/v1/tables/columns/boolean' },
           ]},
-          { text: 'Filters', link: '/v1/tables/filters', items: [
+          { text: 'Filters', link: '/v1/tables/filters', collapsed:false, items: [
+            {text: 'Introduction', link: '/v1/tables/filters/index.md'},
             { text: 'Text', link: '/v1/tables/filters/text' },
             { text: 'Select', link: '/v1/tables/filters/select' },
             { text: 'Dates', link: '/v1/tables/filters/date' },
@@ -203,21 +209,11 @@ export default defineConfig({
         link: '/v1/support',
       },
     ],
-
-
     editLink: {
       pattern: 'https://github.com/iridiumgo/iridium-specs/tree/main/:path'
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/iridiumgo/iridium' },
-      {
-        icon: {
-          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copyright-icon lucide-copyright"><circle cx="12" cy="12" r="10"/><path d="M14.83 14.83a4 4 0 1 1 0-5.66"/></svg>'
-        },
-        link: '/about',
-        // You can include a custom label for accessibility too (optional but recommended):
-        ariaLabel: 'cool link'
-      }
+      { icon: 'github', link: 'https://github.com/iridiumgo/iridium' },    
     ]
   },
   head: [
