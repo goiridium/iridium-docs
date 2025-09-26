@@ -5,6 +5,7 @@
     "docs:preview": "vitepress preview"
   },
   "devDependencies": {
+    "@types/node": "^24.5.2",
     "vitepress": "^1.6.4",
     "vue": "^3.4.27"
   }

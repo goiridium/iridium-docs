@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-
+import { fileURLToPath, URL } from 'node:url'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -8,7 +8,7 @@ export default defineConfig({
   lastUpdated: true,
   appearance: 'dark',
   sitemap: {
-    hostname: 'https://docs.iridiumgo.dev'
+    hostname: 'https://docs.iridiumgo.dev/'
   },
   themeConfig: {
     siteTitle: 'Iridium',
@@ -33,15 +33,16 @@ export default defineConfig({
     },
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2025-present August Sosick'
+      copyright: 'Copyright © 2025-present August Sosick',
+
     },
-        sidebar: [
+    sidebar: [
       {
         text: 'Getting Started',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/' },
-          { text: 'Install', link: '/v1/getting-started/' },
+          { text: 'Intro', link: '/v1/getting-started/' },
+          { text: 'Install', link: '/v1/getting-started/install' },
           { text: 'First Steps', items: [
             { text: 'Scaffolding', link: '/v1/getting-started/first_steps/cli' },
             { text: 'Manual', link: '/v1/getting-started/first_steps/manual' },
@@ -232,4 +233,16 @@ export default defineConfig({
     ['meta', { name: 'twitter:description', content: 'Documentation for Iridium' }],
     ['meta', { name: 'twitter:image', content: 'https://iridiumgo.dev/og-image.png' }],
   ],
+  // vite: {
+  //   resolve: {
+  //     alias: [
+  //       {
+  //         find: /^.*\/VPFooter\.vue$/,
+  //         replacement: fileURLToPath(
+  //           new URL('./theme/components/Footer.vue', import.meta.url)
+  //         )
+  //       }
+  //     ]
+  //   }
+  // }
 })

@@ -1,5 +1,6 @@
 /**
- * VitePress Orange Theme - Matching Tailwind Colors
+ * VitePress Orange Theme - Consistent Orange Palette
+ * Matches Iridium FilamentPHP port with htmx, templ, alpinejs integration
  */
 
 html, body {
@@ -7,72 +8,86 @@ html, body {
 }
 
 :root {
-  /* Convert Tailwind HSL to RGB for VitePress */
-  
-  /* Orange color scale based on your primary colors */
-  --vp-c-orange-1: #ea580c; /* HSL 20.5 90.2% 48.2% - dark primary */
-  --vp-c-orange-2: #f97316; /* HSL 24.6 95% 53.1% - light primary */
-  --vp-c-orange-3: #fb923c; /* Lighter shade */
+  /* Orange color scale - consistent hierarchy */
+  --vp-c-orange-1: #ea580c; /* Primary dark orange */
+  --vp-c-orange-2: #f97316; /* Primary orange */
+  --vp-c-orange-3: #fb923c; /* Light orange */
+  --vp-c-orange-4: #fed7aa; /* Very light orange */
   --vp-c-orange-soft: rgba(249, 115, 22, 0.14);
 
-  /* Gray scale from your theme */
-  --vp-c-gray-1: #44403c; /* Based on your foreground colors */
-  --vp-c-gray-2: #78716c;
-  --vp-c-gray-3: #a8a29e;
+  /* Gray scale - consistent with stone palette */
+  --vp-c-gray-1: #44403c; /* stone-700 */
+  --vp-c-gray-2: #78716c; /* stone-500 */
+  --vp-c-gray-3: #a8a29e; /* stone-400 */
+  --vp-c-gray-4: #d6d3d1; /* stone-300 */
   --vp-c-gray-soft: rgba(120, 113, 108, 0.14);
 
   /* Background colors */
-  --vp-c-bg: #ffffff; /* --background light */
-  --vp-c-bg-alt: #fafaf9; /* --secondary light */
+  --vp-c-bg: #ffffff;
+  --vp-c-bg-alt: #fafaf9; /* stone-50 */
   --vp-c-bg-elv: #ffffff;
 
   /* Text colors */
-  --vp-c-text-1: #000000; /* --foreground light */
-  --vp-c-text-2: #78716c; /* --muted-foreground light */
+  --vp-c-text-1: #0c0a09; /* stone-950 */
+  --vp-c-text-2: #78716c; /* stone-500 */
 
-  /* Brand colors - use your orange theme */
+  /* Brand colors - consistent orange theme */
   --vp-c-brand-1: var(--vp-c-orange-1);
   --vp-c-brand-2: var(--vp-c-orange-2);
-  --vp-c-brand-3: var(--vp-c-orange-2);
+  --vp-c-brand-3: var(--vp-c-orange-3);
   --vp-c-brand-soft: var(--vp-c-orange-soft);
 
-  /* Other theme colors */
+  /* Default colors */
   --vp-c-default-1: var(--vp-c-gray-1);
   --vp-c-default-2: var(--vp-c-gray-2);
   --vp-c-default-3: var(--vp-c-gray-3);
   --vp-c-default-soft: var(--vp-c-gray-soft);
 
-  --vp-c-tip-1:  #0e166b;
-  --vp-c-tip-2: #0e166b;
-  --vp-c-tip-3: #0e166b;
-  --vp-c-tip-soft: #0e166b;
+  /* Tip colors - use orange theme consistently */
+  --vp-c-tip-1: var(--vp-c-orange-1);
+  --vp-c-tip-2: var(--vp-c-orange-2);
+  --vp-c-tip-3: var(--vp-c-orange-3);
+  --vp-c-tip-soft: var(--vp-c-orange-soft);
 
-  /* Keep existing warning/danger colors */
-  --vp-c-warning-1: #d97706;
-  --vp-c-warning-2: #f59e0b;
-  --vp-c-warning-3: #fbbf24;
+  /* Warning colors - amber/orange family */
+  --vp-c-warning-1: #d97706; /* amber-600 */
+  --vp-c-warning-2: #f59e0b; /* amber-500 */
+  --vp-c-warning-3: #fbbf24; /* amber-400 */
   --vp-c-warning-soft: rgba(245, 158, 11, 0.14);
 
-  --vp-c-danger-1: #dc2626;
-  --vp-c-danger-2: #ef4444;
-  --vp-c-danger-3: #f87171;
+  /* Danger colors - red family (keep distinct from orange) */
+  --vp-c-danger-1: #dc2626; /* red-600 */
+  --vp-c-danger-2: #ef4444; /* red-500 */
+  --vp-c-danger-3: #f87171; /* red-400 */
   --vp-c-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* Success colors - emerald family (complement to orange) */
+  --vp-c-success-1: #059669; /* emerald-600 */
+  --vp-c-success-2: #10b981; /* emerald-500 */
+  --vp-c-success-3: #34d399; /* emerald-400 */
+  --vp-c-success-soft: rgba(16, 185, 129, 0.14);
 }
 
 /* Dark theme */
 .dark {
-  --vp-c-bg: #0c0a09; /* --background dark */
-  --vp-c-bg-alt: #020202; /* --card dark */
-  --vp-c-bg-elv: #0c0a09;
+  /* Dark backgrounds */
+  --vp-c-bg: #0c0a09; /* stone-950 */
+  --vp-c-bg-alt: #1c1917; /* stone-900 */
+  --vp-c-bg-elv: #292524; /* stone-800 */
 
-  --vp-c-text-1: #fefcfb; /* --foreground dark */
-  --vp-c-text-2: #a3a3a3; /* --muted-foreground dark */
+  /* Dark text colors */
+  --vp-c-text-1: #fafaf9; /* stone-50 */
+  --vp-c-text-2: #a8a29e; /* stone-400 */
 
   /* Adjust grays for dark mode */
-  --vp-c-gray-1: #a8a29e;
-  --vp-c-gray-2: #78716c;
-  --vp-c-gray-3: #57534e;
+  --vp-c-gray-1: #d6d3d1; /* stone-300 */
+  --vp-c-gray-2: #a8a29e; /* stone-400 */
+  --vp-c-gray-3: #78716c; /* stone-500 */
+  --vp-c-gray-4: #57534e; /* stone-600 */
   --vp-c-gray-soft: rgba(168, 162, 158, 0.14);
+
+  /* Orange colors remain the same in dark mode for consistency */
+  --vp-c-orange-soft: rgba(249, 115, 22, 0.2); /* Slightly more visible in dark */
 }
 
 /**
@@ -80,14 +95,14 @@ html, body {
  */
 :root {
   --vp-button-brand-border: transparent;
-  --vp-button-brand-text: #fefcfb; /* --primary-foreground */
+  --vp-button-brand-text: #fefefe;
   --vp-button-brand-bg: var(--vp-c-brand-2);
   --vp-button-brand-hover-border: transparent;
-  --vp-button-brand-hover-text: #fefcfb;
+  --vp-button-brand-hover-text: #fefefe;
   --vp-button-brand-hover-bg: var(--vp-c-brand-1);
   --vp-button-brand-active-border: transparent;
-  --vp-button-brand-active-text: #fefcfb;
-  --vp-button-brand-active-bg: #dc2626;
+  --vp-button-brand-active-text: #fefefe;
+  --vp-button-brand-active-bg: var(--vp-c-brand-1);
 }
 
 /**
@@ -97,46 +112,154 @@ html, body {
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: -webkit-linear-gradient(
     120deg,
-    #ea580c 30%,
-    #f97316
+    var(--vp-c-orange-1) 30%,
+    var(--vp-c-orange-2) 70%
   );
 
   --vp-home-hero-image-background-image: linear-gradient(
     -45deg,
-    #ea580c 50%,
-    #f97316 50%
+    var(--vp-c-orange-1) 30%,
+    var(--vp-c-orange-2) 50%,
+    var(--vp-c-orange-3) 70%
   );
   --vp-home-hero-image-filter: blur(44px);
 }
 
 /**
- * Component: Custom Block
+ * Component: Custom Blocks
  */
 :root {
-  --vp-custom-block-tip-border: transparent;
+  /* Tip blocks - orange theme */
+  --vp-custom-block-tip-border: var(--vp-c-brand-2);
   --vp-custom-block-tip-text: var(--vp-c-text-1);
   --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
   --vp-custom-block-tip-code-bg: var(--vp-c-brand-soft);
+
+  /* Info blocks - neutral gray */
+  --vp-custom-block-info-border: var(--vp-c-gray-2);
+  --vp-custom-block-info-text: var(--vp-c-text-1);
+  --vp-custom-block-info-bg: var(--vp-c-gray-soft);
+  --vp-custom-block-info-code-bg: var(--vp-c-gray-soft);
+
+  /* Warning blocks */
+  --vp-custom-block-warning-border: var(--vp-c-warning-2);
+  --vp-custom-block-warning-text: var(--vp-c-text-1);
+  --vp-custom-block-warning-bg: var(--vp-c-warning-soft);
+  --vp-custom-block-warning-code-bg: var(--vp-c-warning-soft);
+
+  /* Danger blocks */
+  --vp-custom-block-danger-border: var(--vp-c-danger-2);
+  --vp-custom-block-danger-text: var(--vp-c-text-1);
+  --vp-custom-block-danger-bg: var(--vp-c-danger-soft);
+  --vp-custom-block-danger-code-bg: var(--vp-c-danger-soft);
 }
 
 /**
- * Component: Algolia
+ * Component: Code blocks - orange accent
  */
-.DocSearch {
-  --docsearch-primary-color: var(--vp-c-brand-1) !important;
+:root {
+  --vp-code-line-highlight-color: var(--vp-c-brand-soft);
+  --vp-code-line-number-color: var(--vp-c-gray-3);
+  --vp-code-copy-code-border-color: var(--vp-c-brand-2);
+  --vp-code-copy-code-bg: var(--vp-c-brand-soft);
 }
 
+/**
+ * Component: Algolia Search
+ */
+.DocSearch {
+  --docsearch-primary-color: var(--vp-c-brand-2) !important;
+  --docsearch-highlight-color: var(--vp-c-brand-2) !important;
+  --docsearch-text-color: var(--vp-c-text-1) !important;
+}
 
+/**
+ * Component: Sidebar
+ */
 .VPSidebar {
   padding-bottom: 0px !important;
-} 
+}
 
-/* Footer at bottom with gap */
+.VPSidebarItem.is-active > .item > .link {
+  color: var(--vp-c-brand-1) !important;
+}
+
+.VPSidebarItem:hover > .item > .link {
+  color: var(--vp-c-brand-2) !important;
+}
+
+/**
+ * Component: Navigation
+ */
+.VPNavBarTitle .title {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.VPNavBarMenuLink:hover {
+  color: var(--vp-c-brand-2) !important;
+}
+
+/**
+ * Component: Footer
+ */
 .my-nav-footer {
   font-size: 12px;
   color: var(--vp-c-text-2);
   display: flex;
   align-items: center;
-  gap: 0.1rem;            
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--vp-c-gray-soft);
+  margin-top: 2rem;
 }
 
+.my-nav-footer a {
+  color: var(--vp-c-brand-2);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.my-nav-footer a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+/**
+ * Component: Links and interactions
+ */
+a {
+  color: var(--vp-c-brand-2);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+/**
+ * Component: Table of contents
+ */
+.VPDocAsideOutline .outline-link.active {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.VPDocAsideOutline .outline-link:hover {
+  color: var(--vp-c-brand-2);
+}
+
+/**
+ * Component: Edit link
+ */
+.VPDocFooterLastUpdated {
+  color: var(--vp-c-text-2);
+}
+
+.edit-link-button {
+  color: var(--vp-c-brand-2) !important;
+}
+
+.edit-link-button:hover {
+  color: var(--vp-c-brand-1) !important;
+}
