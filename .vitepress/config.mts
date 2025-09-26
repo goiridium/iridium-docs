@@ -66,8 +66,10 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/forms/' },
-          { text: 'Components', link: '/v1/forms/components/', collapsed: false, items: [
-            { text: 'Fields', link: '/v1/forms/components/fields', collapsed: false, items: [
+          { text: 'Components', collapsed: false, items: [
+            {text: 'Introduction', link: '/v1/forms/components/index.md'},
+            { text: 'Fields', collapsed: false, items: [
+              {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
               { text: 'Text', link: '/v1/forms/components/fields/text' },
               { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
               { text: 'Select', link: '/v1/forms/components/fields/select' },
@@ -76,13 +78,14 @@ export default defineConfig({
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
               { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
             ]},
-            {text: 'Layouts', link: '/v1/forms/components/layouts', collapsed:false, items: [
+            {text: 'Layouts', collapsed:false, items: [
+              {text: 'Introduction', link: '/v1/forms/components/layouts/index.md'},
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
               { text: 'Section', link: '/v1/forms/components/layouts/section' },
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
             ]},
           ] },
-          
+          { text: 'Live Components', link: '/v1/forms/live' },
           { text: 'Validation', link: '/v1/forms/validation' },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
           { text: 'Hooks', link: '/v1/forms/hooks' },

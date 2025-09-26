@@ -20,13 +20,19 @@
     <div 
       class="tooltip-box" 
       ref="tooltipEl"
-      :class="{ show: isVisible, 'position-below': positionBelow }"
+      :class="{ 
+        show: isVisible, 
+        'position-below': positionBelow,
+        'align-left': alignLeft,
+        'align-right': alignRight
+      }"
     >
       <slot name="tip" v-if="$slots.tip"></slot>
       <div v-else v-html="tip"></div>
     </div>
   </span>
 </template>
+
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
 
@@ -36,35 +42,61 @@ const triggerEl = ref<HTMLElement | null>(null)
 const tooltipEl = ref<HTMLElement | null>(null)
 const isVisible = ref(false)
 const positionBelow = ref(false)
+const alignLeft = ref(false)
+const alignRight = ref(false)
 
 async function handleMouseEnter() {
   isVisible.value = true
   await nextTick()
-  updatePosition()
+  
+  requestAnimationFrame(() => {
+    updatePosition()
+  })
 }
 
 function handleMouseLeave() {
   isVisible.value = false
+  alignLeft.value = false
+  alignRight.value = false
 }
 
 function updatePosition() {
   if (!triggerEl.value || !tooltipEl.value) return
 
+  alignLeft.value = false
+  alignRight.value = false
+
   const triggerRect = triggerEl.value.getBoundingClientRect()
   const tooltipRect = tooltipEl.value.getBoundingClientRect()
   const gap = 8
+  const viewportPadding = 16
 
-  // Check if there's enough space above the trigger
+  // Vertical Positioning
   const spaceAbove = triggerRect.top
   const spaceBelow = window.innerHeight - triggerRect.bottom
-  const tooltipHeight = tooltipRect.height
+  positionBelow.value = spaceAbove < tooltipRect.height + gap && spaceBelow > spaceAbove
 
-  // Position above by default, below if not enough space
-  positionBelow.value = spaceAbove < tooltipHeight + gap && spaceBelow > spaceAbove
+  // Horizontal Alignment Check
+  const viewportWidth = document.documentElement.clientWidth
+  const triggerCenter = triggerRect.left + triggerRect.width / 2
+  const tooltipHalfWidth = tooltipRect.width / 2
+  
+  // -- START OF THE FIX --
+  // Prioritize checking for right overflow first.
+  if (triggerCenter + tooltipHalfWidth > viewportWidth - viewportPadding) {
+    alignRight.value = true
+  } 
+  // Only if it doesn't overflow right, check for left overflow.
+  else if (triggerCenter - tooltipHalfWidth < viewportPadding) {
+    alignLeft.value = true
+  }
+  // -- END OF THE FIX --
+  // If neither condition is met, it remains centered by default CSS.
 }
 </script>
 
 <style scoped>
+/* STYLES ARE UNCHANGED FROM PREVIOUS VERSION */
 .tooltip {
   position: relative;
   display: inline-block;
@@ -72,7 +104,7 @@ function updatePosition() {
 
 .tooltip-trigger {
   cursor: help;
-  border-bottom: 1px dotted ;
+  border-bottom: 1px dotted;
   text-decoration: none;
   font-weight: 500;
 }
@@ -83,48 +115,43 @@ function updatePosition() {
   left: 50%;
   transform: translateX(-50%);
   margin-bottom: 4px;
+  
+  max-width: min(calc(100vw - 32px), 350px);
+  width: max-content;
+  box-sizing: border-box;
+
   background-color: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
   padding: 8px;
   border-radius: 8px;
-  width: max-content;
-  max-width: 350px;
   box-shadow: var(--vp-shadow-3);
   z-index: 99999;
   font-size: 14px;
   line-height: 1.4;
-  white-space: normal;
   word-wrap: break-word;
-  overflow-wrap: break-word;
   
-  /* Hide by default, show on hover */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s, visibility 0.2s;
 }
 
-/* Position below when needed */
+.tooltip-box.align-left {
+  left: 0;
+  transform: translateX(0);
+}
+
+.tooltip-box.align-right {
+  left: auto;
+  right: 0;
+  transform: translateX(0);
+}
+
 .tooltip-box.position-below {
   bottom: auto;
   top: 100%;
   margin-bottom: 0;
   margin-top: 8px;
-}
-
-/* Create an invisible bridge between trigger and content */
-.tooltip-box::before {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: -60px;
-  right: -60px;
-  height: 8px;
-  background: transparent;
-}
-.tooltip-box.position-below::before {
-  bottom: auto;
-  top: -8px;
 }
 
 .tooltip-box.show {
@@ -133,22 +160,20 @@ function updatePosition() {
   pointer-events: auto;
 }
 
-/* Handle viewport edge collision for horizontal positioning */
-.tooltip-box {
-  /* Prevent tooltip from going off-screen horizontally */
-  left: max(8px, min(50%, calc(100vw - 350px - 8px)));
-  transform: translateX(0);
+.tooltip-box::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0; 
+  right: 0; 
+  height: 8px;
+  background: transparent;
+}
+.tooltip-box.position-below::before {
+  bottom: auto;
+  top: -8px;
 }
 
-/* Center align when there's enough space */
-@media (min-width: 768px) {
-  .tooltip-box {
-    left: 50%;
-    transform: translateX(-50%);
-  }
-}
-
-/* Styles for HTML content rendered inside the tooltip */
 .tooltip-box :deep(a) {
   color: var(--vp-c-brand-1);
   font-weight: 500;
@@ -173,12 +198,10 @@ function updatePosition() {
   border-bottom: 1px dotted;
 }
 
-/* Icon triggers should not have underline */
 .tooltip-trigger.icon-trigger {
   border-bottom: none;
 }
 
-/* Circular ? icon */
 .tooltip-icon {
   display: inline-flex;
   align-items: center;

@@ -1,7 +1,7 @@
 # Validation
 Iridium is a SSR UI framework, meaning validation is typically written once on the backend & validated on certain requests, like a when saving your form to a model.
 
-Iridum supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). (It will support more complex client side validation using alpinejs hooks past V1)
+Iridum supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>
 
 Iridium has some built in validation functions you can use based on [Laravel's validation rules](https://laravel.com/docs/12.x/validation).
 
@@ -10,7 +10,7 @@ Feel free to attach these to your form elements, or write your own. Your form li
 Please remember when using client side validation to include the same rule(s) on the backend. It is trivial for an attacker to skip your client side validation.
 :::
 
-# Rules
+## Rules
 Golang natively interprets all your form elements as arrays of strings. Iridium's validation operates over these string arrays to apply your validation rules. 
 
 We use some conviencence wrappers to convert a `[]string` to `string` for elements that do not support multi-values, like text inputs, or switches, for certain callback functions, but please know behind the scences, for both single and multi-value fields all values are handled as `[]string`. This is important when writing your own custom rules.
@@ -28,7 +28,7 @@ FormInput("name").
         RuleEndsWith("hi"),
     )
 ```
-## 📑 Index
+## Index
 
 | Section   | Rules |
 |-----------|------|

@@ -3,6 +3,12 @@ When you define a form with components & layouts, Iridium uses your definition t
 
 This allows you to navigate your form's components, and get or set their fields at run time.
 
+## Trigging Reactivity
+After writing a `AfterStateUpdated` method, if you want user input to trigger that callback in a "live" manner, you'll need to include the `Live()` method on your field.
+
+See more about `live` fields [here](./live.md).
+
+
 ### Example
 A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
 
