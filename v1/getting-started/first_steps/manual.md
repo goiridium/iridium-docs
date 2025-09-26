@@ -7,7 +7,7 @@ mkdir iridium
 ```
 
 ### Create your first panel
-*See more on panels [here](../panels/index.md)*
+*See more on panels [here](../../panels/index.md)*
 
 ```sh
 # in root directory.

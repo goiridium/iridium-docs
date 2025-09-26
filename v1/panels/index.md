@@ -8,7 +8,7 @@ You can have multiple panels per application with different configurations, allo
 ## Defining a panel
 It recommended to define your panels in a new go file.
 
-Panels need to be registered in your applications initalization logic using the panel registry and passed a `mux` during creation. See [initilization]() for instructions.
+Panels need to be registered in your applications initalization logic using the panel registry and passed a `mux` during creation. See [initilization](../getting-started/first_steps/manual.md) for instructions.
 
 ### Basic Admin Panel Example
 ```go
@@ -102,7 +102,7 @@ Iridium supports shadcn & custom themes. You can set the theme path with the `Th
 ThemePath("./static/assets/custom_theme.css")
 ```
 
-You'll also need to properly serve that `custom_theme.css` file (and embed it if required) for Iridium to read it for your panel. Please see our [networking section]().
+You'll also need to properly serve that `custom_theme.css` file (and embed it if required) for Iridium to read it for your panel. Please see our [networking section](../getting-started/first_steps/manual.md).
 
 ### Nav Bar Position
 Iridium supports three nav bar positions: `Left`, `Right`, & `Top`
