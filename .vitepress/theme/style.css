@@ -22,6 +22,8 @@ html, body {
   --vp-c-gray-4: #d6d3d1; /* stone-300 */
   --vp-c-gray-soft: rgba(120, 113, 108, 0.14);
 
+  --vp-c-icon: #0c0a09; /* default for light mode (dark stroke) */
+
   /* Background colors */
   --vp-c-bg: #ffffff;
   --vp-c-bg-alt: #fafaf9; /* stone-50 */
@@ -71,9 +73,11 @@ html, body {
 /* Dark theme */
 .dark {
   /* Dark backgrounds */
-  --vp-c-bg: #0c0a09; /* stone-950 */
-  --vp-c-bg-alt: #1c1917; /* stone-900 */
+  --vp-c-bg: #0b0b0b; /* stone-950 */
+  --vp-c-bg-alt: #000000; /* stone-900 */
   --vp-c-bg-elv: #292524; /* stone-800 */
+
+  --vp-c-icon: #fafaf9; /* dark mode (white stroke) */
 
   /* Dark text colors */
   --vp-c-text-1: #fafaf9; /* stone-50 */
@@ -262,4 +266,9 @@ a:hover {
 
 .edit-link-button:hover {
   color: var(--vp-c-brand-1) !important;
+}
+
+.VPImage{
+  height: 32px;
+  width: 32px;
 }

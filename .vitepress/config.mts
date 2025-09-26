@@ -12,7 +12,7 @@ export default defineConfig({
   },
   themeConfig: {
     siteTitle: 'Iridium',
-    logo: '/anvil.svg',
+    logo: '/svg/anvil.svg',
     nav: [
       { text: 'Site', link: 'https://iridiumgo.dev' },
       { text: 'Demo', link: 'https://iridiumgo.dev' },
