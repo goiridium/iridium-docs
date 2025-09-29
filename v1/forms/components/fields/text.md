@@ -29,6 +29,25 @@ FormInput("name").
     )
 ```
 
+### Numeric Steps
+When a form input is placed into the `numeric` mode. You are able to customize the numeric step:
+
+```go
+// static
+FormInput("name").
+    Number().
+    NumericStep(10)
+
+// callback
+FormInput("name").
+    Number().
+    NumericStep(
+        func (ctx FieldContext) int {
+            return 100
+        }
+    )
+```
+
 ## Mode
 You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text input as follows
 
@@ -55,6 +74,7 @@ FormInput("name").
     )
 ```
 
+
 ## Icons
 Text Inputs can have prefix or postfix icons included inside the text input container.
 
@@ -69,3 +89,22 @@ FormInput("name").
 FormInput("name").
     PostfixIcon(icons.Star)
 ```
+
+
+## Autocomplete
+Autocompletion defaults to false. You can enable autocompletion of your input element using
+
+```go
+// static
+FormInput("name").
+    Autocomplete()
+
+// callback
+FormInput("name").
+    AutocompleteFn(
+        func(ctx FieldContext) bool {
+            return true
+        }
+    )
+```
+
