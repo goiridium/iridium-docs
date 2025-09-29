@@ -75,9 +75,9 @@ export default defineConfig({
             {text: 'Introduction', link: '/v1/forms/components/index.md'},
             { text: 'Fields',  link:'/v1/forms/components/fields', collapsed: false, items: [
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
+              { text: 'Select', link: '/v1/forms/components/fields/select' },
               { text: 'Text', link: '/v1/forms/components/fields/text' },
               { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
-              { text: 'Select', link: '/v1/forms/components/fields/select' },
               { text: 'Radio', link: '/v1/forms/components/fields/radio' },
               { text: 'Slider', link: '/v1/forms/components/fields/slider' },
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },

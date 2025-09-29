@@ -30,7 +30,7 @@ FormInput("name").
 ```
 
 ### Numeric Steps
-When a form input is placed into the `numeric` mode. You are able to customize the numeric step:
+When a form input is placed into the `numeric` mode. You are able to customize the [numeric step](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step):
 
 ```go
 // static
@@ -49,7 +49,7 @@ FormInput("name").
 ```
 
 ## Mode
-You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text input as follows
+You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text input as follows:
 
 ```go
 FormInput("name").
@@ -78,7 +78,7 @@ FormInput("name").
 ## Icons
 Text Inputs can have prefix or postfix icons included inside the text input container.
 
-For a list of avaliable icons, please see our [icons section](../../../customization/icons.md)
+For a list of avaliable icons, please see our [icons section](../../../customization/icons.md).
 ### Prefix Icons
 ```go
 FormInput("name").
@@ -92,7 +92,7 @@ FormInput("name").
 
 
 ## Autocomplete
-Autocompletion defaults to false. You can enable autocompletion of your input element using
+Autocompletion defaults to false. You can enable [autocompletion](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) of your input element using:
 
 ```go
 // static
