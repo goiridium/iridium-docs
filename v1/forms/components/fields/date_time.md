@@ -15,7 +15,7 @@ Allow your users to select a single date:
 FormDateTime("birthday").
     Single()
 ```
-**This is the default setting***
+**This is the default setting**
 
 ## Multiple
 Allow your users to select multiple dates:
