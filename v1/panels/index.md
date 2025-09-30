@@ -77,11 +77,11 @@ Iridium has some middleware of it's own that should be included on each new pane
 // Your custom middleware should be included here as well.
 Middleware(
     // Sets the current panel id as part of your request context.
-    middleware.SetPanel, 
+    middleware.SetPanel, // <- Required
     // Performs proper wrapping of templ components for refreshes & other navigation/requests.
-    middleware.Spa,
+    middleware.Spa, // <- Required
     // Renders error pages. 
-    middleware.ErrorPages,
+    middleware.ErrorPages, // <- optional.
 
     //Your custom middleware here    
 )

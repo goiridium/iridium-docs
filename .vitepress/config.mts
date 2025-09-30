@@ -75,11 +75,11 @@ export default defineConfig({
             {text: 'Introduction', link: '/v1/forms/components/index.md'},
             { text: 'Fields',  link:'/v1/forms/components/fields', collapsed: false, items: [
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
-              { text: 'Select', link: '/v1/forms/components/fields/select' },
               { text: 'Text', link: '/v1/forms/components/fields/text' },
+              { text: 'Select', link: '/v1/forms/components/fields/select' },
               { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
               { text: 'Radio', link: '/v1/forms/components/fields/radio' },
-              { text: 'Slider', link: '/v1/forms/components/fields/slider' },
+              { text: 'Range', link: '/v1/forms/components/fields/range' },
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
               { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
             ]},
@@ -191,6 +191,16 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/deployment/' },
+          { text: 'Desktop App', link: '/v1/deployment/desktop' },
+        ]
+      },
+      {
+        text: 'Other',
+        collapsed: true,
+        items: [
+          { text: 'Collections', items: [
+            { text: 'Ordered Maps', link: '/v1/other/collections/ordered_map' },
+          ]},
           { text: 'Desktop App', link: '/v1/deployment/desktop' },
         ]
       },
