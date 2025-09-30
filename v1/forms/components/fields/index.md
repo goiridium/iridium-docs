@@ -6,7 +6,7 @@ Iridium includes the following for you:
 * [Select](./select.md) 
 * [Date Time](./date_time.md)
 * [Radio](./radio.md)
-* [Slider](./slider.md)
+* [Range](./range.md)
 * [Text Area](./text_area.md)
 * [File Upload](./file_upload.md)
 
