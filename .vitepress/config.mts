@@ -86,7 +86,7 @@ export default defineConfig({
             {text: 'Layouts', link:'/v1/forms/components/layouts', collapsed:false, items: [
               {text: 'Introduction', link: '/v1/forms/components/layouts/index.md'},
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
-              { text: 'Section', link: '/v1/forms/components/layouts/section' },
+              { text: 'Card', link: '/v1/forms/components/layouts/card' },
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
             ]},
           ] },

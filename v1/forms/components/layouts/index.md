@@ -3,7 +3,7 @@ Layouts allow you to organize form components into different areas.
 
 Iridium has 3 built-in form layouts
 * [Grid](./grid.md)
-* [Cards](./card.md)
+* [Card](./card.md)
 * [Tabs](./tabs.md)
 
 *Layout names must be unique to your form*
