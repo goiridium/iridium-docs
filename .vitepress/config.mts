@@ -201,7 +201,7 @@ export default defineConfig({
           { text: 'Collections', items: [
             { text: 'Ordered Maps', link: '/v1/other/collections/ordered_map' },
           ]},
-          { text: 'Desktop App', link: '/v1/deployment/desktop' },
+          { text: 'Logging', link: '/v1/other/logger' },
         ]
       },
       {

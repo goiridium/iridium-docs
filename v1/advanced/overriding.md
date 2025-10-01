@@ -1,0 +1,2 @@
+# Overriding
+Overriding allows you to supplant our registered resolvers in our bootstrap registry for how we generate context, convert resolvable varients to concrete varianets, and finally how we pick a view for our concrete models.
