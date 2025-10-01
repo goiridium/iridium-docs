@@ -7,7 +7,7 @@ You can easily override our logger with your own custom or third-party logger. S
 Do I need log outputs from Iridium at all?
 
 **No it's not required and can be silenced**
-*  If you'd prefer to keep your logger clear of our debugging or initilization logs, you can set the logger level to 0 and all logs produced by Iridium will be ignored. 
+*  If you'd prefer to keep your logs clear of our debugging or initilization logs, you can set the logger level to 0 and all logs produced by Iridium will be ignored. 
 * Our logger is only really useful if you need to understand more about how Iridium is working. Logging out all bootstrapping calls can be useful if you're doing advanced [overriding](../advanced/overriding.md) for example. Or if you need a better picture at all routes Iridium registered for you during initlization.
 :::
 
@@ -20,10 +20,10 @@ We have four levels:
 * Warn
 * Error
 
-We have a special additional level called `Assert` that will log and panic your application in *development* mode, and log errors in production mode. This is used when for example, you critically misconfigure a part of your application and need to be warned/prevented from running your app unless this error is resolved.
+We have a special additional level called `Assert` that will log and panic your application in *development* mode, and log errors in production mode. This is used when for example, you critically misconfigure a part of your application and need to be warned/prevented from running your app unless this error is resolved. We use `Assert` religiously inside Iridium.
 
 ## Bringing your own logger
-Take a look at our `ILogger` interface ([here](https://github.com/iridiumgo/iridium/blob/main/core/logger/logging.go)), create a basic `logger_adapter.go` file in your application and satisfy the interface while calling out to your own custom logger.
+Take a look at our `ILogger` interface ([here](https://github.com/iridiumgo/iridium/blob/main/core/logger/logging.go)), create a basic `logger_adapter.go` <Tooltip tip="Suggested name. Anything will do."/> file in your application and satisfy the interface while calling out to your own custom logger.
 
 You can then register your logger in place of ours via:
 
