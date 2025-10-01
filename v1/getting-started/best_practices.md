@@ -13,6 +13,7 @@ Here is an example of how to organize your Iridium project.
     -- panels/
         -- admin_panel.go # Your adminstrator panel
         -- user_panel.go # Your user panel
+
     -- resources/
         -- users/ # A resource for your users
             -- user_resource.go # Create your resource + form + table
@@ -25,16 +26,25 @@ Here is an example of how to organize your Iridium project.
                 -- user_count.go
         -- appointments/ # Another resource folder for appointments
             -- ...
+
     -- pages/ # General Pages
         -- external/ # Manage pages outside panels
             -- landing_page.go
         -- custom/ # Manage custom pages inside panels
             -- custom_page.go
+
     -- widgets/ # General widgets
         -- charts/ # Chart widgets
             -- appointment_by_location.go # Example Widget
         -- stats/ # Statistics widgets
             -- appointment_counts.go # Example Widget
+
+    -- overrides/ # A place to house your overrides
+        -- views/ # view overrides
+            -- custom_view.go # A custom view override
+        -- resolvers/ # resolver overrides
+            -- custom_resolvers.go # A custom resolver override
+    
 ```
 
 ## Reading List

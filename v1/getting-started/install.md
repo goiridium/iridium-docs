@@ -6,7 +6,7 @@ If you're reading this, Iridium is not publicly released yet! Sorry!
 I plan to finish documentation & features over the next couple months prior to making the github repo public.
 Lots of stuff is not finished. 
 
-Really want to get in early? Here's our [discord]()
+Really want to get in early? Here's our [discord](https://discord.gg/WpCQ3EVRwg)
 :::
 
 You can install the latest version of Iridium (when finally publically released) via

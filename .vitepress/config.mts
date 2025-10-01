@@ -173,7 +173,10 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Attributes', link: '/v1/advanced/attributes' },
-          { text: 'Overriding', link: '/v1/advanced/overriding' },
+          { text: 'Overriding', items: [
+            { text: 'Views', link: '/v1/advanced/overriding/views' },
+            { text: 'Resolvers', link: '/v1/advanced/overriding/resolvers' },
+         ]},
           { text: 'Resolution Pipeline', link: '/v1/advanced/resolution_pipeline' },
         ]
       },
