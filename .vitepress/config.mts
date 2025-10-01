@@ -189,6 +189,7 @@ export default defineConfig({
           { text: 'Themes', link: '/v1/customization/themes' },
           { text: 'Icons', link: '/v1/customization/icons' },
           { text: 'Translations', link: '/v1/customization/translations' },
+          { text: 'Using our components', link: '/v1/customization/using_our_components' },
         ]
       },
       {
