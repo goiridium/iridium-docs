@@ -42,3 +42,21 @@ FormCard("user_details")
       }
     )
 ```
+
+## Lateral
+The `Lateral` option wil re-orient your card to a horizontal look where the description and title are situated to the left, and the content to the right, instead of the default top->down orientatation.
+
+
+```go
+// static
+FormCard("user_details").
+    Lateral()
+
+// dynamic
+FormCard("user_details").
+    LateralFn(
+        func (ctx FieldContext) bool {
+            return true
+        }
+    )
+```
