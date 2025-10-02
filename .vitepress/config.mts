@@ -175,6 +175,7 @@ export default defineConfig({
         items: [
           { text: 'Attributes', link: '/v1/advanced/attributes' },
           { text: 'Overriding', items: [
+            { text: 'Introduction', link: '/v1/advanced/overriding/index' },
             { text: 'Views', link: '/v1/advanced/overriding/views' },
             { text: 'Resolvers', link: '/v1/advanced/overriding/resolvers' },
          ]},
