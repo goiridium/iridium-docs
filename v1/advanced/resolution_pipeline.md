@@ -1,6 +1,6 @@
 # Resolution Pipeline
 ::: warning Note
-This documentation is completely optional. You can easily override your components without understanding our resolution pipeline. We recommened going [there first](./overriding.md).
+This documentation is completely optional. You can easily override your components without understanding our resolution pipeline. We recommened going [there first](./overriding/views.md).
 
 If you need a small tweak, perhaps a simple [attribute](./attributes.md) will suit you better.
 

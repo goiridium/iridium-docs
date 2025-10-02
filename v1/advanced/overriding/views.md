@@ -5,7 +5,7 @@ Overriding allows you to supplant our registered resolvers in our bootstrap regi
 You don't have to understand how we resolve components to templ components to start overriding. If you need to override a view quickly you can
 just to this section [here](#view-component-list)
 
-If you need more information on how this works, which is recommended when overriding resolvable & context factories, it's recommended you first read about how the [pipeline & bootstrapping works](./resolution_pipeline.md). This all sounds more complicated than it actually is.
+If you need more information on how this works, which is recommended when overriding resolvable & context factories, it's recommended you first read about how the [pipeline & bootstrapping works](../resolution_pipeline.md). This all sounds more complicated than it actually is.
 :::
 
 ## Overriding a View
