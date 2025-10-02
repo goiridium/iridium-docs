@@ -40,3 +40,61 @@ FormTextArea("notes").
         }
     )
 ```
+
+## Max Length
+You can define the maximum length requirement for your text input field as so:
+
+```go
+// static
+FormTextArea("notes").
+    MaxLength(100)
+
+// callback
+FormTextArea("notes").
+    MaxLengthFn(
+        func (ctx FieldContext) int {
+            return 200
+        }
+    )
+```
+
+:::warning FE validation
+Max Length is [front-end validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength). Please apply the relevant [RuleMaxCount](../../validation.md#max-count) to ensure this rule is upheld server side. 
+:::
+
+## Min Length
+You can define the minimum length requirement for your text input field as so:
+
+```go
+// static
+FormTextArea("notes").
+    MinLength(10)
+
+// callback
+FormTextArea("notes").
+    MinLenght(
+        func (ctx FieldContext) int {
+            return 10
+        }
+    )
+```
+:::warning FE validation
+Min Length is [front-end validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength). Please apply the relevant [RuleMinCount](../../validation.md#min-count) to ensure this rule is upheld server side. 
+:::
+
+## SpellCheck
+You can define the [spellchecking options](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so:
+
+```go
+// static
+FormTextArea("notes").
+    SpellCheck()
+
+// callback
+FormTextArea("notes").
+    SpellCheckFn(
+        func (ctx FieldContext) bool {
+            return false
+        }
+    )
+```
