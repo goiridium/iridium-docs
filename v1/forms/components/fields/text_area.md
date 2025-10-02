@@ -72,7 +72,7 @@ FormTextArea("notes").
 
 // callback
 FormTextArea("notes").
-    MinLenght(
+    MinLength(
         func (ctx FieldContext) int {
             return 10
         }
@@ -83,7 +83,7 @@ Min Length is [front-end validation](https://developer.mozilla.org/en-US/docs/We
 :::
 
 ## SpellCheck
-You can define the [spellchecking options](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so:
+You can define the [spellchecking options](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so: <Tooltip tip="We're ignoring the `default` option. It's either on or off"/>
 
 ```go
 // static
