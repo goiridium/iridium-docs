@@ -61,3 +61,55 @@ FormRadio("beverages").
         }
     )
 ```
+
+## Description
+You can provide descriptions for each of your radio elements using the `Description` or `DescriptionFn` methods.
+
+You need to match the description key to the key of your option for it to render.
+
+```go
+// static
+FormRadio("beverages").
+    OptionsRandom(map[string]string{
+        "coffee": "Coffee",
+        "tea" : "Tea",
+        "kombucha": "Kombucha",
+    }).
+    // static
+    Descriptions(map[string]string{
+        "coffee": "Delicious.",
+        "tea": "Soothing.",
+        "kombucha": "Great for gut health.",
+    }).
+    // callback
+    DescriptionsFn(
+        func (ctx FieldContext) map[string]string {
+            if model, err := ctx.GetModel(); err == nil {
+                return map[string]string {
+                    "coffee": "A great choice for you " + ctx.Model.Name + "."
+                }
+            }
+            return map[string]string {
+                "coffee": "A great choice."
+            }
+            
+        }
+    )
+```
+
+## Grouped
+You can 'group' radio options, by placing them inside their own cards. This is a purely cosmetic choice.
+
+```go
+// static
+FormRadio("beverage").
+    Grouped()
+
+// callback
+FormRadio("beverages").
+    GroupedFn(
+        func (ctx FieldContext) bool {
+            return false
+        }
+    )
+```
