@@ -112,6 +112,100 @@ FormTabs("my-tab").
     )
 ```
 
+## Tab - Prefix Icon
+You can specify the prefix icon for your tab using the `PrefixIcon` method as so:
+
+```go
+import "github.com/iridiumgo/iridium-icons/icons"
+
+// static
+FormTab("tab-1").
+    PrefixIcon(icons.Atom)
+
+// callback
+FormTab("tab-1").
+    PrefixIconFn(
+        func (ctx FieldContext) *icons.Icon {
+            return icons.Atom
+        }
+    )
+```
+
+## Tab - Postfix Icon
+You can specify the postfix icon for your tab using the `PostfixIcon` method as so:
+
+```go
+import "github.com/iridiumgo/iridium-icons/icons"
+
+// static
+FormTab("tab-1").
+    PostfixIcon(icons.Atom)
+
+// callback
+FormTab("tab-1").
+    PostfixIconFn(
+        func (ctx FieldContext) *icons.Icon {
+            return icons.Atom
+        }
+    )
+```
+
+## Tab - Prefix Text
+You can specify the prefix text badge for your tab using the `PrefixText` method as so:
+
+```go
+// static
+FormTab("tab-1").
+    PrefixText("24")
+
+// callback
+FormTab("tab-1").
+    PrefixTextFn(
+        func (ctx FieldContext) string {
+            return "35"
+        }
+    )
+```
+
+## Tab - Postfix Test
+You can specify the postfix text badge for your tab using the `PostfixText` method as so:
+
+```go
+// static
+FormTab("tab-1").
+    PostfixText("25")
+
+// callback
+FormTab("tab-1").
+    PostfixTextFn(
+        func (ctx FieldContext) string {
+            return "35"
+        }
+    )
+```
+
+## Tab - Disabled
+You can deceide if a tab needs to be disabled using the `Disabled` method as so:
+
+```go
+// static
+FormTab("tab-1").
+    Disabled()
+
+// callback
+FormTab("tab-1").
+    DisabledFn(
+        func (ctx FieldContext) bool {
+            return true
+        }
+    )
+
+```
+
+:::info 
+Disabled does not apply `hidden` to your tab's content, it will remove it completely from your HTML. Please be mindful of this when submitting forms.
+:::
+
 ## Tab Order
 The Tab default is defined the in the order your create them:
 
@@ -145,7 +239,7 @@ FormTabs("my-tabs").
         FormTab("tab-1"),
         FormTab("tab-2"),
     ).
-    DefaultFn(
+    DefaultTabFn(
         func (ctx FieldContext) string {
             return "tab-1"
         }
@@ -155,6 +249,9 @@ FormTabs("my-tabs").
 ## Grid Columns
 Your Form Tabs operate just like normal layouts. Meaning they have access to the same methods like those to manage how many grids inside 
 each of your tab windows. [See more here](index.md)
+
+
+## Reactivity Notes
 
 ### Reactivity Nesting
 To reach into or out of your tab components, you first enter the `FormTabs` component, then your specified `FormTab`
