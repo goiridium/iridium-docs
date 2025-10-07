@@ -101,10 +101,13 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/tables/' },
+          {text: 'Data Source', link: '/v1/tables/data_source'},
           { text: 'Columns', link: '/v1/tables/columns', collapsed:false, items: [
             {text: 'Introduction', link: '/v1/tables/columns/index.md'},
             { text: 'Text', link: '/v1/tables/columns/text' },
-            { text: 'Boolean', link: '/v1/tables/columns/boolean' },
+            { text: 'Badge', link: '/v1/tables/columns/badge' },
+            { text: 'Icon', link: '/v1/tables/columns/icon' },
+            { text: 'Image', link: '/v1/tables/columns/image' },
           ]},
           { text: 'Filters', link: '/v1/tables/filters', collapsed:false, items: [
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
