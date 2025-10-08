@@ -36,14 +36,42 @@ to as many columns as needed, and all will be searched at the same time.
 
 
 ## Cell Attributes
-The `CellAttributes` method allows you to provide a list of attributes on a per cell basis
-
-## State
-The `State` method allows to hook into the cell value before it is rendering, allow you to change it's value.
+The `CellAttributes` method allows you to provide a list of attributes on a per cell basis. This means you can change how cells look, behave, etc, using any [attribute](../../advanced/attributes.md)
 
 ```go
-FormInput("name").
-    State(func(value string, ctx CellContext) string {
-        return strings.ToLower(value)
+// static
+TextColumn("name").
+    CellAttributes(map[string]any{
+        "style": "color:red", // This will apply to all cell columns. 
+    })
+
+// callback
+TextColumn("name").
+    CellAttributesFn(
+        func (ctx CellContext) map[string]any {
+            if strings.Contains(ctx.Model.Name, "Joe") {
+                return map[string]any {
+                    "style": "color: blue"
+                }
+            }
+            return map[string]any {
+                "style": "color: green"
+            }
+        }
+    )
+```
+
+## State
+The `State` method allows to hook into the cell value before it is rendering, allow you to change it's final value. This allows you to censor content from your users, reformat the string, or completely swap out it's value.
+
+```go
+// static
+TextColumn("name").
+    State("Joe") // This will set all the names in your table to `Joe`
+
+// callback
+TextColumn("name").
+    StateFn(func(value string, ctx CellContext) string {
+        return strings.ToLower(value) 
     })
 ```
