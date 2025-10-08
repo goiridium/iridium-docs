@@ -1,1 +1,0 @@
-import{_ as e,c as t,o as a}from"./chunks/framework.C4nOkCZI.js";const _=JSON.parse('{"title":"","description":"","frontmatter":{},"headers":[],"relativePath":"v1/license.md","filePath":"v1/license.md","lastUpdated":1758552218000}'),s={name:"v1/license.md"};function c(n,r,o,i,d,l){return a(),t("div")}const m=e(s,[["render",c]]);export{_ as __pageData,m as default};
