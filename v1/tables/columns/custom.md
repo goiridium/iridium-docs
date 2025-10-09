@@ -25,11 +25,11 @@ CustomColumn("current-time").
         templ.ComponentFunc(
             func(netCtx netCtx.Context, w io.Writer) error {
                 _, err := io.WriteString(
-                    w, "<span>Hey! This is a custom cell!</span>"
+                    w, "<span>Hey! This is a custom cell!</span>",
                 )
                 return err
-            }
-        )
+            },
+        ),
     )
 
 ```

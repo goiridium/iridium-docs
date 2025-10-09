@@ -82,6 +82,7 @@ export default defineConfig({
               { text: 'Range', link: '/v1/forms/components/fields/range' },
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
               { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
+              { text: 'Custom', link: '/v1/forms/components/fields/custom' },
             ]},
             {text: 'Layouts', link:'/v1/forms/components/layouts', collapsed:false, items: [
               {text: 'Introduction', link: '/v1/forms/components/layouts/index.md'},

@@ -1,14 +1,12 @@
 # Best Practices for Iridium
-These are recommendations, not laws.
-
-* [Want to contribute your recommendations?](https://github.com/iridiumgo/iridium-specs/tree/main/v1/getting-started/best_practices.md)
+These are recommendations, not laws. [Want to contribute your recommendations?](https://github.com/iridiumgo/iridium-specs/tree/main/v1/getting-started/best_practices.md)
 
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
 
 Here is an example of how to organize your Iridium project.
 ```sh
-# Root
+# Root Project Dir
 -- iridium/
     -- panels/
         -- admin_panel.go # Your adminstrator panel
@@ -44,6 +42,12 @@ Here is an example of how to organize your Iridium project.
             -- custom_view.go # A custom view override
         -- resolvers/ # resolver overrides
             -- custom_resolvers.go # A custom resolver override
+
+    -- custom/ # A place to house some custom components
+        -- fields/ # Form Fields
+            -- custom_form_field.templ # A custom form field
+        -- table/ # Table Columns
+            -- custom_column.templ # A custom table field
     
 ```
 
