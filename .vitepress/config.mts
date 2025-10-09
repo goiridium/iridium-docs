@@ -108,6 +108,7 @@ export default defineConfig({
             { text: 'Badge', link: '/v1/tables/columns/badge' },
             { text: 'Icon', link: '/v1/tables/columns/icon' },
             { text: 'Image', link: '/v1/tables/columns/image' },
+            { text: 'Custom', link: '/v1/tables/columns/custom' },
           ]},
           { text: 'Filters', link: '/v1/tables/filters', collapsed:false, items: [
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
