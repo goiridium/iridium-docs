@@ -64,7 +64,24 @@ FormCustom("Custom").
 
 ```
 
-## Your input tag
-:::info
-This is optional, and only required if you want your custom form field to actualy behave like a legitimate form field.
+## Lifecycle Wiring
+:::warning Notice
+This lifecycle area is underdevelopped and may not work properly for your needs. Please let us know if you encounter issues via [GitHub](https://github.com/iridiumgo/iridium), or better yet, our [discord](https://discord.gg/WpCQ3EVRwg)
+
+Wanna better develop this area? Check [here](../../../contributing.md)
 :::
+:::info Optional Section
+This is optional, and only required if you want your custom form field to actualy behave like a legitimate form field, meaning it can be tied into like other Iridium field with our hooks and features.
+:::
+By default, form posts will collect all the `<input/>` tags nested inside themselves and send them whenever a user performs a request back to the server.
+
+In order to access your custom fields' value, when your form submits, or in any of the [reactivity](../../reactivity.md) or [validation](../../validation.md) hooks, you're going to need to place in an `<input/>` tag somewhere yourself. 
+
+
+You can make your custom component behave like a live component if desired. This is getting into *plugin* territory. Iridium does not have a guide for this level of intergration yet, but it's not too hard to figure out how to wire this yourself for it's alpha version.
+
+Please refer to these locations and use inspect element:
+* Take a look at the src code for common component like our TextInput for how we built our components. [Link](https://github.com/iridiumgo/iridium/blob/main/view/components/fields/text_area.templ)
+* We're applying HTMX attributes in certain cases, to trigger the live endpoints on certain changes.
+    * You can either use inspect element or check out this src [file](https://github.com/iridiumgo/iridium/blob/main/core/attributes/form_field.go). 
+
