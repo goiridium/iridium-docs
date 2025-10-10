@@ -13,7 +13,7 @@ It's generally recommended to place your resource definition inside a new go fil
 :::tip Type Generation
 To generate type aliases for your resource, please include & run the following at the top of your new resource file.
 ```go
-//go:generate go run github.com/asosick/iridium/cmd/generate/resource -type=User -source=app/models/user.go
+//go:generate go run github.com/iridiumgo/iridium/cmd/generate/resource -type=User -source=app/models/user.go
 ```
 :::
 
