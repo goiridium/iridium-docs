@@ -24,16 +24,11 @@ The following basic resource is being created for a `Users` struct that interfac
 // user_resource.go
 
 func NewUserResource() UserResource {
-    // Register your types
-	batch.RegisterUserType[models.User]()
-	// Create a GORM driver for your underlying struct
-    gormDriver := drivers.NewGormDriver[models.User](database.DB)
-
 	r := Resource("Users").
 		Driver(gormDriver).
 		Icon(icons.Users).
 		Table(*UserResourceTable()).
-		Form(*userResourceForm()).
+		Form(*UserResourceForm()).
 	r.Pages(
 		r.NewListPage(),
 		r.NewViewPage(),
@@ -43,3 +38,6 @@ func NewUserResource() UserResource {
 	return r
 }
 ```
+
+## Data Source
+By default, your resources assume your provided model type is a GORM model. If instead your model is contained in a plain array or api, you'll need to define a new driver 
