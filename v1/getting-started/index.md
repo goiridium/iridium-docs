@@ -22,6 +22,42 @@ Iridium is not intended, nor is it recommened, as a general UI framework. For la
 
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
+## Should I use Iridium for my project?
+If you're looking for a Go based Admin Panel builder, Iridium may fit your needs!
+
+Iridium is not perfect (and is still pre-alpha) however, even in it's final state it will have shortcomings you should think carefully about before investing your time and energy.
+
+### Customization
+Iridium has many different paths to customize itself:
+1. CSS overridng
+2. Attributes
+3. View & Resolver overriding
+4. Using custom pages with our static components
+
+That flexibilty gives you a lot of power to account for unforseen and unsupported funtionality in Iridium while still reaping the benefits of rapid development. However, a lot of devs do not like working with Admin builders or UI frameworks because ultimately you need to buy into our way of doing things. 
+
+That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intented use case (Admin Panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
+
+### Before commiting
+You should scan our documentation first and ideally run our demo locally, or build your own MVP. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
+
+You'll end up with 3 possible conclusions:
+:::details Iridium fits what I need, and I feel confident that I can override it for any edge case features I need.
+Great! Get to work then :)
+:::
+:::details Iridium could work, but doesn't have enough native features today to commit
+This is likely the most common conclusion particulary in Iridiums (pre-)alpha phases. Still need an Admin Panel builder? See our [alternatives](#alternatives) section!
+
+Just one (or a couple) things holding you back? Feel free to join our [discord](https://discord.gg/WpCQ3EVRwg) and share what you need!
+:::
+:::details Iridium doesn't work for me or my team.
+That is totally cool! Thanks for considering it!
+
+Iridium is MIT licensed, so if there are sections you'd like to take for your project, feel free to grab any (just include our license). Here is our [Github](https://github.com/iridiumgo/iridium).
+:::
+
+
+
 
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
