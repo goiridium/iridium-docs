@@ -117,7 +117,11 @@ export default defineConfig({
             { text: 'Select', link: '/v1/tables/filters/select' },
             { text: 'Dates', link: '/v1/tables/filters/date' },
           ]},
-          { text: 'Actions', link: '/v1/tables/actions', items:[],},
+          { text: 'Actions', link: '/v1/tables/actions', items:[
+            {text: 'Introduction', link: '/v1/tables/actions/index.md'},
+            { text: 'Row', link: '/v1/tables/actions/row_actions' },
+            { text: 'Bulk', link: '/v1/tables/actions/bulk_actions' },
+          ],},
         ]
       },
       {
