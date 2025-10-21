@@ -56,6 +56,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/panels/' },
+          { text: 'User Menu', link: '/v1/panels/menu.md' },
         ]
       },
       {
@@ -63,7 +64,9 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/resources/' },
-          { text: 'Other', link: '/v1/resources/other' },
+          { text: 'View page', link: '/v1/resources/view_page' },
+          { text: 'Edit page', link: '/v1/resources/edit_page' },
+          { text: 'Create page', link: '/v1/resources/create_page' },
         ]
       },
       {
@@ -111,17 +114,24 @@ export default defineConfig({
             { text: 'Image', link: '/v1/tables/columns/image' },
             { text: 'Custom', link: '/v1/tables/columns/custom' },
           ]},
-          { text: 'Filters', link: '/v1/tables/filters', collapsed:false, items: [
+          { text: 'Filters', link: '/v1/tables/filters', collapsed:true, items: [
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
             { text: 'Text', link: '/v1/tables/filters/text' },
             { text: 'Select', link: '/v1/tables/filters/select' },
             { text: 'Dates', link: '/v1/tables/filters/date' },
+            { text: 'Tabs', link: '/v1/tables/filters/tabs' },
+            { text: 'Switch', link: '/v1/tables/filters/switch' },
+
+
           ]},
-          { text: 'Actions', link: '/v1/tables/actions', items:[
+          { text: 'Actions', link: '/v1/tables/actions', collapsed:true, items:[
             {text: 'Introduction', link: '/v1/tables/actions/index.md'},
             { text: 'Row', link: '/v1/tables/actions/row_actions' },
             { text: 'Bulk', link: '/v1/tables/actions/bulk_actions' },
+            { text: 'Grouped', link: '/v1/tables/actions/grouped_row_actions' },
+            { text: 'Context Menu', link: '/v1/tables/actions/context_menu' },
           ],},
+          {text:'Live', link:'/v1/tables/live'},
         ]
       },
       {

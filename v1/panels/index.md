@@ -37,12 +37,12 @@ We'll break down each of these functions (and more) below.
 ### ID
 Your panel requires a unique identifier for it's own name. If a name is not set, your app will default to the `admin` name and route.
 
-### Route
+## Route
 Your panel requires a unique base route to prefix all subsequent routes that will be registered beneath it. This defaults to `/admin` behind the scenes if no route is provided.
 
 Both `/admin` and `admin` are accepted as route prefixes as a leading slash is included if none is provided.
 
-### Resources
+## Resources
 *See how to create resources [here](../resources/index.md)*
 
 If you've created a resource to manage a particular set of data, you'll need to register that with your panel under the `Resources` method. 
@@ -56,7 +56,7 @@ Resources(
 ).
 ```
 
-### Pages
+## Pages
 *See how to create pages [here](../pages/index.md)*
 
 If you've created a page you'd like to include under a panel, you'll need to register them in the `Pages` method.
@@ -67,7 +67,7 @@ Pages(
 )
 ```
 
-### Middleware
+## Middleware
 Middleware wraps all requests that occur under this particular panel's route. This means that routes generated from your resources & pages and registered to the current panel, will flow through your middleware in the order you define them. <Tooltip tip="In the listed example, SetPanel -> Spa -> ErrorPages -> your custom middleware, will be the flow of a new request since that's the order they were listed in."/>
 
 Iridium has some middleware of it's own that should be included on each new panel. Those are listed below:
@@ -93,7 +93,7 @@ import "net/http"
 func(next http.Handler) http.Handler
 ```
 
-### Theme route
+## Theme route
 *For more on themeing, see [here](../customization/themes.md)*
 
 Iridium supports shadcn & custom themes. You can set the theme path with the `ThemePath` method.
@@ -104,7 +104,7 @@ ThemePath("./static/assets/custom_theme.css")
 
 You'll also need to properly serve that `custom_theme.css` file (and embed it if required) for Iridium to read it for your panel. Please see our [networking section](../getting-started/first_steps/manual.md).
 
-### Nav Bar Position
+## Nav Bar Position
 Iridium supports three nav bar positions: `Left`, `Right`, & `Top`
 
 You can set the navigation's positions using the `NavStyle` method
@@ -115,3 +115,4 @@ import "github.com/asosick/iridium/core/panel"
 // also supports panel.NavTop, panel.NavRight
 NavStyle(panel.NavLeft)
 ```
+
