@@ -1,10 +1,10 @@
 # Plugins
-Iridium will support user-generated plugins after the V1 release. It currently has two first-party plugins avaliable for download & integration
+Iridium is extensible through a plugin system that allows developers to create their own custom components, drivers, widgets, and more.
 
-1. [Iridium Layout Manager]() - Allow users to customize their own dashboard powered by [sortable.js](https://github.com/SortableJS/Sortable)
-2. [Iridium Live Charts]() - Get live-streaming chart widgets through sse
+These components can be shared with the community through Iridium's plugin directory, allowing users to easily discover and install new functionality.
 
-## Coming soon
-Stay tuned for additonal details on integrating custom plugins with iridum. [iridiumgo.dev](https://iridiumgo.dev) will have a spotlight to show case plugins in the near future.
+## Creating a Plugin
+Guide coming soon
 
-You are able to create plugins now that integrate, but a detail write-up on that process and how to register your components is required.
+## Uploading a Plugin
+To upload a plugin, please visit our website's github repository and follow the instructions in the CONTRIBUTING.md file.

@@ -16,6 +16,7 @@ export default defineConfig({
     nav: [
       { text: 'Site', link: 'https://iridiumgo.dev' },
       { text: 'Demo', link: 'https://iridiumgo.dev' },
+        {text: 'Plugins', link: "https://iridiumgo.dev/plugins"},
       {
         text: 'Version',
         items: [
@@ -34,7 +35,6 @@ export default defineConfig({
     footer: {
       message: 'Released under the MIT License.',
       copyright: 'Copyright © 2025-present August Sosick',
-
     },
     sidebar: [
       {
