@@ -68,7 +68,7 @@
       <!-- CTA Button -->
       <div class="sponsors-footer">
         <a
-            href="https://github.com/sponsors/iridiumgo"
+            href="https://github.com/sponsors/asosick"
             target="_blank"
             rel="noopener"
             class="sponsor-button"
