@@ -94,6 +94,7 @@ export default defineConfig({
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
             ]},
           ] },
+          { text: 'Relationships', link: '/v1/forms/relationships' },
           { text: 'Live Components', link: '/v1/forms/live' },
           { text: 'Validation', link: '/v1/forms/validation' },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
