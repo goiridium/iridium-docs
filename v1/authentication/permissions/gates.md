@@ -9,10 +9,11 @@ please see [policies](policies.md) instead.
 
 
 ## Creating a basic gate
-To create a basic gate, you will provide a name and a callback function to perform your permission check. That callback returns a `bool` indicating if the permission check was passed, 
+To create a basic gate, you will provide a name and a callback function to the perform your permission check. That callback returns a `bool` indicating if the permission check was passed, 
 or it failed. 
 
-*Gate names must be unique across your application.*
+
+You can do this by calling the `DefineGate` method as so:
 
 ```go
 import	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
@@ -43,7 +44,23 @@ Explanation:
 ## Gate arguments
 Gate arguments can by anything since they map directly to `...interface{}`. You'll want to cast them to use them properly in your definition however.
 
-## Full Gate Example
+## Gate without arguments
+If you do not require arguments for your gate, you can instead call the `DefineSimpleGate` method.
+
+```go
+gate.DefineSimpleGate("my-custom-gate", func(ctx context.CustomContext) bool {
+    // No arguments required for your gate
+})
+```
+
+### Calling a `Simple` Gate
+You can call a simple gate the same as a traditional gate. All arguments are ignored, so you can set these to nil.
+
+```go
+gate.Can(ctx, "my-custom-gate", nil)
+```
+
+## Gate Example
 Here is an example of defining and using a gate.
 
 :::details A traditional gate example
@@ -108,19 +125,43 @@ Form().
 
 
 ## Typing Gates
-Iridium offers methods when defining gates to statically type your expected context, user model, and an argument.
+Iridium offers methods when defining gates to statically type your expected context, user model, and an argument. There is some important information [here](#special-notes-on-gates)
+about how Iridium handles this.
 
+*Fully typing gates does not allow for variadic arguments. You need to provide one argument struct in order to preserve your typing.*
 
-More coming soon....
+### DefineTypedGate  
+You can fully type your gate definition with the `DefineTypedGate` method as so:
+
+```go
+gate.DefineTypedGate[Ctx, Model, Argument]("custom-gate", func(ctx Ctx, model Model, arg Argument)bool{
+    // You know have access to a typed context, model, and argument in here
+})
+
+```
+
+### DefineSimpleTypedGate
+If your gate does not require arguments but you still want to enforce the context and user type, you can do so as follows:
+
+```go
+gate.DefineSimpleTypedGate[Ctx]("simple-custom-gate", func(ctx Ctx) bool {
+    // You now have access to a typed context in here. 
+})
+```
+
 
 
 ## Special Notes on Gates
-:::danger Type Erasure & Definitions
 Gates are not statically typed behind the scenes to allow maximal flexibility in what arguments you provide.
 
 Iridium has some methods to fake static typing using
-callback methods that auto-cast based on your provided generics for your gate's definition, but Iridium cannot enforce you call a specific gate with the same types it was defined with.
+callback methods that auto-cast based on your provided generics for your gate's definition, but Iridium cannot enforce 
+you call a specific gate with the same types it was defined with. <Tooltip text="Why?" tip="This is beyond the scope of what generics can do in Go. How can go understand based on a string what function signature to accept in the Can method? And this includes you the user providing your own user model that'd we'd statically type for your in our context. We'd probably need code generation here and that's too much hassle. Feel differently or see another approach we don't? Let us know!"/>
 
-This means you *MUST* call your gate with the *EXACT* types you provided in the definition. Your application will purposely panic (in development mode) if you do not match your definition to
+**This means you *MUST* call your gate with the *EXACT* types you provided in the definition.**
+
+That is obvious, but Iridium itself cannot enforce this for you. Your application will purposely panic (in development mode) if you do not match your definition to
 allow you to catch this before you ship.
-:::
+
+### Naming
+*Gate names must be unique across your application.*
