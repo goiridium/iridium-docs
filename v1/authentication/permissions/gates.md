@@ -165,3 +165,33 @@ allow you to catch this before you ship.
 
 ### Naming
 *Gate names must be unique across your application.*
+
+
+## Gate Methods
+* [Can]()
+* [Cannot]()
+* [None]()
+* [Authorize]()
+* [Inspect]()
+* [HasAbilities]()
+
+### Can
+`Can` will check whether the current user is authorized for an ability.
+
+### Cannot
+`Cannot` will check whether the current user is **not** authorized for an ability.
+
+### All
+`All` will check whether the current user is authorized for all listed abilities
+
+`All` will apply the same user and arguments to each listed ability. If you require different arguments for each ability, you'll need to write your own implementation.
+
+### Inspect
+`Inspect` will return additional information in the form of a `Response` object about the particular check.
+
+This is useful for debugging to see where, either via a policy, gate, or hook, your authorization check passed or failed.
+
+### HasAbilities
+`HasAbilities` will check to see if the user can pass all listed checks. This short-circuits on a failure. 
+
+`HasAbilities` will apply the same user and arguments to each listed ability. If you require different arguments for each ability, you'll need to write your own implementation.
