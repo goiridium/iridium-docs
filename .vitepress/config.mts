@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitepress'
-import { fileURLToPath, URL } from 'node:url'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -55,8 +54,11 @@ export default defineConfig({
         text: 'Panels',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/panels/' },
-          { text: 'User Menu', link: '/v1/panels/menu.md' },
+          { text: 'Getting started', link: '/v1/panels/' },
+            {text: 'Further Configuration', items: [
+                { text: 'User Menu', link: '/v1/panels/menu.md' },
+                { text: 'Dashboard', link: '/v1/panels/dashboard.md' },
+            ]},
         ]
       },
       {
@@ -136,13 +138,6 @@ export default defineConfig({
         ]
       },
       {
-        text: 'Actions',
-        collapsed: true,
-        items: [
-          { text: 'Intro', link: '/v1/actions/' },
-        ]
-      },
-      {
         text: 'Pages',
         collapsed: true,
         items: [
@@ -183,10 +178,18 @@ export default defineConfig({
         ]
       },
       {
-        text: 'Authentication',
+        text: 'Auth',
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/authentication/' },
+            {text: 'Logins', items: [
+                { text: 'Getting Started', link: '/v1/authentication/logins/user_auth' },
+                { text: 'Custom Login Page', link: '/v1/authentication/logins/login_page' },
+            ]},
+            {text: 'Permissions', items:[
+                { text: 'Gates', link: '/v1/authentication/permissions/gates' },
+                { text: 'Policies', link: '/v1/authentication/permissions/policies' },
+            ]},
         ]
       },
       {
