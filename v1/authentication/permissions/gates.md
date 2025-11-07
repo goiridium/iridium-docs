@@ -151,18 +151,6 @@ gate.DefineSimpleTypedGate[Ctx]("simple-custom-gate", func(ctx Ctx) bool {
 
 
 
-## Special Notes on Gates
-Gates are not statically typed behind the scenes to allow maximal flexibility in what arguments you provide.
-
-Iridium has some methods to fake static typing using
-callback methods that auto-cast based on your provided generics for your gate's definition, but Iridium cannot enforce 
-you call a specific gate with the same types it was defined with. <Tooltip text="Why?" tip="This is beyond the scope of what generics can do in Go. How can go understand based on a string what function signature to accept in the Can method? And this includes you the user providing your own user model that'd we'd statically type for your in our context. We'd probably need code generation here and that's too much hassle. Feel differently or see another approach we don't? Let us know!"/>
-
-**This means you *MUST* call your gate with the *EXACT* types you provided in the definition.**
-
-That is obvious, but Iridium itself cannot enforce this for you. Your application will purposely panic (in development mode) if you do not match your definition to
-allow you to catch this before you ship.
-
 ### Naming
 *Gate names must be unique across your application.*
 

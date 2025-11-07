@@ -189,6 +189,7 @@ export default defineConfig({
             {text: 'Permissions', items:[
                 { text: 'Gates', link: '/v1/authentication/permissions/gates' },
                 { text: 'Policies', link: '/v1/authentication/permissions/policies' },
+                { text: 'Special Notes', link: '/v1/authentication/permissions/special_notes' },
             ]},
         ]
       },

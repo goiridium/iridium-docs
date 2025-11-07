@@ -108,17 +108,66 @@ import "github.com/iridiumgo/iridium/bootstrap/auth/policy"
 policy.RegisterTypedPolicy[Appointment, AppointmentPolicy]()
 ```
 
-## Common Policy Methods
-Here is a list of common methods found in policy files. Please note, none of these are required - you can create policy methods with your own names
+## Common Authorization Methods
+Here is a list of common methods generally found in policy files. Please note, none of these are required - you can create policy methods with your own names
 and implementation and call them throughout Iridium
 
-* View <- Determine if a user can view a particular model bubbaino
-* ViewAny <- A
-* Create <- Authorize creations
-* Edit <- Authorize edits
-* Delete <- Authorize deleting data
-* 
+* `View` <- Determine if a user can view a particular model
+* `ViewAny` <- Authorize a user view any of a particular model
+* `Create` <- Authorize a user to create a model
+* `Edit` <- Authorize a user to edit a model
+* `Delete` <- Authorize a user to delete a model. Using `ForceDelete` can let you distinguish between soft and hard deletes.
+* `Restore` <- Authorize a user to restore a soft-deleted model
+* `ForceDelete` <- Authorize a user to permanently delete a model 
 
 ## Calling a policy
-Iridium will attempt 
+You can call a policy directly or through your [gate](gates.md) syntax.
+
+### Via Gates
+By default, whenever you call a gate with a particular name, Iridium first checks if a policy exists for your target model with the same name. If one does, it will use that policy
+check instead of your gate. If a policy file doesn't exist, no target is provided, or your policy does not have a matching name, it will then search for a matching gate.
+
+Gate calls rely on the first argument to determine which policy to match. So if you have an `appointment` policy and you provide an `appointment` model as your gate's first argument,
+it will search if a policy exists for that appointment.
+```go
+// create takes an empty &Appointment to match to your appointment policy
+gate.Call(ctx, "create", &Appointment{}) // Check if you can create an appointment
+
+// Here you're providing an appointment with values to your appointment policy's 
+// edit method. 
+gate.Call(ctx, "edit", &Appointment{
+    Id : 1,
+    Name : "My Appointment",
+})
+```
+
+### Call Policies Directly
+If you'd prefer not to use the `gate` syntax to call your policies in order to be more explicit, you can call your policy file methods directly via  `CallPolicyMethod`:
+
+```go
+// Here we're calling the "create" method on the Appointment Policy. 
+// We need to provide the current ctx, and then can provide a list of arguments.
+policy.CallPolicyMethod(&AppointmentPolicy{}, "create", ctx, arguments...)
+```
+
+### Instantiate policies
+Of course, you can also directly instantiate your policy struct and call its methods as well:
+
+```go
+passed := new(AppointmentPolicy).Create(ctx, arguments....)
+```
+
+:::info If I can directly instantiate policies, why use the other methods that rely on reflection?
+To be clear this is a completely reasonable take for interacting with policies.
+
+However, the power of policy files most comes from getting authentication for free, and having them work with gates.
+1. Iridium's default page hooks like CreatePage, EditPage, etc. attempt to call your policies for you behind the scences to save you work and avoid forgetting to add authorization hooks everywhere.
+2. Policies and gates are supposed to work together. When you use a gate hook, to check if a user can perform an action, you're also checking their policies for free in a single call.
+
+However, how you use policies and gates is your own choice to make. Iridium's policies and gates are inspired by Laravel's authentication workflow, but it's your own choice whether 
+to use them at all.
+:::
+
+## Policy Methods
+Iridium's policies have a few additional methods for controlling and interacting with your authorization system:
 

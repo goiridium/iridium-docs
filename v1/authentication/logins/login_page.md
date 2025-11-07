@@ -1,5 +1,8 @@
-# Login Page
-:::info
-Overriding your login page requires first setting up user authentication for your Iridium application.
-You can do that here
-:::
+# Customizing your Login Page
+Your login page can be overridden by providing an alternative base page to your panel.
+
+```go
+// where yourLoginPage implements pages.BasePage
+NewPanel(mux).
+    LoginPage(yourLoginPage)
+```
