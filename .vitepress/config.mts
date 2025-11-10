@@ -159,12 +159,11 @@ export default defineConfig({
         text: 'Widgets',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/widgets/', items: [
+              {text: 'Introduction', link: '/v1/widgets/index.md'},
             { text: 'Stats', link: '/v1/widgets/stats' },
             { text: 'Chart', link: '/v1/widgets/charts' },
-            { text: 'Table', link: '/v1/widgets/table' },
+            // { text: 'Table', link: '/v1/widgets/table' },
             { text: 'Custom', link: '/v1/widgets/custom' },
-          ]},
         ]
       },
       {
