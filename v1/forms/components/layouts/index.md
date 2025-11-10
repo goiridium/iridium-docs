@@ -29,46 +29,122 @@ FormGrid("my-grid"). // grid layout
     ),
 ```
 
-## GridColumns
-The GridColumns method defines how many tailwind columns your content grid will have. Each layout has a containing grid which your components are rendered into.
+## Fixed Schema Columns
+You can set a fixed number of columns for your layout's internal grid as so:
 
-### Static Columns
-You can set a static amount of columns using the `GridColumnsFixed` or `GridColumnsFixedFn` methods.
 ```go
-// fixed
-FormGrid("my-grid").
-    GridColumnsFixed(2)
+// static
+FormGrid("grid").
+    SchemaColumnsFixed(3)
 
 // callback
-FormGrid("my-grid").
-    GridColumnsFixed(func (ctx FieldContext) int{
-        return 2
-    }),
+FormGrid("grid").
+    SchemaColumnsFixedFn(
+        func (ctx FieldContext) int {
+            return 3
+        })
 ```
 
-### Dynamic Columns
-You can allow tailwind to change the number of columns in your container grid based on the viewport size
+## Dynamic Schema Columns
+You can allow your layout's columns to dynamically change with the view port as so:
 
 ```go
-// fixed
-FormGrid("my-grid").
-    GridColumns(map[string]int{
-        "xs": 2,
-        "sm": 3,
-        "md": 4,
-        "lg": 5,
-        "xl": 6,
+// static
+FormGrid("grid").
+    SchemaColumns(map[string]int{
+        "xs": 1,
+        "sm": 2,
+        "lg": 4,
+    })
+    
+// callback
+FormGrid("grid").
+    SchemaColumnsFn(
+        func (ctx FieldContext) map[string]int {
+            return map[string]int{
+                "xs": 1,
+                "lg: 6,
+            }
+        })
+```
+
+These breakpoints are based off [tailwind's grid column span breakpoints](https://tailwindcss.com/docs/grid-column). 
+
+## Fixed Columns
+You can set a fixed number of columns that your layout will take up on your form's grid as so:
+
+```go
+// static
+FormGrid("grid").
+    ColumnsFixed(2)
+
+// callback
+FormGrid("grid").
+    ColumnsFixedFn(
+        func (ctx FieldContext) int {
+            return 2
+        })
+```
+
+## Column Span
+You can allow your layout to dynamically change the number of columns it takes up on your form's grid as so:
+
+```go
+// static
+FormGrid("grid").
+    ColumnSpan(map[string]int{
+        "xs": 1,
+        "md": 3,
     })
 
 // callback
-FormGrid("my-grid").
-    GridColumnsFn(func (ctx FieldContext) map[string]int{
-        return map[string]int{
-            "xs": 2,
-            "sm": 3,
-            "md": 4,
-            "lg": 5,
-            "xl": 6,
-        }
-    })
+FormGrid("grid").
+    ColumnSpanFn(
+        func (ctx FieldContext) map[string]int {
+            return map[string]int{
+                "md": 3,
+                "xl" 6,
+            }
+        })
 ```
+
+These breakpoints are based off [tailwind's grid column span breakpoints](https://tailwindcss.com/docs/grid-column).
+
+
+## Column Span Full
+You can set your layout to take up an entire row of your form's grid as so:
+
+```go
+// static
+FormGrid("grid").
+    ColumnSpanFull()
+
+// callback
+FormGrid("grid").
+    ColumnSpanFullFn(
+        func (ctx FieldContext) bool {
+            return true
+        })
+```
+
+## Attributes
+You can apply any number of arbitrary attributes to your layout's main container as so:
+
+```go
+// static
+FormGrid("grid").
+    Attributes(map[string]any{
+        "@click": "console.log('Hello Iridium!')",
+    })
+
+// callback
+FormGrid("grid").
+    AttributesFn(
+        func (ctx FieldContext) map[string]any {
+            return map[string]any{
+                "@click": "console.log('Hello Iridium!'),
+            }
+        })
+```
+
+Learn more about [attributes](../../../advanced/attributes.md). 

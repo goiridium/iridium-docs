@@ -1,5 +1,5 @@
-# Cards
-Cards are a layout option that encloses your form components inside a bordered area
+# Card
+Cards are a layout option that encloses your form components inside a bordered area.
 
 You can create a card as so:
 ```go
