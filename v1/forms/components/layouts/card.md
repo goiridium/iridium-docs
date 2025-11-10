@@ -126,7 +126,7 @@ FormCard("card").
 
 This is powered by alpine's [collapse plugin](https://alpinejs.dev/plugins/collapse)
 
-## Collapse Min
+## Minimum Collapse Height
 When [Collapsable](#collapsable) is enabled, you can use choose the minimum height of your section in pixels as so:
 
 ```go
