@@ -42,23 +42,74 @@ FormCard("user_details")
       })
 ```
 
-## Lateral
-The `Lateral` option wil re-orient your card to a horizontal look where the description and title are situated to the left, and the content to the right, instead of the default top->down orientation.
+## Inline
+The `Inline` option will re-orient your card to a horizontal look where the card header is inline with the content.
 On small screens, the card will revert to a top-down orientation automatically
 
 
 ```go
 // static
 FormCard("card").
-    Lateral()
+    Inline()
 
-// dynamic
+// callback
 FormCard("card").
-    LateralFn(
+    InlineFn(
         func (ctx FieldContext) bool {
             return true
         })
 ```
+
+## Aside
+The `Aside` option will re-orient your card to a horizontal look where the card header is inline with the content. 
+
+`Aside` does not include the card's header inside the card itself, instead placing it outside the card.
+
+```go
+// static
+FormCard("card").
+    Aside()
+    
+// callback
+FormCard("card").
+    AsideFn(
+        func (ctx FieldContext) bool {
+            return true
+        })
+
+```
+
+## Header Position
+*These methods can only be applied when the card is set to [aside](#aside), or [inline](#inline)*
+
+### Header Left
+To position the card's header to the left, you can do so with:
+
+```go
+FormCard("card").
+    LeftHeader()
+```
+
+### Header Right
+To position the card's header to the right, you can do so with:
+
+```go
+FormCard("card").
+    RightHeader()
+```
+
+### Header Position
+To dynamically change the card's header position, you can use the following:
+
+```go
+FormCard("card").
+    HeaderPositionFn(
+        func (ctx FieldContext) string {
+            // accepts either `right` or `left`
+            return "right"
+        })
+```
+
 
 ## No Header
 You can remove the card's header entirely as so:
@@ -68,7 +119,7 @@ You can remove the card's header entirely as so:
 FormCard("card").
     NoHeader()
 
-// dynamic
+// callback
 FormCard("card").
     NoHeaderFn(
         func (ctx FieldContext) bool {
