@@ -1,6 +1,5 @@
 # Security
-Security for your Iridium application is important when deploying a production application. Fortunately, Iridium maintains most of its state server-side which reduces 
-the surface area for security vulnerabilities. However, HTMX and Alpine.JS can unintentionally allow for malicious actions if not properly handled. 
+Security for your Iridium application is important when deploying a production application. HTMX and Alpine.JS can unintentionally allow for malicious actions if not properly handled. 
 
 We recommend reading through this section prior to deploying your Iridium application and if you start writing custom components or your own plugins.
 
