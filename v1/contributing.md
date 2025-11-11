@@ -21,3 +21,12 @@ Have a particular skill set you feel you could lend to the project?
     * Iridium is currently under tested in it's pre-alpha phase. Writing more unit, integration, & UI tests is always appreciated.
 * Want to help with Iridium's design, docs website, or landing page?
     * Right now our doc & landing page are written in Vue. Moving these to a go + templ site with consistent styling with Iridium itself its likely too large a project to get started with Iridium's development. It is something in the roadmap way off in the future.
+
+## Using A.I.
+The vast majority of Iridium's code was handwritten by it's creator. However, in specific sections A.I. was used, particularly for CSS.
+
+* We're not 100% anti-A.I. and if you use A.I. to contribute, that is acceptable, so long as you review and validate all of its output yourself.
+  * If you can not validate your A.I. generated code yourself, we ask you spend additional time understanding what it is you're contributing before sharing it with us. 
+* You're free to use as much or as little A.I. in your custom plugins however.
+
+**Entirely A.I. generated submissions will be auto-rejected by maintainers.**

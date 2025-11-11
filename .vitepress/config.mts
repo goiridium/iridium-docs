@@ -234,6 +234,11 @@ export default defineConfig({
           { text: 'Logging', link: '/v1/other/logger' },
         ]
       },
+    {
+        text: 'Security',
+        collapsed: true,
+        link: '/v1/security',
+    },
       {
         text: 'Contributing',
         collapsed: true,
