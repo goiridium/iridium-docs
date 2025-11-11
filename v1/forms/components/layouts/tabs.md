@@ -74,6 +74,39 @@ FormTabs("my-tabs").
     )
 ```
 
+## Label
+You can label your tab component as so:
+
+```go
+// static
+FormTabs("my-tabs").
+    Label("My Tabs")
+
+// callback
+FormTabs("my-tabs").
+    LabelFn(
+        func (ctx FieldContext) string {
+            return "My Tabs"
+        })
+```
+
+## Aside
+You can position your tabs to the left of your tab's content as so:
+
+```go
+// static
+FormTabs("my-tabs").
+    Aside()
+
+// callback
+FormTabs("my-tabs").
+    AsideFn(
+        func (ctx FieldContext) bool {
+            return false
+        }
+    )
+```
+
 ## Tab - Title
 You're able to specify the title of the your tab using the `Title` method:
 
