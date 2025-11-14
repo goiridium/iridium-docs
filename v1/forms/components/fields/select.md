@@ -86,9 +86,127 @@ FormSelect("cities").
     )
 ```
 
+## Multiple
+You can allow users to select multiple options using the `Multiple` method as so:
+
+```go
+// static
+FormSelect("name").
+    Multiple()
+
+// callback
+FormSelect("name").
+    MultipleFn(
+        func (ctx FieldContext) bool {
+            return true
+        },
+    )
+```
+
+### Setting up Multiple
+Keep in mind, your targeted struct field should be `[]string` to properly deserialize your multiple options properly.
+
+If you're using a `GORM` driver, keep in mind it does not natively support `[]string` as a struct field.
+
+### Tips
+* By default, `cmd+click` will remove an option you click. You have the option to clear all options, or click an option's `X` icon to deselect your row as well.
+
+## Searchable
+Searchable allows you to search your dropdown by providing an input box in your popover:
+
+```go
+// static
+FormSelect("name").
+    Searchable()
+
+// callback
+FormSelect("name").
+    SearchableFn(
+        func (ctx FieldContext) bool {
+            return false
+        },
+    )
+```
+
+### Searchable Notes
+* If you've enabled `SearchResultsUsing`, your search box will perform a backend searching using HTMX.
+* If you've provided `Options` instead, your search box will perform a client side search using Alpine.Js
+
+## Scrollable
+Scrollable enables your select options popover to be a scrollable area, rather than showing all your options on the screen.
+This is highly recommended if your options will be longer than a handful.
+
+```go
+// static
+FormSelect("name").
+    Scrollable()
+    
+// callback
+FormSelect("name").
+    ScrollableFn(
+        func (ctx FieldContext) bool {
+            return true
+        },
+    )
+```
+
+## Nullable
+Nullable will allow users to deselect options once they've been selected. This option is always true if [multiple](#multiple) is enabled.
+
+Users can deselect an option by click on their selection in the dropdown, or by clicking the `X` icon in the dropdown button
+
+```go
+// static
+FormSelect("name").
+    Nullable()
+    
+// callback
+FormSelect("name").
+    NullableFn(
+        func (ctx FieldContext) bool {
+            return true  
+        },
+    )
+```
+
+## PlaceHolder Message
+You can provide a placeholder message to display in your dropdown if a user has not made any selections as so:
+
+```go
+// static
+FormSelect("name").
+    Placeholder("Please make your selection!")
+    
+// callback
+FormSelect("name").
+    PlaceholderFn(
+        func (ctx FieldContext) string {
+            return "Please make your selection"       
+        },
+    )
+```
+
+## No Results Message
+You can provide a message to display if a no options are present in your select dropdown (either due to no options, or a search returning no options):
+
+```go
+// static
+FormSelect("name").
+    NoResults("Hey! No results were found. Sorry!")
+    
+// callback
+FormSelect("name").
+    NoResultsFn(
+        func (ctx FieldContext) string {
+            return "Nothing here!"
+        },
+    )
+```
+
 
 ## Search Results Using
-<Tooltip text="Should i use this or an option method?" tip="By default, all options methods preload and search records client side, which for 10,000 records for example can not feasiable/ideal. This is where SearchResultsUsing is essential. It preloads a select amount of options, and allows you to search server side for the rest."/>
+*[OptionLabelFromValue](#option-label-from-value) is required when using this method.*
+
 The `SearchResultsUsing` method allows your user to search in your dropdown on the server side. This is excellent for a large number of records. 
 
 The callback you create will fire whenever a user searches in your dropdown box.
@@ -96,9 +214,10 @@ The callback you create will fire whenever a user searches in your dropdown box.
 ```go
 // with order
 FormSelect("names").
+    Searchable().
     SearchResultsUsing(
-        func (ctx FieldContext, search string) collections.IOrderedMap[string,string]{
-            users := GetUsers(search)
+        func (ctx SearchContext) collections.IOrderedMap[string,string]{
+            users := GetUsers(ctx.Search)
 
             // Create an ordered map to guarantee option order 
             userPairs := make([]collections.Pair[string, string], len(users))
@@ -133,12 +252,14 @@ func GetUsers(search string) []models.Users {
 }
 ```
 ## Search Results Using Random
+*[OptionLabelFromValue](#option-label-from-value) is required when using this method*
 
 If you do not care about the ordering of elements, you can also use the random method variant. <Tooltip text="More.." tip="Golang does not respect insertion order in maps, so for ordered elements you need to use or satisfy our ordered collection struct/interface. If you don't care about order, you can use our 'Random' functions. <a href='../../../other/collections/ordered_map'>See more here</a>"/>
 
 ```go
 // random order
 FormSelect("names").
+    Searchable().
     SearchResultsUsingRandom(
         func (ctx FieldContext, search string) map[string]string {
             var users []models.User
@@ -155,6 +276,42 @@ FormSelect("names").
         }
     )
 ```
+
+## Option Label From Value
+`OptionLabelFromValue` is a method that is **required** for any `SearchResultsUsing` method and your DefaultValue method.
+
+Iridium needs you to specify how to find the label for any option. This is not required when using an `Options` method as you already provide all the required labels.
+
+```go
+// Here, please assume we're working on a form for a `User` model
+// Therefore, while the key of your dropdown options is the `User` ID,
+// Iridium still needs to be told how that value maps to a label
+
+OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
+    var user models.User
+    database.DB.Find(&user, value)
+    return user.Name, nil
+}).
+```
+In the example above, you can see we map a user's ID to a user's name. Therefore the options for your dropdown have a key of User Ids, and labels of User Names.
+
+## Remote Search Debounce
+You can specify the search debounce when performing a remote search as so:
+
+```go
+// static
+FormSelect("name").
+    RemoteSearchDebounceMs(1000)
+    
+// callback
+FormSelect("name").
+    RemoteSearchDebounceMsFn(
+        func (ctx FieldContext) uint {
+            return 235
+        }
+    )
+```
+
 
 ## Native
 By default, Iridium renders a custom, styled, dropdown as part of your views.

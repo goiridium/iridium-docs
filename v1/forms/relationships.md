@@ -1,4 +1,7 @@
 # Relationships
+:::info
+Relationships are only supported when a form uses the `GORM` driver.
+:::
 Iridium support basic relationships between GORM models as part of your form.
 
 ## Accessing data through a relationship
