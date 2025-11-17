@@ -14,7 +14,7 @@ export default defineConfig({
     logo: '/svg/anvil.svg',
     nav: [
       { text: 'Site', link: 'https://iridiumgo.dev' },
-      { text: 'Demo', link: 'https://demo.iridiumgo.dev' },
+      { text: 'Demo', link: 'https://demo.iridiumgo.dev/admin/login' },
         {text: 'Plugins', link: "https://iridiumgo.dev/plugins"},
       {
         text: 'Version',
