@@ -9,7 +9,7 @@ The easiest way to support iridium is by trying it out and lending feedback to i
   * Share what you've built or thoughts about Iridium on socials.
   * We have a [discord](https://discord.gg/WpCQ3EVRwg) if you want to get involved!
 * 🤝 Become a [contributor](./contributing.md) 
-* 📦 Launch your first [plugin](./plugins)
+* 📦 Launch your first [plugin](./plugins/index.md)
 
 ## ❤️ Become a patron
 If you'd like to financially support Iridium's development so we can continue to maintain the project and accelerate its development, we'd greatly appreciate it!

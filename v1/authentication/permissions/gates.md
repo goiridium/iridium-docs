@@ -125,7 +125,7 @@ Form().
 
 
 ## Typing Gates
-Iridium offers methods when defining gates to statically type your expected context, user model, and an argument. There is some important information [here](#special-notes-on-gates)
+Iridium offers methods when defining gates to statically type your expected context, user model, and an argument. There is some important information [here](./special_notes.md)
 about how Iridium handles this.
 
 *Fully typing gates does not allow for variadic arguments. You need to provide one argument struct in order to preserve your typing.*
@@ -156,12 +156,9 @@ gate.DefineSimpleTypedGate[Ctx]("simple-custom-gate", func(ctx Ctx) bool {
 
 
 ## Gate Methods
-* [Can]()
-* [Cannot]()
-* [None]()
-* [Authorize]()
-* [Inspect]()
-* [HasAbilities]()
+* [Can](#can)
+* [Cannot](#cannot)
+
 
 ### Can
 `Can` will check whether the current user is authorized for an ability.
