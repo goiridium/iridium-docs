@@ -12,7 +12,7 @@ Iridium is pre-alpha currently.
 
 The documentation, apis, and codebase are still unfinished and quite buggy hence why it is not publicly released yet. We are still a ways off to stability.
 
-Start tuned for the public alpha soon. In the meantime, feel free join browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
+Start tuned for the public alpha soon. In the meantime, feel free to browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
 :::
 
 
