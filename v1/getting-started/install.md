@@ -3,8 +3,7 @@
 :::danger Read Me! 
 If you're reading this, Iridium is not publicly released yet! Sorry!
 
-I plan to finish documentation & features over the next couple months prior to making the github repo public.
-Lots of stuff is not finished. 
+I am working hard on the first alpha version right now. Lots of stuff is still unfinished and buggy. Please stay tuned!
 
 Really want to get in early? Here's our [discord](https://discord.gg/WpCQ3EVRwg)
 :::

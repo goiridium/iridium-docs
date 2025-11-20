@@ -8,9 +8,11 @@ Iridium is a <Tooltip text="SSR" tip="<a href='https://developer.mozilla.org/en-
 UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
 
 ::: danger NOTICE
-Iridium is pre-alpha currently. It's APIs and documentation are subject to change rapidly prior to it's V1 launch. Expect lots of breaking changes & bugs as it settles into its first version.
+Iridium is pre-alpha currently.
 
-Iridium is not currently released publicly. Start tuned for the V1 release this year. Feel free join browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
+The documentation, apis, and codebase are still unfinished and quite buggy hence why it is not publicly released yet. We are still a ways off to stability.
+
+Start tuned for the public alpha soon. In the meantime, feel free join browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
 :::
 
 

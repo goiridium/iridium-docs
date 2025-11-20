@@ -85,3 +85,9 @@ Please refer to these locations and use inspect element:
 * We're applying HTMX attributes in certain cases, to trigger the live endpoints on certain changes.
     * You can either use inspect element or check out this src [file](https://github.com/iridiumgo/iridium/blob/main/core/attributes/form_field.go). 
 
+## Security
+Please be cautious when writing your own custom components. If you source your html/templ component from a location where it directly injects user content into your template, you can accidentally open
+yourself up to `XSS` attacks. Be mindful of the source of your templates' structure & any alpine or htmx hooks you inject. 
+
+`Templ` by default escapes user content injected into templates, but this is something you should be vigilant about!
+
