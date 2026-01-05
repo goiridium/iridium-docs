@@ -5,6 +5,10 @@ Our array driver is one interpretation of how to build an interface over an in-m
 If you don't like the way we organized this, please skip to the [custom driver](./custom.md) section and implement our driver interface for your own array structure. This can serve moreso as an example of a working custom driver as well.
 :::
 
+Iridium's array driver allows you to create forms and table that source their data from an in-memory array.
+
+## Getting started
+
 
 ## FAQ
 * Should I use an array or a GORM driver?
