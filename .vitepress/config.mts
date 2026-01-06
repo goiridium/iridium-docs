@@ -122,7 +122,7 @@ export default defineConfig({
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
             { text: 'Text', link: '/v1/tables/filters/text' },
             { text: 'Select', link: '/v1/tables/filters/select' },
-            { text: 'Dates', link: '/v1/tables/filters/date' },
+            { text: 'Dates', link: '/v1/tables/filters/date_time' },
             { text: 'Tabs', link: '/v1/tables/filters/tabs' },
             { text: 'Switch', link: '/v1/tables/filters/switch' },
 
