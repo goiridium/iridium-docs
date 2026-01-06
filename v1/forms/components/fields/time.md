@@ -5,8 +5,27 @@ The time component allows your users to select dates & times on your form.
 The time picker is not built inside Alpine.js. We simply wrap the popular [flatpickr.js](https://flatpickr.js.org/). This means your Date/Time picker can do everything flatpickr can.
 :::
 
-## Modes
-Iridium provides methods to set [flatpickr](https://flatpickr.js.org/)'s mode.
+## Getting Started
+You can create a time component apart of your form like so:
+
+```go
+FormTime("MyTime")
+```
+ 
+:::info Notes on Time in Iridium
+Every selection in your Time component will always post
+a date and time, regardless of whether you've set your time component to a strictly date or time mode only (RFC3339 sans timezone is our format). <Tooltip text="Why?" tip="Go's time.Time always contains a date and time as well. It uses a default date or default time if you're not using either, which is the standard Iridium conforms to"/>
+
+Whenever your form submits a time, Iridium will interpret the string containing your date/time in the timezone of your application. That timezone
+can be configured in your application's configuration, but it defaults to the timezone of the server. It will also always render time out to the client
+in the server's timezone.
+
+This is a simpler way to handle times, where the source of truth, independent of the client, is the server's timezone. For Iridium's alpha we're leaving
+our time component here, but this will become more flexible in the future!
+
+Need the flexibility now? Feel free to use some hooks to display client time in whatever timezone you want.
+:::
+ 
 
 ## Single
 Allow your users to select a single date:
@@ -50,6 +69,8 @@ FormTime("Appointment").
         }
     )
 ```
+
+These mode contants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
 
 
 ## Has Time
