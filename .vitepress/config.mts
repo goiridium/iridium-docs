@@ -132,8 +132,10 @@ export default defineConfig({
             { text: 'Bulk', link: '/v1/tables/actions/bulk_actions' },
             { text: 'Grouped', link: '/v1/tables/actions/grouped_row_actions' },
             { text: 'Context Menu', link: '/v1/tables/actions/context_menu' },
+            { text: 'Header Actions', link: '/v1/tables/actions/header_actions' },
           ],},
           {text:'Live', link:'/v1/tables/live'},
+          {text:'Alpine', link:'/v1/tables/alpine'},
         ]
       },
       {
