@@ -200,7 +200,7 @@ FormTab("tab-1").
     )
 ```
 
-## Tab - Postfix Test
+## Tab - Postfix Text
 You can specify the postfix text badge for your tab using the `PostfixText` method as so:
 
 ```go

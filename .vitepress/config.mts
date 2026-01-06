@@ -94,6 +94,7 @@ export default defineConfig({
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
               { text: 'Card', link: '/v1/forms/components/layouts/card' },
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
+              { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
             ]},
           ] },
           { text: 'Relationships', link: '/v1/forms/relationships' },
