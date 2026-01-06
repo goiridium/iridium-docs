@@ -5,7 +5,7 @@ Iridium supports 5 types of filters:
 1. [Text](./text.md)
 2. [Select](./select.md)
 3. [Switch](./switch.md)
-4. [Date](date_time.md)
+4. [Date](time.md)
 5. [Tabs](./tabs.md)
 
 ## Getting Started

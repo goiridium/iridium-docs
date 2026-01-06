@@ -1,8 +1,8 @@
-# Date Time
-The date time component allows your users to select dates & times on your form.
+# Time
+The time component allows your users to select dates & times on your form.
 
 :::info
-The date time picker is not built inside Alpine.js. We simply wrap the popular [flatpickr.js](https://flatpickr.js.org/). This means your Date Time picker can do everything flatpickr can.
+The time picker is not built inside Alpine.js. We simply wrap the popular [flatpickr.js](https://flatpickr.js.org/). This means your Date/Time picker can do everything flatpickr can.
 :::
 
 ## Modes
@@ -12,7 +12,7 @@ Iridium provides methods to set [flatpickr](https://flatpickr.js.org/)'s mode.
 Allow your users to select a single date:
 
 ```go
-FormDateTime("birthday").
+FormTime("birthday").
     Single()
 ```
 **This is the default setting**
@@ -21,14 +21,14 @@ FormDateTime("birthday").
 Allow your users to select multiple dates:
 
 ```go
-FormDateTime("birthday").
+FormTime("birthday").
     Multiple()
 ```
 
 ## Range
 Allow your users to select a range of dates:
 ```go
-FormDateTime("birthday").
+FormTime("birthday").
     Range()
 ```
 
@@ -36,7 +36,7 @@ FormDateTime("birthday").
 Allow your users to a select a single date + a time.
 
 ```go
-FormDateTime("birthday").
+FormTime("birthday").
     DateTime()
 ```
 
@@ -47,11 +47,11 @@ You can use one of our configuration constants to set the mode as well.
 import "github.com/iridiumgo/iridium/core/field/components/config"
 
 // static
-FormDateTime("birthday").
+FormTime("birthday").
     Mode(config.DateTime)
 
 // callback
-FormDateTime("birthday").
+FormTime("birthday").
     ModeFn(
         func (ctx FieldContext) string {
             return "datetime"
@@ -64,14 +64,14 @@ You can pass your own [flatpickr](https://flatpickr.js.org/) config to take full
 
 ```go
 // static
-FormDateTime("birthday").
+FormTime("birthday").
     CustomConfig(map[string]any{
         "dateFormat": "d.m.Y",
         "maxDate": "15.12.2017"
     })
 
 // callback
-FormDateTime("birthday").
+FormTime("birthday").
     CustomConfig(
         func (ctx FieldContext) map[string]any {
             return map[string]any{

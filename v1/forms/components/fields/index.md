@@ -4,7 +4,7 @@ Fields are the specific components that allow you define & set values for differ
 Iridium includes the following for you:
 * [Text](./text.md)
 * [Select](./select.md) 
-* [Date Time](./date_time.md)
+* [Date Time](time.md)
 * [Radio](./radio.md)
 * [Range](./range.md)
 * [Text Area](./text_area.md)
