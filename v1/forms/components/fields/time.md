@@ -12,7 +12,7 @@ Iridium provides methods to set [flatpickr](https://flatpickr.js.org/)'s mode.
 Allow your users to select a single date:
 
 ```go
-FormTime("birthday").
+FormTime("Appointment").
     Single()
 ```
 **This is the default setting**
@@ -21,42 +21,51 @@ FormTime("birthday").
 Allow your users to select multiple dates:
 
 ```go
-FormTime("birthday").
+FormTime("Appointment").
     Multiple()
 ```
 
 ## Range
 Allow your users to select a range of dates:
 ```go
-FormTime("birthday").
+FormTime("Appointment").
     Range()
 ```
 
-## DateTime
-Allow your users to a select a single date + a time.
-
-```go
-FormTime("birthday").
-    DateTime()
-```
-
-## Mode 
+## Mode
 You can use one of our configuration constants to set the mode as well.
 
 ```go
 import "github.com/iridiumgo/iridium/core/field/components/config"
 
 // static
-FormTime("birthday").
-    Mode(config.DateTime)
+FormTime("Appointment").
+    Mode(config.ModeRange)
 
 // callback
-FormTime("birthday").
+FormTime("Appointment").
     ModeFn(
         func (ctx FieldContext) string {
-            return "datetime"
+            return "time"
         }
     )
+```
+
+
+## Has Time
+You can specify whether to display a time apart of your date selection as so:
+
+```go
+// static
+FormTime("Appointment").
+    HasTime()
+    
+// callback
+FormTime("Appointment").
+    HasTimeFn(func (ctx FieldContext) bool {
+        return true
+    })
+
 ```
 
 ## Custom Config
@@ -64,14 +73,14 @@ You can pass your own [flatpickr](https://flatpickr.js.org/) config to take full
 
 ```go
 // static
-FormTime("birthday").
+FormTime("Appointment").
     CustomConfig(map[string]any{
         "dateFormat": "d.m.Y",
         "maxDate": "15.12.2017"
     })
 
 // callback
-FormTime("birthday").
+FormTime("Appointment").
     CustomConfig(
         func (ctx FieldContext) map[string]any {
             return map[string]any{
@@ -81,3 +90,217 @@ FormTime("birthday").
         }
     )
 ```
+
+## Display Format
+You can specify the display form for flatpickr using a format string as so:
+
+```go
+// static
+FormTime("Appointment").
+    DisplayFormat("Y-m-d")
+    
+// callback
+FormTime("Appointment").
+    DisplayFormatFn(func (ctx FieldContext) string {
+        return "Y-m-d"
+    })
+```
+
+This display format is the flatpickr format, not a golang format. See [here](https://flatpickr.js.org/options/).
+
+## Time24Hr
+You can specify whether the flatpickr time is displayed in a 24hour format as so:
+
+```go
+// static
+FormTime("Appointment").
+    Time24Hr()
+    
+// callback
+FormTime("Appointment").
+    Time24HrFn(func (ctx FieldContext) bool {
+        return true
+    })
+```
+
+## HideCalendar / TimeOnly
+:::tip
+Hiding your calendar allows you to create a simple *Time Only* selector.
+Iridium will still set a date for your time, but it will be Go's standard 'no-date' date of Jan 1, 0001
+:::
+You can specify whether to hide the calendar as so:
+
+```go
+// static
+FormTime("StartTime").
+    HideCalendar()
+
+// callback
+FormTime("StartTime").
+    HideCalendarFn(func (ctx FieldContext) bool {
+        return true
+    })
+```
+
+## Disable Mobile
+You can set the *disable mobile* flatpickr option as so:
+
+```go
+// static
+FormTime("Appointment").
+    DisableMobile()
+
+// callback
+FormTime("Appointment").
+    DisableMobileFn(func (ctx FieldContext) bool {
+        return true
+    })
+```
+
+When set to true, the user will always user the non-native picker. See more [here](https://flatpickr.js.org/options/).
+
+## Hour increment
+You can specify the hour increments for the time selector as so:
+
+```go
+// static
+FormTime("StartTime").
+    HourIncrement(2)
+    
+// callback
+FormTime("StartTime").
+    HourIncrementFn(func (ctx FieldContext) uint {
+        return 2
+    })
+```
+
+## Minute Increment
+You can specify the minute increments for the time selector as so:
+
+```go
+// static
+FormTime("StartTime").
+    MinuteIncrement(2)
+    
+// callback
+FormTime("StartTime").
+    MinuteIncrementFn(func (ctx FieldContext) uint {
+        return 2
+    })
+```
+
+## Has Seconds
+You can specify whether the time selector includes options for seconds as so:
+
+```go
+// static
+FormTime("StartTime").
+    HasSeconds()
+    
+// callback
+FormTime("StartTime").
+    HasSecondsFn(func (ctx FieldContext) bool {
+        return true
+    })
+```
+
+## Week Numbers
+You can specify whether to display week numbers in your flatpickr calendar as so:
+
+```go
+// static
+FormTime("Appointment").
+    WeekNumbers(true)
+    
+// callback
+FormTime("Appointment").
+    WeekNumbersFn(func (ctx FieldContext) bool {
+        return true
+    })
+```
+
+## Default Hour
+You can specify the default hour for your time selector as so:
+
+```go
+// static
+FormTime("Appointment").
+    DefaultHour(3)
+    
+// callback
+FormTime("Appointment").
+    DefaultHourFn(func (ctx FieldContext) uint {
+        return 3
+    })
+```
+
+## Default Minute
+You can specify the default minute for your time selector as so:
+
+```go
+// static
+FormTime("Appointment").
+    DefaultMinute(23)
+    
+// callback
+FormTime("Appointment").
+    DefaultMinuteFn(func (ctx FieldContext) uint {
+        return 23
+    })
+```
+
+## Allow Input
+You can specify whether to enable the flatpickr *allow input* option as so:
+
+```go
+// static
+FormTime("Appointment").
+    AllowInput()
+    
+// callback
+FormTime("Appointment").
+    AllowInputFn(func (ctx FieldContext) bool {
+        return false
+    })
+```
+
+Flatpickr's allow input allows the user to directly type their dates into the input box. See more [here](https://flatpickr.js.org/options/).
+
+## Max Date
+You can specify the max date allowable in your calendar as so:
+
+```go
+// static
+FormTime("Appointment").
+    MaxDate(time.Now()) // No dates past the current date
+    
+// dynamic
+FormTime("Appointment").
+    MaxDateFn(func (ctx FieldContext) time.Time {
+        // Not dates past a year from now
+        return time.Now().AddDate(1, 0, 0)
+    })
+```
+
+:::warning Friendly Reminder
+Don't forget this, and other methods that configure flatpickr are client-side! Make sure to add the appropriate [rules](../../validation.md)!
+:::
+
+## Min Date
+You can specify the min date allowable in your calendar as so:
+
+```go
+// static
+FormTime("Appointment").
+    MinDate(time.Now()) // No dates before the present!
+
+// callback
+FormTime("Appointment").
+    MinDateFn(func (ctx FieldContext) time.Now {
+        return time.Now()
+    })
+```
+
+:::warning Friendly Reminder
+Don't forget this, and other methods that configure flatpickr are client-side! Make sure to add the appropriate [rules](../../validation.md)!
+:::
