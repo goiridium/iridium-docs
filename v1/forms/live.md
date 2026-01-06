@@ -18,15 +18,21 @@ The `Live` method uses Iridum's [attributes](../advanced/attributes.md) hooks to
 
 This will trigger the `live` endpoint apart of your form with your form's current state
 
-Only the validation for the changed field [(or dependent fields)](./reactivity.md), will trigger on `live` endpoints. Your entire form is then swapped back into your HTML to show your user any validation errors if their input does not satisfy your field's [validaiton](./validation.md) requirements.
+## Validation
+During live requests, certain fields will have their attached validation rules run automatically to provide users feedback on whether they are filling out their form properly.
+
+Field validation runs on a field when:
+1. The field itself trigger a `live` request.
+2. The field was a part of a [reactivity](reactivity.md) chain. <Tooltip tip="Say field A updates field B; This means field A was marked live, and it had an AfterStateUpdated hook that set the value of field B. Therefore the validation hooks for both field A and B will run"/>
+3. A field was marked as *touched*. <Tooltip tip="A touched field means the user literally touched or interacted with a field on the form. Iridium keeps a reference for what fields the user has interacted with and will always validate them on each request" />
 
 ## Downside of Live endpoints
-`Live` inheritly posts your form to the backend and then waits for a network response. This means your form's validation and reactivity's performance is more often constraint by your network speed
-than the actual validation & reactivity performance costs.
-
-Of course, this also means there is one source of truth for your form - no duplicated logic across the front-end and backend, which can help prevent bugs, maintenance, and speed up your development time.
+* `Live` inherently posts your form to the backend and then waits for a network response. This means your form's validation and reactivity's performance is more often constraint by your network speed
+than the actual validation & reactivity performance costs. You should be aware of this tradeoff since field validation and reactivity takes at minimum as long as a network request to your server.
+* `Live` fields with a debounce can sometimes mess up a user who is typing in a form box slow enough to trigger a serverside update that mutates the form field they are working on. We recommend increasing or removing the live debounce if this is an issue. 
+  * Additionally, you can use attributes to trigger `live` on a loss of focus, rather than a debounce! [Attributes](../advanced/attributes.md)
 
 ## Writing client-side reactivity
-Client side reactivity and validation still has it place however. Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) and will support better Alpine.js hook integration in the future.
+Client side reactivity and validation still has it place. Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) and will support better Alpine.js hook integration in the future.
 
 If you need access to client-side logic today, you'll need to read through our [attributes](../advanced/attributes.md) section.
