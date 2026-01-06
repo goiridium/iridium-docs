@@ -82,7 +82,7 @@ export default defineConfig({
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
               { text: 'Text', link: '/v1/forms/components/fields/text' },
               { text: 'Select', link: '/v1/forms/components/fields/select' },
-              { text: 'Date Time', link: '/v1/forms/components/fields/date_time' },
+              { text: 'Time', link: '/v1/forms/components/fields/time' },
               { text: 'Radio', link: '/v1/forms/components/fields/radio' },
               { text: 'Range', link: '/v1/forms/components/fields/range' },
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
@@ -94,6 +94,7 @@ export default defineConfig({
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
               { text: 'Card', link: '/v1/forms/components/layouts/card' },
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
+              { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
             ]},
           ] },
           { text: 'Relationships', link: '/v1/forms/relationships' },
@@ -121,11 +122,9 @@ export default defineConfig({
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
             { text: 'Text', link: '/v1/tables/filters/text' },
             { text: 'Select', link: '/v1/tables/filters/select' },
-            { text: 'Dates', link: '/v1/tables/filters/date' },
+            { text: 'Time', link: '/v1/tables/filters/time' },
             { text: 'Tabs', link: '/v1/tables/filters/tabs' },
             { text: 'Switch', link: '/v1/tables/filters/switch' },
-
-
           ]},
           { text: 'Actions', link: '/v1/tables/actions', collapsed:true, items:[
             {text: 'Introduction', link: '/v1/tables/actions/index.md'},
@@ -133,8 +132,10 @@ export default defineConfig({
             { text: 'Bulk', link: '/v1/tables/actions/bulk_actions' },
             { text: 'Grouped', link: '/v1/tables/actions/grouped_row_actions' },
             { text: 'Context Menu', link: '/v1/tables/actions/context_menu' },
+            { text: 'Header Actions', link: '/v1/tables/actions/header_actions' },
           ],},
           {text:'Live', link:'/v1/tables/live'},
+          {text:'Alpine', link:'/v1/tables/alpine'},
         ]
       },
       {

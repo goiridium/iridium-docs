@@ -1,4 +1,4 @@
-# Slider
+# Range
 The range allows users to select a particular range of numbers from which users can choose one by sliding an element to their desired choice.
 
 The range component interprets one type of numbers: `float64` for `V1`. 

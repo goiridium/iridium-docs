@@ -1,8 +1,10 @@
 # Relationships
-:::info
-Relationships are only supported when a form uses the `GORM` driver.
-:::
-Iridium support basic relationships between GORM models as part of your form.
+Iridium support relationships in its form and table components based off your underlying model and the name associated with your components.
+
+## Relationships
+* One-to-one
+* One-to-Many
+* Many-to-Many
 
 ## Accessing data through a relationship
 To access data through a relationship, you can use `dot` notiation
