@@ -26,17 +26,24 @@ Iridium is not intended, nor is it recommened, as a general UI framework. For la
 
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
-## Just how much control am I giving Iridium?
-Iridium is not a batteries-included framework.  We take control over a section of your `http/net` router to display pages and handle requests.
+## Just how much of a `Framework` is this?
+Iridium is **not** a batteries-included, general application framework. We only take control over a section of your `http/net` router to display pages and handle requests. The rest of the application
+is built from your choices.
+
+_In other words:_
 
 ***We don't***:
 * Enforce a particular ORM, database, logger, migration style, or router for your application
+* Require additional build steps
 * Take full control of your router
 * Have hidden, massive internal dependencies
 
 ***We do***:
-* Take full control over sections of your `net/http` router, specifically routes under say `/admin` where your panel lives
-* Require the use of [templ](https://templ.guide/) ___when extending Iridium___
+* Take control over sections of your `net/http` router, specifically routes under say `/admin` where your panel lives
+* Require the use of [templ](https://templ.guide/) _when extending or overriding Iridium's components_
+* Encourage the use of HTMX, Alpine, and Tailwind when customizing Iridium
+
+*Internally Iridium only uses `net/http` which makes integration with your preferred router easier*
 
 ## Should I use Iridium for my project?
 If you're looking for a Go based Admin Panel builder, Iridium may fit your needs!
