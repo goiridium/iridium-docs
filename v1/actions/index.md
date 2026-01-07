@@ -265,7 +265,7 @@ Action("my-action").
 ```
 
 ## Attributes / Client side
-You can apply attributes to the actions `<button/>` tag directly using the Attributes method.
+You can apply [attributes](../advanced/attributes.md) to the actions `<button/>` tag directly using the Attributes method.
 
 :::tip Client Side
 Using attributes without a defined [Callback](#callback) is how you can define a client-side action.

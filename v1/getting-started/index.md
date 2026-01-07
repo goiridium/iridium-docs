@@ -17,7 +17,7 @@ Start tuned for the public alpha soon. In the meantime, feel free to browse our 
 
 
 ## What Iridium is
-Iridium is a package to develop admin panels rapidly that perform well & look good. That is what it does best. It lets you get resources, forms, tables, widgets, etc up and running quickly so you, the backend loving Gopher, can stay in the backend, yet still produce a quality interface.
+Iridium is a package to develop admin panels rapidly that perform well & look good. It lets you get resources, forms, tables, widgets, etc up and running quickly so you, the backend loving Gopher, can stay in the backend, yet still produce a quality interface.
 
 This package is ultimately intended for solo go developers, small teams, and larger teams that need straightforward admin panels built quickly, would prefer to keep the entire stack in GO and avoid writing their UIs in another JS framework, and are comfortable with some basics around SSR.
 
@@ -25,6 +25,18 @@ This package is ultimately intended for solo go developers, small teams, and lar
 Iridium is not intended, nor is it recommened, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit - and that's okay!
 
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
+
+## Just how much control am I giving Iridium?
+Iridium is not a batteries-included framework.  We take control over a section of your `http/net` router to display pages and handle requests.
+
+***We don't***:
+* Enforce a particular ORM, database, logger, migration style, or router for your application
+* Take full control of your router
+* Have hidden, massive internal dependencies
+
+***We do***:
+* Take full control over sections of your `net/http` router, specifically routes under say `/admin` where your panel lives
+* Require the use of [templ](https://templ.guide/) ___when extending Iridium___
 
 ## Should I use Iridium for my project?
 If you're looking for a Go based Admin Panel builder, Iridium may fit your needs!
