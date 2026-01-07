@@ -4,16 +4,21 @@ Resources group together related pages that generally interact with a single sou
 A typical resource will have `List`, `View`, `Edit`, & `Create` pages that provide users a location to perform traditional <Tooltip text="CRUD" tip="Create, Read, Update, Delete"/> operations. 
 
 ### Pages
-Resources themselves have no renderable content, they simple contain links to related pages. These pages can contain tables, forms, widgets, and custom components. You are also able to define any number of pages under your resource, and are not require to have the traditional `CRUD` pages.
+Resources themselves have no renderable content, they simple contain links to related pages. These pages can contain tables, forms, widgets, and custom components.
+You are also able to define any number of pages under your resource, and are not require to have the traditional `CRUD` pages.
 
 
 ## Building a Resource
-It's generally recommended to place your resource definition inside a new go file.
+To build a resource:
+1. Create a new directory/package to house your resource's files
+2. Create a new `resource.go` file inside your new package
+3. 
+
 
 :::tip Type Generation
 To generate type aliases for your resource, please include & run the following at the top of your new resource file.
 ```go
-//go:generate go run github.com/iridiumgo/iridium/cmd/generate/resource -type=User -source=app/models/user.go
+//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=User -source=./iridium/models/user.go -driver=gorm
 ```
 :::
 

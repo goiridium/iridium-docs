@@ -149,6 +149,11 @@ export default defineConfig({
           { text: 'Resource', link: '/v1/pages/resource.md',},
         ]
       },
+      {text: 'Actions',
+        items: [
+          {text: 'Intro', link:'/v1/actions/'},
+        ],
+      },
       {
         text: 'Notifications',
         collapsed: true,
