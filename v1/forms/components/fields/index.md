@@ -7,8 +7,10 @@ Iridium includes the following for you:
 * [Date Time](time.md)
 * [Radio](./radio.md)
 * [Range](./range.md)
+* [Switch](./switch.md)
 * [Text Area](./text_area.md)
 * [File Upload](./file_upload.md)
+* [Custom](./custom.md)
 
 # Common Functions
 Components share a set of similar functions that can be applied to any one. 
