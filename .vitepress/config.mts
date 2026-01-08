@@ -118,7 +118,7 @@ export default defineConfig({
             { text: 'Image', link: '/v1/tables/columns/image' },
             { text: 'Custom', link: '/v1/tables/columns/custom' },
           ]},
-          { text: 'Filters', link: '/v1/tables/filters', collapsed:true, items: [
+          { text: 'Filters', link: '/v1/tables/filters', collapsed:false, items: [
             {text: 'Introduction', link: '/v1/tables/filters/index.md'},
             { text: 'Text', link: '/v1/tables/filters/text' },
             { text: 'Select', link: '/v1/tables/filters/select' },
@@ -126,7 +126,7 @@ export default defineConfig({
             { text: 'Tabs', link: '/v1/tables/filters/tabs' },
             { text: 'Switch', link: '/v1/tables/filters/switch' },
           ]},
-          { text: 'Actions', link: '/v1/tables/actions', collapsed:true, items:[
+          { text: 'Actions', link: '/v1/tables/actions', collapsed:false, items:[
             {text: 'Introduction', link: '/v1/tables/actions/index.md'},
             { text: 'Row', link: '/v1/tables/actions/row_actions' },
             { text: 'Bulk', link: '/v1/tables/actions/bulk_actions' },
@@ -150,6 +150,7 @@ export default defineConfig({
         ]
       },
       {text: 'Actions',
+        collapsed: true,
         items: [
           {text: 'Intro', link:'/v1/actions/'},
         ],

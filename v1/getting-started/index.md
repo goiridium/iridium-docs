@@ -2,7 +2,7 @@
 footer: true
 layout: doc
 ---
-# Introducting Iridium
+# Introducing Iridium
 
 Iridium is a <Tooltip text="SSR" tip="<a href='https://developer.mozilla.org/en-US/docs/Glossary/SSR' target='_'>Server Side Rendered</a>"/>, <Tooltip text="HATEOAS-based" tip="<a href='https://htmx.org/essays/hateoas/' target='_'>Hypermedia as the engine of application state.</a> Iridium is HATEOAS-based because we handle some complex state client side in Alpine.js."/> 
 UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
@@ -22,7 +22,7 @@ Iridium is a package to develop admin panels rapidly that perform well & look go
 This package is ultimately intended for solo go developers, small teams, and larger teams that need straightforward admin panels built quickly, would prefer to keep the entire stack in GO and avoid writing their UIs in another JS framework, and are comfortable with some basics around SSR.
 
 ## What Iridium isn't
-Iridium is not intended, nor is it recommened, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit - and that's okay!
+Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit - and that's okay!
 
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
@@ -57,9 +57,9 @@ Iridium has many different paths to customize itself:
 3. View & Resolver overriding
 4. Using custom pages with our static components
 
-That flexibilty gives you a lot of power to account for unforseen and unsupported funtionality in Iridium while still reaping the benefits of rapid development. However, a lot of devs do not like working with Admin builders or UI frameworks because ultimately you need to buy into our way of doing things. 
+That flexibility gives you a lot of power to account for unforeseen and unsupported functionality in Iridium while still reaping the benefits of rapid development. However, a lot of devs do not like working with Admin builders or UI frameworks because ultimately you need to buy into our way of doing things. 
 
-That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intented use case (Admin Panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
+That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intended use case (Admin Panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
 
 ### Before commiting
 You should scan our documentation first and ideally run our demo locally, or build your own MVP. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
@@ -69,7 +69,7 @@ You'll end up with 3 possible conclusions:
 Great! Get to work then :)
 :::
 :::details Iridium could work, but doesn't have enough native features today to commit
-This is likely the most common conclusion particulary in Iridiums (pre-)alpha phases. Still need an Admin Panel builder? See our [alternatives](#alternatives) section!
+This is likely the most common conclusion particularly in Iridium's (pre-)alpha phases. Still need an Admin Panel builder? See our [alternatives](#alternatives) section!
 
 Just one (or a couple) things holding you back? Feel free to join our [discord](https://discord.gg/WpCQ3EVRwg) and share what you need!
 :::
