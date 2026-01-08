@@ -15,132 +15,129 @@ Iridium includes the following for you:
 # Common Functions
 Components share a set of similar functions that can be applied to any one. 
 
-## Required
-An alias for the `RuleRequired` as part of our [validation](../../validation.md) section.
-
-Will add the `Required` rule to your component, which requires a non-empty string to pass validation. This will also mark your field with a red asteriks.
-```go
-TextInput("name").Required()
-```
-
-You can customize the `required` status using a callback
-```go
-TextInput("name").
-    RequiredFn(
-        func(ctx FieldContext) bool {
-            return false
-        }
-    )
-```
-
 ## Label
-Set the label of your component. 
+Set the label of your component.
 
 Labels automatically convert the first letter of words to uppercase and add spaces where underscores are. For example, `last_name` is auto converted to the label `Last Name`
 
 ```go
-TextInput("name").Label("Name")
-```
+// static
+FormInput("Name").
+    Label("Your Name")
 
-You can customize the label using a callback.
-```go
-TextInput("name").
+// callback
+FormInput("Name").
     LabelFn(
-        func(ctx FieldContext) string {
-            return "name"
+        LabelFn(func(ctx *ctxPage.Field[T]) string {
+            return "Your Name"
         }
     )   
 ```
 
-## Default Value
+## Inline
+`Inline` allows you to place the [Label](#label) of your form component in-line with the component itself, rather than ontop.
+
+```go
+// static
+FormInput("Name").
+    Inline()
+
+// callback
+FormInput("Name").
+    InlineFn(func(ctx *ctxPage.Field[T]) bool {
+        return true
+    })
+```
+
+## DefaultValue
 Set the default value of your component when the form is *hydrated*.
 
 ```go
-TextInput("name").DefaultVal("Joe Smith")
-```
+// static
+FormInput("Name").
+    DefaultValue("Joe Smith")
 
-You can customize the default value using a callback.
-
-```go
-TextInput("name").
-    DefaultValFn(
-        func (ctx FieldContext) string {
+// callback
+FormInput("Name").
+    DefaultValueFn(
+        func(ctx *ctxPage.Field[T]) string {
             return "Harry smith"
         }
     )
 ```
 
-## Disable
+## DefaultArrValue
+`DefaultArrValue` allows you to set a series of default values for components that have multiple values, like the [Select](./select.md) in `Multiple` mode.
+
+```go
+// static
+FormSelect("Name").
+    DefaultArrValue([]string{"1","5"}) // select option with id 1 & 5
+    
+// callback
+FormSelect("Name").
+    DefaultArrValueFn(func(ctx *ctxPage.Field[T]) []string {
+        return []string{"1","5"} // select option with id 1 & 5
+    })
+```
+
+## Disabled
 The disable method will disable your input & prevent users from entering values.
 
-:::warning 
-`Disable` is front-end validation. It simply adds the `disabled` html element to your `<input/>`.
+:::warning
+`Disabled` is front-end validation. It simply adds the `disabled` html element to your `<input/>`.
 
-A skilled user can absolutely sidestep this & submit a value. Please remember to add the [Prohibited](../../validation.md) rule to enforce this item is not edited on the server side. 
+A skilled user can absolutely sidestep this & submit a value. Please remember to add the [Prohibited](../../validation.md) rule to enforce this item is not edited on the server side.
 :::
 
 ```go
-TextInput("name").Disable()
-```
+// static
+FormInput("Name").
+    Disabled()
 
-You can customize the disabled state with a callback
-```go
-TextInput("name").
+// callback
+FormInput("Name").
     DisabledFn( 
-        func(ctx FieldContext) bool {
+        func(func(ctx *ctxPage.Field[T]) bool {
             return false
         }
     )
 ```
 
-## Attributes
-*Please see our [attributes](../../../advanced/attributes.md) section for additional details.*
 
-Apply any number of attributes to your `<input/>` tag using the `Attributes` or `AttributesFn` method on your component.
-
-### Example
-Here I am making the input log the word `hello` whenever it is clicked using [Alpine.js](https://alpinejs.dev/).
+## ReadOnly
+`ReadOnly` applies the [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) attribute to your component.
 
 ```go
-TextInput("name").
-    Attributes(map[string]any{
-        "@click": "console.log('hello')",
+// static
+FormInput("Name").
+    ReadOnly()
+    
+// callback
+FormInput("Name").
+    ReadOnlyFn(func(ctx *ctxPage.Field[T]) bool {
+        return true
     })
+
 ```
 
-You can customize the attributes of the item with a callback
-```go
-TextInput("name").
-    AttributesFn(func (ctx FieldContext) map[string]any {
-        if ctx.HasModel() {
-            return map[string]any {
-                "disabled": true,
-            }
-        } else {
-            return map[string]any {
-                "disabled": false, // Could also be removed.
-            }
-        }
-    })
-```
-
-## Column Span 
+## Column Span
 Each form component is placed inside a tailwind grid. You're able to define how many columns your component takes up with the `ColumnSpan`, `ColumnSpanFn`, `ColumnSpanFixed`, `ColumnSpanFixedFn`, & `ColumnSpanFull` or `ColumnSpanFullFn`
 
-
-### Fixed size
+### ColumnSpanFixed
 ```go
-// static definition
-TextInput("name").ColumnSpanFixed(2)
+// static
+FormInput("Name").
+    ColumnSpanFixed(2)
 
-// callback defintion
-TextInput("name").
-    ColumnSpanFixedFn(func (ctx FieldContext) int {
+// callback
+FormInput("Name").
+    ColumnSpanFixedFn(func (ctx *ctxPage.Field[T]) int {
         return 2;
     })
 ```
 
-### Dynamic size
+### ColumnSpan
 You can customize the sizing of your elements by providing a map of columns to your component. This allows tailwind to natively resize your component based on your user's view port. Our tailwind config supports up to columns sizes of 12.
 
 :::info
@@ -150,7 +147,7 @@ Iridium forms default to a 2 grid columns setup. To change this grid size, pleas
 :::
 
 ```go
-TextInput("name").
+FormInput("Name").
     ColumnSpan(map[string]int{
         "xs": 2,
         "sm": 3,
@@ -160,8 +157,8 @@ TextInput("name").
     })
 
 // callback function
-TextInput("name").
-    ColumSpanFn(func (ctx FieldContext) map[string]int {
+FormInput("Name").
+    ColumSpanFn(func (ctx *ctxPage.Field[T]) map[string]int {
         return map[string]int {
             "xs": 2,
             "sm": 3,
@@ -174,19 +171,154 @@ TextInput("name").
 
 This will apply the relevant tailwind column sizes as so `col-span-2 sm:col-span-3` and so forth to your components grid div.
 
-### Full Size
+### ColumnSpanFull
 You can easily expand your components to take an entire grid row using `ColumnSpanFull` or `ColumnSpanFullFn`
 
 ```go
 // fixed
-FormInput("name").
+FormInput("Name").
     ColumnSpanFull() // sets full span to `true`
 
 // callback
-FormInput("name").
-    ColumnSpanFullFn(func (ctx FieldContext) bool{
+FormInput("Name").
+    ColumnSpanFullFn(func (ctx *ctxPage.Field[T]) bool{
         return true;
     })
 ```
 
 `ColumnSpanFull` ignores any other column span methods. If you dynamically set the `ColumnSpanFull` to false, you can still define the span using any other method in this section.
+
+## Live
+`Live` will apply [live](../../live.md) attributes to your field which allows it to [reactively](../../reactivity.md) trigger this field's [AfterStateUpdated](#afterstateupdated) 
+method.
+
+
+```go
+FormInput("Name").
+    Live()
+```
+*Live does nothing if not used alongside [AfterStateUpdated](#afterstateupdated)*
+
+## AfterStateUpdated
+`AfterStateUpdated` is a callback that will be triggered whenever a field marked [Live](#live) is interacted with, or during [reactivity chains](../../reactivity.md).
+
+```go
+FormInput("Name").
+    AfterStateUpdated(func(state []string, ctx *ctxPage.Field[models.User]) ([]string, error) {
+        // can perform operations here if a user interacted with this field on the form
+    }),
+```
+
+## DebounceMs
+`DebounceMs` applies a millisecond debounce for triggering [Live](#live) integration on certain fields. Fields that can be changed instantly like toggles, selects, etc. do not have debounced applied.
+
+```go
+FormInput("Name").
+    Live().
+    DebounceMs(250) // Trigger Live after 250ms of no interaction
+```
+
+*Debounce does nothing if not used alongside [Live](#live)*
+
+
+## Rules
+`Rules` allows you to provide a list of validation [rules](../../validation.md) your form must pass in order to be submitted.
+
+```go
+FormInput("Name").
+    Rules(
+        RuleAscii(),
+        RuleRequired(),
+        RuleStartsWith("Joe"),
+    )
+```
+
+## Required
+An alias for the `RuleRequired` as part of our [validation](../../validation.md) section.
+
+Will add the `Required` rule to your component, which requires a non-empty string to pass validation. This will also mark your field with a red asteriks.
+```go
+// static
+FormInput("Name").
+    Required()
+
+// callback
+FormInput("Name").
+    RequiredFn(
+        func(ctx *ctxPage.Field[T]) bool {
+            return false
+        }
+    )
+```
+
+
+## Attributes
+*Please see our [attributes](../../../advanced/attributes.md) section for additional details.*
+
+Apply any number of attributes to your `<input/>` tag using the `Attributes` or `AttributesFn` method on your component.
+
+### Example
+Here I am making the input log the word `hello` whenever it is clicked using [Alpine.js](https://alpinejs.dev/).
+
+```go
+// static
+FormInput("Name").
+    Attributes(map[string]any{
+        "@click": "console.log('hello')",
+    })
+
+// callback
+FormInput("Name").
+    AttributesFn(func (ctx *ctxPage.Field[T]) map[string]any {
+        if ctx.HasModel() {
+            return map[string]any {
+                "disabled": true,
+            }
+        } else {
+            return map[string]any {
+                "disabled": false, // Could also be removed.
+            }
+        }
+    })
+```
+
+
+## MutateStateBeforeFill
+`MutateStateBeforeFill` allows you to change the state of the component before it is hydrated.
+
+```go
+FormInput("Name").
+    MutateStateBeforeFill(func(state []string, ctx *ctxPage.Field[T]) ([]string, error) {
+        // Force an upper case before hydration
+    	if len(state) == 1 {
+    	    return []string{strings.ToUpper(state[0])}, nil
+    	}
+    	return state, nil
+    }),
+```
+
+*This applies during the [form's lifecycle](../../index.md)*
+
+## MutateStateBeforeValidate
+`MutateStateBeforeValidate` allows you to change the state of the component just before it is validated against its [rules](#rules).
+
+```go
+FormInput("Name").
+    MutateStateBeforeValidate(func(state []string, ctx *ctxPage.Field[models.User]) ([]string, error) {
+        // Force an upper case before validation
+    	if len(state) == 1 {
+    	    return []string{strings.ToUpper(state[0])}, nil
+    	}
+    	return state, nil		
+    }),
+```
+*This applies during the [form's lifecycle](../../index.md)*
+
+
+
+
+
+
+
+
+
