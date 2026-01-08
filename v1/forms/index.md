@@ -40,7 +40,7 @@ A form's `Schema` allows you to list form components that will then be displayed
 * [Time](./components/fields/text.md)
 * [Radio](./components/fields/text.md)
 * [Range](./components/fields/text.md)
-* [Switch](./components/fields/swi)
+* [Switch](./components/fields/switch.md)
 * [Text Area](./components/fields/text.md)
 * [File Upload](./components/fields/text.md)
 * [Custom](./components/fields/custom.md)
