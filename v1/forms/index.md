@@ -146,22 +146,260 @@ Additionally, driverless forms come in handy when you don't want to write an ent
 
 <br/>
 
-## Hooks
-Forms have a series of hooks to customize their behaviour throughout their lifecycle:
+# Common Methods
+## Schema
+The `Schema` method defines the actual form's schema. It accepts a list of components to populate the form with:
 
-**Action**
-* Action
-* Before Action
-* After Action
+```go
+Form().
+    Schema(
+        FormSwitch("Active"),
+        FormTime("DOB"),
+        FormGrid("my-grid").
+           Schema(
+                TextInput("Name")
+           ),
+    )
+```
+## Fixed Columns
+The `FixedColumns` method defines how many columns the form has.
 
-**Data**
-* Fill
-* FillModel
+```go
+// static
+Form().
+    FixedColumns(3).
+    Schema(
+        // All three will be side-by-side in the form
+        FormInput("Name"),
+        FormTime("DOB"),
+        FormSwitch("Active"),
+    )
 
-**Hydration**
-* Mutate Form Data Before Fill
-* After Fill
+// callback
+Form().
+    FixedColumns(func (ctx *ctxPage.FormSubmit[T]) int {
+        return 3
+    })
+```
 
-**Validation**
-* Mutate Form Data Before Validation
-* After Validation
+
+## Columns
+The `Columns` method defines how many columns the form has using tailwind's reactive [grid-col class](https://tailwindcss.com/docs/grid-column).
+The columns of the grid will react based on the view port.
+
+```go
+// static
+Form().
+    Columns(map[string]int{
+        "xs": 1,
+        "sm": 2,
+        "lg": 4,
+    }).
+    Schema(
+        // one top of each other for xs view port
+        // Name + DOB same line for sm view port
+        // All three on same line for lg view port
+        FormInput("Name"),
+        FormTime("DOB"),
+        FormSwitch("Active"),
+    )
+    
+// callback
+Form().
+    ColumnsFn(func (ctx *ctxPage.FormSubmit[T]) map[string]int {
+        return map[string]int{
+            "xs": 1,
+            "sm": 2,
+            "lg": 4,
+        }
+    })
+```
+
+## Driver
+The `Driver` method allows you to set the driver of the form
+
+```go
+// get a driver
+myDriver := gormDriver.Get[MyModel]()
+
+Form().
+    Driver(myGormDriver)
+```
+
+:::info Alternative
+The driver is generally set not with the `Driver` call, but instead the `Form` call like so:
+
+```go
+myDriver := gormDriver.Get[MyModel]()
+Form(myDriver)
+```
+:::
+
+## Disabled
+The `Disabled` method will disable the form and apply disabled to all the form components:
+
+```go
+// static
+Form().
+    Disabled()
+    
+// callback
+Form().
+    DisabledFn(func (ctx *ctxPage.FormSubmit[T]) bool {
+        return true
+    })
+```
+<br/>
+
+___
+
+<br/>
+
+# Form Lifecycle Hooks
+Forms have a series of hooks that allow you to further control the form's different lifecycles.
+
+Forms have three core lifecycles:
+1. Fill - Load the initial form and populate the fields
+2. Action - Submit the form
+3. Live - Perform a [live](./live.md) request
+
+Different lifecycles run different hooks sequentially:
+
+| Lifecycle | Hooks                                                                                                                                                     |
+|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Load      | [Fill](#fill) / [FillModel](#fillmodel)<br/>[MutateFormDataBeforeFill](#mutateformdatabeforefill)<br/>[AfterFill](#afterfill)                             |
+| Action    | [MutateFormDataBeforeValidation](#mutateformdatabeforevalidation)<br/>[BeforeAction](#beforeaction)<br/>[Action](#action)<br/>[AfterAction](#afteraction) |
+| Live      | Only runs field level lifecycle hooks                                                                                                                     |
+
+
+*If any hook returns an error or fails, it short-circuits the execution and returns an error to the client*
+
+
+## Data Hooks
+Used to define where the form's initial data comes from.
+
+### `Fill`
+*Prefer [FillModel](#fillmodel) when possible*
+
+Using the `Fill` method allows you to directly provide the `url.Values` used to populate your form's fields.
+
+```go
+Form().
+    Schema(
+        FormInput("Name"),
+    ).
+    Fill(func(ctx *ctxPage.FormSubmit[T]) (url.Values, error) {
+        // return a map[string][]string a.k.a url.Values here that directly matches your form elements
+        return map[string][]string{
+            "Name": []string{"Larry Smith"},
+        }, nil
+    })
+```
+
+### `FillModel`
+Fill model allows you to provide a model you create or source form elsewhere, that is then interpreted by Iridium into `url.Values`. 
+
+It's the preferred way to load
+data into your form from a struct since it lets Iridium handle the complex struct -> `url.Values` parsing for you.
+
+```go
+Form().
+    Schema(
+        FormInput("Name"),
+    ).
+    FillModel(func(ctx *ctxPage.FormSubmit[T]) (*T, error) {
+        return &T{
+            Name: "Hello",
+        }, nil
+    })
+```
+
+
+## Action Hooks
+These hooks **only run on a final submission** (e.g., clicking **Submit**) and **after** your field's validation rules & form's validation hooks have passed.
+
+### `BeforeAction`
+`BeforeAction` is a hook that runs just before the [Action](#action) callback is called.
+
+```go
+Form().
+    BeforeAction(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
+		// You could log something out here, or one last change to the model!
+	})
+```
+
+### `Action`
+The primary operation to perform once the form is submitted. Usually, you'd call your driver to persist the model here, but you can do anything.
+
+```go
+// This action will create a model
+Form(myDriver).
+    Action(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
+        _, err := ctx.Driver.Create(model)
+        return err
+    }).
+```
+
+:::info Drivers
+Often you'll call directly on your driver from the `ctxPage.FormSubmit[T]` context here to save/update/upsert your model.
+The driver you instantiated your form with is passed all the way through to that ctx for that purpose.
+:::
+
+### `AfterAction`
+Runs after [Action](#action), if [Action](#action) did not return an error.
+
+This is a good place to write a log statement, issue a redirect using the `ctx`, or send a [notification](../notifications/index.md).
+
+```go
+Form(myDriver).
+    AfterAction(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
+	    ctx.HxRedirect("/admin/")
+        return nil
+	})
+```
+
+:::warning Model mutations in Action
+Be mindful of model state changes that occur during Action, especially when using a database driver.
+
+The model instance passed to AfterAction references the Go struct as it existed before persistence, not necessarily the version after the database operation.
+
+For example, GORM may mutate the model during save/update hooks (e.g., setting IDs, timestamps, defaults). The GORM driver returns an updated model reference after these operations.
+
+If your AfterAction logic depends on the model’s final persisted state, you should use the model returned by the driver rather than the original struct passed into the hook.
+:::
+
+## Hydration Hooks
+These hooks run relate to filling schema components with data.
+
+### `MutateFormDataBeforeFill`
+Modify the raw `url.Values` before they are applied to the model (e.g., force a value, normalize input, format strings).
+
+```go
+Form().
+    MutateFormDataBeforeFill(func(data url.Values, ctx *ctxPage.FormSubmit[models.User]) error {
+		
+	})
+```
+
+### `AfterFill`
+Runs after the model struct has been hydrated with the form values.
+
+```go
+Form().
+    AfterFill(func(ctx *ctxPage.FormSubmit[models.User]) error {
+		
+	})
+```
+
+## Validation Hooks
+Validation hooks relate to validating each form's fields during submission. Fields contain their own [rules](./validation.md) to check their validity, but these are additional hooks that allow you to mutate all the fields togther prior to validation.
+
+### `MutateFormDataBeforeValidation`
+`MutateFormDataBeforeValidation` allows you to change the form data before running your fields validation hooks.
+
+```go
+Form().
+    MutateFormDataBeforeValidation(func(data url.Values, ctx *ctxPage.FormSubmit[T]) error {})
+```
+
+

@@ -10,6 +10,9 @@ export default defineConfig({
     hostname: 'https://docs.iridiumgo.dev/'
   },
   themeConfig: {
+    outline: {
+        level: [1,4],
+    },
     siteTitle: 'Iridium',
     logo: '/svg/anvil.svg',
     nav: [
@@ -47,7 +50,7 @@ export default defineConfig({
             { text: 'Manual', link: '/v1/getting-started/first_steps/manual' },
           ]},
           { text: 'Code Gen', link: '/v1/getting-started/code_gen' },
-          { text: 'Best Practicies', link: '/v1/getting-started/best_practices.md' },
+          { text: 'Best Practices', link: '/v1/getting-started/best_practices.md' },
         ],
       },
       {
@@ -102,7 +105,6 @@ export default defineConfig({
           { text: 'Live Components', link: '/v1/forms/live' },
           { text: 'Validation', link: '/v1/forms/validation' },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
-          { text: 'Hooks', link: '/v1/forms/hooks' },
         ]
       },
       {
