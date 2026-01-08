@@ -76,8 +76,8 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Intro', link: '/v1/forms/' },
+          { text: 'Data Source', link: '/v1/forms/data_source' },
           { text: 'Components', collapsed: false, items: [
-            {text: 'Introduction', link: '/v1/forms/components/index.md'},
             { text: 'Fields',  link:'/v1/forms/components/fields', collapsed: false, items: [
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
               { text: 'Text', link: '/v1/forms/components/fields/text' },
@@ -85,6 +85,7 @@ export default defineConfig({
               { text: 'Time', link: '/v1/forms/components/fields/time' },
               { text: 'Radio', link: '/v1/forms/components/fields/radio' },
               { text: 'Range', link: '/v1/forms/components/fields/range' },
+              { text: 'Switch', link: '/v1/forms/components/fields/switch' },
               { text: 'Text Area', link: '/v1/forms/components/fields/text_area' },
               { text: 'File Upload', link: '/v1/forms/components/fields/file_upload' },
               { text: 'Custom', link: '/v1/forms/components/fields/custom' },
