@@ -43,7 +43,7 @@ export default defineConfig({
         text: 'Getting Started',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/getting-started/' },
+          { text: 'Introduction', link: '/v1/getting-started/' },
           { text: 'Install', link: '/v1/getting-started/install' },
           { text: 'First Steps', items: [
             { text: 'Scaffolding', link: '/v1/getting-started/first_steps/cli' },
@@ -68,7 +68,7 @@ export default defineConfig({
         text: 'Resources',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/resources/' },
+          { text: 'Introduction', link: '/v1/resources/' },
           { text: 'View page', link: '/v1/resources/view_page' },
           { text: 'Edit page', link: '/v1/resources/edit_page' },
           { text: 'Create page', link: '/v1/resources/create_page' },
@@ -78,8 +78,8 @@ export default defineConfig({
         text: 'Forms',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/forms/' },
-          { text: 'Data Source', link: '/v1/forms/data_source' },
+          { text: 'Introduction', link: '/v1/forms/' },
+          // { text: 'Data Source', link: '/v1/forms/data_source' },
           { text: 'Components', collapsed: false, items: [
             { text: 'Fields',  link:'/v1/forms/components/fields', collapsed: false, items: [
               {text: 'Introduction', link: '/v1/forms/components/fields/index.md'},
@@ -101,17 +101,19 @@ export default defineConfig({
               { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
             ]},
           ] },
+          {text: "Dynamic Forms", items: [
+              { text: 'Reactivity', link: '/v1/forms/reactivity' },
+              { text: 'Live', link: '/v1/forms/live' },
+            ], collapsed: false},
           { text: 'Relationships', link: '/v1/forms/relationships' },
-          { text: 'Live Components', link: '/v1/forms/live' },
           { text: 'Validation', link: '/v1/forms/validation' },
-          { text: 'Reactivity', link: '/v1/forms/reactivity' },
         ]
       },
       {
         text: 'Tables',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/tables/' },
+          { text: 'Introduction', link: '/v1/tables/' },
           {text: 'Data Source', link: '/v1/tables/data_source'},
           { text: 'Columns', link: '/v1/tables/columns', collapsed:false, items: [
             {text: 'Introduction', link: '/v1/tables/columns/index.md'},
@@ -145,7 +147,7 @@ export default defineConfig({
         text: 'Pages',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/pages/index.md',},
+          { text: 'Introduction', link: '/v1/pages/index.md',},
           { text: 'Dashboard', link: '/v1/pages/dashboard.md',},
           { text: 'Custom', link: '/v1/pages/custom.md',},
           { text: 'External', link: '/v1/pages/external.md',},
@@ -155,14 +157,14 @@ export default defineConfig({
       {text: 'Actions',
         collapsed: true,
         items: [
-          {text: 'Intro', link:'/v1/actions/'},
+          {text: 'Introduction', link:'/v1/actions/'},
         ],
       },
       {
         text: 'Notifications',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/notifications/' },
+          { text: 'Introduction', link: '/v1/notifications/' },
         ]
       },
       {
@@ -180,7 +182,7 @@ export default defineConfig({
         text: 'Drivers',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/drivers/' },
+          { text: 'Introduction', link: '/v1/drivers/' },
           { text: 'GORM', link: '/v1/drivers/gorm.md' },
           { text: 'Arrays', link: '/v1/drivers/arrays.md' },
           { text: 'Custom', link: '/v1/drivers/custom.md' },
@@ -190,7 +192,7 @@ export default defineConfig({
         text: 'Auth',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/authentication/' },
+          { text: 'Introduction', link: '/v1/authentication/' },
             {text: 'Logins', items: [
                 { text: 'Getting Started', link: '/v1/authentication/logins/user_auth' },
                 { text: 'Custom Login Page', link: '/v1/authentication/logins/login_page' },
@@ -219,7 +221,7 @@ export default defineConfig({
         text: 'Customization',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/customization/' },
+          { text: 'Introduction', link: '/v1/customization/' },
           { text: 'Themes', link: '/v1/customization/themes' },
           { text: 'Icons', link: '/v1/customization/icons' },
           { text: 'Translations', link: '/v1/customization/translations' },
@@ -230,7 +232,7 @@ export default defineConfig({
         text: 'Deployment',
         collapsed: true,
         items: [
-          { text: 'Intro', link: '/v1/deployment/' },
+          { text: 'Introduction', link: '/v1/deployment/' },
           { text: 'Desktop App', link: '/v1/deployment/desktop' },
         ]
       },

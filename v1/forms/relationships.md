@@ -1,20 +1,17 @@
 # Relationships
 Iridium support relationships in its form and table components based off your underlying model and the name associated with your components.
 
-## Relationships
-* One-to-one
-* One-to-Many
-* Many-to-Many
+*To access data through a relationship, you can use `dot` notation in your field names*
 
-## Accessing data through a relationship
-To access data through a relationship, you can use `dot` notiation
+## Relationships
+* [One-to-one](#one-to-one)
+* [One-to-Many](#one-to-many)
+* [Many-to-Many](#many-to-many)
+
+## One-to-One
+A one-to-one relationship 
 
 ```go
-import (
-    "time"
-    "gorm.io/gorm"
-)
-
 type User struct {
     ID           uint          `gorm:"primaryKey"`
     Name         string
@@ -35,3 +32,7 @@ Accessing in a form component for the user model
 ```go
 FormInput("Appointments[0].Name") // Will render the fist appointment's name
 ```
+
+## One-to-Many
+
+## Many-to-Many

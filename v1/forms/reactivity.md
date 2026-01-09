@@ -1,15 +1,47 @@
-# Form Reactivity
-When you define a form with components & layouts, Iridium uses your definition to create a navigable component tree at run time to handle your form's lifecycle.
+# Reactivity
+When you define a form with components & layouts, Iridium uses your definition to create a navigable component tree at run time to handle your form's request lifecycles.
 
-This allows you to navigate your form's components, and get or set their fields at run time.
+This allows you to write reactive callbacks on your form components that can navigate and mutate different form elements when a user interacts with them. 
 
-## Trigging Reactivity
-After writing a `AfterStateUpdated` method, if you want user input to trigger that callback in a "live" manner, you'll need to include the `Live()` method on your field.
+Users then
+will see these changes *live* as they interact with your form. On a reasonably fast connection, it will appear like field validation & reactivity is happening client-side, while it actually happens
+server-side.
 
-See more about `live` fields [here](./live.md).
+### Benefits
+* A server-side based reactive form requires you the developer to only write field level validation and reactivity one time (on the server in Go), rather than twice (once in JS on the client for reactivity and validation, and then once in Go for validation).
+  * Since you only write field validation on the server, there can be no mismatch between client/server side validation which helps prevent regressions & bugs.
+
+### Drawbacks
+* Server-side reactivity is generally limited by how fast your network connection is. On slow connections, your form can take a bit to update after a user has interacted with it.
+
+### What can you do?
+* Validate a field's data as a user interacts with it to immediately notify them if they have made an invalid choice.
+* Display/Hide certain form elements based on the state of others.
+* Mutate the current and other form values based on the state of your form.
 
 
-### Example
+## AfterStateUpdated
+Form fields contain an `AfterStateUpdated` hook that allows you to write a custom callback that uses the current request to mutate it's and other form's values.
+
+:::info Live
+After writing a `AfterStateUpdated` method, if you want user input on that form element to trigger its callback in a *live* manner, you'll need to include the `Live()` method on your field. See more about `live` fields [here](./live.md).
+:::
+
+### Mutate the current value
+Here we've setup the this `FormInput` to always upper case whatever text is written into it:
+
+```go 
+// Will run `AfterStateUpdated` if a user changes the `name`
+TextInput("name").
+    Live().
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        return strings.ToUpper(state), nil
+    },
+),
+```
+
+
+### Mutate another fields value
 A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
 
 ```go 
@@ -28,6 +60,8 @@ TextInput("name").
 TextInput("first_name").
     Label("First Name"),
 ```
+
+
 
 ### Nesting
 Navigation is done by relative string paths. Here's an example with a layout, which nests fields inside itself
@@ -103,3 +137,6 @@ This will blow up your stack and panic your app, so please be mindful of this pi
 When interacting with a form component via a `live` request, that & only that fields validation is run. However, if that field affects other fields as well by setting their values, the validation callbacks on those fields will run as well.
 
 Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
+
+
+## Live 
