@@ -76,7 +76,7 @@ Thank you BasecoatUI & ShadCn ❤️
 * [Iridium Specs License](https://github.com/iridiumgo/iridium-specs?tab=MIT-1-ov-file)
 
 ### Third Party Licenses
-*For our docs & landing page websites*
+*For our docs & landing page websites. See Iridium's github for project specific third-party licenses*
 * [Shadcn Vue Landing Page](https://github.com/leoMirandaa/shadcn-vue-landing-page)
 * CN Tower by Amélie Lorente from <a href="https://thenounproject.com/browse/icons/term/cn-tower/" target="_blank" title="CN Tower Icons">Noun Project</a> (CC BY 3.0)
 * [LucideIcons License](https://lucide.dev/license)
