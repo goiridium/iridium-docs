@@ -7,6 +7,9 @@ Tabs will submit all content on all pages when posting your form to the backend.
 Iridium currently preloads all content on each tab, and uses Alpine.js to switch tabs client side. HTMX/Server-side powered tabs will come after `V1`
 :::
 
+### Common Methods
+For a list of common layout component methods, see [here](./index.md).
+
 ## Title
 You can specify a title for your tabs component like so:
 

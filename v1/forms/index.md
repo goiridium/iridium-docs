@@ -136,19 +136,20 @@ Forms do not require drivers.
 Form() // This form is driverless
 ```
 
-However, to get much use out of them, you'll still need to provide a `FillModelCallback` or `FillCallback` methods directly on the form
-in order to fill fields with data. See [hooks](#hooks) for more details.
+However, to get much use out of them, you'll still need to provide a [Fill](#fill) or [FillModel](#fillmodel) methods directly on the form
+in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more details.
 
-Driverless forms can be useful when you don't care so much about persisting your form's data to a database say, and just need a way to generate some kind of struct server-side from
-user input. For example, say you're launching a process from your server and want users to configure it in their UI.
+Driverless forms can be useful when you don't need to use a dedicated driver for a particular form. This might be because Iridium's provided drivers,
+like GORM and Array, don't match your preferred data source, and you don't want to create a [custom driver](../drivers/custom.md) yourself, or because you don't need a data source
+at all behind a form (say you're just getting values to launch a process).
 
-Additionally, driverless forms come in handy when you don't want to write an entire [custom driver](../drivers/custom.md) just to manipulate some data.
+---
 
 <br/>
 
 # Common Methods
 ## Schema
-The `Schema` method defines the actual form's schema. It accepts a list of components to populate the form with:
+The `Schema` method defines the actual form's schema. It accepts a list of [components](#form-components) to populate the form with:
 
 ```go
 Form().

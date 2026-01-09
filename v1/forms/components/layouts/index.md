@@ -1,19 +1,21 @@
 # Layouts
-Layouts allow you to organize form components into different areas. 
+Layouts allow you to group form elements into a defined area in your form. This can be for organization/display purposes, or for representing
+model relationships cleanly.
 
-Iridium has 3 built-in form layouts
+Iridium has 4 built-in form layouts
 * [Grid](./grid.md)
 * [Card](./card.md)
 * [Tabs](./tabs.md)
+* [Repeater](./repeater.md)
 
-*Layout names must be unique to your form*
+Additionally, layouts can be nested within each-other for multiple layers of grouping.
 
 ----
 # Common methods
 All layouts share the same common methods.
 
 ## Schema
-The schema method allows you to pass in components or layouts to be rendered inside of your chosen layout. You can nest components infinitely if you'd like.
+The schema method allows you to pass in [components](../../index.md#form-components) (which are fields or layouts) to be rendered inside your chosen layout. You can nest components infinitely if you'd like.
 
 ```go
 FormInput("age"), // input on root form
@@ -29,7 +31,7 @@ FormGrid("my-grid"). // grid layout
     ),
 ```
 
-## Fixed Schema Columns
+## SchemaColumnsFixed
 You can set a fixed number of columns for your layout's internal grid as so:
 
 ```go
@@ -45,7 +47,7 @@ FormGrid("grid").
         })
 ```
 
-## Dynamic Schema Columns
+## SchemaColumns
 You can allow your layout's columns to dynamically change with the view port as so:
 
 ```go
@@ -71,7 +73,7 @@ FormGrid("grid").
 These breakpoints are based off [tailwind's grid column span breakpoints](https://tailwindcss.com/docs/grid-column). 
 
 ## Fixed Columns
-You can set a fixed number of columns that your layout will take up on your form's grid as so:
+You can set a fixed number of columns that your layout will take up within whatever schema it resides as so:
 
 ```go
 // static
@@ -86,8 +88,8 @@ FormGrid("grid").
         })
 ```
 
-## Column Span
-You can allow your layout to dynamically change the number of columns it takes up on your form's grid as so:
+## ColumnSpan
+You can allow your layout to dynamically change the number of columns it takes up within what schema it resides as so:
 
 ```go
 // static
@@ -111,8 +113,8 @@ FormGrid("grid").
 These breakpoints are based off [tailwind's grid column span breakpoints](https://tailwindcss.com/docs/grid-column).
 
 
-## Column Span Full
-You can set your layout to take up an entire row of your form's grid as so:
+## ColumnSpanFull
+You can set your layout to take up an entire row of it's surronding schema as so:
 
 ```go
 // static

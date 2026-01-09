@@ -6,6 +6,9 @@ A text input is the simpilest form component as it maps directly to a `<input/>`
 FormInput("name")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
 ## Type
 You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#type) for your `<input/>` field using as so:
 ```go 

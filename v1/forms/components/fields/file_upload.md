@@ -7,6 +7,10 @@ You can include a file upload component as so:
 FormFileUpload("spreadsheets")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Getting started
 :::danger Security
 Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent. Attackers often will try to upload files that are executable,

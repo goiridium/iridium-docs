@@ -7,6 +7,10 @@ You can create a basic switch as so:
 FormSwitch("Active")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Checkbox
 The `Checkbox` method allows you to convert your switch into a checkbox:
 

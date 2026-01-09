@@ -8,6 +8,9 @@ You can create a new repeater as so:
 FormRepeater("MyRepeater")
 ```
 
+### Common Methods
+For a list of common layout component methods, see [here](./index.md).
+
 ## Schema
 A repeater has a schema that is duplicated whenever the user request another entry, or in the case of loading a resource, based on how many
 elements are in an array.

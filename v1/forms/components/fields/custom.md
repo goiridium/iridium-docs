@@ -11,6 +11,10 @@ It's best to freshen up on [templ's documentation](https://templ.guide/core-conc
 Here, for the purposes of illustration, we're using templ component functions to inline our custom components. We [recommend](../../../getting-started/best_practices.md) for larger component, placing them in their own area in your project with a dedicated `.templ` file.
 :::
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Component
 The component method allows you to provide a single `.templ` component to be rendered as a field on your form.
 

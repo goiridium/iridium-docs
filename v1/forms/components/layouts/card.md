@@ -6,6 +6,10 @@ You can create a card as so:
 FormCard("user_details")
 ```
 
+### Common Methods
+For a list of common layout component methods, see [here](./index.md).
+
+
 ## Title
 You can specify the label displayed for the card as so:
 

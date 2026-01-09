@@ -8,6 +8,10 @@ Ranges can be created on your form as follows:
 FormRange("volume")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Max
 The `max` number determines the highest selectable number in the range:
 

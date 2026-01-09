@@ -7,6 +7,10 @@ You can create a select option simply using
 FormSelect("cities")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Getting Started
 ### Map Ordering
 :::info Unsorted Maps

@@ -5,6 +5,10 @@ The time component allows your users to select dates & times on your form.
 The time picker is not built inside Alpine.js. We simply wrap the popular [flatpickr.js](https://flatpickr.js.org/). This means your Date/Time picker can do everything flatpickr can.
 :::
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Getting Started
 You can create a time component apart of your form like so:
 

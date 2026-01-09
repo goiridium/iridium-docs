@@ -7,6 +7,10 @@ You can create a text area component as so:
 FormTextArea("notes")
 ```
 
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
 ## Placeholder
 You can define the placeholder text inside your form text area using the `Placeholder` method. (This is not a default value and is never submitted with your form. For default values see [here](../../index.md))
 
