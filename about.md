@@ -32,20 +32,21 @@ Iridium would not exist without the following open-source projects and their tal
 We've listed them here in no particular order. Check them out and lend your support if you're so inclined!
 
 ### 🔨 Used & Adapted for Iridium
-| Project      | Link                                                     | Use                                                  |
-| ------------ | -------------------------------------------------------- |------------------------------------------------------|
-| BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)       | ShadCN styles                                        |
-| PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)   | Notifications & table (built off their work + inspo) |
-| HTMX         | [https://htmx.org/](https://htmx.org/)                   | The GOAT                                             |
-| Alpine.js    | [https://alpinejs.dev/](https://alpinejs.dev/)           | Client-side reactivity                               |
-| Templ        | [https://templ.guide/](https://templ.guide/)             | Component-based HTML templating                      |
-| Lucide Icons | [https://lucide.dev/](https://lucide.dev/)               | Icons support                                        |
-| ApexCharts   | [https://apexcharts.com/](https://apexcharts.com/)       | Chart support                                        |
-| Flatpickr    | [https://flatpickr.js.org/](https://flatpickr.js.org/)   | Date / time selector                                 |
+| Project      | Link                                                    | Use                                                  |
+|--------------| ------------------------------------------------------- |------------------------------------------------------|
+| HTMX         | [https://htmx.org/](https://htmx.org/)                  | The GOAT                                             |
+| Alpine.js    | [https://alpinejs.dev/](https://alpinejs.dev/)          | Client-side reactivity                               |
+| Templ        | [https://templ.guide/](https://templ.guide/)            | Component-based HTML templating                      |
+| BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | ShadCN styles                                        |
+| PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Notifications & table (built off their work + inspo) |
+| Lucide Icons | [https://lucide.dev/](https://lucide.dev/)              | Icons support                                        |
+| ApexCharts   | [https://apexcharts.com/](https://apexcharts.com/)      | Chart support                                        |
+| Flatpickr    | [https://flatpickr.js.org/](https://flatpickr.js.org/)  | Date / time selector                                 |
 | FilePond     | [https://pqina.nl/filepond/](https://pqina.nl/filepond/) | File uploader                                        |
-| Go           | [https://go.dev/](https://go.dev/)                       | Our language of choice                               |
-| GORM         | [https://gorm.io/](https://gorm.io/)                     | Used in our GORM driver                              |
-| Tailwind CSS | [https://tailwindcss.com/](https://tailwindcss.com/)     | Powering our stylesheets                             |
+| Go           | [https://go.dev/](https://go.dev/)                      | Our language of choice                               |
+| GORM         | [https://gorm.io/](https://gorm.io/)                    | Used in our GORM driver                              |
+| Tailwind CSS | [https://tailwindcss.com/](https://tailwindcss.com/)    | Powering our stylesheets                             |
+| Vite         | [https://vite.dev/](https://vite.dev/)     | JavaScript bundler                                   |
 
 ### 💭 Our Inspirations
 | Project     | Link                                                 | Inspiration Area        |
@@ -54,11 +55,19 @@ We've listed them here in no particular order. Check them out and lend your supp
 | shadcn/ui   | [https://ui.shadcn.com/](https://ui.shadcn.com/)     | Visual style and design |
 
 
-### 💡 *Extra special shout-out*
-[FilamentPHP](https://filamentphp.com/) was the core inspiration for this project. They have created an amazing community, plugin ecosystem, and core library. 
+### 🗣️ *Extra special shout-outs*
+💡[FilamentPHP](https://filamentphp.com/) was the core inspiration for our development workflow. They have created an amazing community, plugin ecosystem, and core library. 
 *Iridium's creator even got a job through their discord.*
 
 Thank you Filament ❤️
+
+___
+
+
+[BasecoatUI](https://basecoatui.com/) is the foundation of Iridium's entire design system. It is an adaptation of [shadcn](https://ui.shadcn.com/) for pure HTML + CSS.
+Our *sleek* look can massively be attributed to this project. *We would never have started Iridium without it!*
+
+Thank you BasecoatUI & ShadCn ❤️
 
 ## Licenses
 ### Iridium
