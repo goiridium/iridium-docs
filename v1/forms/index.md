@@ -262,7 +262,7 @@ Forms have a series of hooks that allow you to further control the form's differ
 Forms have three core lifecycles:
 1. Fill - Load the initial form and populate the fields
 2. Action - Submit the form
-3. Live - Perform a [live](./live.md) request
+3. Live - Perform a [live](./reactivity.md#live) request
 
 Different lifecycles run different hooks sequentially:
 

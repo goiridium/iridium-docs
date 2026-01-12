@@ -189,7 +189,7 @@ FormInput("Name").
 `ColumnSpanFull` ignores any other column span methods. If you dynamically set the `ColumnSpanFull` to false, you can still define the span using any other method in this section.
 
 ## Live
-`Live` will apply [live](../../live.md) attributes to your field which allows it to [reactively](../../reactivity.md) trigger this field's [AfterStateUpdated](#afterstateupdated) 
+`Live` will apply [live](../../reactivity.md#live) attributes to your field which allows it to [reactively](../../reactivity.md) trigger this field's [AfterStateUpdated](#afterstateupdated) 
 method.
 
 
