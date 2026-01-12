@@ -22,6 +22,8 @@ const members = [
 ## Our Team
 <VPTeamMembers size="small" :members />
 
+*Want to get involved? We welcome contributions of all sizes! See [here](./v1/contributing.md)*
+
 ### More on Iridium
 Want to read more about Iridium's development including why it was created at all? Check out the creator's blog post [here](https://sosick.ca).
 

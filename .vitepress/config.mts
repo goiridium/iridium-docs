@@ -101,10 +101,7 @@ export default defineConfig({
               { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
             ]},
           ] },
-          {text: "Dynamic Forms", items: [
-              { text: 'Reactivity', link: '/v1/forms/reactivity' },
-              { text: 'Live', link: '/v1/forms/live' },
-            ], collapsed: false},
+          { text: 'Reactivity', link: '/v1/forms/reactivity' },
           { text: 'Relationships', link: '/v1/forms/relationships' },
           { text: 'Validation', link: '/v1/forms/validation' },
         ]

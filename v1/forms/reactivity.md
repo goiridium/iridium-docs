@@ -14,7 +14,7 @@ server-side.
 ### Drawbacks
 * Server-side reactivity is generally limited by how fast your network connection is. On slow connections, your form can take a bit to update after a user has interacted with it.
 
-### What can you do?
+### When to use Reactivity
 * Validate a field's data as a user interacts with it to immediately notify them if they have made an invalid choice.
 * Display/Hide certain form elements based on the state of others.
 * Mutate the current and other form values based on the state of your form.
@@ -24,15 +24,15 @@ server-side.
 Form fields contain an `AfterStateUpdated` hook that allows you to write a custom callback that uses the current request to mutate it's and other form's values.
 
 :::info Live
-After writing a `AfterStateUpdated` method, if you want user input on that form element to trigger its callback in a *live* manner, you'll need to include the `Live()` method on your field. See more about `live` fields [here](./live.md).
+After writing a `AfterStateUpdated` method, if you want user input on that form element to trigger its callback in a *live* manner, you'll need to include the `Live()` method on your field. See more about `live` fields [here](#live).
 :::
 
 ### Mutate the current value
-Here we've setup the this `FormInput` to always upper case whatever text is written into it:
+Here we've set up the this `FormInput` to always upper case whatever text is written into it:
 
 ```go 
 // Will run `AfterStateUpdated` if a user changes the `name`
-TextInput("name").
+FormInput("name").
     Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
         return strings.ToUpper(state), nil
@@ -40,16 +40,22 @@ TextInput("name").
 ),
 ```
 
+## FieldContext
+The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method. 
 
-### Mutate another fields value
+### Set
+The FieldContext's `Set` method can be used to set the values of other fields. *This is a wrapper for [SetArr](#setarr).*
+
 A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
 
 ```go 
 // Will run `AfterStateUpdated` if a user changes the `name`
-TextInput("name").
+FormInput("name").
     Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        // get the first & last names
         names := strings.Split(state, " ")
+        // set the "first_name" field to the first name
         ctx.Set("first_name", names[0])
         return state, nil
     },
@@ -57,16 +63,109 @@ TextInput("name").
 
 // The value of `first_name` is updated via 
 // the `ctx.Set` function inside name's AfterStateUpdated callback
-TextInput("first_name").
+FormInput("first_name").
     Label("First Name"),
 ```
 
+### SetArr
+The FieldContext's `SetArr` method is used to all of a field's values:
 
-
-### Nesting
-Navigation is done by relative string paths. Here's an example with a layout, which nests fields inside itself
 ```go 
-TextInput("name").
+// Will automatically select all the models for a particular
+// car make, when the make is typed in
+FormInput("make").
+    Live().
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        // Example method
+        var ids []string
+        ids = GetModelIdsByCarMake(state)
+        
+        ctx.SetArr("first_name", ids)
+        return state, nil
+    },
+),
+
+// This field contains all the models
+FormSelect("model").
+  Multiple()
+```
+
+
+:::info  Set or SetArr?
+All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+
+`SetArr` allows you to directly set that `[]string` value for each form element, which is necessary if the form element you are mutating has multiple values. [Set](#set) is just a convenience
+wrapper when your targeted field only support one value (like a switch).
+:::
+
+
+### Get
+The FieldContext's `Get` method is used to fetch a value from another form field. *`Get` is a wrapper for [GetArr](#getarr).*
+
+```go
+FormSwitch("UpperCase").
+  Labe("Upper case all content?"),
+FormTextArea("Content").
+  Live().
+  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+      if ctx.Get("UpperCase") == "ok" {
+        return strings.ToUpper(state), nil
+      }
+      return state, nil
+  })
+```
+
+*This is example is a bit contrived. You'd also want `FormSwitch("Uppercase")` to uppercase everything when toggled as well*
+
+### GetArr
+`GetArr` will return all the values of your targeted field:
+
+```go
+// This form field could have many values
+FormSelect("Jobs").
+  Multiple()
+
+// We'll always make the first line of content be a list of the jobs selected.
+FormTextArea("Content").
+  Live().
+  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+      jobs := ctx.GetArr("Jobs")
+
+      if len(jobs) > 0 {
+          state = "Write up on the following jobs: " + strings.Join(jobs, ", ") + "\n" + state
+      }
+      return state, nil
+  })
+```
+
+:::info  Get or GetArr?
+All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+
+`GetArr` allows you to directly get that `[]string` value for each form element, which is necessary if the form element you are targeting has multiple values. [Get](#get) is just a convenience
+wrapper when your targeted field only support one value (like a switch).
+:::
+
+
+### Data
+
+### Model
+
+###
+
+
+
+
+
+## Pathing
+Navigation is done by providing a path in the FieldContext's [Get](#get)/[GetArr](#getarr) & [Set](#set)/[Set](#setarr) methods.
+
+### Inward
+In this example, we'll navigate into a `FormGrid` to set a value:
+
+```go 
+// If a user updates "name", it will grab their last_name and set the "last_name" field
+// inside the "details" grid. Note the pathing
+FormInput("name").
     Live().
     AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
         names := strings.Split(value, " ")
@@ -76,46 +175,92 @@ TextInput("name").
         ctx.Set("./details/last_name", names[1])
         return value, nil
     }),
+    
 FormGrid("details").
     Schema(
-        TextInput("first_name").
-            LabelFn(func(ctx FieldContext) string {
-                val, err := ctx.Get("../name")
-                if err != nil {
-                    return "", err
-                }
-                names := strings.Split(val, " ")
-                return names[0]
-            }
-        ),
+        // Automatically set whenever a user types in the "name" field
         TextInput("last_name")
     )
 ```
-This examples shows how to navigate your tree to access different fields.
-* `Name` -> navigates into the details grid to find the last_name via `./details/last_name`
-* `First Name` -> navigates up & out of the grid to the name component to get it's value
 
-**Note**: If last_name wanted to access the first_name field, it could do so with `ctx.Get("first_name")` since it's pathing is relative to itself. 
+### Outward
+In this example, we'll navigate out of a grid, to set a field on the main form
 
-:::tip Tip
-Notice how the last_name field inside the grid has it's data pushed to it via the name's `Set` call, and the first_name field fetches the name via it's `Get` function? You're able to pass data around in different ways within your form.
+```go 
+// We'll have a user enter their age, 
+// then toggle a `CanDrink` switch for them
+FormGrid("details").
+    Schema(
+        TextInput("age").
+          Live().
+          Number(). // Mark this as a number input
+          AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
+              if val, ok := strconv.Atoi(x); ok == nil {
+                  over17 := val > 17
+		          ctx.Set("../CanDrink", over17)
+	          }
+	          return value, nil
+          }),
+    ),
+FormSwitch("CanDrink")
+```
 
-**Note:** `first_name`'s `LabelFn` function is re-run on each render, hence it will always check the `name` field before formatting it's own value.
-:::
+### Relative
+Pathing is relative, so if two elements are within the same layout, they can directly reference each other:
+```go 
+// We'll have a user enter their age, 
+// then toggle a `CanDrink` switch for them
+FormGrid("details").
+    Schema(
+        TextInput("age").
+          Live().
+          Number(). // Mark this as a number input
+          AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
+              if val, ok := strconv.Atoi(x); ok == nil {
+                  over17 := val > 17
+                  // Note! -> No pathing required.
+                  // Both are inside the `details` layout
+		          ctx.Set("CanDrink", string(over17))
+	          }
+	          return value, nil
+          }),
+          FormSwitch("CanDrink")
+    )
+```
+
+[//]: # ()
+[//]: # (This examples shows how to navigate your tree to access different fields.)
+
+[//]: # (* `Name` -> navigates into the details grid to find the last_name via `./details/last_name`)
+
+[//]: # (* `First Name` -> navigates up & out of the grid to the name component to get it's value)
+
+[//]: # ()
+[//]: # (**Note**: If last_name wanted to access the first_name field, it could do so with `ctx.Get&#40;"first_name"&#41;` since it's pathing is relative to itself. )
+
+[//]: # ()
+[//]: # (:::tip Tip)
+
+[//]: # (Notice how the last_name field inside the grid has it's data pushed to it via the name's `Set` call, and the first_name field fetches the name via it's `Get` function? You're able to pass data around in different ways within your form.)
+
+[//]: # ()
+[//]: # (**Note:** `first_name`'s `LabelFn` function is re-run on each render, hence it will always check the `name` field before formatting it's own value.)
+
+[//]: # (:::)
 
 ## Chains
 When using `ctx.Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element. This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values 
 
 ### Example
 ```go
-TextInput("name").
+FormInput("name").
     Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
         ctx.Set("city", "hi")
         return state, nil
     },
 ),
-TextInput("city").
+FormInput("city").
     Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
         // This `AfterStateUpdated` method was fired when you changed the 
@@ -133,10 +278,35 @@ You're probably wondering, and yes, you absolutely can chain together `AfterStat
 This will blow up your stack and panic your app, so please be mindful of this pitfall. Please test your forms before shipping them!
 :::
 
-#### Chain Validation
-When interacting with a form component via a `live` request, that & only that fields validation is run. However, if that field affects other fields as well by setting their values, the validation callbacks on those fields will run as well.
+### Chain Validation
+When interacting with a form component via a `live` request, it will run the validation for the current field and any other fields affected during its [chain](#chains).
 
 Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
 
 
-## Live 
+## Live
+The `Live` method applies [attributes](../advanced/attributes.md) to your form field that will trigger a request to the server when interacted with. For certain form elements the request is trigger
+with no delay (say for switchs, radios, date/time pickers, etc.), and for others like the text input field, the live request is triggered after a debounce.
+
+Any field marked `Live` will run it's [AfterStateUpdated](#afterstateupdated) hook when triggered.
+
+### Live Attributes
+The attributes applied during a live request are similar the following:
+
+```html
+<input hx-post="/form/live" hx-trigger="changed input delay:500ms"
+    hx-target="form" hx-swap="outerHTML"/>
+
+<!-- For inputs like a switch, there is no included delay -->
+```
+
+### Live for validation
+If a field does not include a [AfterStateUpdated](#afterstateupdated) hook, `Live` can still be applied to trigger that field's validation lifecycle after it receives some input to provide a warning to 
+the user if they have entered incorrect information.
+
+## Client Side Reactivity
+Iridium's core focus is on server-side validation & reactivity, however client-side validation & reactivity still has it's place. 
+
+Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) and will support better Alpine.js hook integration in the future.
+
+If you need access to client-side logic today, you'll need to read through our [attributes](../advanced/attributes.md) section.

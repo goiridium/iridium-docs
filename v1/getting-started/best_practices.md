@@ -1,5 +1,13 @@
 # Best Practices for Iridium
-These are recommendations, not laws. [Want to contribute your recommendations?](https://github.com/iridiumgo/iridium-specs/tree/main/v1/getting-started/best_practices.md)
+These are recommendations, for working with and organizing an Iridium-based application. 
+
+[Want to contribute your recommendations?](https://github.com/iridiumgo/iridium-specs/tree/main/v1/getting-started/best_practices.md)
+
+## Inspect your contexts
+
+
+## Use .templ files
+If you choose to create your own custom components for Iridium, we highly recommend creating dedicated `.templ` files for organization.
 
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
