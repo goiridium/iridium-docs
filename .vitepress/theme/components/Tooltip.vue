@@ -1,44 +1,53 @@
 <template>
-  <span 
-    class="tooltip"
-    @pointerenter="handlePointerEnter"
-    @pointerleave="handlePointerLeave"
-    @focusin="handleFocusIn"
-    @focusout="handleFocusOut"
+  <span
+      class="tooltip"
+      @pointerenter="handleTriggerEnter"
+      @pointerleave="handleTriggerLeave"
+      @focusin="handleFocusIn"
+      @focusout="handleFocusOut"
   >
-    <span 
-      class="tooltip-trigger"
-      :class="{ 'text-trigger': !!text || $slots.text, 'icon-trigger': !text && !$slots.text }"
-      ref="triggerEl"
-      tabindex="0"
-      role="button"
-      :aria-haspopup="'dialog'"
-      :aria-expanded="isVisible"
-      @click="handleClick"           
+    <span
+        class="tooltip-trigger"
+        :class="{
+          'text-trigger': hasText,
+          'icon-trigger': !hasText,
+          'is-bulb': !hasText && type === 'bulb'
+        }"
+        ref="triggerEl"
+        tabindex="0"
+        role="button"
+        :aria-haspopup="'dialog'"
+        :aria-expanded="isVisible"
+        @pointerdown="handleTriggerPointerDown"
+        @click="handleClick"
     >
-      <template v-if="text || $slots.text">
+      <template v-if="hasText">
         <slot name="text">{{ text }}</slot>
       </template>
       <template v-else>
-        <span class="tooltip-icon">?</span>
+        <span class="tooltip-icon" :class="{ 'bulb-icon': type === 'bulb' }">
+          <Lightbulb v-if="type === 'bulb'" :size="16" stroke-width="2.5" />
+          <span v-else>?</span>
+        </span>
       </template>
     </span>
 
-    <div 
-      class="tooltip-box" 
-      ref="tooltipEl"
-      role="tooltip"
-      :class="{ 
-        show: isVisible, 
-        'position-below': positionBelow,
-        'align-left': alignLeft,
-        'align-right': alignRight
-      }"
-      :style="tooltipStyles"
-      @pointerdown.stop           
-      @click.stop                 
-      @touchstart.stop             
-      @touchend.stop
+    <div
+        class="tooltip-box"
+        ref="tooltipEl"
+        role="tooltip"
+        :class="{
+          show: isVisible,
+          'position-below': positionBelow,
+          'align-left': alignLeft,
+          'align-right': alignRight
+        }"
+        :style="tooltipStyles"
+        @pointerenter="handleTooltipEnter"
+        @pointerleave="handleTooltipLeave"
+        @pointerdown.stop
+        @touchstart.stop
+        @click.stop
     >
       <slot name="tip" v-if="$slots.tip"></slot>
       <div v-else v-html="tip"></div>
@@ -47,26 +56,43 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, computed, onMounted, onBeforeUnmount, useSlots } from 'vue'
+import { Lightbulb } from 'lucide-vue-next'
 
-defineProps<{ text?: string; tip?: string }>()
+const props = withDefaults(defineProps<{
+  text?: string;
+  tip?: string;
+  type?: 'question' | 'bulb'
+}>(), {
+  type: 'question'
+})
+
+const slots = useSlots()
+const hasText = computed(() => !!props.text || !!slots.text)
 
 const triggerEl = ref<HTMLElement | null>(null)
 const tooltipEl = ref<HTMLElement | null>(null)
+
+// State
 const isVisible = ref(false)
 const positionBelow = ref(false)
 const alignLeft = ref(false)
 const alignRight = ref(false)
 const dynamicWidth = ref<string>('')
 
-const isTouchDevice = navigator.maxTouchPoints > 0 || 'ontouchstart' in window
+// Interaction Flags
+const isInteracting = ref(false) // Tracks if mouse is actively inside
+const recentPointerInteraction = ref(false) // Tracks if we just tapped/clicked
 
 const tooltipStyles = computed(() => {
   if (!dynamicWidth.value) return {}
   return { width: dynamicWidth.value, maxWidth: dynamicWidth.value }
 })
 
+// --- Core Logic ---
+
 function show() {
+  if (isVisible.value) return
   isVisible.value = true
   nextTick().then(() => {
     requestAnimationFrame(() => updatePosition())
@@ -74,53 +100,113 @@ function show() {
 }
 
 function hide() {
-  isVisible.value = false
-  alignLeft.value = false
-  alignRight.value = false
-  dynamicWidth.value = ''
+  if (!isVisible.value) return
+  // Small delay allows moving mouse from trigger -> tooltip bridge
+  setTimeout(() => {
+    if (!isInteracting.value) {
+      isVisible.value = false
+      // Cleanup cleanup
+      setTimeout(() => {
+        if (!isVisible.value) {
+          alignLeft.value = false
+          alignRight.value = false
+          dynamicWidth.value = ''
+        }
+      }, 200)
+    }
+  }, 100)
 }
 
-function handlePointerEnter() {
-  if (isTouchDevice) return
+// --- Event Handlers ---
+
+// 1. Handle Hover (Desktop)
+function handleTriggerEnter(e: PointerEvent) {
+  // Ignore "hover" events triggered by touch devices emulation
+  if (e.pointerType === 'touch') return
+  isInteracting.value = true
   show()
 }
 
-function handlePointerLeave() {
-  if (isTouchDevice) return
+function handleTriggerLeave(e: PointerEvent) {
+  if (e.pointerType === 'touch') return
+  isInteracting.value = false
   hide()
+}
+
+// 2. Handle Focus (Keyboard vs Tap Conflict)
+function handleTriggerPointerDown() {
+  // Set a flag saying "This focus event is actually a click/tap"
+  recentPointerInteraction.value = true
+  setTimeout(() => { recentPointerInteraction.value = false }, 500)
 }
 
 function handleFocusIn() {
+  // CRITICAL FIX: If we just tapped/clicked, ignore focusin.
+  // Let the click handler manage the toggle.
+  // This prevents the "Double Click" bug on mobile.
+  if (recentPointerInteraction.value) return
+
   show()
 }
 
-// Only hide when focus moves completely outside trigger + tooltip
 function handleFocusOut(e: FocusEvent) {
+  if (isInteracting.value) return
+
   const next = e.relatedTarget as Node | null
   const insideTrigger = !!(triggerEl.value && next && triggerEl.value.contains(next))
   const insideTooltip = !!(tooltipEl.value && next && tooltipEl.value.contains(next))
+
   if (insideTrigger || insideTooltip) return
-  if (isTouchDevice) return
+
+  isVisible.value = false
+}
+
+// 3. Handle Click (Mobile Tap)
+function handleClick(e: MouseEvent) {
+  // Stop propagation so document listener doesn't close it immediately
+  e.stopPropagation()
+
+  if (isVisible.value) {
+    // If it's open, close it (Toggle behavior)
+    isVisible.value = false
+    isInteracting.value = false
+  } else {
+    show()
+  }
+}
+
+// 4. Keep tooltip open when hovering the content itself
+function handleTooltipEnter(e: PointerEvent) {
+  if (e.pointerType === 'touch') return
+  isInteracting.value = true
+}
+
+function handleTooltipLeave(e: PointerEvent) {
+  if (e.pointerType === 'touch') return
+  isInteracting.value = false
   hide()
 }
 
-// Touch-friendly toggle on the trigger only
-function handleClick(e: MouseEvent) {
-  if (!isTouchDevice) return
-  if (!isVisible.value) {
-    show()
-  } else {
-    // Second tap on trigger closes
-    const target = e.target as Node
-    if (tooltipEl.value && !tooltipEl.value.contains(target)) hide()
-  }
+// 5. Global "Click Outside" Listener
+function onDocPointerDown(e: Event) {
+  if (!isVisible.value) return
+  const t = e.target as Node
+
+  const clickedTrigger = triggerEl.value && triggerEl.value.contains(t)
+  const clickedTooltip = tooltipEl.value && tooltipEl.value.contains(t)
+
+  if (clickedTrigger || clickedTooltip) return
+
+  isVisible.value = false
 }
+
+// --- Positioning Logic ---
 
 function getViewport() {
   const vv = (window as any).visualViewport
   return vv
-    ? { width: vv.width, height: vv.height, offsetTop: vv.offsetTop, offsetLeft: vv.offsetLeft }
-    : { width: document.documentElement.clientWidth, height: window.innerHeight, offsetTop: 0, offsetLeft: 0 }
+      ? { width: vv.width, height: vv.height, offsetTop: vv.offsetTop, offsetLeft: vv.offsetLeft }
+      : { width: document.documentElement.clientWidth, height: window.innerHeight, offsetTop: 0, offsetLeft: 0 }
 }
 
 function updatePosition() {
@@ -129,6 +215,7 @@ function updatePosition() {
   alignLeft.value = false
   alignRight.value = false
   dynamicWidth.value = ''
+  tooltipEl.value.style.width = ''
 
   const triggerRect = triggerEl.value.getBoundingClientRect()
   const { width: vpW, height: vpH, offsetTop, offsetLeft } = getViewport()
@@ -138,15 +225,16 @@ function updatePosition() {
   const topInVV = triggerRect.top - offsetTop
   const bottomInVV = triggerRect.bottom - offsetTop
   const tooltipRect = tooltipEl.value.getBoundingClientRect()
+
   const spaceAbove = topInVV
   const spaceBelow = vpH - bottomInVV
   positionBelow.value = spaceAbove < tooltipRect.height + gap && spaceBelow > spaceAbove
 
   const triggerCenter = (triggerRect.left - offsetLeft) + triggerRect.width / 2
   const availableWidth = vpW - (2 * viewportPadding)
+  const maxTooltipWidth = Math.min(350, availableWidth)
 
-  tooltipEl.value.style.width = ''
-  tooltipEl.value.style.maxWidth = `${Math.min(350, availableWidth)}px`
+  tooltipEl.value.style.maxWidth = `${maxTooltipWidth}px`
 
   const naturalWidth = tooltipEl.value.getBoundingClientRect().width
   const half = naturalWidth / 2
@@ -159,35 +247,18 @@ function updatePosition() {
   if (rightEdgeCentered > (vpW - viewportPadding)) {
     alignRight.value = true
     needsAlignment = true
-    const availableFromRight = vpW - (triggerRect.right - offsetLeft) - viewportPadding
-    const availableFromTriggerStart = triggerRect.width + availableFromRight
-    if (finalWidth > availableFromTriggerStart) {
-      finalWidth = Math.max(availableFromTriggerStart, 200)
-    }
   } else if (leftEdgeCentered < viewportPadding) {
     alignLeft.value = true
     needsAlignment = true
-    const availableFromLeft = vpW - (triggerRect.left - offsetLeft) - viewportPadding
-    if (finalWidth > availableFromLeft) {
-      finalWidth = Math.max(availableFromLeft, 200)
-    }
   }
 
-  if (needsAlignment || finalWidth !== naturalWidth) {
-    dynamicWidth.value = `${finalWidth}px`
+  if (needsAlignment) {
+    dynamicWidth.value = `${naturalWidth}px`
   }
-}
-
-function onDocPointerDown(e: Event) {
-  if (!isVisible.value) return
-  const t = e.target as Node
-  if (triggerEl.value && triggerEl.value.contains(t)) return
-  if (tooltipEl.value && tooltipEl.value.contains(t)) return
-  hide()
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && isVisible.value) hide()
+  if (e.key === 'Escape' && isVisible.value) isVisible.value = false
 }
 
 onMounted(() => {
@@ -219,75 +290,117 @@ onBeforeUnmount(() => {
 .tooltip {
   position: relative;
   display: inline-block;
+  line-height: normal;
 }
 
 .tooltip-trigger {
   cursor: help;
-  border-bottom: 1px dotted;
   text-decoration: none;
   font-weight: 500;
   touch-action: manipulation;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
 }
 
-/* Hug short content but allow horizontal growth up to a cap */
+.tooltip-trigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--vp-c-brand-1);
+  border-radius: 2px;
+}
+
+.tooltip-trigger.text-trigger {
+  border-bottom: none;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--vp-c-text-2);
+}
+
+.tooltip-trigger.icon-trigger {
+  border-bottom: none;
+  text-decoration: none;
+}
+
+/* Icon Styles */
+.tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 50%;
+  cursor: help;
+  line-height: 1;
+  text-align: center;
+  user-select: none;
+  transition: all 0.2s ease;
+  vertical-align: text-bottom;
+  transform: translateY(1px);
+}
+
+.tooltip-icon.bulb-icon {
+  border-color: transparent;
+}
+
+.tooltip-trigger:hover .tooltip-icon,
+.tooltip-trigger[aria-expanded="true"] .tooltip-icon {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+/* Popup Box */
 .tooltip-box {
   position: absolute;
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
   margin-bottom: 4px;
-
   inline-size: max-content;
   max-inline-size: min(44ch, calc(100vw - 32px));
   display: inline-block;
   box-sizing: border-box;
-
-  background-color: var(--vp-c-bg-soft);
+  background-color: var(--vp-c-bg-elv);
   border: 1px solid var(--vp-c-divider);
-  padding: 8px;
+  padding: 8px 12px;
   border-radius: 8px;
   box-shadow: var(--vp-shadow-3);
-  z-index: 99999;
+  z-index: 100;
   font-size: 14px;
-  line-height: 1.4;
-
+  line-height: 1.5;
+  color: var(--vp-c-text-1);
   white-space: normal;
   overflow-wrap: anywhere;
   hyphens: auto;
-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s, visibility 0.2s;
-  touch-action: manipulation; /* hint tap-only interactions */
-}
-
-.tooltip-box.align-left { left: 0; transform: translateX(0); }
-.tooltip-box.align-right { left: auto; right: 0; transform: translateX(0); }
-
-.tooltip-box.position-below {
-  bottom: auto;
-  top: 100%;
-  margin-bottom: 0;
-  margin-top: 8px;
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+  transform-origin: bottom center;
 }
 
 .tooltip-box.show {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto; /* allow interactions when shown */
+  pointer-events: auto;
 }
 
-/* Make the buffer non-interactive so it never swallows taps */
+/* Invisible Bridge */
 .tooltip-box::before {
   content: '';
   position: absolute;
   bottom: -8px;
-  left: 0; 
-  right: 0; 
+  left: 0;
+  right: 0;
   height: 8px;
   background: transparent;
-  pointer-events: none; /* critical for mobile hit-testing */
+  pointer-events: auto;
 }
 
 .tooltip-box.position-below::before {
@@ -295,53 +408,35 @@ onBeforeUnmount(() => {
   top: -8px;
 }
 
-.tooltip-box :deep(a) {
-  color: var(--vp-c-brand-1);
-  font-weight: 500;
-  text-decoration: underline;
+.tooltip-box.position-below {
+  bottom: auto;
+  top: 100%;
+  margin-bottom: 0;
+  margin-top: 8px;
+  transform-origin: top center;
 }
 
-.tooltip-box :deep(p) { margin: 0; }
-.tooltip-box :deep(p:not(:last-child)) { margin-bottom: 3px; }
+.tooltip-box.align-left { left: 0; transform: translateX(0); }
+.tooltip-box.align-right { left: auto; right: 0; transform: translateX(0); }
+
+/* Content Styling */
+.tooltip-box :deep(a) {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}
 
 .tooltip-box :deep(code) {
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
-  padding: 2px 6px;
+  padding: 2px 4px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 0.9em;
 }
 
-.tooltip-trigger.text-trigger {
-  cursor: help;
-  font-weight: 500;
-  border-bottom: 1px dotted;
-}
-.tooltip-trigger.icon-trigger { border-bottom: none; }
-
-.tooltip-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--vp-c-text-1);
-  background-color: var(--vp-c-bg-soft);
-  border-radius: 50%;
-  border: 1px solid var(--vp-c-divider);
-  cursor: help;
-  line-height: 1;
-  text-align: center;
-  user-select: none;
-}
-
-/* Mobile-specific */
 @media (max-width: 768px) {
   .tooltip-box {
     font-size: 13px;
-    padding: 6px 8px;
+    padding: 8px;
     max-width: calc(100vw - 24px);
   }
 }

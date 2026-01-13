@@ -1,7 +1,7 @@
 # Supporting Iridium
-Want to support Iridum's development? That's great & thank you!
+Want to support Iridium's development? That's great and thank you!
 
-The easiest way to support iridium is by trying it out and lending feedback to it's creator! Help shape the project to what you & devs like you expect :)
+The easiest way to support iridium is by trying it out and lending feedback to its creator! Help shape the project to what you & devs like you expect :)
 
 ## Other ways to support
 * ⭐️ Give Iridium a star on [GitHub](https://github.com/iridiumgo/iridium) 
