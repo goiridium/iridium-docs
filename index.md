@@ -5,14 +5,8 @@ hero:
   tagline: A Go Admin Panel Builder
   actions:
     - theme: brand
-      text: What is Iridium?
-      link: /v1/getting-started
-    - theme: alt
       text: Get Started
-      link: /v1/getting-started/install
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/iridiumgo/iridium
+      link: /v1/getting-started
 
 features:
   - icon:
