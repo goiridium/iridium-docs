@@ -15,7 +15,6 @@ The documentation, apis, and codebase are still unfinished and quite buggy hence
 Start tuned for the public alpha soon. In the meantime, feel free to browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
 :::
 
-
 ## What Iridium is
 Iridium is a package to develop admin panels rapidly that perform well & look good. It lets you get resources, forms, tables, widgets, etc up and running quickly so you, the backend loving Gopher, can stay in the backend, yet still produce a quality interface.
 
@@ -83,9 +82,9 @@ Iridium is MIT licensed, so if there are sections you'd like to take for your pr
 
 
 ## Alternatives
-Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!"> </Tooltip>
+Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
 
-* Comfortable with some Laravel and need an excellent admin panel builder? Filament was our inspiration!
+* Comfortable with some Laravel and need an excellent admin panel builder?
   * 💡 [FilamentPHP](https://filamentphp.com)
 * Want to build everything yourself? 
   * Our style sheets are forked from the lovely [BasecoatUI](https://basecoatui.com)

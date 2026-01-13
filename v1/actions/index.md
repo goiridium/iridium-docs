@@ -1,7 +1,7 @@
 # Actions
 Iridium actions are points on your application's page(s) where a user can interact with your server (and sometimes the client) to perform certain operations.
 
-The most common form of actions are buttons that perform a network request to the server to run a user defined callback with some 
+The most common forms of actions are buttons that perform a network request to the server to run a user-defined callback with some 
 functionality that will, as an example, launch a process, delete a record, log out the current user, etc.
 
 Generally, you'll be creating actions in one of three places:
@@ -18,7 +18,7 @@ Generally, you'll be creating actions in one of three places:
 Actions with a defined [callback](#callback) are registered with your panel's mux with a unique route based on where the action is defined in your app.
 
 For example, a header action called `Generate Report` on a page called `Appointments` in your `Admin` panel will register a route
-like `/admin/appointments/header-actions/generate-report` with your mux. This is done for you, but it's important to remind you that the action name must be unqiue for that
+like `/admin/appointments/header-actions/generate-report` with your mux. This is done for you, but it's important to remind you that the action name must be unique for that
 page's header actions. As it goes with elsewhere in Iridium.
 
 *Each action registered to a panel is wrapped in the overall panel's middleware as well.*
@@ -57,7 +57,7 @@ Action("my-action").
 ```
 
 :::warning Route is still registered!
-Keep in mind that hidden does not un-register your action's route. This means skilled users could still trigger your action even if it is visually hidden from them.
+Keep in mind that hidden does not unregister your action's route. This means skilled users could still trigger your action even if it is visually hidden from them.
 
 Make sure to secure your actions if you feel it necessary. See our [auth](../authentication/index.md) for Iridium's own authorization methods.
 :::
@@ -78,7 +78,7 @@ Action("my-action").
 ```
 
 :::warning Route is still registered!
-Keep in mind that Disabled does not un-register your action's route. This means skilled users could still trigger your action even if it is visually disabled for them.
+Keep in mind that Disabled does not unregister your action's route. This means skilled users could still trigger your action even if it is visually disabled for them.
 
 Make sure to secure your actions if you feel it necessary. See our [auth](../authentication/index.md) for Iridium's own authorization methods.
 :::
