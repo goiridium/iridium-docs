@@ -1,5 +1,8 @@
 # Icons
-Iridium uses a separate package called [iridium-icons](https://github.com/iridiumgo/iridium-icons) to provide icon support. That package has a dump of all [lucideicons](https://lucide.dev) stored as templ components. This is tree-shaken based on your includes to keep the binary size down.
+
+[//]: # (Iridium uses a separate package called [iridium-icons]&#40;https://github.com/iridiumgo/iridium-icons&#41; to provide icon support. That package has a dump of all [lucideicons]&#40;https://lucide.dev&#41; stored as templ components. )
+Iridium uses [lucideicons](https://lucide.dev) to provide icons. A dump of all icons is stored as templ components you can call throughout your application. 
+This is tree-shaken based on your includes to keep the binary size down.
 
 #### Icon list
 Please refer to [lucideicons](https://lucide.dev) to search for the icon of your choice. 
@@ -58,6 +61,16 @@ icons.Anvil.Attributes(map[string]any{
 `Class` is a convience method to apply a `class` [attribute](../advanced/attributes.md) to the icon.
 ```go
 icons.Anvil.Class("text-red-500")
+```
+
+### Component
+`Component` returns the underlying templ component for this icon. This is useful when creating your own templ files
+where you want access to Iridium's icons.
+
+```go
+templ MyComponent() {
+    @icons.Anvil.Component()
+}
 ```
 
 ## Global customization
