@@ -46,7 +46,7 @@ export default defineConfig({
           { text: 'Introduction', link: '/v1/getting-started/' },
           { text: 'Install', link: '/v1/getting-started/install' },
           { text: 'First Steps', items: [
-            { text: 'Scaffolding', link: '/v1/getting-started/first_steps/cli' },
+            { text: 'CLI-based', link: '/v1/getting-started/first_steps/cli' },
             { text: 'Manual', link: '/v1/getting-started/first_steps/manual' },
           ]},
           {text: 'Global Config', link: '/v1/getting-started/global_config'},
