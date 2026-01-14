@@ -49,6 +49,7 @@ export default defineConfig({
             { text: 'Scaffolding', link: '/v1/getting-started/first_steps/cli' },
             { text: 'Manual', link: '/v1/getting-started/first_steps/manual' },
           ]},
+          {text: 'Global Config', link: '/v1/getting-started/global_config'},
           { text: 'Code Gen', link: '/v1/getting-started/code_gen' },
           { text: 'Best Practices', link: '/v1/getting-started/best_practices.md' },
         ],
