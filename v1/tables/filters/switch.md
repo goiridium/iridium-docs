@@ -6,6 +6,9 @@ Switch filters are only run when the toggled on. If in an *off* state, they are 
 the request and their callbacks are not run.
 :::
 
+### Common Methods
+For a list of common filter methods, see [here](./index.md).
+
 ## Getting Started 
 You can create a new switch filter as so:
 

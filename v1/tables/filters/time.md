@@ -1,5 +1,8 @@
-# DateTime Filter
+# Time Filter
 A time filter allows you to select a date and/or time to filter your table by.
+
+### Common Methods
+For a list of common filter methods, see [here](./index.md).
 
 ## Getting Started
 You can create a time filter as so:
@@ -51,11 +54,11 @@ FilterTime("Appointment").
     )
 ```
 
-These mode contants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
+These mode constants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
 
 
 ## Has Time
-You can specify whether to display a time apart of your date selection as so:
+You can specify whether to display a time a part of your date selection as so:
 
 ```go
 // static
@@ -111,7 +114,7 @@ FilterTime("Appointment").
 This display format is the flatpickr format, not a golang format. See [here](https://flatpickr.js.org/options/).
 
 ## Time24Hr
-You can specify whether the flatpickr time is displayed in a 24hour format as so:
+You can specify whether the flatpickr time is displayed in a 24 hour format as so:
 
 ```go
 // static
@@ -304,5 +307,5 @@ FilterTime("Appointment").
 ```
 
 :::warning Friendly Reminder
-Don't forget this, and other methods that configure flatpickr are client-side! If you really want to make sure users can't filter particular dates, you'll want to add a check in your `Query` callback
+Remember this, and other methods that configure flatpickr, are client-side! If you really want to make sure users can't filter particular dates, you'll want to add a check in your `Query` callback.
 :::

@@ -7,6 +7,9 @@ You can create an image column as so:
 ImageColumn("my-image")
 ```
 
+### Common Methods
+For a list of common column component methods, see [here](./index.md).
+
 ## Path
 The path method allows you set the path to fetch the image from. This value is directly injected into a `<img/>` tag's [src](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img) method.
 

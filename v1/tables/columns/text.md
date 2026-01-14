@@ -6,6 +6,5 @@ You can create a text column as so:
 ```go
 TextColumn("name")
 ```
-
-## Methods
-For `V1` the text column is relegated to some simple configurations shared by all other columns. More features coming soon! [Shared methods](./index.md)
+### Common Methods
+For a list of common column component methods, see [here](./index.md).

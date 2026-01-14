@@ -3,9 +3,12 @@ Table actions allow you to create actions on your table that act on individual r
 
 Iridium supports the following table actions:
 
-* Row Actions
-* Bulk Actions
-* Header Actions
-* Grouped Row Actions
-* Context Menu Actions
+* [Row Actions](./row_actions.md)
+* [Bulk Actions](./bulk_actions.md)
+* [Header Actions](./header_actions.md)
+* [Grouped Row Actions](./grouped_row_actions.md)
+* [Context Menu Actions](./context_menu.md)
 
+
+## Common Methods
+Table actions follow the same documentation as [actions](../../actions/index.md). See more information there.

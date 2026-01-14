@@ -1,6 +1,9 @@
 # Text Filter
 A text filter will insert a text input field into your table that allows users to type characters to filter records.
 
+### Common Methods
+For a list of common filter methods, see [here](./index.md).
+
 ## Getting Started
 You can create a text filter as so
 

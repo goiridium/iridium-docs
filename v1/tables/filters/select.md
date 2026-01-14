@@ -2,6 +2,9 @@
 A select filter inserts a select box with predefined options that allows user to select one or many
 options to filter by.
 
+### Common Methods
+For a list of common filter methods, see [here](./index.md).
+
 ## Getting Started
 You can create a select filter as so:
 

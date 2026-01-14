@@ -7,6 +7,9 @@ You can create a badge column as so:
 BadgeColumn("my-badge")
 ```
 
+### Common Methods
+For a list of common column component methods, see [here](./index.md).
+
 ## Prefix Icon
 The `PrefixIcon` method allows you to specify an icon to preceed the text of your badge:
 

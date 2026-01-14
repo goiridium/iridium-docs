@@ -1,13 +1,20 @@
 # Best Practices for Iridium
-These are recommendations, for working with and organizing an Iridium-based application. 
+These are recommendations for working with and organizing an Iridium-based application. 
 
 [Want to contribute your recommendations?](https://github.com/iridiumgo/iridium-specs/tree/main/v1/getting-started/best_practices.md)
 
 ## Inspect your contexts
+Frequently when using a callback like `AfterStateUpdated` or something as simple as `LabelFn` you want to use some additional
+information to set or control the behavior of the component. We make a concerted effort to document here what data and methods 
+are available to you in your contexts, but sometimes we miss things. 
 
+We highly encourage you to inspect the contexts of your components to see what data and methods are available to you. Digging a little 
+beyond Iridium's surface yourself can help you understand how to create your application in a more efficient way.
 
-## Use .templ files
+## Use `.templ` files
 If you choose to create your own custom components for Iridium, we highly recommend creating dedicated `.templ` files for organization.
+
+You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
@@ -60,5 +67,6 @@ Here is an example of how to organize your Iridium project.
 ```
 
 ## Reading List
+We're compiling a list of articles and blog posts that we think are relevant to Iridium and which we encourage users to read:
 * [Hypermedia-Driven Applications](https://htmx.org/essays/hypermedia-driven-applications/) - Carson Gross, 2022
 * [Web Security Basics (with htmx)](https://htmx.org/essays/web-security-basics-with-htmx/) - Alexander Petros, 2024

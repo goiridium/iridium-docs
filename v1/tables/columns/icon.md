@@ -6,6 +6,9 @@ You can create an Icon column as so:
 IconColumn("icon")
 ```
 
+### Common Methods
+For a list of common column component methods, see [here](./index.md).
+
 ## Icon
 The `Icon` method allows you to specify what icon to render inside each row.
 

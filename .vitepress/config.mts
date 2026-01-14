@@ -219,7 +219,7 @@ export default defineConfig({
         text: 'Customization',
         collapsed: true,
         items: [
-          { text: 'Introduction', link: '/v1/customization/' },
+          // { text: 'Introduction', link: '/v1/customization/' },
           { text: 'Themes', link: '/v1/customization/themes' },
           { text: 'Icons', link: '/v1/customization/icons' },
           { text: 'Translations', link: '/v1/customization/translations' },
@@ -238,9 +238,9 @@ export default defineConfig({
         text: 'Other',
         collapsed: true,
         items: [
-          { text: 'Collections', items: [
-            { text: 'Ordered Maps', link: '/v1/other/collections/ordered_map' },
-          ]},
+          // { text: 'Collections', items: [
+          //   { text: 'Ordered Maps', link: '/v1/other/collections/ordered_map' },
+          // ]},
           { text: 'Logging', link: '/v1/other/logger' },
         ]
       },

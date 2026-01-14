@@ -2,11 +2,11 @@
 ::: info Note
 Iridium's documentation operates on the assumption you are generating type aliases for your forms, resources, tables, etc.
 
-You DO NOT have to generate these type aliases for Iridium to function. This is a nice to have. If you prefer to use the more verbose definitions, you are free to do so.
+You DO NOT have to generate these type aliases for Iridium to function. If you prefer to use the more verbose definitions, you are free to do so. However, we highly encourage you to use the type aliases to keep your code clean and readable.
 :::
-Iridium statically types form, table, resouce, etc. elements for you based on the underlying struct you define them for. For example, a form based on a `User` struct will define a TextInput, Grid, Section, etc. with `User` as their generic type.
+Iridium statically types form, table, resource, etc. elements for you based on the underlying struct you define them for. For example, a form based on a `User` struct will define a TextInput, Grid, Section, etc. with `User` as their generic type.
 
-This can produce a verbose DSL that is ugly to look at, hence why iridium bundles in code generators for your resources to smooth over some visual noise when creating forms. The generated files are placed next to the file you create your form with the same name + a suffix of `_iridium`
+This can produce a verbose DSL that is ugly to look at, hence why iridium bundles in code generators for your resources to smooth over some visual noise when creating forms. The generated files are placed next to the file you create your form with the same name and a suffix of `_iridium`
 
 ### Example
 Simple text area definition before generation 
@@ -15,8 +15,8 @@ Simple text area definition before generation
 components.NewTextAreaResolvable[models.User]("text-area").
     Live().
     AfterStateUpdated(
-        func(state []string, ctx *context.FieldContext[models.User]) ([]string, error) {
-            ctx.Set("name", state[0])
+        func(state string, ctx *context.FieldContext[models.User]) (string, error) {
+            ctx.Set("name", state)
             return state, nil
         }
     ),
@@ -28,8 +28,8 @@ After type generation
 FormTextArea("text-area").
     Live().
     AfterStateUpdated(
-        func(state []string, ctx FieldContext) ([]string, error) {
-            ctx.Set("name", state[0])
+        func(state string, ctx FieldContext) (string, error) {
+            ctx.Set("name", state)
             return state, nil
         },
     ),
@@ -49,9 +49,9 @@ Please see the getting started sections for resource, tables, & forms, for the g
 ## FAQ
 
 ### Why generics here?
-Form elements, contexts, columns, etc. are statically type to allow you to access the underlying struct for, say an action, directly with full type support. For example a `RecordAction` with type `actions.NewRecordActionResolvable[models.User]` will allow you to access the the user struct directly when customizing your action's look & behaviour.
+Form elements, contexts, columns, etc. are statically type to allow you to access the underlying struct for, say, an action, directly with full type support. For example, a `RecordAction` with type `actions.RecordActionResolvable[models.User]` will allow you to access the user struct directly when customizing your action's look & behaviour.
 :::info Tip
-If this doesn't make sense, it doesn't have to! Experiment a little with forms, tables, resources, actions, etc. callback functions and you'll understand the power of having a typed model within your request contexts.
+If this doesn't make sense, it doesn't have to! Experiment a little with forms, tables, resources, actions, etc. callback functions, and you'll understand the power of having a typed model within your request contexts.
 :::
 
 ### Are these underlying structs GORM models?
