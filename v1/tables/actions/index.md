@@ -6,8 +6,10 @@ Iridium supports the following table actions:
 * [Row Actions](./row_actions.md)
 * [Bulk Actions](./bulk_actions.md)
 * [Header Actions](./header_actions.md)
-* [Grouped Row Actions](./grouped_row_actions.md)
-* [Context Menu Actions](./context_menu.md)
+
+[//]: # (* [Grouped Row Actions]&#40;./grouped_row_actions.md&#41;)
+
+[//]: # (* [Context Menu Actions]&#40;./context_menu.md&#41;)
 
 
 ## Common Methods

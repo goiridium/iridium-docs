@@ -47,7 +47,7 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 		PanelMiddleware(
 			middleware.Spa,
 			middleware.ErrorPages,
-		).
+		)
 }
 ```
 *We'll be attaching a `resource` we're about to create later so Iridium can register it.*
@@ -132,7 +132,7 @@ myAppointments := []models.Appointment{
 } 
 
 // Create a function that returns an array driver for our in-memory array.
-func getDriver() *driver.IDriver[models.Appointment] {
+func getDriver() driver.IDriver[models.Appointment] {
     return arraydriver.NewArrayDriver[models.Appointment](&myAppointments)
 }
 ```
