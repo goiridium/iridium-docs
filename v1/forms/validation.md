@@ -1,119 +1,113 @@
 # Validation
-Iridium is a SSR UI framework, meaning validation is typically written once on the backend & validated on certain requests, like a when saving your form to a model.
+Iridium is a SSR UI framework, meaning validation is typically written once on the backend and validated on certain requests, like when saving your form to a model.
 
-Iridum supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>
+You can attach rules directly to form elements, as well as write your own with a custom callback and validation message.
 
-Iridium has some built in validation functions you can use based on [Laravel's validation rules](https://laravel.com/docs/12.x/validation).
-
-Feel free to attach these to your form elements, or write your own. Your form lifecycle also offers [hooks]() where additional validation rules can be written. 
-:::warning
-Please remember when using client side validation to include the same rule(s) on the backend. It is trivial for an attacker to skip your client side validation.
-:::
-
-## Rules
-Golang natively interprets all your form elements as arrays of strings. Iridium's validation operates over these string arrays to apply your validation rules. 
-
-We use some conviencence wrappers to convert a `[]string` to `string` for elements that do not support multi-values, like text inputs, or switches, for certain callback functions, but please know behind the scences, for both single and multi-value fields all values are handled as `[]string`. This is important when writing your own custom rules.
-:::tip Type Generation
-If you're using type generation, you can access all your rules with the prefix of `Rule`
-:::
-
-### Applying Rules
-You can apply rule(s) to your form element with the `.Rules()` method. An example for a text input is provided
-
-```go 
+### Example
+```go
 FormInput("name").
-    Rules(
-        RuleAscii(),
-        RuleEndsWith("hi"),
-    )
+    Required().
+    Max(10)
 ```
-## Index
 
-| Section   | Rules |
-|-----------|------|
-| [General](#general) | [Required](#required) · [Required If](#required-if) · [Required Unless](#required-unless) · [Required With](#required-with) · [Required With All](#required-with-all) · [Required Without](#required-without) · [Required Without All](#required-without-all) · [Sometimes](#sometimes) · [Any Of](#any-of) · [Bail](#bail) · [Filled](#filled) · [Missing](#missing) · [Missing If](#missing-if) · [Missing Unless](#missing-unless) · [Missing With](#missing-with) · [Missing With All](#missing-with-all) · [Prohibited](#prohibited) · [Prohibited If](#prohibited-if) · [Prohibited Unless](#prohibited-unless) · [Prohibits](#prohibits) |
-| [Arrays](#arrays) | [Array Between](#array-between) · [Array Contains](#array-contains) · [Array Doesn’t Contain](#array-doesnt-contain) · [Distinct](#distinct) · [In Array](#in-array) · [Min Count](#min-count) · [Max Count](#max-count) · [Count Between](#count-between) · [Array Max](#array-max) · [Array Min](#array-min) · [Array Size](#array-size) · [Array Distinct](#array-distinct) |
-| [Booleans](#booleans) | [Accepted](#accepted) · [Accepted If](#accepted-if) · [Boolean](#boolean) · [Declined](#declined) · [Declined If](#declined-if) |
-| [Dates](#dates) | [Date Format](#date-format) · [After](#after) · [After or Equal](#after-or-equal) · [Before](#before) · [Before or Equal](#before-or-equal) · [Date Equals](#date-equals) · [Different Date Field](#different-date-field) · [Timezone](#timezone) |
-| [Numbers](#numbers) | [Numeric](#numeric) · [Decimal](#decimal) · [Integer Rule](#integer-rule) · [Between Number](#between-number) · [Different Number Field](#different-number-field) · [Digits](#digits) · [DigitsBetween](#digitsbetween) · [Greater Than](#greater-than) · [Greater Than Or Equal](#greater-than-or-equal) · [Less Than](#less-than) · [Less Than Or Equal](#less-than-or-equal) · [Max Number](#max-number) · [Max Digits](#max-digits) · [Min Number](#min-number) · [Min Digits](#min-digits) · [Multiple Of](#multiple-of) · [Size Number](#size-number) |
-| [Strings](#strings) | [Alpha](#alpha) · [Alpha Numeric](#alpha-numeric) · [Email](#email) · [In](#in) · [Not In](#not-in) · [Matches](#matches) · [URL](#url) · [UUID](#uuid) · [Active URL](#active-url) · [AlphaDash](#alphadash) · [Ascii](#ascii) · [Confirmed](#confirmed) · [Different Field](#different-field) · [Doesn’t Start With](#doesnt-start-with) · [Doesn’t End With](#doesnt-end-with) · [Ends With](#ends-with) · [Hex Colour](#hex-colour) · [IP Address](#ip-address) · [Json](#json) · [Mac Address](#mac-address) · [Not Regex Rule](#not-regex-rule) · [Same Field](#same-field) · [Starts With Rule](#starts-with-rule) · [Uppercase](#uppercase) · [ULID](#ulid) |
-| [Driver](#driver) | Coming soon |
-| [Files](#files) | Coming soon |
+[//]: # (:::details Behind the scenes)
 
----
+[//]: # (Golang natively interprets all your form elements as arrays of strings. Iridium's validation operates over these string arrays to apply your validation rules.)
 
+[//]: # ()
+[//]: # (We use some conviencence wrappers to convert a `[]string` to `string` for elements that do not support multi-values, like text inputs, or switches, for certain callback functions, but please know behind the scences, for both single and multi-value fields all values are handled as `[]string`. This is important when writing your own custom rules.)
+
+[//]: # (:::)
+
+
+## Implicit Rules
+Some form elements have implicit rules applied to them based on your chosen settings.
+
+Implicit rules are designed to prevent mistakes during development where you, for example set your form input to only accept numbers using the `Number` method,
+and forget to apply the `Numeric` rule as well.
+
+Another example would be if you create a select box with options A, B, and C, you'd expect only those values to be accepted.
+
+Hence, for certain methods, implicit rules are applied automatically.
+
+### Which methods have implicit rules?
+In our documentation, you'll find references to implicit rules, to know which methods apply relevant rules and which do not.
+Due to the complexity/vagueness of certain rules, like the `Telephone` method on a `FormInput`, we've opted to not apply implicit rules for these methods.
+
+*Please be cautious to write your own custom rules for methods without implicit rules.*
+
+### Disable Implicit Rules
+If you wish to disable these implicit rules, you can apply `NoImplicitRules` to your form element. 
+
+Your rules and custom rules will still be applied, but all *implicit* rules will be skipped.
+
+:::warning 
+Please apply the `NoImplicitRules` attribute *before* any other methods on your form element.
+```go
+FormInput("name").NoImplicitRules().Numeric() ✅ // Numeric's implicit rule was skipped
+FormInput("name").Numeric().NoImplicitRules() ❌ // Numeric's implicit rule was applied!
+```
+:::
 ## General
 
 ### Required
 Ensures the field has at least one non-empty value (trimmed). Empty or all-whitespace values fail.
 
+```go
+FormInput("name").Required()
+```
+
 ### Required If
 Conditional Required when another field’s first value equals a specific string.
 
-### Required Unless
-Required unless another field’s first value equals a specific string.
+```go
+FormSwitch("over25")
+
+// Only require a user's age if they are over 25.
+FormInput("Age").
+    RequiredIf("over25", "false")
+```
+
 
 ### Required With
 Required if any of the listed fields are present (non-empty after trimming).
 
-### Required With All
-Required if all of the listed fields are present (non-empty after trimming).
+```go
+// A car's make and model are both optional
+// but if you specifiy a `Make` you must specify a `Model`.
+FormSwitch("Make")
 
-### Required Without
-Required if any of the listed fields are missing or empty.
-
-### Required Without All
-Required if all of the listed fields are missing or empty.
-
-### Sometimes
-Runs the inner rule only when this field is present (len(values) > 0). If absent, passes.
-
-### Any Of
-Logical OR across rules. Passes if any rule passes; otherwise returns the last failure message.
-
-### Bail
-Runs rules in order and stops at the first failure (logical AND with short-circuit).
+FormInput("Model").
+    RequiredWith("Make")
+```
 
 ### Filled
-Passes if at least one value is non-empty (trimmed). Otherwise fails with “Must be filled”.
+Passes if at least one value is non-empty (trimmed). Otherwise, fails.
 
-### Missing
-Passes only if the field is entirely absent/empty. Any non-empty value fails with “Must be missing”.
-
-### Missing If
-Requires this field to be missing when another field equals a specific value.
-
-### Missing Unless
-Requires this field to be missing unless another field equals a specific value.
-
-### Missing With
-Requires this field to be missing when any of the listed fields are present.
-
-### Missing With All
-Requires this field to be missing when all of the listed fields are present.
+```go
+// We don't care what the note is, just that it's not empty.
+FormInput("Notes").
+    Filled()
+```
 
 ### Prohibited
 Field must not be sent. Any non-empty value fails with “This field is prohibited”.
-
-### Prohibited If
-Applies Prohibited when another field equals a specific value.
-
-### Prohibited Unless
-Applies Prohibited unless another field equals a specific value.
 
 ### Prohibits
 Mutual exclusion helper: if this field is present (non-empty), the “other” field must be empty.
 
 ## Arrays
 
-All array rules operate over the []string as submitted, counting only non-empty items where applicable.
-
-### Array Between
-Alias of Count Between.
-
 ### Array Contains
 Passes if any submitted value equals the provided needle (exact string match).
+
+```go
+FormSelect("tags").
+    UnorderedOptions([]string{"tag1", "tag2"})
+    ArrayContains("tag1")
+```
+
+
 
 ### Array Doesn’t Contain
 Fails if any submitted value equals the provided needle.
@@ -334,7 +328,7 @@ coming soon...
 
 ----
 
-# Custom Rules
+## Custom Rules
 Custom rules allow you define your own rules on for your form element. As discussed above, all validation is done against `[]string` which is golangs default way of parsing form data.
 
 Your custom rule must return a boolean and string. Boolean indicates if the validation passed (true == pass), and the string is the message to display on a failure.
@@ -351,3 +345,11 @@ Your custom rule must return a boolean and string. Boolean indicates if the vali
     ),
 )
 ```
+
+## Client-side validation
+Iridum supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>
+
+You are also able to utilize our [attributes](../advanced/attributes.md) system for client side validation with [Alpine.js](https://alpinejs.dev/).
+:::warning
+Please remember when using client side validation to include the same rule(s) on the backend. It is trivial for an attacker to skip your client side validation.
+:::
