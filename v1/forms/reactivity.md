@@ -41,30 +41,55 @@ FormInput("name").
 ```
 
 ## State Types
-Iridium's form components have typed values that are mutated as you configure them.
+Behind the scenes, Iridium stores all form values as string arrays `[]string`. This is inline with how HTML forms work, and the `url.Values` variable in Go's `net/http` package which you generally parse your form data into.
 
-This means that the state type you receive/set depends on the configuration of the field you're interacting with.
+However, working with string arrays directly to set default values, or read field values, would require you to write ugly type casting code everywhere if you intend to do anything useful.
 
-For example, a `FormInput` by default has a type of `string`, however if you use the `Integer()` method on it, it is recast to accept an `int` instead.
+Example:
+```go
+// Age should be an integer here. Lets see an example without Iridium's type casting.//
 
-```go 
-// Default type is string, hence `string` is passed to the callback
-FormInput("Name").
+// - No Type Casting -
+// Default type for a FormInput is `string`,
+// hence `string` is passed to the callback and accepted as a default value
+FormInput("Age").
+    DefaultValue("1"). // Requires a string here - which is not ideal for an int.
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-        return strings.ToUpper(state), nil
+         return strconv.Itoa(strconv.Atoi(state) + 1), nil // Messy...
+         // Why is this even necessary? I know it's an integer!
     },
 
+```
+
+To avoid this, you can indicate to Iridium the value type for a form component through its different configuration methods and allow it to automatically cast your values for you.
+
+For example, cast your `FormInput` with a call to it's `Integer()` method, and it now provides and accepts `int` values instead of `string` values.
+
+```go 
+// Age should be an integer here. Lets see an example with Iridium's type casting.//
+
+// - With Type Casting -
 // Defining the form input as an integer will cause the 
 // callback to receive an `int` instead of a `string`
 FormInput("Age").
     Integer().
+    DefaultValue(1). // Accepts an int here
     AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
-        return state + 1, nil
+        return state + 1, nil // Nice!
     },
 ),
 ```
 
-:::info Order Matters
+You can imagine the usefulness of this, particularly when dealing with a date/time input that already casts an nice array of dates for you to work with.
+
+**Notes:** 
+* Of course, inside of Iridium, that `int` is still a `[]string`, but working with [State Types](#state-types) gives you a much nicer developer experience.
+* Also, while the first example is ugly since it requires you to write type casting code, it still works fine.
+
+### Typing 'gotchas'
+There are a few things to keep in mind when working with type casting.
+
+#### 1. Order Matters
 We recommend you write type-dependent methods after calling type mutating methods. 
 
 For example, a `FormInput` for an integer should 
@@ -93,123 +118,126 @@ FormInput("Age").
     })
 ),
 ```
+
+#### 2. Empty/Default Single Values
+Iridium can struggle to understand when a user input should be considered `null` or the type's default value.
+
+For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Furthermore, should it run the `AfterStateUpdated` callback with a blank string which is type corrected to `0`? If you return the state,
+then a blank string magically becomes `0` on your form!
+
+To overcome this ambiguity, you can pass a boolean directly after your `AfterStateUpdated` method to tell Iridium whether you want your method run on blank entries.
+
+```go
+// If a user has a "" value for the age field, this callback will be skipped!
+FormInput("Age").
+    Integer().
+    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+        return state + 1,
+    }, true)
+    
+// If a user has a "" value for the age field, the callback will still run.
+// You'll be provided the integer's default value of `0`
+FormInput("Age").
+    Integer().
+    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+        return state + 1,
+    }, false)
+```
+:::info Important Cavet For Default Behaviour
+By default, Iridium will skip `AfterStateUpdated` when the form's field is blank to guard against ambiguity.
+
+However, this only applies to types which are not `string` or any array type. Those are not ambiguous, as they are simply passed blank strings or arrays with lengths of 0. Hence, these
+types' `AfterStateUpdated` methods will always be called on blank entries by default.
+
+You can still override any default behaviour by passing `true` or `false` directly after your `AfterStateUpdated` method however.
 :::
 
-## FieldContext
-The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method. 
 
-### Set
-The FieldContext's `Set` method can be used to set the values of other fields. *This is a wrapper for [SetArr](#setarr).*
+## Set
+The `Set` method allows you to set the value of another form field. `Set` is a generated method that is received from [type generation](../getting-started/code_gen.md).
 
-A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
+Set accepts 4 pieces of information:
+* The path to the field you want to set.
+* The value you want to set it to.
+* The current field context.
+* A generic type. (Optional via inference)
 
+### Basic Set Example
+Here is a basic example of setting the value of a `FormInput` based on the value of another field.
 ```go 
-// Will run `AfterStateUpdated` if a user changes the `name`
-FormInput("name").
-    Live().
+// Here, when a user enters their name into the "Name" field,
+// it will automatically grab their last name and set the "LastName" field
+
+FormInput("Name").
+    Live(). // <- Live indicates this field should trigger a request to the server when interacted with.
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-        // get the first & last names
         names := strings.Split(state, " ")
-        // set the "first_name" field to the first name
-        ctx.Set("first_name", names[0])
+        if len(names) < 2 {
+            return state, nil
+        }
+    
+        Set[string](ctx, "LastName", names[1]) 
         return state, nil
-    },
-),
-
-// The value of `first_name` is updated via 
-// the `ctx.Set` function inside name's AfterStateUpdated callback
-FormInput("first_name").
-    Label("First Name"),
+    })
+FormInput("LastName").
+  Readonly()
+## Get
 ```
 
-### SetArr
-The FieldContext's `SetArr` method is used to all of a field's values:
+### Set Types
+`Set` accepts a generic type parameter, to allow you to set the value of a field to a specific type. This type is inferred by Go based on the type of the value you pass to it, so it
+can be omitted to save you some typing.
 
-```go 
-// Will automatically select all the models for a particular
-// car make, when the make is typed in
-FormInput("make").
+```go
+// Explicit
+Set[string](ctx, "LastName", "Smith") // Accepts a string
+Set[int](ctx, "Age", 25) // Accepts an int
+Set[[]time.Time](ctx, "DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // Accepts []time.Time
+
+// Example of inferred type
+Set(ctx, "Statues", []bool{true,false,true})
+```
+#### Target Types
+*A `Set` type should match the target field's type.*
+
+*Int Target Example:*
+```go
+FormInput("Age").
+    Integer()
+    
+FormSwitch("CanDrink").
     Live().
-    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-        // Example method
-        var ids []string
-        ids = GetModelIdsByCarMake(state)
-        
-        ctx.SetArr("first_name", ids)
-        return state, nil
-    },
-),
-
-// This field contains all the models
-FormSelect("model").
-  Multiple()
+    AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
+        if state {
+            Set[int](ctx, "Age", 18)
+        }
+        return state, nil 
+    })
 ```
 
-
-:::info  Set or SetArr?
-All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
-
-`SetArr` allows you to directly set that `[]string` value for each form element, which is necessary if the form element you are mutating has multiple values. [Set](#set) is just a convenience
-wrapper when your targeted field only support one value (like a switch).
-:::
-
-
-### Get
-The FieldContext's `Get` method is used to fetch a value from another form field. *`Get` is a wrapper for [GetArr](#getarr).*
-
+*Array Target Example:*
 ```go
-FormSwitch("UpperCase").
-  Labe("Upper case all content?"),
-FormTextArea("Content").
-  Live().
-  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-      if ctx.Get("UpperCase") == "ok" {
-        return strings.ToUpper(state), nil
-      }
-      return state, nil
-  })
+FormSelect("Statues").
+    Multiple().
+    OptionsUnordered(map[string]string{"joe": "Joe", "miranda": "Miranda", "larry": "Larry"})
+    
+FormSwitch("AutoSelectManagers").
+    Live().
+    AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
+        if state {
+            Set[[]string](ctx, "Statues", []string{"joe", "miranda"})
+        }
+        return state, nil 
+    })
 ```
 
-*This is example is a bit contrived. You'd also want `FormSwitch("Uppercase")` to uppercase everything when toggled as well*
+:::info Type Targets at Compile Time
+Without more advanced code generation (that may come in the future), Iridium can not enforce correct type targets at compile time.
+Please keep this in mind when mutating the underlying type of a targeted field. If a `FormInput` is marked as `Integer`, or `Float`,
+you should update `Set` calls targeting it to correctly match it's type.
 
-### GetArr
-`GetArr` will return all the values of your targeted field:
-
-```go
-// This form field could have many values
-FormSelect("Jobs").
-  Multiple()
-
-// We'll always make the first line of content be a list of the jobs selected.
-FormTextArea("Content").
-  Live().
-  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-      jobs := ctx.GetArr("Jobs")
-
-      if len(jobs) > 0 {
-          state = "Write up on the following jobs: " + strings.Join(jobs, ", ") + "\n" + state
-      }
-      return state, nil
-  })
-```
-
-:::info  Get or GetArr?
-All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
-
-`GetArr` allows you to directly get that `[]string` value for each form element, which is necessary if the form element you are targeting has multiple values. [Get](#get) is just a convenience
-wrapper when your targeted field only support one value (like a switch).
+If a type mismatch occurs, Iridium will error.
 :::
-
-
-### Data
-
-### Model
-
-###
-
-
-
-
 
 ## Pathing
 Navigation is done by providing a path in the FieldContext's [Get](#get)/[GetArr](#getarr) & [Set](#set)/[Set](#setarr) methods.
@@ -358,6 +386,124 @@ The attributes applied during a live request are similar the following:
 ### Live for validation
 If a field does not include a [AfterStateUpdated](#afterstateupdated) hook, `Live` can still be applied to trigger that field's validation lifecycle after it receives some input to provide a warning to 
 the user if they have entered incorrect information.
+
+
+
+## FieldContext
+The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method.
+
+### Set
+The FieldContext's `Set` method can be used to set the values of other fields. *This is a wrapper for [SetArr](#setarr).*
+
+A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
+
+```go 
+// Will run `AfterStateUpdated` if a user changes the `name`
+FormInput("name").
+    Live().
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        // get the first & last names
+        names := strings.Split(state, " ")
+        // set the "first_name" field to the first name
+        ctx.Set("first_name", names[0])
+        return state, nil
+    },
+),
+
+// The value of `first_name` is updated via 
+// the `ctx.Set` function inside name's AfterStateUpdated callback
+FormInput("first_name").
+    Label("First Name"),
+```
+
+### SetArr
+The FieldContext's `SetArr` method is used to all of a field's values:
+
+```go 
+// Will automatically select all the models for a particular
+// car make, when the make is typed in
+FormInput("make").
+    Live().
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        // Example method
+        var ids []string
+        ids = GetModelIdsByCarMake(state)
+        
+        ctx.SetArr("first_name", ids)
+        return state, nil
+    },
+),
+
+// This field contains all the models
+FormSelect("model").
+  Multiple()
+```
+
+
+:::info  Set or SetArr?
+All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+
+`SetArr` allows you to directly set that `[]string` value for each form element, which is necessary if the form element you are mutating has multiple values. [Set](#set) is just a convenience
+wrapper when your targeted field only support one value (like a switch).
+:::
+
+
+### Get
+The FieldContext's `Get` method is used to fetch a value from another form field. *`Get` is a wrapper for [GetArr](#getarr).*
+
+```go
+FormSwitch("UpperCase").
+  Labe("Upper case all content?"),
+FormTextArea("Content").
+  Live().
+  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+      if ctx.Get("UpperCase") == "ok" {
+        return strings.ToUpper(state), nil
+      }
+      return state, nil
+  })
+```
+
+*This is example is a bit contrived. You'd also want `FormSwitch("Uppercase")` to uppercase everything when toggled as well*
+
+### GetArr
+`GetArr` will return all the values of your targeted field:
+
+```go
+// This form field could have many values
+FormSelect("Jobs").
+  Multiple()
+
+// We'll always make the first line of content be a list of the jobs selected.
+FormTextArea("Content").
+  Live().
+  AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+      jobs := ctx.GetArr("Jobs")
+
+      if len(jobs) > 0 {
+          state = "Write up on the following jobs: " + strings.Join(jobs, ", ") + "\n" + state
+      }
+      return state, nil
+  })
+```
+
+:::info  Get or GetArr?
+All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+
+`GetArr` allows you to directly get that `[]string` value for each form element, which is necessary if the form element you are targeting has multiple values. [Get](#get) is just a convenience
+wrapper when your targeted field only support one value (like a switch).
+:::
+
+
+### Data
+
+### Model
+
+###
+
+
+
+
 
 ## Client Side Reactivity
 Iridium's core focus is on server-side validation & reactivity, however client-side validation & reactivity still has it's place. 
