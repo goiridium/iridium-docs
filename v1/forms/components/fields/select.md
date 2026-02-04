@@ -107,6 +107,35 @@ FormSelect("name").
     )
 ```
 
+## Min Count
+The `MinCount` method allows you to specify the minimum number of options a user must select.
+
+```go
+// static
+FormSelect("name").
+    MinCount(2)
+    
+// callback
+FormSelect("name").
+    MinCountFn(func (ctx FieldContext) uint {
+        return 2
+    })
+```
+
+## Max Count
+The `MaxCount` method allows you to specify the maximum number of options a user can select.
+```go
+// static
+FormSelect("name").
+    MaxCount(2)
+    
+// callback
+FormSelect("name").
+    MaxCountFn(func (ctx FieldContext) uint {
+        return 2
+    })
+```
+
 ### Setting up Multiple
 Keep in mind, your targeted struct field should be `[]string` to properly deserialize your multiple options properly.
 

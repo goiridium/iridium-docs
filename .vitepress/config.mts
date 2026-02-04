@@ -105,6 +105,7 @@ export default defineConfig({
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
           { text: 'Relationships', link: '/v1/forms/relationships' },
           { text: 'Validation', link: '/v1/forms/validation' },
+          {text: 'SSE', link: "/v1/forms/sse"}
         ]
       },
       {

@@ -40,6 +40,61 @@ FormInput("name").
 ),
 ```
 
+## State Types
+Iridium's form components have typed values that are mutated as you configure them.
+
+This means that the state type you receive/set depends on the configuration of the field you're interacting with.
+
+For example, a `FormInput` by default has a type of `string`, however if you use the `Integer()` method on it, it is recast to accept an `int` instead.
+
+```go 
+// Default type is string, hence `string` is passed to the callback
+FormInput("Name").
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        return strings.ToUpper(state), nil
+    },
+
+// Defining the form input as an integer will cause the 
+// callback to receive an `int` instead of a `string`
+FormInput("Age").
+    Integer().
+    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+        return state + 1, nil
+    },
+),
+```
+
+:::info Order Matters
+We recommend you write type-dependent methods after calling type mutating methods. 
+
+For example, a `FormInput` for an integer should 
+have it's `Integer()` method called before its `AfterStateUpdated` or `DefaultValue` method. This allows Iridium to correctly
+recast your form component with an appropriate type.
+
+```go
+// ❌Not Recommended 
+// Your `Integer` method was called after your `AfterStateUpdated` method,
+// which prevents Iridium from correctly casting the value to an `int`
+// This still works, but now you have to cast it yourself.
+FormInput("Age").
+    DefaultValue("1"). // Requires a string here - which is not ideal.
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        return strconv.Itoa(strconv.Atoi(state) + 1), nil // Messy...
+    }).
+    Integer() // Should be before AfterStateUpdated & DefaultValue
+),
+
+// Correct ✅
+FormInput("Age").
+    Integer().
+    DefaultValue(1). // Accepts an int here
+    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+        return state + 1, nil // Nice!
+    })
+),
+```
+:::
+
 ## FieldContext
 The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method. 
 

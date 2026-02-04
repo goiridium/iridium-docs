@@ -104,6 +104,22 @@ FormInput("Name").
     )
 ```
 
+## Hidden
+`Hidden` will hide your component from the form.
+
+*Hidden does NOT apply a `hidden` attribute to your component, it prevents it from rendering entirely.*
+
+```go
+// static
+FormInput("Name").
+    Hidden()
+    
+// callback
+FormInput("Name").
+    HiddenFn(func(ctx *ctxPage.Field[T]) bool {
+        return true
+    })
+```
 
 ## ReadOnly
 `ReadOnly` applies the [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) attribute to your component.

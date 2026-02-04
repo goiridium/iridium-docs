@@ -129,6 +129,24 @@ FormGrid("grid").
         })
 ```
 
+## Hidden
+`Hidden` will hide your layout from the form. 
+
+*Hidden does NOT apply a `hidden` attribute to your component, it prevents it from rendering entirely.*
+
+```go
+// static
+FormGrid("grid").
+    Hidden()
+    
+// callback
+FormGrid("grid").
+    HiddenFn(
+        func (ctx FieldContext) bool {
+            return true
+        })
+```
+
 ## Attributes
 You can apply any number of arbitrary attributes to your layout's main container as so:
 
