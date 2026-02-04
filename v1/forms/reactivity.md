@@ -218,7 +218,7 @@ FormSwitch("CanDrink").
 *Array Target Example:*
 ```go
 FormSelect("Statues").
-    Multiple().
+    Multiple(). // Multiple changes `Statues` type from `string` to `[]string`
     OptionsUnordered(map[string]string{"joe": "Joe", "miranda": "Miranda", "larry": "Larry"})
     
 FormSwitch("AutoSelectManagers").
@@ -234,7 +234,7 @@ FormSwitch("AutoSelectManagers").
 :::info Type Targets at Compile Time
 Without more advanced code generation (that may come in the future), Iridium can not enforce correct type targets at compile time.
 Please keep this in mind when mutating the underlying type of a targeted field. If a `FormInput` is marked as `Integer`, or `Float`,
-you should update `Set` calls targeting it to correctly match it's type.
+you should update `Set` calls targeting it to correctly match it's type, and so on for other fields.
 
 If a type mismatch occurs, Iridium will error.
 :::
