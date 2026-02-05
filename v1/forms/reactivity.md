@@ -239,6 +239,78 @@ you should update `Set` calls targeting it to correctly match it's type, and so 
 If a type mismatch occurs, Iridium will error.
 :::
 
+## Get
+The `Get` method allows you to retrieve the value of another form field. `Get` is a generated method that is received from [type generation](../getting-started/code_gen.md).
+
+Get accepts 3 pieces of information:
+* The path to the field you want to retrieve.
+* The current field context.
+* A generic type.
+
+### Basic Get Example
+Here is a basic example of retrieving the value of a `FormInput` based on the value of another field.
+```go 
+honorifics := map[string]string{
+  "mr": "Mr", "mrs": "Mrs", "trh" : "The Right Honourable",
+}
+
+
+FormSelect("Honorifics").
+    OptionsUnordered(honorifics),
+
+
+// We'll automatically prepend the user's chosen honorific to their name!
+FormInput("Name").
+    Live().
+    AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+        val, err := Get[string](ctx, "Honorifics")
+        if err != nil { return state, err }
+        
+        honor, ok := honorifics[val]
+        if !ok { return state, nil }
+        
+        return honor + " " + state, nil
+    })
+```
+
+*Tip: It'd be a good idea here to also use `Get` inside of `DisabledFn` callback to force a user to select an honorific before entering their name.*
+
+## Set/Get in Callbacks
+`Set` & `Get` are not limited to your `AfterStateUpdated` hook. They can be used in any field's configuration callbacks to set or retrieve values from other fields.
+
+You can set the label of a field based off another, hide a section based on another, or a multitude of other things.
+
+*All field callbacks are re-evaluated on each render. See more about this in the [live](#live) section.*
+
+### Example
+Here we're going to simply change the label of a text area to match a chosen job.
+
+```go
+jobs := map[string]string{
+  "full_time": "Full Time", "part_time": "Part Time",
+}
+
+FormSelect("Job").
+    Live().
+    OptionsUnordered(jobs),
+
+// Label will be "Description for Full Time jobs"
+// or "Description for Part Time jobs" depending on the user's selection.
+// No selection means a label of "Description"
+FormTextArea("Description").
+    LabelFn(func(ctx FieldContext) string {
+        if val, err := Get[string](ctx, "Job"); err != nil {
+            return "Description"
+        }
+        
+        text, ok := jobs[val]
+        if !ok { return "Description" }
+        
+        return fmt.Sprintf("Description for %s jobs", text)
+    })
+```
+
+
 ## Pathing
 Navigation is done by providing a path in the FieldContext's [Get](#get)/[GetArr](#getarr) & [Set](#set)/[Set](#setarr) methods.
 
@@ -253,9 +325,9 @@ FormInput("name").
     AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
         names := strings.Split(value, " ")
         if len(names) < 2 {
-            return value, errors.New("Name does not have a last name")
+            return value, nil // Do nothing if no space between names
         }
-        ctx.Set("./details/last_name", names[1])
+        Set(ctx, "./details/last_name", names[1])
         return value, nil
     }),
     
@@ -276,12 +348,10 @@ FormGrid("details").
     Schema(
         TextInput("age").
           Live().
-          Number(). // Mark this as a number input
-          AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
-              if val, ok := strconv.Atoi(x); ok == nil {
-                  over17 := val > 17
-		          ctx.Set("../CanDrink", over17)
-	          }
+          Integer(). // Mark this as a integer
+          AfterStateHydrated(func (value int, ctx FieldContext) (int, error){
+              over17 := value > 17
+              Set(ctx, "../CanDrink", over17)
 	          return value, nil
           }),
     ),
@@ -297,14 +367,13 @@ FormGrid("details").
     Schema(
         TextInput("age").
           Live().
-          Number(). // Mark this as a number input
-          AfterStateHydrated(func (value string, ctx FieldContext) (string, error){
-              if val, ok := strconv.Atoi(x); ok == nil {
-                  over17 := val > 17
-                  // Note! -> No pathing required.
-                  // Both are inside the `details` layout
-		          ctx.Set("CanDrink", string(over17))
-	          }
+          Integer(). // Mark this as a number input
+          AfterStateHydrated(func (value int, ctx FieldContext) (int, error){
+              over17 := value > 17
+              
+              // Note! -> Can directly reference the `CanDrink` field here.
+              // A good heuristic is layout schemas are considered like directories!
+              Set(ctx, "CanDrink", over17)  
 	          return value, nil
           }),
           FormSwitch("CanDrink")
@@ -332,44 +401,52 @@ FormGrid("details").
 [//]: # (:::)
 
 ## Chains
-When using `ctx.Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element. This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values 
+When using `Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element. 
+This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values 
 
 ### Example
+In this example, if a user updates the `name` field, it will then set the `city` field to "Toronto".
+That `city` field's `AfterStateUpdated` method will then run, with the supplied value being "Toronto".
+
 ```go
 FormInput("name").
     Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-        ctx.Set("city", "hi")
+        Set(ctx, "city", "Toronto")
         return state, nil
     },
 ),
 FormInput("city").
-    Live().
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
         // This `AfterStateUpdated` method was fired when you changed the 
         // value of this field in `AfterStateUpdated` method inside 
         // of the name field
-        fmt.Print(state) // state is now "hi". 
+        fmt.Print(state) // state is now "Toronto". 
         return state, nil
     },
 ),
 ```
 
-:::danger Infinite Loops
-You're probably wondering, and yes, you absolutely can chain together `AfterStateUpdated` functions forever, if two fields continually update each other, or some cycle appears.
+### Infinite Loops & Depth Limits
+You may question what happens if two fields continually update each other, or some cycle appears in your chain. By default, Iridium tracks
+visited nodes/fields during a chain, and will have your `Set` call return an error if it detects a cycle.
 
-This will blow up your stack and panic your app, so please be mindful of this pitfall. Please test your forms before shipping them!
-:::
+Additionally, Iridium will limit the depth of the chain to 20 nodes as a safety measure. If you're running into this limit, it's a sign you may have overcomplicated your form.
+
+
 
 ### Chain Validation
-When interacting with a form component via a `live` request, it will run the validation for the current field and any other fields affected during its [chain](#chains).
+When interacting with a form component via a `live` request, it will run the validation for the current field and any other fields visited during its [chain](#chains).
+
+These validation errors will be displayed to the user, and will re-run on all future requests until they are cleared.
 
 Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
 
-
 ## Live
-The `Live` method applies [attributes](../advanced/attributes.md) to your form field that will trigger a request to the server when interacted with. For certain form elements the request is trigger
-with no delay (say for switchs, radios, date/time pickers, etc.), and for others like the text input field, the live request is triggered after a debounce.
+The `Live` method applies [attributes](../advanced/attributes.md) to your form field that will trigger a request to the server when interacted with. 
+
+For certain form elements the request is triggered
+with no delay (say for switchs, radios, single date/time pickers, etc.), and for others like the text input field, the live request is triggered after a debounce.
 
 Any field marked `Live` will run it's [AfterStateUpdated](#afterstateupdated) hook when triggered.
 
@@ -383,9 +460,73 @@ The attributes applied during a live request are similar the following:
 <!-- For inputs like a switch, there is no included delay -->
 ```
 
+#### Custom Live Triggers
+Using Iridium's [attributes](../advanced/attributes.md) you can customize the triggers for your live requests by passing a different "hx-trigger" value to overwrite the default.
+
+For example, some users may type particularly slowly into a `FormInput` field and cause unwanted requests to the server.
+You could therefore, change the live trigger from a debounce to "keyup[enter]", or a lose-focus event.
+
+```go
+FormInput("name").
+    Live().
+    Attributes(map[string]string{"hx-trigger": "keyup[enter]"}).
+```
+
+:::warning Warning
+Certain fields handle network requests differently due to their complexity. For example, a `FormSelect` manages its own network requests inside an Alpine.js component.
+For V1 of Iridium, these are not overridable using attributes and require [component overriding](../advanced/overriding/index.md).
+:::
+
 ### Live for validation
 If a field does not include a [AfterStateUpdated](#afterstateupdated) hook, `Live` can still be applied to trigger that field's validation lifecycle after it receives some input to provide a warning to 
 the user if they have entered incorrect information.
+
+```go
+// Entering a name that doesn't end in "Smith" will trigger a validation error
+// on the "Name" field as the user types.
+FormTime("Name").
+    Live().
+    EndsWith("Smith")
+```
+
+### Live for form re-renders
+`Live` is also useful for re-evalutating your form. When you customize form components with dynamic callbacks, like `LabelFn`, those are re-evaluated on each render.
+
+This really allows your form elements to be dynamic. A particularly useful example is triggering the hidden state of a `FormGrid` based on the value of another field.
+
+```go
+// Will display a different form grid based on the selected option.
+// The `Live` call here will re-evaluate 
+// the `VisibleFn` function on each render.
+FormTime("JobType").
+    Live().
+    OptionsUnordered(map[string]string{
+      "full_time": "Full Time", "part_time": "Part Time",
+    })
+
+// Only show if JobType is "full_time"
+FormGrid("FullTimeInfo").
+    VisibleFn(func(ctx FieldContext) bool {
+        val, err := Get[string](ctx, "JobType")
+        if err != nil { return false }
+        return val == "full_time"
+    }).
+    Schema(
+        /* Full Time Info Grid Schema */
+    )
+
+// Only show if JobType is "part_time"
+FormGrid("PartTimeInfo").
+    VisibleFn(func(ctx FieldContext) bool {
+        val, err := Get[string](ctx, "JobType")
+        if err != nil { return false }
+        return val == "part_time"
+    }).
+    Schema(
+        /* Part Time Info Grid Schema */
+    )
+```
+
 
 
 
