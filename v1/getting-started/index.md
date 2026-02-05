@@ -10,9 +10,9 @@ UI framework for building admin panels in [Go](https://go.dev/). Built with [HTM
 ::: danger NOTICE
 Iridium is pre-alpha currently.
 
-The documentation, apis, and codebase are still unfinished and quite buggy, hence why it is not publicly released yet. We are still a ways off to stability.
+APIs are subject to change, and stabilization is an ongoing process. We will be releasing an experimental alpha version soon.
 
-Start tuned for the public alpha soon. In the meantime, feel free to browse our docs (work-in progress) or join our [discord](https://discord.gg/WpCQ3EVRwg).
+Join our [discord](https://discord.gg/WpCQ3EVRwg) to get involved!
 :::
 
 ## What Iridium is
@@ -26,7 +26,7 @@ Iridium is not intended, nor is it recommended, as a general UI framework. For l
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
 ## Just how much of a `Framework` is this?
-Iridium is **not** a batteries-included, general application framework. We only take control over a section of your `http/net` router to display pages and handle requests. The rest of the application
+Iridium is **not** a batteries-included, general application framework. We only take control over a section of your `net/http` router to display pages and handle requests. The rest of the application
 is built from your choices.
 
 _In other words:_
