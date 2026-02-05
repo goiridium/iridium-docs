@@ -1,9 +1,9 @@
 # Overriding Introduction
 Overriding allows you to override how Iridium resolves your components inside it's rendering pipeline.
 
-We recommend giving the [Varients](#varients) section a quick read before progressing.
+We recommend giving the [Varients](#variants) section a quick read before progressing.
 
-## Varients
+## Variants
 A `varient` is just the term Iridium uses to describe the **state** of a component at different points in it's rendering journey. There are three typical `varients`.
 
 * Resolvable
@@ -56,7 +56,7 @@ Once you're finished defining your form for example <Tooltip tip="Please note, t
 
 Generating context and defining how a resolvable is converted to it's concrete form is an overridable process that you can learn more about [here](./resolvers.md).
 
-## Concrete Varients
+## Concrete Variants
 Concrete varients represent the state of your component after it has resolved all its state based on the current request. 
 
 ```go
@@ -68,34 +68,60 @@ type InputConcrete struct {
 You can see now we have a finalized form of that LabelStr. 
 
 :::tip
-Concrete varients can live on their own. In fact, in custom pages, you can call on them directly to borrow our components and place them in your custom pages.
+Concrete variants can live on their own. In fact, in custom pages, you can call on them directly to borrow our components and place them in your custom pages.
 
 You can learn about re-using our components in your own custom pages [here](../../customization/using_our_components.md)
 :::
 
-## Passing a Concrete Varient to a View Varient
-Concrete varients register which view (or templ.Component) will be produced from their state in a callback function.
-
-This is where most users will spend time overriding Iridium's defaults. [Dedicated docs](./views.md)
-
-### Example
-Here's how you might bind the concrete varient of an input to a `templ.Component` so that some HTML can be rendered out whenever an Input is created
+## Concrete Variant to View Variant
+Concrete variants register which view (or templ.Component) will be produced from their state in a callback function.
 
 ```go
-bootstrap.RegisterNamedView[components.InputConcrete](
-		views.Input, // <- a simple constant to identify a view. Allows for multiple views per component
-        func(u components.InputConcrete) (templ.Component, error) {
-            // Here you are passed your concrete input varient whenever one is generated
-            // Now you can choose which templ.Component to return.
-
-            // You can choose any templ.Component here, allowing you to override Iridium's default view
-            // and provide your own.
-
+bootstrap.RegisterNamedView[*components.InputConcrete](
+		views.Input,
+        func(u *components.InputConcrete) (templ.Component, error) {
+            // Here we provide our concrete input to our view and ask for a templ.Component
+            return views.NewInput(u).Component(), nil
 		},
 	)
 ```
 
-## View Varient
-The view varient is simple to understand. Generally view varients just embed their concrete forms and contain a `Component` method that returns the final `templ.Component` for rendering.
+and a view component looks like this: 
+
+```go
+// input.templ
+
+type InputView struct {
+    *components.InputConcrete
+}
+
+func NewInput(i *components.InputConcrete) *InputView {
+    return &InputView{i}
+}
+
+templ (i *InputView) Component() templ.Component {
+    <input type="text" value={i.LabelStr} />
+}
+```
+
+If you're looking to do some overriding, you're almost certainly interested in this step. Overriding the 
+resolvable -> concrete step is possible, but not recommended since it is complex and requires you to understand Iridium's internals.
+
+[Skip to view overriding here!](./views.md)
+
+
+## Optional Advanced Reading
+Please do not consider this page an exhaustive introduction to Iridium's entire rendering and resolution pipeline.
+
+To understand and gain full control over how Iridium renders your components - end-to-end - you have to read 
+our source code for your particular component.
+
+For example, while it's true most components have a three-step journey, some, like the `Table` require more due to their
+complex nature. Additionally, internally to keep things orthogonal, we make an effort not to pass concrete forms directly
+to their views opting in favour of using interfaces.
+
+
+The good news is, it's very unlikely you'll need to do anything more than change your views! If you need more, the tools are there,
+but we recommend you question, if at a certain point, you just need to fork our repository. That is your choice :)
 
 
