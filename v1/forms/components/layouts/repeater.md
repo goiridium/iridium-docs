@@ -1,5 +1,5 @@
 # Repeater
-A repeater is form layout that allows you to *repeat* certain fields at a user's request. This allows you to easily create records that belong to a one-to-many relationship, or an embedded array of structs in your underlying model.
+A repeater is form layout that allows you to *repeat* certain fields at a user's request. This allows you to easily create records that belong to a one-to-many relationship or an embedded array of structs in your underlying model.
 
 ## Getting Started
 You can create a new repeater as so:

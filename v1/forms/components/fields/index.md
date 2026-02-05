@@ -120,6 +120,25 @@ FormInput("Name").
         return true
     })
 ```
+## Visible 
+`Visible` will show your component on the form. By default, all components are visible. It is the inverse of [Hidden](#hidden).
+
+```go
+// static
+FormInput("Name").
+    Visible()
+    
+// static with var
+FormInput("Name").
+    Visible(false)
+    
+// callback
+FormInput("Name").
+    VisibleFn(func(ctx *ctxPage.Field[T]) bool {
+        return true
+    })
+```
+
 
 ## ReadOnly
 `ReadOnly` applies the [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) attribute to your component.

@@ -1,5 +1,5 @@
 # Layouts
-Layouts allow you to group form elements into a defined area in your form. This can be for organization/display purposes, or for representing
+Layouts allow you to group form elements into a defined area in your form. This can be for organization/display purposes or for representing
 model relationships cleanly.
 
 Iridium has 4 built-in form layouts
@@ -114,7 +114,7 @@ These breakpoints are based off [tailwind's grid column span breakpoints](https:
 
 
 ## ColumnSpanFull
-You can set your layout to take up an entire row of it's surronding schema as so:
+You can set your layout to take up an entire row of its surrounding schema as so:
 
 ```go
 // static
@@ -145,6 +145,25 @@ FormGrid("grid").
         func (ctx FieldContext) bool {
             return true
         })
+```
+
+## Visible
+`Visible` will show your layout on the form. By default, all components are visible. It is the inverse of [Hidden](#hidden).
+
+```go
+// static
+FormGrid("Name").
+    Visible()
+    
+// static with var
+FormGrid("Name").
+    Visible(false)
+    
+// callback
+FormGrid("Name").
+    VisibleFn(func(ctx *ctxPage.Field[T]) bool {
+        return true
+    })
 ```
 
 ## Attributes
