@@ -275,6 +275,45 @@ FormInput("Name").
 
 *Tip: It'd be a good idea here to also use `Get` inside of `DisabledFn` callback to force a user to select an honorific before entering their name.*
 
+### Get Raw
+`Get` not only returns the value of the targeted field, but it also runs any [validation/rules](./validation.md) attached to it. If a targeted field fails validation, an error will be returned.
+
+To retrieve the raw value of a field without running any validation, use `GetRaw`. It has an identical signature to `Get`. Just make sure you're careful to validate the raw value if you intend to use it 
+for anything sensitive, and you don't trust your users.
+
+```go
+GetRaw[string](ctx, "Name")
+```
+
+:::details Why Validate?
+Imagine `Get` did not validate the value before returning it.
+
+See if you can spot the security vulnerability in the following example. Keep in mind that `OptionsUnordered` applies an [implicit](./validation.md#implicit-rules) validation rule so that the only
+accepted values are the keys of the map. The server will verify that for you.
+
+```go
+FormSelect("folder").
+    OptionsUnordered(map[string]string{"folderA": "Folder A", "folderB": "Folder B"}),
+    
+FormFileUpload("files").
+  StoragePathFn(func(ctx FieldContext) string { 
+    path, err := ctx.Get[string](ctx, "folder")
+    if err != nil {
+      return "default"
+    }
+    return path
+  })
+```
+
+*Answer:*
+
+Just because the client and server verify that "folder A" and "folder B" are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
+"folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `Get` call would still return "folderC" and end up 
+uploading a file to a folder you didn't intend. This is a common pitfall you could miss when developping, hence why `Get` validates the value before returning it.
+
+TL;DR: If you trust your users, feel free to use `GetRaw` to retrieve the raw value of a field if you need it. Otherwise, you should always use `Get`.
+:::
+
 ## Set/Get in Callbacks
 `Set` & `Get` are not limited to your `AfterStateUpdated` hook. They can be used in any field's configuration callbacks to set or retrieve values from other fields.
 

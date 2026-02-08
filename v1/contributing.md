@@ -3,9 +3,10 @@ Want to get involved with Iridium's development? That's great, and any support o
 
 There are two routes for your involvement with the project. 
 1. Working on Iridium directly
-2. Creating a Iridium plugin
+2. Creating an Iridium plugin
 
-Iridium maintains an internal roadmap for features for V1 & beyond. If you want to get involved with its core development, or suggest new features, please see here (coming soon).
+Iridium maintains an internal roadmap for features for V1 & beyond. If you want to get involved with its core development 
+or suggest new features, please see here (coming soon).
 
 If you have a particular idea for what features Iridium could provide to end users, but it's better suited for a plugin that's awesome too! 
 Feel free to share your suggestions with the community or start working on it yourself. 
@@ -24,3 +25,21 @@ Have a particular skill set you feel you could lend to the project?
 * Want to help with Iridium's design, docs website, or landing page?
     * Right now our doc & landing page are written in Vue. Moving these to a go + templ site with consistent styling with Iridium itself is likely too large a project to get started with Iridium's development. It is something in the roadmap way off in the future.
 
+### Contribution Rules
+Please treat all contributors & maintainers with respect.
+We are all adults. We all make mistakes. Treat your engagement with this project the same as you would your professional life.
+
+100% of your contributions will be credited to you.
+
+#### AI & AI-Generated Content
+Fully AI generated pull requests or feature requests will be rejected.
+
+To be politely firm, there is no reason for this project to accept submissions generated entirely by AI.
+If the maintainers wanted AI-generated output, we are capable of generating it ourselves.
+
+This project values *your* opinions and ideas, from *your* own experiences, and originating from *your* mind.
+Those are things AI cannot replace, and they are what make contributions genuinely useful. We are incredibly
+grateful should you choose to lend your own voice to the project.
+
+If you choose to use A.I. to *assist* your contributions, that is your prerogative, so long as you understand and audit what it has
+generated for you, before submitting it.

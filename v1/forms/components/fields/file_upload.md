@@ -13,23 +13,36 @@ For a list of common field component methods, see [here](./index.md).
 
 ## Getting started
 :::danger Security
-Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent. Attackers often will try to upload files that are executable,
-like `.php` files, 'fake' files, files with pathing, etc. etc.. They then will attempt to run those malicious files by exploiting various parts of your application.
+Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent. 
+Attackers often will try to upload files that are executable,
+like `.php` files, 'fake' files, files with pathing, etc. etc.. 
+They then will attempt to run those malicious files by exploiting various parts of your application.
 
-Iridium includes some pre-built hooks for storing/deleting/reading files, however, we recommend overriding them and tailoring them to your infrastructure and risk profile! What you can choose to accept is likely much 
-tighter than what a framework can. **Be safe!**
+Iridium's pre-built file driver and its configuration options are designed to mitigate common security risks. However, this is not the 
+end of securing your application. Introducing additional security measures like our [auth](../../../authentication/index.md), placing
+your application behind a firewall, etc. are all recommended.
+
+We recommend taking your time in the following steps to make every effort to secure your application where applicable.
 :::
 
-Iridium is not a batteries included framework (we just do your UI), so the setup process for our file upload component is more involved & requires you to make personal decisions about how your app handles files.
+Iridium's file upload component is powered by [filepond](https://pqina.nl/filepond/). The file upload component then accepts a 
+driver that handles the actual uploading of files to your server, in accordance with filepond's server requirements.
 
-By default, Iridium bundles in three implementations of saving [StoreUsing](#storeusing), [FindFilesUsing](#findfilesusing), & [DeleteFilesUsing](#deletefilesusing)
+Iridium bundles a default driver for your server's local file system, but you can also write 
+your own driver to handle uploads to any other storage location 
+(e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://iridiumgo.dev/plugins)
+to see if someone has already written a driver for your use case.
+
+
+## Local File Driver
+Our local file driver is one interpretation of the filepond server requirements. We explore its behaviour in the details below.
+
+### Temporary Files
+
+
 
 ### File Obfuscation
-By default, Iridium will obfuscate all uploaded file names. This means the names and extensions of user-uploaded files are randomized, and their metadata (including their original name) are stored alongside the file in a `*.meta`
-file.
-This is generally a recommended approach for additional security, but it does make reading your files on your server not as easy as clicking on them.
 
-*We recommend leaving this enabled, but Iridium provides an option to disable file aliasing as well.*
 
 ## Default Directory
 
