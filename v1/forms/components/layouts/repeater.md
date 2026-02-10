@@ -75,7 +75,7 @@ form!
 This works exactly the same way for GORM based models! 
 
 :::tip GORM Joins
-Iridium's [gorm driver](../../../drivers/gorm.md) will automatically `Preload` the repeater's relationship based on its name. 
+Iridium's [gorm driver](../../../drivers/data/gorm.md) will automatically `Preload` the repeater's relationship based on its name. 
 
 For example, if in the above examples, those models were GORM models, Iridium would call `query.Preload("Students")` for you!
 

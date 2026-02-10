@@ -143,6 +143,21 @@ export default defineConfig({
         ]
       },
       {
+        text: 'Drivers',
+        collapsed: true,
+        items: [
+          {text: "Data", collapsed: false, items:[
+              { text: 'Introduction', link: '/v1/drivers/data/' },
+              { text: 'GORM', link: '/v1/drivers/data/gorm.md' },
+              { text: 'Arrays', link: '/v1/drivers/data/arrays.md' },
+              { text: 'Custom', link: '/v1/drivers/data/custom.md' },
+            ]},
+          {text: "Files", collapsed: false, items:[
+              { text: 'Local', link: '/v1/drivers/files/local.md' },
+            ]}
+        ]
+      },
+      {
         text: 'Pages',
         collapsed: true,
         items: [
@@ -177,16 +192,7 @@ export default defineConfig({
             { text: 'Custom', link: '/v1/widgets/custom' },
         ]
       },
-      {
-        text: 'Drivers',
-        collapsed: true,
-        items: [
-          { text: 'Introduction', link: '/v1/drivers/' },
-          { text: 'GORM', link: '/v1/drivers/gorm.md' },
-          { text: 'Arrays', link: '/v1/drivers/arrays.md' },
-          { text: 'Custom', link: '/v1/drivers/custom.md' },
-        ]
-      },
+
       {
         text: 'Auth',
         collapsed: true,

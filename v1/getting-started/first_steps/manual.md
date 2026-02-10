@@ -106,7 +106,7 @@ and does not need to be edited.
 In order to create a basic resource driven off an array driver, we'll need to create a new in-memory array with some example data and then register a driver for it.
 
 :::info
-In your actual application, you'd likely want to source this data from elsewhere, or use a [gorm](../../drivers/gorm.md) driver to connect to a database.
+In your actual application, you'd likely want to source this data from elsewhere, or use a [gorm](../../drivers/data/gorm.md) driver to connect to a database.
 For this example, we're just defining an array with some sample data next to our resource definition to make the initial walkthrough easier.
 :::
 

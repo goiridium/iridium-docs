@@ -33,7 +33,7 @@ The name of your filter can be anything. It does not need to match a particular 
 Not all `Query` method signatures are the same. They are directly defined by your driver of choice and inserted through a mix of generics and type generation behind the scenes.
 
 ### GORM
-For resources using the [Gorm](../../drivers/gorm.md) driver, you're provide a direct reference to a query variable that you can mutate to describe a filter.
+For resources using the [Gorm](../../drivers/data/gorm.md) driver, you're provide a direct reference to a query variable that you can mutate to describe a filter.
 ```go
 TextFilter("name").
     Query(func(query *gorm.DB, ctx context.FilterQueryContext) {
@@ -44,7 +44,7 @@ TextFilter("name").
 ```
 
 ### Array
-For resources using the [Array](../../drivers/arrays.md) driver, you'll be passed a singular references to your model. You can then write a custom method on whether to include or filter this element.
+For resources using the [Array](../../drivers/data/arrays.md) driver, you'll be passed a singular references to your model. You can then write a custom method on whether to include or filter this element.
 
 As an example, below a TextFilter is created for a `Job` model. When a user types in the TextFilter, we'll compare all elements of the array using a callback that checks if the Name of the model
 (`data.Name`) matches the name typed by the user (`ctx.Value`). If true, those records will be displayed in the table. 

@@ -16,7 +16,7 @@ func MyNewTable() {
 ```
 
 ## Drivers
-Your table requires a [driver](../drivers/index.md) in order to populate itself with data.
+Your table requires a [driver](../drivers/data/index.md) in order to populate itself with data.
 
 :::tip 
 Specifying a driver is optional if your table is attached a resource. The resource will set it for you.

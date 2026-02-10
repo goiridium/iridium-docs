@@ -309,7 +309,8 @@ FormFileUpload("files").
 
 Just because the client and server verify that "folder A" and "folder B" are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
 "folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `Get` call would still return "folderC" and end up 
-uploading a file to a folder you didn't intend. This is a common pitfall you could miss when developping, hence why `Get` validates the value before returning it.
+uploading a file to a folder you didn't intend. You would (reasonably) assume when developping that if you said only 2 options are avaliable, you'll only ever get one of the two when using `Get`.
+That is why `Get` validates the value before returning it.
 
 TL;DR: If you trust your users, feel free to use `GetRaw` to retrieve the raw value of a field if you need it. Otherwise, you should always use `Get`.
 :::

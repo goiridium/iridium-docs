@@ -116,10 +116,10 @@ Form().
 Forms are often registered with Iridium drivers in order to populate and persist data automatically and to different sources.
 Drivers are bridges between Iridium and a particular data source like a database, in-memory array, file, etc.
 
-See our [drivers](../drivers/index.md) section for a better understanding of how to create a driver for your form.
+See our [drivers](../drivers/data/index.md) section for a better understanding of how to create a driver for your form.
 
 ### Registering a driver
-You can register a [driver](../drivers/index.md) with your form, by passing it directly in the `Form()` call:
+You can register a [driver](../drivers/data/index.md) with your form, by passing it directly in the `Form()` call:
 
 ```go
 // Get a GORM-based driver for the User struct
@@ -140,7 +140,7 @@ However, to get much use out of them, you'll still need to provide a [Fill](#fil
 in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more details.
 
 Driverless forms can be useful when you don't need to use a dedicated driver for a particular form. This might be because Iridium's provided drivers,
-like GORM and Array, don't match your preferred data source, and you don't want to create a [custom driver](../drivers/custom.md) yourself, or because you don't need a data source
+like GORM and Array, don't match your preferred data source, and you don't want to create a [custom driver](../drivers/data/custom.md) yourself, or because you don't need a data source
 at all behind a form (say you're just getting values to launch a process).
 
 ---

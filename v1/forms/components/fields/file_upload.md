@@ -25,35 +25,20 @@ your application behind a firewall, etc. are all recommended.
 We recommend taking your time in the following steps to make every effort to secure your application where applicable.
 :::
 
-Iridium's file upload component is powered by [filepond](https://pqina.nl/filepond/). The file upload component then accepts a 
+Iridium's file upload component is powered by [filepond](https://pqina.nl/filepond/). 
+
+## Local File Driver
+The file upload component accepts a
 driver that handles the actual uploading of files to your server, in accordance with filepond's server requirements.
 
-Iridium bundles a default driver for your server's local file system, but you can also write 
-your own driver to handle uploads to any other storage location 
+By default, the file upload component uses our local file driver, but you can also write
+your own driver to handle uploads to any other storage location
 (e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://iridiumgo.dev/plugins)
 to see if someone has already written a driver for your use case.
 
+*Learn more about the local file driver [here](../../../drivers/files/local.md)*
 
-## Local File Driver
-Our local file driver is one interpretation of the filepond server requirements. We explore its behaviour in the details below.
-
-### Temporary Files
-
-
-
-### File Obfuscation
-
-
-## Default Directory
-
-## Security
-By default, Iridium bundles in three implementations of saving [StoreUsing](#storeusing), [FindFilesUsing](#findfilesusing), & [DeleteFilesUsing](#deletefilesusing)
-
-## StoreUsing
-
-## FindFilesUsing
-
-## DeleteFilesUsing
+## Path
 
 ## Multiple
 You can define if your `FileUpload` component allows multi files as so:
@@ -69,25 +54,6 @@ FormFileUpload("spreadsheets").
     MultipleFn(
         func (ctx FieldContext) bool {
             return false
-        }
-    )
-```
-
-## Max Files
-The `MaxFiles` method will specify the maximum number of files allowed.
-
-This is generally used along side the [multiple](#multiple) configuration option.
-
-```go
-// static
-FormFileUpload("images").
-    MaxFiles(3)
-
-// callback
-FormFileUpload("images").
-    MaxFilesFn(
-        func (ctx FieldContext) int {
-            return 5
         }
     )
 ```
@@ -148,24 +114,191 @@ FormFileUpload("images").
     )
 ```
 
-## Max Size KB
-The `MaxSizeKB` option will specify the maximum file sizes allowed in KB.
 
-If using the [multiple](#multiple) option, this will limit the file size of each file provided.
+
+## Max Size Bytes
+The `MaxSizeBytes` option will specify the maximum file sizes allowed in bytes.
+
 
 ```go
 // static
 FormFileUpload("images").
-    MaxSizeKB(1024)
+    MaxSizeBytes(1024 << 32)
 
 // callback
 FormFileUpload("images").
-    MaxSizeKBFn(
-        func (ctx FieldContext) int {
-            return 2048
-        }
-    )
+    MaxSizeBytesFn(func (ctx FieldContext) int64 {
+        return 2048  << 32
+    })
 ```
+*[Applies Rule](../../validation.md)*
+
+## Storage Max File Count
+The `StorageMaxFileCount` option will specify the maximum number of files allowed in your storage location.
+
+```go
+// static
+FormFileUpload("images".
+    StorageMaxFileCount(10)
+
+// callback
+FormFileUpload("images").
+    StorageMaxFileCountFn(func (ctx FieldContext) int {
+        return 5
+    })
+```
+
+*If you don't specify a [TempMaxFileCount](#temp-max-file-count), its value will be 3 times the StorageMaxFileCount value.*
+
+*[Applies Rule](../../validation.md)*
+
+## Temp Max File Count
+The `TempMaxFileCount` option will specify the maximum number of files allowed in your temporary storage location.
+
+```go
+// static
+FormFileUpload("images").
+    TempMaxFileCount(10)
+    
+// callback
+FormFileUpload("images").
+    TempMaxFileCountFn(func (ctx FieldContext) int {
+        return 3
+    })
+```
+
+*[Applies Rule](../../validation.md)*
+
+## Storage Max Dir Size Bytes
+The `StorageMaxDirSizeBytes` option will specify the maximum size of the storage directory in bytes.
+
+```go
+// static
+FormFileUpload("images").
+    StorageMaxDirSizeBytes(1024 << 32)
+    
+// callback
+FormFileUpload("images").
+    StorageMaxDirSizeBytesFn(func (ctx FieldContext) int64 {
+        return 2048 << 32
+    })
+```
+
+*If you don't specify a [TempMaxDirSizeBytes](#storage-max-dir-size-bytes) value, its value will be 3 times the StorageMaxDirSizeBytes value.*
+
+*[Applies Rule](../../validation.md)*
+
+## Temp Max Dir Size Bytes
+The `TempMaxDirSizeBytes` option will specify the maximum size of the temporary directory in bytes.
+
+```go
+// static
+FormFileUpload("images").
+    TempMaxDirSizeBytes(1024 << 32)
+    
+// callback
+FormFileUpload("images").
+    TempMaxDirSizeBytesFn(func (ctx FieldContext) int64 {
+        return 2048 << 32
+    })
+```
+
+*[Applies Rule](../../validation.md)*
+
+## Max File Name Length
+The `MaxFileNameLength` option will specify the maximum length of the file name allowed.
+
+```go
+// static
+FormFileUpload("images").
+    MaxFilenameLength(100)
+    
+// callback
+FormFileUpload("images").
+    MaxFilenameLengthFn(func (ctx FieldContext) int {
+        return 100
+    })
+```
+
+*[Applied Rule](../../validation.md)*
+
+*Keep in mind that the file's UUID is prefix to the name when stored on your server.*
+
+## Blocked Extensions
+The `BlockedExtensions` option will specify the file extensions that are blocked from being uploaded.
+
+```go
+// static
+FormFileUpload("files").
+    BlockedExtensions([]string{"exe", "php"})
+    
+//callback
+FormFileUpload("files").
+    BlockedExtensionsFn(func (ctx FieldContext) []string {
+        return []string{"php"}
+    })
+```
+
+:::warning Unsafe 
+Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
+accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
+
+For this reason, prefer [AllowedMimeTypes]() instead.
+:::
+
+## Allowed Extensions
+The `AllowedExtensions` option will specify the file extensions that are allowed to be uploaded.
+
+```go
+// static
+FormFileUpload("files").
+    AllowedExtensions([]string{"png","txt"})
+    
+//callback
+FormFileUpload("files").
+    AllowedExtensionsFn(func (ctx FieldContext) []string {
+        return []string{"png"}
+    })
+```
+
+:::warning Unsafe
+Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
+accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
+
+For this reason, prefer [AllowedMimeTypes]() instead.
+:::
+
+## Allowed Mime Types
+The `AllowedMimeTypes` option will specify the mime types that are allowed to be uploaded.
+
+```go
+// static
+FormFileUpload("files").
+    AllowedMimeTypes([]string{"image/png", "image/jpeg"})
+    
+// callback
+FormFileUpload("files").
+    AllowedMimeTypesFn(func (ctx FieldContext) []string {
+        return []string{"image/png"}
+    })
+```
+
+
+The `MimeType` is generated server-side using `http.DetectContentType`. For this reason it is preferred to use this option over file extension rules that can
+be spoofed.
+
+## Rules
+The `Rules` option allows you to specify custom validation rules for your file uploads.
+
+```go
+import"github.com/iridiumgo/iridium/core/rules"
+
+FormFileUpload("files").
+    Rules(
+        rules.MaxFileNameLength(24),
+    ),
+```
+
 
 ## Async
 The `Async` method allows you to immediantly upload a user's chosen file as soon as it is selected. The default file upload box will wait till the user submits their form to post their files.

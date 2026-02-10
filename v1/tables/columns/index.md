@@ -29,7 +29,7 @@ TextColumn("name").
 The `Sortable` method indicates that this row can be sorted by your user.
 
 :::info 
-Iridium provides default implementations for sorting for your data rows based on your chosen [driver](../../drivers/index.md)
+Iridium provides default implementations for sorting for your data rows based on your chosen [driver](../../drivers/data/index.md)
 :::
 
 ```go
@@ -50,7 +50,7 @@ If any field had the `Searchable` method applied, a search box will appear on yo
 to as many columns as needed, and all will be searched at the same time.
 
 :::info
-Iridium provides default implementations for searching for your data rows based on your chosen [driver](../../drivers/index.md)
+Iridium provides default implementations for searching for your data rows based on your chosen [driver](../../drivers/data/index.md)
 :::
 
 ```go
@@ -82,7 +82,7 @@ TextColumn("name").
 
 ## SortQueryUsing
 The `SortQueryUsing` method allows you to define a custom sort query for this column. The method inject for you to describe this behaviour
-is dependent on your chosen [driver](../../drivers/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
+is dependent on your chosen [driver](../../drivers/data/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
 
 ```go
 // GormDriver
@@ -100,7 +100,7 @@ TextColumn("name").
 
 ## SearchQueryUsing
 The `SearchQueryUsing` method allows you to define a custom search query for this column. The method inject for you to describe this behaviour
-is dependent on your chosen [driver](../../drivers/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
+is dependent on your chosen [driver](../../drivers/data/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
 
 ```go
 // GormDriver

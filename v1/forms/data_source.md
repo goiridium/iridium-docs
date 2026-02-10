@@ -7,7 +7,7 @@ Form support four drivers:
 * Nil <- empty driver with no hooks
 * Custom <- custom drivers you write yourself
 
-We'll examine the **GORM** driver here, since most users will likely be using that to drive their forms. **(See [drivers](../drivers/index.md) for more info on array & custom drivers to get more out of your forms)**
+We'll examine the **GORM** driver here, since most users will likely be using that to drive their forms. **(See [drivers](../drivers/data/index.md) for more info on array & custom drivers to get more out of your forms)**
 
 ### Gorm Driver
 When working with a GORM struct, you can provide your form a GORM driver to have it automatically fetch and commit values directly to your form.
