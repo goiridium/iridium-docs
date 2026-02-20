@@ -6,6 +6,6 @@ In the future, I'd prefer to move this to a custom site using templ components s
 
 
 #### Commands
-npm run dev:docs
+npm run docs:dev
 npm run build:docs
 npm run preview:docs
