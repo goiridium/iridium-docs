@@ -1,61 +1,122 @@
 # Validation
 Iridium is a SSR UI framework, meaning validation is typically written once on the backend and validated on certain requests, like when saving your form to a model.
 
-You can attach rules directly to form elements, as well as write your own with a custom callback and validation message.
 
-### Example
+### Directly Accessible
+Some form elements have specific rules directly attached to them, which can be called directly.
+
 ```go
 FormInput("name").
-    Required().
-    Max(10)
+    Required(). // Generally accessible rule
+    Ascii() // Attached to FormInput
 ```
 
-[//]: # (:::details Behind the scenes)
+### Rule Callback
+All form elements also contain a `Rules` callback, that allow you to directly call different rules:
 
-[//]: # (Golang natively interprets all your form elements as arrays of strings. Iridium's validation operates over these string arrays to apply your validation rules.)
+```go
+import "github.com/iridiumgo/iridium/core/rules"
 
-[//]: # ()
-[//]: # (We use some conviencence wrappers to convert a `[]string` to `string` for elements that do not support multi-values, like text inputs, or switches, for certain callback functions, but please know behind the scences, for both single and multi-value fields all values are handled as `[]string`. This is important when writing your own custom rules.)
+FormInput("name").
+    Rules(
+        rules.Required(),
+        rules.Ascii(),
+    )
+```
 
-[//]: # (:::)
+## Value Arrays
+All field values are held behind the scenes as `[]string`. For example, a form input set to the word "Hello" will
+have it value contained as `[]string{"Hello"}`.
+
+Rules iterate through these string arrays and apply their rules to each individual string value. 
+
+### Example
+Imagine the form submission data as:
+
+```go
+data := map[string][]string{
+    "Name": []string{"Joe"}
+}
+```
+
+Since "Joe" is less than 5 characters, this will pass validation.
+```go
+FormInput("Name").
+    MaxLength(5)
+```
+If you have a multi-value input that expects many values (like a Select box), its rules apply to all options, and if
+any value fails, it fails validation for that field.
 
 
 ## Implicit Rules
-Some form elements have implicit rules applied to them based on your chosen settings.
+When customizing your form inputs, Iridium will often apply a server-side rule on your behalf. This is done to prevent
+mistakes when creating your form where you forget to apply a relevant rule for a particular configuration.
 
-Implicit rules are designed to prevent mistakes during development where you, for example set your form input to only accept numbers using the `Number` method,
-and forget to apply the `Numeric` rule as well.
+### Integer Example
+`Integer` not only sets the `<input/>` type to `number`, but automatically applies both
+the `Numeric` and `Integer` rule on your behalf.
+```go
+FormInput("Age").
+    Integer() 
 
-Another example would be if you create a select box with options A, B, and C, you'd expect only those values to be accepted.
 
-Hence, for certain methods, implicit rules are applied automatically.
+```
+
+### Options Example
+`OptionsUnordered` applies the `In` rule automatically to ensure the only accepted values
+server-side are either `engineer` or `lawyer`.
+```go
+FormSelect("Jobs").
+    OptionsUnordered(map[string]string{
+        "engineer": "Engineer",
+        "lawyer": "Lawyer"
+    })
+```
 
 ### Which methods have implicit rules?
 In our documentation, you'll find references to implicit rules, to know which methods apply relevant rules and which do not.
-Due to the complexity/vagueness of certain rules, like the `Telephone` method on a `FormInput`, we've opted to not apply implicit rules for these methods.
 
-*Please be cautious to write your own custom rules for methods without implicit rules.*
+:::danger No Implicit Rules
+If a field is not marked as *implicit*, it is your responsibility as the developer to write a [custom rule](#custom-rules) to ensure it's server-side validated.
+:::
 
 ### Disable Implicit Rules
 If you wish to disable these implicit rules, you can apply `NoImplicitRules` to your form element. 
 
 Your rules and custom rules will still be applied, but all *implicit* rules will be skipped.
 
-:::warning 
-Please apply the `NoImplicitRules` attribute *before* any other methods on your form element.
 ```go
-FormInput("name").NoImplicitRules().Numeric() ✅ // Numeric's implicit rule was skipped
-FormInput("name").Numeric().NoImplicitRules() ❌ // Numeric's implicit rule was applied!
+// Implicit rule `In` is no longer applied
+// Meaning the server will not validate the selected keys for you anymore.
+FormSelect("Jobs").
+    NoImplicitRules().
+    OptionsUnordered(map[string]string{
+        "engineer": "Engineer",
+        "lawyer": "Lawyer"
+    })
 ```
-:::
+
 ## General
+General rules are rules which are shared by all form components and are directly assessible on them all.
 
 ### Required
-Ensures the field has at least one non-empty value (trimmed). Empty or all-whitespace values fail.
+Ensures that:
+1. The length of the value array for this field is > 0
+2. All values are NOT empty strings
 
 ```go
 FormInput("name").Required()
 ```
+
+### Filled
+Ensures that:
+1. All values are NOT empty strings
+
+```go
+FormInput("name").Filled()
+```
+
+*[Required](#required) does not accept `[]string{}`, but [Filled](#filled) does. It only ensures if there is an array element, it is not `""`.*
 
 ### Required If
 Conditional Required when another field’s first value equals a specific string.
@@ -81,165 +142,429 @@ FormInput("Model").
     RequiredWith("Make")
 ```
 
-### Filled
-Passes if at least one value is non-empty (trimmed). Otherwise, fails.
+### Prohibited
+Field must either be a length of zero, or contain all empty strings:
 
 ```go
-// We don't care what the note is, just that it's not empty.
-FormInput("Notes").
-    Filled()
+FormInput("Name").
+    Prohibited()
 ```
-
-### Prohibited
-Field must not be sent. Any non-empty value fails with “This field is prohibited”.
 
 ### Prohibits
 Mutual exclusion helper: if this field is present (non-empty), the “other” field must be empty.
 
+```go
+FormInput("A")
+
+// If B is set, A must equal ""
+// If B is NOT set, A can equal anything
+FormInput("B").
+    Prohibits("A") 
+```
+
+### Max Length
+Ensures all values have lengths below or at the max length `N`
+
+```go
+// Joe -> Valid
+// Harry Smith -> Invalid
+
+FormInput("Name").
+    MaxLength(5)
+```
+
+### Min Length
+Ensures all values have lengths above or at the min length `N`
+
+```go
+// Joe -> Invalid
+// Harry Smith -> Valid
+
+FormInput("Name").
+    MinLength(5)
+```
+
+### Exact Length
+Ensures all values have lengths `N`
+
+```go
+// Joe | Harry -> Invalid
+// Zack -> Valid
+
+FormInput("Name").
+    ExactLength(4)
+```
+
+### Length Between
+Ensures all values are between `N` & `M` inclusive.
+
+```go
+// Joe | Harry -> Valid
+// Mo | Alexandar -> Invalid
+
+FormInput("Name").
+    LengthBetween(3,5)
+```
+
+### Bail
+When validating, all rules are run sequentially, and then all errors are reported back.
+
+If you'd prefer to early terminate if a single rule fails, you can use `Bail`
+
+```go
+import "github.com/iridiumgo/iridium/core/rules"
+
+FormInput("Name").
+    Rules(
+        rules.Bail(
+            rules.Required(),
+            rules.MaxLength(5), // Will not run if required failed.
+        ),	
+    )
+```
+
+*`Bail` is only accessible when using the [Rules](#rules) callback*
+
 ## Arrays
+The following rules deal with the `[]string` array directly, and are often used for multi-value
+fields like the `FormSelect`. 
 
 ### Array Contains
 Passes if any submitted value equals the provided needle (exact string match).
 
 ```go
+// Selected options must contain "tag1" at least one time.
+
 FormSelect("tags").
-    UnorderedOptions([]string{"tag1", "tag2"})
     ArrayContains("tag1")
 ```
-
-
 
 ### Array Doesn’t Contain
 Fails if any submitted value equals the provided needle.
 
+```go
+// A user can not select tag2 as an option
+
+FormSelect("tags").
+    ArrayContains("tag2") 
+```
+
 ### Distinct
-Non-empty trimmed values must be unique.
+All values after being trimmed, must be unique to the array
 
-### In Array
-Every non-empty value must appear in another field’s values (set membership against the other field).
+```go
+FormSelect("tags").
+    ArrayDistinct() 
+```
 
-### Min Count
-Requires at least N non-empty values.
+
+### Array Count
+The length of the value array must equal `N` exactly
+
+```go
+// User must select 3 tags
+
+FormSelect("tags").
+    ArrayCount(3)
+```
+
+:::tip
+It's worth applying [Filled](#filled) or [Required](#required) to ensure any `""` will fail validation. [ArrayCount](#array-count)
+counts `""` to the total array length.
+:::
+
+### Array Min Count
+The length of the array must be greater than or equal to N
+
+```go
+FormSelect("tags").
+    ArrayMinCount(3)
+```
 
 ### Max Count
-Requires at most N non-empty values.
+The length of the array must be less than or equal to N
 
-### Count Between
-Non-empty count must be within [min, max].
+```go
+FormSelect("tags").
+    ArrayMaxCount(5)
+```
 
-### Array Max
-Alias of Max Count.
+### Array Count Between
+The length of the array must be between `N` & `M` inclusive.
 
-### Array Min
-Alias of Min Count.
-
-### Array Size
-Exactly N non-empty values (Count Between with same bounds).
-
-### Array Distinct
-Alias of Distinct.
+```go
+FormSelect("tags").
+    ArrayCountBetween(3,5)
+```
 
 ## Booleans
-
-Empty values are skipped for these checks.
+Rules which apply to validating boolean states. Commonly used with `FormSwitch`
 
 ### Accepted
 Every non-empty value must be one of: yes, on, 1, true (case-insensitive).
 
+```go
+FormSwitch("taxed").
+    Accepted()
+```
+
 ### Accepted If
 Applies Accepted only when another field equals a specific value.
+
+```go
+FormInput("Name")
+
+// Taxed must be true if Name is "Joe". 
+FormSwitch("Taxed").
+    AcceptedIf("Name", []string{"Joe"})
+```
 
 ### Boolean
 Every non-empty value must be one of: true, false, 1, 0, on, off, yes, no (case-insensitive).
 
+```go
+FormSwitch("Taxed").
+    Boolean()
+```
+
 ### Declined
 Every non-empty value must be one of: no, off, 0, false (case-insensitive).
+
+```go
+FormSwitch("Taxed").
+    Declined()
+```
 
 ### Declined If
 Applies Declined only when another field equals a specific value.
 
+```go
+FormInput("Name")
+
+// Taxed must be false if Name is "Joe". 
+FormSwitch("Taxed").
+    AcceptedIf("Name", []string{"Joe"})
+```
+
 ## Dates
+Dates rules are intended to be used with the `FormTime` component.
 
-Each non-empty value is parsed using a Go time layout you provide (e.g., 2006-01-02).
+### Date Time
+Values must be parsable as a date & time.
 
-### Date Format
-Must parse with the provided layout. Fails with “Invalid date”.
+```go
+// 2024-05-01 - Invalid, no time
+// 03:23:12   - Invalid, no date
 
-### After
-Parsed date must be strictly after the provided min (same layout).
+// 2025-04-04T03:23:12.000 - Valid date and time string
+FormTime("Birthday").
+    DateTime()
+```
+
+### Date
+Values must be parsable as a date with format `2006-01-02`
+
+```go
+// 2025-03-01 - Valid
+
+FormTime("Birthday").
+    Date()
+```
+
+### Time
+Values must be parsable as a time with format `15:04:05`
+
+```go
+// 03:12:34 - Valid
+
+FormTime("Birthday").
+    Time()
+```
+
+### Time After
+Parsed date must be strictly after the provided time.
+
+```go
+FormTime("Appointment").
+    TimeAfter(time.Now())
+```
 
 ### After or Equal
-Parsed date must be >= min.
+Time must be after or equal to the provided time.
 
-### Before
-Parsed date must be strictly before max.
+```go
+FormTime("Appointment").
+    TimeAfterOrEqual(time.Now())
+```
+
+### Time Before
+Time must be before the provided time.
+
+```go
+FormTime("Appointment").
+    TimeBefore(time.Now())
+```
 
 ### Before or Equal
-Parsed date must be <= max.
+Time must be before or equal to the provided time.
 
-### Date Equals
-Parsed date must equal the provided exact date.
+```go
+FormTime("Appointment").
+    TimeBeforeOrEqual(time.Now())
+```
 
-### Different Date Field
-Parsed date must differ from the other field’s first parsed date (same layout).
+### Time Equals
+Time must exactly match the provided time.
 
-### Timezone
-Must be a valid IANA timezone (loadable via time.LoadLocation).
+```go
+FormTime("Appointment").
+    TimeEquals(time.Now())
+```
+
+### Hour Increment
+The provided time must have hours that are a multiple of the given increment.
+
+```go
+// 03:00:00 - Invalid
+// 04:00:00 - Valid
+
+FormTime("Appointment").
+    HourIncrement(2)
+```
+
+### Minute Increment
+The provided time must have minutes that are a multiple of the given increment.
+
+```go
+// 03:10:00 - Invalid
+// 03:30:00 - Valid
+
+FormTime("Appointment").
+    MinuteIncrement(15)
+```
 
 ## Numbers
+Applies rules related to numbers. Generally used with the `FormInput` component.
 
-Empty values are skipped unless noted; comparisons parse as float64 unless the rule states string comparison.
+Number comparisons are done in float64 with a default epsilon of `1e-9` (except rules marked with the work Integer). The epsilon is overridable.
 
 ### Numeric
-Digits only (0–9).
+Ensures each value is float parsable. I.E. passes `strconv.ParseFloat`
 
-### Decimal
-Optional sign, digits, optional fractional part with up to maxDecimalPlaces.
+```go
+FormInput("Age").
+    Numeric()
+```
 
-### Integer Rule
-Optional sign; digits only.
+### Decimals
+Ensures each value has a `N` count of decimals
 
-### Between Number
-Parsed number within [min, max].
+```go
+// 1, 1.1, 1.234 -> Invalid
+// 1.12, 0.55, 0.01 -> Valid
 
-### Different Number Field
-Must differ from the other field’s first value (string compare).
+FormInput("Cost").
+    Decimals(2)
+```
+
+### Integer
+Ensures each value is int parsable. I.E. passes `strconv.ParseInt`
+
+```go
+FormInput("Cost").
+    Integer()
+```
+
+### Number Between
+Parsed number within (min, max).
+
+```go
+FormInput("Cost").
+    NumberBetween(12.00, 99.99)
+```
 
 ### Digits
-Exactly N digits.
+Ensures each value has `N` count of digits.
 
-### DigitsBetween
-Digit length within [min, max].
+```go
+// 2, 323, 0 -> Invalid
+// 22, 03 -> Valid
+
+FormInput("Age").
+    Digits(2)
+```
+
+### Equals Integer
+Equals integer parses each value into a int64 and compares with the target.
+
+```go
+FormInput("Age").
+    EqualsInteger(25)
+```
+
+### Equals
+Equals float parses each value into a float64 and compares it the the target.
+
+```go
+FormInput("Time").
+    Equals(12.03021)
+
+// With custom epsilon
+FormInput("Time").
+    Equals(12.030231, 1e-7)
+```
 
 ### Greater Than
-Parsed number > threshold.
+Parsed float64 number > threshold.
+
+```go
+FormInput("Cost")
+    GreaterThan(12.01)
+```
 
 ### Greater Than Or Equal
-Parsed number >= threshold.
+Parsed float64 number >= threshold.
+
+```go
+FormInput("Cost").
+    GreaterThanOrEqual(12.01)
+
+// With custom epsilon 
+FormInput("Cost").
+    GreaterThanOrEqual(12.01, 1e-7)
+```
 
 ### Less Than
-Parsed number < threshold.
+Parsed float64 number < threshold.
+
+```go
+FormInput("Cost")
+    LessThan(12.01)
+```
 
 ### Less Than Or Equal
-Parsed number <= threshold.
+Parsed float64 number <= threshold.
 
-### Max Number
-Convenience alias of ≤ max.
+```go
+FormInput("Cost")
+    LessThanOrEqual(12.01)
 
-### Max Digits
-At most N digits.
+// With custom epsilon
+FormInput("Cost")
+    LessThanOrEqual(12.01, 1e-7)
+```
 
-### Min Number
-Convenience alias of ≥ min.
+### Step
+Step validate the provided field is a multiple of a chosen increment `N`.
 
-### Min Digits
-At least N digits.
+```go
+FormInput("Volume").
+    Step(5)
 
-### Multiple Of
-Parsed number must be an exact multiple of k.
-
-### Size Number
-Parsed number must equal exact.
+// With a custom epsilon
+FormInput("Volumn").
+    Step(0.0001, 1e-6)
+```
 
 ## Strings
 
