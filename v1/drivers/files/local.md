@@ -11,7 +11,7 @@ Create a new file in your project, copy our contents, and start customizing. It 
 to be registered with Iridium and adhere to the expectations of [filepond](https://pqina.nl/filepond/).
 
 ## Introduction
-You can instantiate and pass a new `LocalFileDriver` to your [FileUpload](../../forms/components/fields/file_upload)
+You can instantiate and pass a new `LocalFileDriver` to your [FileUpload](../../forms/components/fields/file_upload.md)
 as so:
 
 ```go
@@ -64,7 +64,7 @@ However, here is a brief summary of how our driver works:
 are then used to retrieve the files from the `/tmp` directory, and move them to the `/storage` directory.
 
 *If a user uploads a file, then either doesn't submit the form, or leaves the page, etc. the file will remain in the
-`/tmp` directory forever.* This is by design. You have to enable our prebuilt [janitor]() to periodically clean up the `/tmp` directory.
+`/tmp` directory forever.* This is by design. You have to enable our prebuilt janitor to periodically clean up the `/tmp` directory.
 Or you can implement your own cleanup logic.
 
 ## UUIDs and file names
