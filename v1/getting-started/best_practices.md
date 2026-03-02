@@ -16,6 +16,32 @@ If you choose to create your own custom components for Iridium, we highly recomm
 
 You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
+## Escape user content in templ files
+A *very* common oversight when developping your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
+
+Templ only HTML-escapes values inside template expressions.
+It does not protect you when you manually construct JavaScript strings.
+
+```go
+// BAD!
+templ BadComponent(userValue string) {
+    <div x-data={"{ value: '" + userValue + "' }"}></div>
+}
+```
+
+That `userValue` is not escaped, so if you source its value from your users, and they provide the string : `' + alert(document.cookie) + '` you just got yourself pwned.
+
+```go
+// SAFE - user input passed through json.Marshal
+templ GoodComponent(userValue string) {
+    {{
+        valueJSON, _ := json.Marshal(userValue)
+    }}
+    <div x-data={ fmt.Sprintf("{ value: %s }", string(valueJSON)) }></div>
+}
+```
+*Always json encode your user values if they will be evaluated by Alpine!*
+
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
 
