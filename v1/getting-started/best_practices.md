@@ -19,8 +19,7 @@ You are able to inline your custom components using templ, but this is bad for m
 ## Escape user content in templ files
 A *very* common oversight when developping your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
 
-Templ only HTML-escapes values inside template expressions.
-It does not protect you when you manually construct JavaScript strings.
+Templ's HTML escaping does not protect you when manually creating JS strings and injecting them for use with Alpine.
 
 ```go
 // BAD!
@@ -36,11 +35,15 @@ That `userValue` is not escaped, so if you source its value from your users, and
 templ GoodComponent(userValue string) {
     {{
         valueJSON, _ := json.Marshal(userValue)
+        value := string(valueJSON)
+
+        // Or using templ's method
+        value, _ = templ.JSONString(userValue)
     }}
-    <div x-data={ fmt.Sprintf("{ value: %s }", string(valueJSON)) }></div>
+    <div x-data={ fmt.Sprintf("{ value: %s }", value) }></div>
 }
 ```
-*Always json encode your user values if they will be evaluated by Alpine!*
+*Always json encode your user values if they will be evaluated by Alpine! See more [here](https://templ.guide/security/injection-attacks)*
 
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
