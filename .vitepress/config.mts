@@ -59,22 +59,27 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Getting started', link: '/v1/panels/' },
-            {text: 'Further Configuration', items: [
-                { text: 'User Menu', link: '/v1/panels/menu.md' },
-                { text: 'Dashboard', link: '/v1/panels/dashboard.md' },
-            ]},
+          { text: 'Resources', link: '/v1/resources/index.md'},
+          {text: 'Pages', items: [
+            { text: 'Introduction', link: '/v1/pages/index.md',},
+            { text: 'Dashboard', link: '/v1/pages/dashboard.md',},
+            { text: 'Custom', link: '/v1/pages/custom.md',},
+          ]},
+          {text: 'Further Configuration', items: [
+              { text: 'User Menu', link: '/v1/panels/menu.md' },
+              { text: 'Dashboard', link: '/v1/panels/dashboard.md' },
+          ]},
         ]
       },
-      {
-        text: 'Resources',
-        collapsed: true,
-        items: [
-          { text: 'Introduction', link: '/v1/resources/' },
-          { text: 'View page', link: '/v1/resources/view_page' },
-          { text: 'Edit page', link: '/v1/resources/edit_page' },
-          { text: 'Create page', link: '/v1/resources/create_page' },
-        ]
-      },
+      // {
+      //   text: 'Resources',
+      //   collapsed: true,
+      //   items: [
+      //     { text: 'View page', link: '/v1/resources/view_page' },
+      //     { text: 'Edit page', link: '/v1/resources/edit_page' },
+      //     { text: 'Create page', link: '/v1/resources/create_page' },
+      //   ]
+      // },
       {
         text: 'Forms',
         collapsed: true,
@@ -99,7 +104,7 @@ export default defineConfig({
               { text: 'Grid', link: '/v1/forms/components/layouts/grid' },
               { text: 'Card', link: '/v1/forms/components/layouts/card' },
               { text: 'Tabs', link: '/v1/forms/components/layouts/tabs' },
-              { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
+              // { text: 'Repeater', link:'/v1/forms/components/layouts/repeater'},
             ]},
           ] },
           { text: 'Reactivity', link: '/v1/forms/reactivity' },
@@ -157,17 +162,15 @@ export default defineConfig({
             ]}
         ]
       },
-      {
-        text: 'Pages',
-        collapsed: true,
-        items: [
-          { text: 'Introduction', link: '/v1/pages/index.md',},
-          { text: 'Dashboard', link: '/v1/pages/dashboard.md',},
-          { text: 'Custom', link: '/v1/pages/custom.md',},
-          // { text: 'External', link: '/v1/pages/external.md',},
-          // { text: 'Resource', link: '/v1/pages/resource.md',},
-        ]
-      },
+      // {
+      //   text: 'Pages',
+      //   collapsed: true,
+      //   items: [
+
+      //     // { text: 'External', link: '/v1/pages/external.md',},
+      //     // { text: 'Resource', link: '/v1/pages/resource.md',},
+      //   ]
+      // },
       {text: 'Actions',
         collapsed: true,
         items: [
@@ -193,22 +196,22 @@ export default defineConfig({
         ]
       },
 
-      {
-        text: 'Auth',
-        collapsed: true,
-        items: [
-          { text: 'Introduction', link: '/v1/authentication/' },
-            {text: 'Logins', items: [
-                { text: 'Getting Started', link: '/v1/authentication/logins/user_auth' },
-                { text: 'Custom Login Page', link: '/v1/authentication/logins/login_page' },
-            ]},
-            {text: 'Permissions', items:[
-                { text: 'Gates', link: '/v1/authentication/permissions/gates' },
-                { text: 'Policies', link: '/v1/authentication/permissions/policies' },
-                { text: 'Special Notes', link: '/v1/authentication/permissions/special_notes' },
-            ]},
-        ]
-      },
+      // {
+      //   text: 'Auth',
+      //   collapsed: true,
+      //   items: [
+      //     { text: 'Introduction', link: '/v1/authentication/' },
+      //       {text: 'Logins', items: [
+      //           { text: 'Getting Started', link: '/v1/authentication/logins/user_auth' },
+      //           { text: 'Custom Login Page', link: '/v1/authentication/logins/login_page' },
+      //       ]},
+      //       {text: 'Permissions', items:[
+      //           { text: 'Gates', link: '/v1/authentication/permissions/gates' },
+      //           { text: 'Policies', link: '/v1/authentication/permissions/policies' },
+      //           { text: 'Special Notes', link: '/v1/authentication/permissions/special_notes' },
+      //       ]},
+      //   ]
+      // },
       {
         text: 'Advanced',
         collapsed: true,
@@ -233,14 +236,14 @@ export default defineConfig({
           { text: 'Using our components', link: '/v1/customization/using_our_components' },
         ]
       },
-      {
-        text: 'Deployment',
-        collapsed: true,
-        items: [
-          { text: 'Introduction', link: '/v1/deployment/' },
-          { text: 'Desktop App', link: '/v1/deployment/desktop' },
-        ]
-      },
+      // {
+      //   text: 'Deployment',
+      //   collapsed: true,
+      //   items: [
+      //     { text: 'Introduction', link: '/v1/deployment/' },
+      //     { text: 'Desktop App', link: '/v1/deployment/desktop' },
+      //   ]
+      // },
       {
         text: 'Other',
         collapsed: true,
@@ -251,11 +254,15 @@ export default defineConfig({
           { text: 'Logging', link: '/v1/other/logger' },
         ]
       },
-    {
-        text: 'Security',
-        collapsed: true,
-        link: '/v1/security',
-    },
+      {
+          text: 'Security',
+          collapsed: true,
+          link: '/v1/security',
+      },
+      { 
+        text: 'Deployment', 
+        link: '/v1/deployment/index.md' 
+      },
       {
         text: 'Contributing',
         collapsed: true,
