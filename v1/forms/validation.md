@@ -671,6 +671,15 @@ Your custom rule must return a boolean and string. Boolean indicates if the vali
 )
 ```
 
+### Tips
+Field level validation can run multiple times from multiple different areas of your form. You have no control over how often these hoosk run, since they are dependent on your user interacting with the form. Therefore:
+1. *Validation should be *Pure**:
+    You really don't want your custom validation hooks to start mutating random state in your application (beyond other form fields). That's what form hooks are for.
+2. *Validation should be relatively quick*:
+    If field level validation requires a long or resource intensive check (like multiple table joins, etc.), its better to place those in a form hook like `BeforeAction` and return an error, while issuing a notification to let users
+    know a field or the form in general could not pass validation.
+    
+
 ## Client-side validation
 Iridum supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>
 

@@ -24,7 +24,7 @@ Templ's HTML escaping does not protect you when manually creating JS strings and
 ```go
 // BAD!
 templ BadComponent(userValue string) {
-    <div x-data={"{ value: '" + userValue + "' }"}></div>
+    <div x-init={"{ value: '" + userValue + "' }"}></div>
 }
 ```
 
@@ -40,10 +40,12 @@ templ GoodComponent(userValue string) {
         // Or using templ's method
         value, _ = templ.JSONString(userValue)
     }}
-    <div x-data={ fmt.Sprintf("{ value: %s }", value) }></div>
+    <div x-init={ fmt.Sprintf("{ value: %s }", value) }></div>
 }
 ```
-*Always json encode your user values if they will be evaluated by Alpine! See more [here](https://templ.guide/security/injection-attacks)*
+*Always json encode your user values if they will be evaluated by Alpine! See more [here](https://templ.guide/security/injection-attacks)*.
+
+Note: this protects against JS injection in x-data, x-on, etc. contexts, but is not sufficient if the value is later rendered as HTML via x-html. In that case, sanitize with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid x-html with user sourced content entirely. 
 
 ## Project structure
 It's recommened to group together your Iridium specific files into one general section in your application.
