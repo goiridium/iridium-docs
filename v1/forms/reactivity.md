@@ -40,6 +40,65 @@ FormInput("name").
 ),
 ```
 
+### Validation
+Any `AfterStateUpdated` method attached to a field will *never* run if the provided value does not pass any of that's fields rules/validation hooks.
+
+:::details More on this...
+Why do this?
+
+Imagine you're building a page to allow your users to read your app's logs. Perhaps this is an internal company tool and you want your devs to see the logs, but they aren't
+allowed ssh access to the actual box.
+
+Take a look at this following setup. Imagine for a moment that `AfterStateUpdated` ran no validation what-so-ever before calling your provided method. Well-mannered users could 
+only select a file name from your "logs/" directory, that is then appended to the log path like "logs/2025-01-01.log" and the content is read and passed back.
+
+Of course, someone could craft a form submission with any path to read any file. You as the user of Iridium already specified the avaliable options for this select as 
+~whatever is in the logs/ directory~ and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
+that its safe and apart of the allowed list.
+
+Hence this is why we always validate at the boundary before passing you a value.
+```go
+FormSelect("file").
+    Live().
+    Required().
+    OptionsFn(func(ctx *ctxForm.Field[any]) []collections.Pair[string, string] {
+        files, err := os.ReadDir("logs")
+        if err != nil {
+            return nil
+        }
+        options := make([]Pair, 0, len(files))
+        for _, file := range files {
+            if !file.IsDir() {
+                options = append(options, Pair{Key: file.Name(), Value: file.Name()})
+            }
+        }
+        return options
+    }).
+    // Iridium ALWAYS makes sure `state` passes whatever rules are attached to this FormSelect
+    // before running this function. It just straight up skips it if it doesnt.
+    AfterStateUpdated(func(state string, ctx *ctxForm.Field[any]) (string, error) {
+        if state == "" {
+            return "", nil
+        }
+        content, err := readFile("logs/" + state)
+        if err != nil {
+            return "", nil
+        }
+        Set[string](ctx, "logs", content)
+        return state, nil
+    }),
+FormTextArea("log").
+    Resizeable().
+    ReadOnly().
+    HiddenFn(func(ctx *ctxForm.Field[any]) bool {
+        if val, ok := Get[string](ctx, "file"); ok != nil || val == "" {
+            return true
+        }
+        return false
+    }),
+```
+:::
+
 ## State Types
 Behind the scenes, Iridium stores all form values as string arrays `[]string`. This is inline with how HTML forms work, and the `url.Values` variable in Go's `net/http` package which you generally parse your form data into.
 
