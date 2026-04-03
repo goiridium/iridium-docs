@@ -41,7 +41,8 @@ FormInput("name").
 ```
 
 ### Validation
-Any `AfterStateUpdated` method attached to a field will *never* run if the provided value does not pass any of that's fields rules/validation hooks.
+Any `AfterStateUpdated` method attached to a field will *never* run if the provided value does not pass any of that's fields rules/validation hooks. This applies to fields
+that are the entry point (meaning the field you have `Live`) or any fields along the `AfterStateUpdated` chain.
 
 :::details More on this...
 Why do this?
@@ -52,9 +53,11 @@ allowed ssh access to the actual box.
 Take a look at this following setup. Imagine for a moment that `AfterStateUpdated` ran no validation what-so-ever before calling your provided method. Well-mannered users could 
 only select a file name from your "logs/" directory, that is then appended to the log path like "logs/2025-01-01.log" and the content is read and passed back.
 
-Of course, someone could craft a form submission with any path to read any file. You as the user of Iridium already specified the avaliable options for this select as 
-~whatever is in the logs/ directory~ and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
-that its safe and apart of the allowed list.
+Of course, someone could try to craft a custom form submission with the value for "file" being a completely different filename/path.
+
+You as the developer of an Iridium app, already specified the avaliable options for this select as 
+~whatever is in the logs/ directory~ when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
+that its one of the options you gave in `OptionsFn`.
 
 Hence this is why we always validate at the boundary before passing you a value.
 ```go
@@ -106,18 +109,21 @@ However, working with string arrays directly to set default values, or read fiel
 
 Example:
 ```go
-// Age should be an integer here. Lets see an example without Iridium's type casting.//
+// Age should be an integer here. Lets see an example without Iridium's type casting.
 
 // - No Type Casting -
 // Default type for a FormInput is `string`,
 // hence `string` is passed to the callback and accepted as a default value
 FormInput("Age").
-    DefaultValue("1"). // Requires a string here - which is not ideal for an int.
+    DefaultValue("1"). // Requires a string here - which is not ideal for an int
     AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-         return strconv.Itoa(strconv.Atoi(state) + 1), nil // Messy...
-         // Why is this even necessary? I know it's an integer!
-    },
-
+        age, err := strconv.Atoi(state)
+        if err != nil {
+            return state, err
+        }
+        return strconv.Itoa(age + 1), nil // Messy...
+        // Why is all this casting necessary? it's just an int!
+    }),
 ```
 
 To avoid this, you can indicate to Iridium the value type for a form component through its different configuration methods and allow it to automatically cast your values for you.
@@ -152,8 +158,8 @@ There are a few things to keep in mind when working with type casting.
 We recommend you write type-dependent methods after calling type mutating methods. 
 
 For example, a `FormInput` for an integer should 
-have it's `Integer()` method called before its `AfterStateUpdated` or `DefaultValue` method. This allows Iridium to correctly
-recast your form component with an appropriate type.
+have it's `Integer()` method be placed first in the chain.
+This allows Iridium to correctly recast your form component with an appropriate type.
 
 ```go
 // ❌Not Recommended 
