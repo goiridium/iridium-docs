@@ -329,8 +329,12 @@ Form().
 	})
 ```
 
+Before action is a great place to do any final clean-up before calling [Action](#action). For example, say you have a Time selector on your form, yet your model only
+accepts a `int64` representing unix time not an actual `time.Time` variable. Here is where you'd write a conversion by accessing the raw data field apart of `*ctxForm.FormSubmit` and inserting it manually into your model.
+
 ### `Action`
-The primary operation to perform once the form is submitted. Usually, you'd call your driver to persist the model here, but you can do anything.
+The primary operation to perform once the form is submitted. Usually, you'd call your driver to persist the model here, but you can do anything. If you're using a driverless form,
+here is where you might pass your model to a processing function, or store it in memory.
 
 ```go
 // This action will create a model
@@ -344,6 +348,8 @@ Form(myDriver).
 :::info Drivers
 Often you'll call directly on your driver from the `ctxPage.FormSubmit[T]` context here to save/update/upsert your model.
 The driver you instantiated your form with is passed all the way through to that ctx for that purpose.
+
+If you built your create/edit pages off our templates, we've already attach the correct Action for your that will call your driver.
 :::
 
 ### `AfterAction`
@@ -366,7 +372,8 @@ The model instance passed to AfterAction references the Go struct as it existed 
 
 For example, GORM may mutate the model during save/update hooks (e.g., setting IDs, timestamps, defaults). The GORM driver returns an updated model reference after these operations.
 
-If your AfterAction logic depends on the model’s final persisted state, you should use the model returned by the driver rather than the original struct passed into the hook.
+If your AfterAction logic depends on the model’s final persisted state, you should use the model returned by the driver rather than the original struct passed into the hook. You
+can either write your `AfterAction` logic then inside of `Action` as well, or just update the model pointer in `Action` to pass it through to `AfterAction`.
 :::
 
 ## Hydration Hooks
