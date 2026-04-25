@@ -78,8 +78,10 @@ That is totally cool! Thanks for considering it!
 Iridium is MIT-licensed, so if there are sections you'd like to take for your project, feel free to grab any (just include our license). Here is our [Github](https://github.com/iridiumgo/iridium).
 :::
 
-
-
+## Will Iridium continue to be maintained?
+Iridium is in use today for industrial broadcast software, meaning maintenance of Iridium will continue for many years to come.
+As the creator, I hope to see new contributors bringing their own ideas and expanding the library beyond where I have brought it to,
+but even if no community forms or I had chosen to keep this closed-source, Iridium will receive regular updates and bug fixes.
 
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
