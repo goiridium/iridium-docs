@@ -5,7 +5,7 @@ Overriding resolvers can be more complex and confusing than other parts of Iridi
 There is no, and likely will never be a definitive guide for overriding all our resolvers, considering they are all different, and the source code already does a better job of explaining how they work
 than we can in our documentation.
 
-The tools to override our resolvers are there, but you should question whether you need to work in this area before you begin. Are you just trying to override a [view](./views.md), could an 
+The tools to override our resolvers are there, but you should question whether you need to work in this area before you begin. Are you just trying to override a [view](./component_views.md), could an 
 [attribute](../attributes.md) work instead?
 
 For Iridium's alpha, we're going light on documentation here. Please read our source code for more information! Visit our [Discord](https://discord.gg/WpCQ3EVRwg) for more help.

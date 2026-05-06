@@ -107,7 +107,7 @@ templ (i *InputView) Component() templ.Component {
 If you're looking to do some overriding, you're almost certainly interested in this step. Overriding the 
 resolvable -> concrete step is possible, but not recommended since it is complex and requires you to understand Iridium's internals.
 
-[Skip to view overriding here!](./views.md)
+[Skip to view overriding here!](./component_views.md)
 
 
 ## Optional Advanced Reading

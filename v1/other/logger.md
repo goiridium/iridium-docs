@@ -8,7 +8,7 @@ Do I need log outputs from Iridium at all?
 
 **No it's not required and can be silenced**
 *  If you'd prefer to keep your logs clear of our debugging or initilization logs, you can set the logger level to 0 and all logs produced by Iridium will be ignored. 
-* Our logger is only really useful if you need to understand more about how Iridium is working. Logging out all bootstrapping calls can be useful if you're doing advanced [overriding](../advanced/overriding/views.md) for example. Or if you need a better picture at all routes Iridium registered for you during initlization.
+* Our logger is only really useful if you need to understand more about how Iridium is working. Logging out all bootstrapping calls can be useful if you're doing advanced [overriding](../advanced/overriding/component_views.md) for example. Or if you need a better picture at all routes Iridium registered for you during initlization.
 :::
 
 ## Our Logger
