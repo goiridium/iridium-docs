@@ -89,6 +89,9 @@ is the work of single human over the course of a year who was assisted by A.I., 
 
 Certain sections involved much more A.I. use, like stylesheets, while others like the architecture, the common user API design, and the feature set leaned much heavier into hand-coded. A.I. was also used as one step in code review in an attempt to catch issues early.
 
+Additionally, this documentation site is hand-written, because as the creator, I find my own language
+a clearer explination of Iridium's concepts than any LLM I have used for this purpose.
+
 A.I. involvement in codebases is an evolving, complicated, and controversial topic, but we would be remiss if we were not transparent that it has and will continue to play a monitored and constrained role in the development of this project.
 
 ## Alternatives
