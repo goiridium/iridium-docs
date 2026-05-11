@@ -83,6 +83,14 @@ Iridium is in use today for industrial broadcast software, meaning maintenance o
 As the creator, I hope to see new contributors bringing their own ideas and expanding the library beyond where I have brought it to,
 but even if no community forms or I had chosen to keep this closed-source, Iridium will receive regular updates and bug fixes.
 
+## How is A.I. used in this project?
+A.I. was and continues to be used as a development aid for Iridium by its creator, however it would be wrong to classify this project as "vibe-coded". It very much
+is the work of single human over the course of a year who was assisted by A.I., rather than a project made by A.I. at the direction/assistance of a human.
+
+Certain sections involved much more A.I. use, like stylesheets, while others like the architecture, the common user API design, and the feature set leaned much heavier into hand-coded. A.I. was also used as one step in code review in an attempt to catch issues early.
+
+A.I. involvement in codebases is an evolving, complicated, and controversial topic, but we would be remiss if we were not transparent that it has and will continue to play a monitored and constrained role in the development of this project.
+
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
 
