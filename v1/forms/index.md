@@ -206,6 +206,11 @@ a standard driver offers.
 Driveless forms often require a [Fill](#fill) or [FillModel](#fillmodel) methods directly on the form
 in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more details.
 
+Additionally, driverless forms will never extract your form's model for you into Iridium's contexts for use in configuration and callbacks.
+Auto-resolving path values (like ids) to legitimate models can only be done by Iridium with the presence of a driver. In other words, if you use a driverless
+form on a page where you need to get the model from the route like `/appointments/1/edit`, you'll need to resolve the first appointment model yourself. No driver
+means Iridium can not talk to your data sources on your behalf.
+
 :::details Driverless Form Example
 In this example, we have a basic form that reads and writes to a global singleton Process struct called `CurrentProcess`.
 
