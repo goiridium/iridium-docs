@@ -95,9 +95,9 @@ The following fixed size array will also work
 type Config struct {
     EnabledServices [3]bool
 }
-FormInput("EnabledServices[0]") // Binds to the first slice element
-FormInput("EnabledServices[1]") // Binds to the second slice element
-FormInput("EnabledServices[2]") // Binds to the third slice element 
+FormInput("EnabledServices[0]") // Binds to the first array element
+FormInput("EnabledServices[1]") // Binds to the second array element
+FormInput("EnabledServices[2]") // Binds to the third array element 
 FormInput("EnabledServices[3]") // Silently dropped...
 ```
 
@@ -113,8 +113,12 @@ FormInput("EnabledServices[]") // ...
 FormInput("EnabledServices[]")
 ```
 
-**Iridium does not support this**. You are required to provide a index inside of your form name. This is because for our [reactive](./reactivity.md) forms, you need unique form component names
-otherwise Iridium would not understand which component you are referencing.
+**Iridium does not support this**. You are required to provide a index inside of your form name.
+This is because: 
+1. Our [reactive](./reactivity.md) forms need unique form component names otherwise Iridium would not understand which component you are referencing.
+2. Listing indexes implicity sets a size limit for slice bindings. If we allowed any number of `[]` prepended fields, a malicious user could send an enourmous
+amount of content and potentially DDOS your server (we also include request size limit middleware for this reason).
+
 :::
 
 ### Orphaned Names
