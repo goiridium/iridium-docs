@@ -56,16 +56,66 @@ A form's `Schema` allows you to list form components that will then be displayed
 The names components receive, like `FormInput("Name")`, have special properties and cavets:
 
 ### Binding
-To bind a component name to a struct's field, their names must be exact matches:
+To bind a component name to a struct's field, their names must be exact matches, and the struct field *must* be public:
 
 ```go
 type User struct {
     Name string
+    age int
 }
 
 FormInput("Name") // <- Correct, this will bind.
 FormInput("name") // <- Will not bind.
+FormInput("age") // <- Will not bind. Private var.
 ```
+
+### Slice/Array Binding
+If you have a fixed size amount of form components that you want to autobind to a slice/array contained within a struct, you can do that with Iridium's slice/array bindings.
+
+:::tip Undefined size
+If your slice is an undefined size, you'll instead want to look at something like our [repeater](./components/layouts/repeater.md) field.
+:::
+#### Example:
+Imagine you have a configuration screen where users can enabled 3 different services through toggles. 
+Using slice bindings lets Iridium automatically insert the appropriate values into a slice for you when the form submits.
+```go
+type Config struct {
+    // EnabledServices is a slice that holds 3 booleans indicating which
+    // service a user wants enabled in your application
+    EnabledServices []bool
+}
+
+FormInput("EnabledServices[0]") // Binds to the first slice element
+FormInput("EnabledServices[1]") // Binds to the second slice element
+FormInput("EnabledServices[2]") // Binds to the third slice element 
+```
+
+The following fixed size array will also work
+```go
+type Config struct {
+    EnabledServices [3]bool
+}
+FormInput("EnabledServices[0]") // Binds to the first slice element
+FormInput("EnabledServices[1]") // Binds to the second slice element
+FormInput("EnabledServices[2]") // Binds to the third slice element 
+FormInput("EnabledServices[3]") // Silently dropped...
+```
+
+
+
+:::info HTML standard exception
+HTML is designed to allow you to supply multiple of the same form elements with a `[]` appended to indicate this is an array and should be parsed as such.
+
+For example this should be valid
+```go
+FormInput("EnabledServices[]") // Should be element 1
+FormInput("EnabledServices[]") // ...
+FormInput("EnabledServices[]")
+```
+
+**Iridium does not support this**. You are required to provide a index inside of your form name. This is because for our [reactive](./reactivity.md) forms, you need unique form component names
+otherwise Iridium would not understand which component you are referencing.
+:::
 
 ### Orphaned Names
 Form components do **not** need a matching struct field to exist. In fact, orphaned components are extremely useful for [reactive](./reactivity.md) forms and for use with
@@ -130,18 +180,78 @@ Form(userDriver).
     Schema()
 ```
 
+### Runtime drivers
+Drivers call also be runtime resolved throughout Iridium. This is very useful when you start wanting to display relationships between the current and another model.
+
+```go
+Form().
+    DriverFn(func(ctx *ctxDriver.Resolve) driver.IDriver[T] {
+        // Use the request to create or find the appropriate driver
+        // for this form based off the current request.
+    }).
+```
+
 ### Driverless forms
-Forms do not require drivers.
+**Forms do not require drivers.**
 ```go
 Form() // This form is driverless
 ```
+Driveless forms are incredible useful if say you need to update a global configuration variable or need more control that
+a standard driver offers.
 
-However, to get much use out of them, you'll still need to provide a [Fill](#fill) or [FillModel](#fillmodel) methods directly on the form
+Driveless forms often require a [Fill](#fill) or [FillModel](#fillmodel) methods directly on the form
 in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more details.
 
-Driverless forms can be useful when you don't need to use a dedicated driver for a particular form. This might be because Iridium's provided drivers,
-like GORM and Array, don't match your preferred data source, and you don't want to create a [custom driver](../drivers/data/custom.md) yourself, or because you don't need a data source
-at all behind a form (say you're just getting values to launch a process).
+:::details Driverless Form Example
+In this example, we have a basic form that reads and writes to a global singleton Process struct called `CurrentProcess`.
+
+This allows a user to specify if they want to run a process and how many times they'd like to.
+```go
+// ProcessStore is some global config the form
+// will update
+var ProcessStore *Process
+
+// Process is some generic example struct to say
+// turn on a server process and run it X times.
+type Process struct {
+    Enabled bool
+    ExecuteCount int
+}
+
+Form().
+    // Fill model requires you to return a model (in this case Process)
+    // for Iridium to source the values for your form on its inital load
+    FillModel(func(ctx *ctxForm.FormSubmit[Process]) (*Process, error) {
+        // We'll return our global singleton here.
+        return ProcessStore, nil
+    }).
+    Schema(
+        FormSwitch("Enabled"),
+        FormInput("ExecuteCount").
+            Label("Run X times").
+            Integer(),
+    ).
+    // Action will run when a form is submitted and all validation has passed.
+    // It provides a new process struct with the user's data inserted in 
+    // the `model` var as well as the current request context in `ctx`
+    Action(func(model *Process, ctx *ctxForm.FormSubmit[Process]) error {
+        // Update the global singleton with the new data
+        // (required if you want the updated values to show on the next render)
+        ProcessStore = model
+        // An example of launching the process
+        if model.Enabled {
+            return runProcess(model.ExecuteCount)
+        }
+        return nil
+    })
+
+func init() {
+    ProcessStore = &Process{}
+}
+```
+
+
+:::
 
 ---
 
