@@ -1,18 +1,20 @@
 # Validation
-Iridium is a SSR UI framework, meaning validation is typically written once on the backend and validated on certain requests, like when saving your form to a model.
+Iridium is a SSR UI framework, meaning validation is typically written once on the backend and validated on certain requests, like when saving your form to a model or perforing a live request.
 
 
 ### Directly Accessible
 Some form elements have specific rules directly attached to them, which can be called directly.
 
+Some rules are [General](#general) and are shared by all form components, while other are more specific:
+
 ```go
 FormInput("name").
-    Required(). // Generally accessible rule
-    Ascii() // Attached to FormInput
+    Required(). // Generally accessible rule - must contain a value
+    Ascii() // Unique to FormInput (check for ascii values)
 ```
 
-### Rule Callback
-All form elements also contain a `Rules` callback, that allow you to directly call different rules:
+### Rules List
+All form elements also contain a `Rules` method, that allow you to directly list different rules for greater control:
 
 ```go
 import "github.com/iridiumgo/iridium/core/rules"
@@ -23,6 +25,36 @@ FormInput("name").
         rules.Ascii(),
     )
 ```
+
+### Rule Callbacks
+Rules also have callback variants. These share the same name as fixed rules, but have a prefix of `Fn`.
+
+All rule callbacks expect a function with return types the same as their fixed's version arguments, in addition to a 
+named `run` bool return variable that indicates whether or not to run the rule.
+
+An example illustrates this best:
+
+```go
+FormSwitch("Country").
+    Options([]Pair{
+        {Key: "CA", Value: "Canada"},
+        {Key: "IR", Value: "Ireland"},
+    })
+
+
+FormInput("PostalCode").
+    AlphaNumeric().
+    LengthBetweenFn(func(ctx *ctxForm.Field[models.Appointment]) (min int, max int, run bool) {
+        val, _ := Get[string](ctx, "Country")
+        switch val {
+            case "CA":
+                return 6,6,true
+            case "IR":
+                return 7,7,true
+        }
+    }),
+```
+### 
 
 ## Value Arrays
 All field values are held behind the scenes as `[]string`. For example, a form input set to the word "Hello" will
