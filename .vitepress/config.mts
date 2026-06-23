@@ -257,6 +257,7 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     // { text: 'Introduction', link: '/v1/customization/' },
+                    { text: 'Assets', link: '/v1/customization/assets' },
                     { text: 'Themes', link: '/v1/customization/themes' },
                     { text: 'Icons', link: '/v1/customization/icons' },
                     { text: 'Translations', link: '/v1/customization/translations' },

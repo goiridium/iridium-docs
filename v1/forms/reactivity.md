@@ -364,7 +364,7 @@ FormFileUpload("files").
   StoragePathFn(func(ctx FieldContext) string { 
     path, err := ctx.Get[string](ctx, "folder")
     if err != nil {
-      return "default"
+      return "folderA"
     }
     return path
   })
@@ -378,6 +378,10 @@ uploading a file to a folder you didn't intend. You would (reasonably) assume wh
 That is why `Get` validates the value before returning it.
 
 TL;DR: If you trust your users, feel free to use `GetRaw` to retrieve the raw value of a field if you need it. Otherwise, you should always use `Get`.
+
+Its also worth mentioning that if you access your context's Data field directly, all those values are RAW and unvalidated. This is nice to have for fetching or setting lots of fields and sidestepping
+Set or Get, but these values are unvalidated since they are literally what the request posted to your server  + any mutations applied by you. Point being, please be mindful that the safe way to fetch values is always using `Get`, 
+and any other approaches do leave you vulnerable to a crafted form post by an attacker.
 :::
 
 ## Set/Get in Callbacks

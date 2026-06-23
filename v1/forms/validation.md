@@ -27,7 +27,7 @@ FormInput("name").
 ```
 
 ### Rule Callbacks
-Rules also have callback variants. These share the same name as fixed rules, but have a prefix of `Fn`.
+Rules also have callback variants. These share the same name as fixed rules, but have a suffix of `Fn`.
 
 All rule callbacks expect a function with return types the same as their fixed's version arguments, in addition to a 
 named `run` bool return variable that indicates whether or not to run the rule.
@@ -44,13 +44,20 @@ FormSwitch("Country").
 
 FormInput("PostalCode").
     AlphaNumeric().
-    LengthBetweenFn(func(ctx *ctxForm.Field[models.Appointment]) (min int, max int, run bool) {
-        val, _ := Get[string](ctx, "Country")
+    LengthBetweenFn(func(ctx *ctxForm.Field[T]) (min int, max int, run bool) {
+        val, err := Get[string](ctx, "Country")
+        if err != nil {
+            ctx.Fail("Could not source a valid country value.")
+            return 0,0,false
+        }
         switch val {
             case "CA":
                 return 6,6,true
             case "IR":
                 return 7,7,true
+            default:
+                ctx.Fail("Could not source a valid country value.")
+                return 0,0,false
         }
     }),
 ```

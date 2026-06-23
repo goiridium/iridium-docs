@@ -16,6 +16,21 @@ If you choose to create your own custom components for Iridium, we highly recomm
 
 You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
+## Complex Customization Callbacks are a code smell
+Iridium continually reuses the `Fn` variants through the application. `LabelFn`, `RequriedFn`, etc., just to name a few. These are customization callbacks
+that allow you to mutate behaviour. 
+
+*These callbacks should be simple and idempotent.*
+
+In the case of a form, for example, these methods are rerun per render (like on live requests) meaning if you perform heavy, or I/O intensive operations here
+like reading from a DB, network calls, large processing, etc. you will be re-running these costly operations each time the form re-renders. Even worse, if somehow
+running these methods produce side-effects that then influence the results of future operations, you've now created bugs that
+can be hard to track down.
+
+Large operations should be placed in a Form's action(s) callback(s) instead, and/or their results cached, to avoid abusing resources and/or slowing down your application's
+performance.
+
+
 ## Escape user content in templ files
 A *very* common oversight when developping your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
 
