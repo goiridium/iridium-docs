@@ -1,4 +1,6 @@
 # Asset management
+## NEEDS TO BE REWRITTEN BY ME
+
 
 Iridium has a shared asset system that lets your application — or a third‑party
 plugin — register CSS and JavaScript files (and a favicon) that Iridium then
