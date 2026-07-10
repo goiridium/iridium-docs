@@ -94,6 +94,10 @@ a clearer explination of Iridium's concepts than any LLM I have used for this pu
 
 A.I. involvement in codebases is an evolving, complicated, and controversial topic, but we would be remiss if we were not transparent that it has and will continue to play a monitored and constrained role in the development of this project.
 
+## Other Considerations
+* Binary Sizes: Iridium relies heavily on generics to provide type safe callbacks, forms, tables, etc. This increases the safety of your application by relying more-so on compile time checks for correctness, and speeds up your development, but it is not a free lunch - Using generics can inflate the size of your final binary. If you are working in an environment where your go binary needs
+to be as small as possible, or you are particularly attuned to binary sizes, Iridium may increase your binary size beyond what you find as acceptable. Be sure to experiment with a few pages and stripping the metadata from your final builds, to see what its impact could be.
+
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
 

@@ -18,16 +18,12 @@ FormTime("MyTime")
  
 :::info Notes on Time in Iridium
 Every selection in your Time component will always post
-a date and time, regardless of whether you've set your time component to a strictly date or time mode only (RFC3339 sans timezone is our format). <Tooltip text="Why?" tip="Go's time.Time always contains a date and time as well. It uses a default date or default time if you're not using either, which is the standard Iridium conforms to"/>
+a date and time, regardless of whether you've set your time component to a strictly date or time mode only. 
 
-Whenever your form submits a time, Iridium will interpret the string containing your date/time in the timezone of your application. That timezone
-can be configured in your application's configuration, but it defaults to the timezone of the server. It will also always render time out to the client
-in the server's timezone.
-
-This is a simpler way to handle times, where the source of truth, independent of the client, is the server's timezone. For Iridium's alpha we're leaving
-our time component here, but this will become more flexible in the future!
-
-Need the flexibility now? Feel free to use some hooks to display client time in whatever timezone you want.
+We post that date/time in our own format, so if you're accessing the post value directly, you'll want to interpret it in that format.
+```go
+const DateTimeLocalMilli = "2006-01-02T15:04:05.000"
+```
 :::
  
 
@@ -151,7 +147,10 @@ FormTime("Appointment").
 ## HideCalendar / TimeOnly
 :::tip
 Hiding your calendar allows you to create a simple *Time Only* selector.
-Iridium will still set a date for your time, but it will be Go's standard 'no-date' date of Jan 1, 0001
+Iridium will still set a date for your time, but it will be Go's standard 'no-date' date of Jan 1, 0000.
+
+Its critical you maintain the date of 0000 for time only fields. Otherwise Iridium could do a timezone conversion of your field
+when it renders it out.
 :::
 You can specify whether to hide the calendar as so:
 

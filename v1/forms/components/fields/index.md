@@ -351,8 +351,18 @@ FormInput("Name").
 
 
 
+## Broadcast
+`Broadcast` allows for more advanced client side reactivity across components. When a field is maked as `Broadcast` it will issue a client side event when its value is updated. You could listen for this
+event elsewhere in your page to know when a client updates a certain field and capture its new value.
 
+`Broadcast` is particullarly useful when using nearby table widgets. If for example, you have a form with a select box with the name `Status`, and you have a table widget on that same page with a select
+filter called `Status`, if you mark your form's select box with `Broadcast` it will issue and event that is then captured by your table. This allows you to filter nearby tables based on what the user
+is doing on their form. Put another way, if you wanted your form's select box to apply a filter to a nearby table to visualize different data as a user is editing their form, `Broadcast` enables that functionality.
 
+```go
+FormSelect("Status").
+    Broadcast()
+```
 
 
 

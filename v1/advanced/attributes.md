@@ -72,3 +72,21 @@ Therefore, now when you click on your copy icon, you'll grab the value of the in
 ### Attributes can be messy
 If you're turned off by inlining your scripts, perhaps you'd rather [override](resolution_pipeline.md) your components, create a specific [Alpine data component](https://alpinejs.dev/globals/alpine-data), or call out to a JS script. 
 Iridium is built off a lot of <Tooltip text="inline scripting" tip="Alpine.js is basically all inline scripting after-all."/>, but it's not for everything/everyone and can get a little sloppy.
+
+
+## Another example
+The following example allows you to copy a string from your server directly into a users clipboard client side.
+```
+MenuAction("CopyMeta").
+    Label("Copy Metadata").
+    Icon(icons.Database).
+    Attributes(map[string]any{
+        "@copy-to-clipboard.window": "navigator.clipboard.writeText($event.detail.text)",
+    }).
+    Callback(func(ctx *ctxTable.TableRowAction[events.Event]) {
+        ctx.AppendHXTrigger("copy-to-clipboard", map[string]string{
+            "text": "hello-world",
+        })
+        notification.New("Copied Row").Send(ctx)
+    }),
+```

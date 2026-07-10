@@ -5,6 +5,7 @@ model relationships cleanly.
 Iridium has 4 built-in form layouts
 * [Grid](./grid.md)
 * [Card](./card.md)
+* [FieldSet](./fieldset.md)
 * [Tabs](./tabs.md)
 * [Repeater](./repeater.md)
 

@@ -38,7 +38,12 @@ export default defineConfig({
             message: 'Released under the MIT License.',
             copyright: 'Copyright © 2025-present August Sosick',
         },
-        sidebar: [
+        sidebar: {
+            '/docs/' : [
+
+
+
+            
             {
                 text: 'Getting Started',
                 collapsed: true,
@@ -306,7 +311,8 @@ export default defineConfig({
                 collapsed: true,
                 link: '/v1/support',
             },
-        ],
+            ]
+        },
         editLink: {
             pattern: 'https://github.com/iridiumgo/iridium-specs/tree/main/:path'
         },
