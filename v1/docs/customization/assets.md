@@ -1,5 +1,5 @@
 # Asset management
-## NEEDS TO BE REWRITTEN BY ME
+<!-- ## NEEDS TO BE REWRITTEN BY ME
 
 
 Iridium has a shared asset system that lets your application — or a third‑party
@@ -269,4 +269,4 @@ asset.Register(
 | `asset.RegisterCSSVariables(map)` | Expose `:root` CSS variables |
 | `asset.Favicon(fsys, path)` / `asset.FaviconURL(url)` | Register a favicon |
 | `asset.StyleHref(id, pkg...)` / `asset.ScriptSrc(id, pkg...)` | Served URL of an asset |
-
+ -->
