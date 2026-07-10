@@ -1,47 +1,64 @@
 # Tables
-Tables allow you to list elements in a collection of data. They generally reside on the [List](../resources/index.md) pages apart of your resources.
+Tables allow you to list elements in a collection of data visually on a page. 
+
+Our tables support a variety of functions, including but not limited to:
+* Live Updates
+* Bulk Actions
+* Row Actions
+* Infinite Scrolling
+* Custom Filters
+* Resizable, hiddable, and reorderable columns
+* Searching
+* Runtime swappable data sources
+* Keyboard support
+ 
 
 ## Creating a new table
-You can create a new table with a slug of "users" as so:
+After using [type generation](../getting-started/code_gen.md) to generate your `_iridium.go` file, you can create a table directly as so:
 
 ```go
 func MyNewTable() {
-    // With code generation
-    Table("users") // A new users table 
-
-    // Without code generation
-    // where T is the underlying model for your table.
-    table.NewTable[T]("users") 
+    Table() // A new table
 }
 ```
 
-## Drivers
-Your table requires a [driver](../drivers/data/index.md) in order to populate itself with data.
+`Table()` is functionally equivalent to `table.NewTable[T](nil)` where `T` is the underlying struct of your table.
 
-:::tip 
-Specifying a driver is optional if your table is attached a resource. The resource will set it for you.
-:::
+## Drivers
+Your table requires a [driver](../drivers/data/index.md) in order to populate itself with data, handle filters and sorting, bulk actions, etc.
+
 
 ```go
 // where T is underlying model & db is your GORM db pointer.
 myDriver := drivers.NewGormDriver[T](db) 
 
-Table("users").
-    Driver(myDriver)
+Table(myDriver).
+```
+
+Drivers can be runtime resolved using DriverFn to open up swapping between data sources during the request lifecycle.
+
+```go
+Table().
+    DriverFn()
+
 ```
 
 ## Columns
 You can attach a list of [columns](./columns/index.md) to your table using the `Columns()` method:
 
 ```go
-Table("users").
+Table(getDriver()).
     Columns(
-        ImageColumn("profile-pic"),
-        TextColumn("name"),
-        BadgeColumn("age"),
+        ImageColumn("ProfilePic"),
+        TextColumn("Name"),
+        BadgeColumn("Age"),
         //...
     )
 ```
+
+## Reorderable
+
+## 
 
 ## Filters
 You can attach a list of [filters](./filters/index.md) to your table using the `Filters()` method:
@@ -54,6 +71,8 @@ Table("users").
         //...
     )
 ```
+
+## Header Actions
 
 ## Actions
 You can attach a list of [row actions](./actions/row_actions.md) to your columns using the `Actions()` method
@@ -142,6 +161,10 @@ Table("users").
 * There are no pagination options while infintely scrolling
 * Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="We could do this in the future by caching your table content. Right now it's a lower prio feature"/>
 
+
+## Persist
+
+
 ## Bulk Actions Position
 You can change the position of your bulk actions using the `BulkActionPosition` method:
 
@@ -193,3 +216,12 @@ Table("users").
         }
     )
 ```
+
+
+## Persist
+
+## Load Table State Using
+
+## Save Table State Using
+
+## On Table Request
