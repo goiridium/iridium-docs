@@ -20,7 +20,7 @@ package main
 import (
     "embed"
 
-    "github.com/iridiumgo/iridium/core/asset"
+    "github.com/goiridium/iridium/core/asset"
 )
 
 //go:embed assets
@@ -190,7 +190,7 @@ Iridium runs with a CSP and (in `CSPMode`) a strict, nonce‑based policy.
   If you hand‑write an inline `<script>`, attach the nonce or it will be blocked:
 
   ```templ
-  import "github.com/iridiumgo/iridium/core/security/csp"
+  import "github.com/goiridium/iridium/core/security/csp"
 
   templ MyWidget() {
       <script nonce={ csp.Nonce(ctx) }>

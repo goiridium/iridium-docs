@@ -12,7 +12,7 @@ Do I need log outputs from Iridium at all?
 :::
 
 ## Our Logger
-You can see the source code for our basic logger (which just wraps the go `log` library), [here](https://github.com/iridiumgo/iridium/blob/main/core/logger/logging.go).
+You can see the source code for our basic logger (which just wraps the go `log` library), [here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go).
 
 We have four levels:
 * Debug
@@ -23,12 +23,12 @@ We have four levels:
 We have a special additional level called `Assert` that will log and panic your application in *development* mode, and log errors in production mode. This is used when for example, you critically misconfigure a part of your application and need to be warned/prevented from running your app unless this error is resolved. We use `Assert` religiously inside Iridium.
 
 ## Bringing your own logger
-Take a look at our `ILogger` interface ([here](https://github.com/iridiumgo/iridium/blob/main/core/logger/logging.go)), create a basic `logger_adapter.go` <Tooltip tip="Suggested name. Anything will do."/> file in your application and satisfy the interface while calling out to your own custom logger.
+Take a look at our `ILogger` interface ([here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go)), create a basic `logger_adapter.go` <Tooltip tip="Suggested name. Anything will do."/> file in your application and satisfy the interface while calling out to your own custom logger.
 
 You can then register your logger in place of ours via:
 
 ```go
-import "github.com/iridiumgo/iridium/core/logger"
+import "github.com/goiridium/iridium/core/logger"
 
 // some method during initilization
 func InitLogger() {

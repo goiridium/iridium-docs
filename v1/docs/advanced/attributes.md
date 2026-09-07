@@ -53,7 +53,7 @@ TextInput("name").
     ))
 ```
 
-This will produce the following <Tooltip text="simplified" tip="I've removed some noise here from some tags for illustrative purposes. Your HTML will look different, but this gets the gist across. Inspect element helps or check out our <a href='https://github.com/iridiumgo/iridium/tree/main/view/components' target='_'>templ components!</a>"></Tooltip> HTML:
+This will produce the following <Tooltip text="simplified" tip="I've removed some noise here from some tags for illustrative purposes. Your HTML will look different, but this gets the gist across. Inspect element helps or check out our <a href='https://github.com/goiridium/iridium/tree/main/view/components' target='_'>templ components!</a>"></Tooltip> HTML:
 
 ```html
 <div x-data> <!-- container div with Alpine.JS x-data attribute -->

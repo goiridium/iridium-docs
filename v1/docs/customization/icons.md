@@ -1,6 +1,6 @@
 # Icons
 
-[//]: # (Iridium uses a separate package called [iridium-icons]&#40;https://github.com/iridiumgo/iridium-icons&#41; to provide icon support. That package has a dump of all [lucideicons]&#40;https://lucide.dev&#41; stored as templ components. )
+[//]: # (Iridium uses a separate package called [iridium-icons]&#40;https://github.com/goiridium/iridium-icons&#41; to provide icon support. That package has a dump of all [lucideicons]&#40;https://lucide.dev&#41; stored as templ components. )
 Iridium uses [lucideicons](https://lucide.dev) to provide icons. A dump of all icons is stored as templ components you can call throughout your application. 
 This is tree-shaken based on your includes to keep the binary size down.
 
@@ -11,7 +11,7 @@ Please refer to [lucideicons](https://lucide.dev) to search for the icon of your
 Iridium's icons are stored globally to allow you to call on them directly without a method call. For example:
 
 ```go
-import "github.com/iridiumgo/iridium/view/icon/icons"
+import "github.com/goiridium/iridium/view/icon/icons"
 
 icons.Anvil // This is a global ptr to the anvil icon
 ```

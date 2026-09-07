@@ -17,7 +17,7 @@ FormInput("name").
 All form elements also contain a `Rules` method, that allow you to directly list different rules for greater control:
 
 ```go
-import "github.com/iridiumgo/iridium/core/rules"
+import "github.com/goiridium/iridium/core/rules"
 
 FormInput("name").
     Rules(

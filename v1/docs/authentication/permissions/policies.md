@@ -80,7 +80,7 @@ All three of these methods are functionally equivalent. Whatever you prefer
 You can register a new policy as using the `RegisterPolicy` method as so:
 
 ```go
-import "github.com/iridiumgo/iridium/bootstrap/auth/policy"
+import "github.com/goiridium/iridium/bootstrap/auth/policy"
 
 policy.RegisterPolicy(&Appointment, &AppointmentPolicy{})
 ```
@@ -90,7 +90,7 @@ policy.RegisterPolicy(&Appointment, &AppointmentPolicy{})
 You can register multiple policies at once using `RegisterPolicies`
 
 ```go
-import "github.com/iridiumgo/iridium/bootstrap/auth/policy"
+import "github.com/goiridium/iridium/bootstrap/auth/policy"
 
 policy.RegisterPolicies(map[interface{}]policy.Policy{
     models.Post{}:    &policies.PostPolicy{},
@@ -103,7 +103,7 @@ policy.RegisterPolicies(map[interface{}]policy.Policy{
 If you'd prefer to register a policy using types rather than passing empty instantiations, you can do so as:
 
 ```go
-import "github.com/iridiumgo/iridium/bootstrap/auth/policy"
+import "github.com/goiridium/iridium/bootstrap/auth/policy"
 
 policy.RegisterTypedPolicy[Appointment, AppointmentPolicy]()
 ```

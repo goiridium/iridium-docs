@@ -13,7 +13,7 @@ In a custom templ component, you can initilalize and use our label component as 
 
 ```go
 // some_templ_file.templ
-import "github.com/iridiumgo/iridium/core/field/components"
+import "github.com/goiridium/iridium/core/field/components"
 
 
 templ MyComponent() {
@@ -25,5 +25,21 @@ templ MyComponent() {
 }
 ```
 
+<<<<<<< Updated upstream
 ## Note
 For the first iteration of Iridium, we're going a little light on the documentation for these. We recommened in the time being, to look through our concrete varients. [Link](https://github.com/iridiumgo/iridium/tree/main/core/field/components)
+=======
+## Component
+Calling `Component` asks the bootstrap registry for the view registered to that concrete type. It does not bypass Iridium's view overrides.
+
+```go
+@input.Component()
+```
+
+Some concrete components return `templ.NopComponent` when configured as hidden.
+
+## Choosing a concrete component
+Concrete APIs are lower-level than normal resource definitions and are not kept identical across every field. Look at the constructor and setters for the concrete type you want to render rather than assuming every resolvable method exists.
+
+The current field concrete types live in [`core/field/components`](https://github.com/goiridium/iridium/tree/main/core/field/components). Tables, actions, layouts, and widgets keep their concrete types in their own core packages.
+>>>>>>> Stashed changes

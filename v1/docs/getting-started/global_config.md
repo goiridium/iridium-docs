@@ -9,7 +9,7 @@ You can override this state and provide your own configuration. These values are
 Create a new configuration instance:
 
 ```go
-import "github.com/iridiumgo/iridium/config"
+import "github.com/goiridium/iridium/config"
 
 conf := config.NewIridiumConfig()
 ```
@@ -23,7 +23,7 @@ iridium.NewIridiumApp().
 
 ## Common Fields
 
-Below is a list of commonly used configuration fields. For the complete and up-to-date list, see the [source code](https://github.com/iridiumgo/iridium/blob/main/config/config.go).
+Below is a list of commonly used configuration fields. For the complete and up-to-date list, see the [source code](https://github.com/goiridium/iridium/blob/main/config/config.go).
 
 ### App Name
 

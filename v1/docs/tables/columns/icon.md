@@ -13,7 +13,7 @@ For a list of common column component methods, see [here](./index.md).
 The `Icon` method allows you to specify what icon to render inside each row.
 
 ```go
-import "github.com/iridiumgo/iridium-icons/icon/icons"
+import "github.com/goiridium/iridium-icons/icon/icons"
 
 // static
 IconColumn("icon").

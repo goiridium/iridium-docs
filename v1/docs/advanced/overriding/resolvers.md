@@ -25,7 +25,7 @@ These are two examples:
 *These examples may seem vague because we don't expect individuals who are not maintainers/plugin-authors to need to override resolvers. But the options are there if you need them!*
 
 ## Getting Started
-To begin exploring resolvers, please fork our repository and visit our list of registered resolvers. [Link](https://github.com/iridiumgo/iridium/blob/main/bootstrap/resolvers/resolvers.go).
+To begin exploring resolvers, please fork our repository and visit our list of registered resolvers. [Link](https://github.com/goiridium/iridium/blob/main/bootstrap/resolvers/resolvers.go).
 Click through to see where those constants are used to see their associated resolvers!
 
 These resolvers can be overridden similar to views to allow to change how resolution happens. Simply redefine the bootstrap call with the same generics, and it should pick up your callback in place of ours.

@@ -287,7 +287,7 @@ Action("my-action").
     // Prefer server-side redirects if possible.
     // It's your application however!
     return map[string]any{
-      "@click": "window.location.href='https://iridiumgo.dev'",
+      "@click": "window.location.href='https://goiridium.dev'",
     }
   })
 ```

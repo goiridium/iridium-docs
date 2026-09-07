@@ -75,7 +75,7 @@ Just one (or a couple) things holding you back? Feel free to join our [discord](
 :::details Iridium doesn't work for me or my team.
 That is totally cool! Thanks for considering it!
 
-Iridium is MIT-licensed, so if there are sections you'd like to take for your project, feel free to grab any (just include our license). Here is our [Github](https://github.com/iridiumgo/iridium).
+Iridium is MIT-licensed, so if there are sections you'd like to take for your project, feel free to grab any (just include our license). Here is our [Github](https://github.com/goiridium/iridium).
 :::
 
 ## Will Iridium continue to be maintained?

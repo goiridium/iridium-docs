@@ -16,13 +16,13 @@ For a list of common field component methods, see [here](./index.md).
 :::info Unsorted Maps
 Go does not provide a built-in data structure for maintaining insertion order into maps.
 
-Iridium has it's own [ordered_map](https://github.com/iridiumgo/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. This means you're required to use or satisfy our `ordered_map` struct/interface and `pair` interface, to populate a list of dropdown items with a particular order. If you don't care about order, you can pass in a simple `map[string]string` as well.
+Iridium has it's own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. This means you're required to use or satisfy our `ordered_map` struct/interface and `pair` interface, to populate a list of dropdown items with a particular order. If you don't care about order, you can pass in a simple `map[string]string` as well.
 :::
 
 ### Creating an ordered map
 Singularly create your ordered map:
 ```go
-import "github.com/iridiumgo/iridium/core/collections"
+import "github.com/goiridium/iridium/core/collections"
 
 myOrderedMap := collections.NewOrderedMap[string,string]()
 myOrderedMap.Set("toronto", "Toronto")
@@ -31,7 +31,7 @@ myOrderedMap.Set("toronto", "Toronto")
 
 Bulk insert ordered map:
 ```go
-import "github.com/iridiumgo/iridium/core/collections"
+import "github.com/goiridium/iridium/core/collections"
 
 pairs := []collections.Pair[string,string]{
 	{Key: "toronto", Value: "The 6ix"},

@@ -152,7 +152,7 @@ FormTabs("my-tab").
 You can specify the prefix icon for your tab using the `PrefixIcon` method as so:
 
 ```go
-import "github.com/iridiumgo/iridium-icons/icons"
+import "github.com/goiridium/iridium-icons/icons"
 
 // static
 FormTab("tab-1").
@@ -171,7 +171,7 @@ FormTab("tab-1").
 You can specify the postfix icon for your tab using the `PostfixIcon` method as so:
 
 ```go
-import "github.com/iridiumgo/iridium-icons/icons"
+import "github.com/goiridium/iridium-icons/icons"
 
 // static
 FormTab("tab-1").
@@ -294,7 +294,7 @@ To reach into or out of your tab components, you first enter the `FormTabs` comp
 
 **[More on reactivity](../../reactivity.md)**
 ```go
-import "github.com/iridiumgo/iridium/core/logger"
+import "github.com/goiridium/iridium/core/logger"
 
 FormInput("name").
     Live().

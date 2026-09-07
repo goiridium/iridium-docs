@@ -14,7 +14,7 @@ For a list of common column component methods, see [here](./index.md).
 The `PrefixIcon` method allows you to specify an icon to preceed the text of your badge:
 
 ```go
-import "github.com/iridiumgo/iridium-icons/icon/icons"
+import "github.com/goiridium/iridium-icons/icon/icons"
 
 // static
 BadgeColumn("my-badge").
@@ -33,7 +33,7 @@ BadgeColumn("my-badge").
 The `PostfixIcon` method allows you to specify and icon to proceed the text of your badge:
 
 ```go
-import "github.com/iridiumgo/iridium-icons/icon/icons"
+import "github.com/goiridium/iridium-icons/icon/icons"
 
 // static
 BadgeColumn("my-badge").
@@ -60,7 +60,7 @@ There are 5 supported variants:
 * BadgeOutline
 
 ```go
-import "github.com/iridiumgo/iridium/core/table/column/components/config"
+import "github.com/goiridium/iridium/core/table/column/components/config"
 
 // static
 BadgeColumn("my-badge").

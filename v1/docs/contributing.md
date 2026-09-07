@@ -10,7 +10,7 @@ or suggest new features, please see here (coming soon).
 
 If you have a particular idea for what features Iridium could provide to end users, but it's better suited for a plugin that's awesome too! 
 Feel free to share your suggestions with the community or start working on it yourself. 
-Community plugins will have their own showcase on our website [here](https://iridiumgo.dev/plugins).
+Community plugins will have their own showcase on our website [here](https://goiridium.dev/plugins).
 
 ## Contributing Recommendations
 Have a particular skill set you feel you could lend to the project? 

@@ -33,7 +33,7 @@ driver that handles the actual uploading of files to your server, in accordance 
 
 By default, the file upload component uses our local file driver, but you can also write
 your own driver to handle uploads to any other storage location
-(e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://iridiumgo.dev/plugins)
+(e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://goiridium.dev/plugins)
 to see if someone has already written a driver for your use case.
 
 *Learn more about the local file driver [here](../../../drivers/files/local.md)*
@@ -291,7 +291,7 @@ be spoofed.
 The `Rules` option allows you to specify custom validation rules for your file uploads.
 
 ```go
-import"github.com/iridiumgo/iridium/core/rules"
+import"github.com/goiridium/iridium/core/rules"
 
 FormFileUpload("files").
     Rules(

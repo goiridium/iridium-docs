@@ -39,7 +39,7 @@ FilterTime("Appointment").
 You can use one of our configuration constants to set the mode as well.
 
 ```go
-import "github.com/iridiumgo/iridium/core/field/components/config"
+import "github.com/goiridium/iridium/core/field/components/config"
 
 // static
 FilterTime("Appointment").

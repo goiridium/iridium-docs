@@ -16,7 +16,7 @@ or it failed.
 You can do this by calling the `DefineGate` method as so:
 
 ```go
-import	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
+import	"github.com/goiridium/iridium/bootstrap/auth/gate"
 
 gate.DefineGate("my-custom-gate", func(ctx context.CustomContext, args ...interface{}) bool {
     // Your permission check here.
@@ -31,7 +31,7 @@ gate.DefineGate("my-custom-gate", func(ctx context.CustomContext, args ...interf
 You can call a gate simply with:
 
 ```go
-import	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
+import	"github.com/goiridium/iridium/bootstrap/auth/gate"
 
 gate.Call(ctx, "my-custom-gate", "Joe", 25)
 ```
@@ -75,7 +75,7 @@ To be able to rent a car, you need to:
 iridium type. That is your custom user struct you define. You need to register it to perform this cast. Please see more [here](../logins/user_auth.md)
 
 ```go
-import	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
+import	"github.com/goiridium/iridium/bootstrap/auth/gate"
 
 // Defining a gate that makes sure a user has the `admin` role, and is over a certain age
 gate.DefineGate("rent-car", func(ctx context.CustomContext, args ...interface{}) bool {
