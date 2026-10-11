@@ -1,0 +1,4 @@
+2025-01-02 08:58:44 INFO  server listening on :3333
+2025-01-02 10:21:09 INFO  GET /admin/appointments 200 6ms
+2025-01-02 10:21:30 INFO  POST /admin/appointments/form/live 200 2ms
+2025-01-02 13:47:55 INFO  backup completed (1.4 GB, 38s)

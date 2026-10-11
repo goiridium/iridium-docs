@@ -1,0 +1,6 @@
+2025-01-01 09:00:02 INFO  server listening on :3333
+2025-01-01 09:14:51 INFO  GET /admin/users 200 4ms
+2025-01-01 09:15:07 WARN  slow query: SELECT * FROM appointments (812ms)
+2025-01-01 09:15:40 INFO  POST /admin/users/form/action 200 9ms
+2025-01-01 11:02:13 ERROR smtp: dial tcp 10.0.0.12:587: i/o timeout
+2025-01-01 11:02:18 INFO  retrying mail queue (attempt 2)

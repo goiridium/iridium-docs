@@ -1,25 +1,28 @@
 import { defineConfig } from 'vitepress'
+import { forge } from './shiki-forge'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-<<<<<<< Updated upstream
     title: "Iridium Documentation",
     description: "Documentation for Iridium",
     lastUpdated: true,
     appearance: 'dark',
+    markdown: {
+        theme: { light: forge, dark: forge },
+    },
     sitemap: {
-        hostname: 'https://docs.iridiumgo.dev/'
+        hostname: 'https://docs.goiridium.dev/'
     },
     themeConfig: {
         outline: {
             level: [1, 4],
         },
         siteTitle: 'Iridium',
-        logo: '/svg/anvil.svg',
+        logo: '/logo.svg',
         nav: [
-            { text: 'Site', link: 'https://iridiumgo.dev' },
-            { text: 'Demo', link: 'https://demo.iridiumgo.dev/admin/login' },
-            { text: 'Plugins', link: "https://iridiumgo.dev/plugins" },
+            { text: 'Site', link: 'https://goiridium.dev' },
+            { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
+            { text: 'Plugins', link: "https://goiridium.dev/plugins" },
             {
                 text: 'Version',
                 items: [
@@ -318,27 +321,30 @@ export default defineConfig({
             ]
         },
         editLink: {
-            pattern: 'https://github.com/iridiumgo/iridium-specs/tree/main/:path'
+            pattern: 'https://github.com/goiridium/iridium-specs/tree/main/:path'
         },
         socialLinks: [
-            { icon: 'github', link: 'https://github.com/iridiumgo/iridium' },
+            { icon: 'github', link: 'https://github.com/goiridium/iridium' },
         ]
     },
     head: [
-        ['link', { rel: 'icon', href: '/icon.ico' }],
-        ['link', { rel: 'canonical', href: 'https://docs.iridiumgo.dev/' }],
+        ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+        ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+        ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+        ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700&display=swap' }],
+        ['link', { rel: 'canonical', href: 'https://docs.goiridium.dev/' }],
         ['meta', { name: 'keywords', content: 'golang, go, documentation, admin panel, htmx, templ, alpine.js, gorm, shadcn, developer tools, web framework' }],
         ['meta', { name: 'author', content: 'August Sosick' }],
         ['meta', { property: 'og:type', content: 'website' }],
-        ['meta', { property: 'og:url', content: 'https://docs.iridiumgo.dev/' }],
+        ['meta', { property: 'og:url', content: 'https://docs.goiridium.dev/' }],
         ['meta', { property: 'og:title', content: 'Iridium Docs' }],
         ['meta', { property: 'og:description', content: 'Documentation for Iridium' }],
-        ['meta', { property: 'og:image', content: 'https://iridiumgo.dev/og-image.png' }],
+        ['meta', { property: 'og:image', content: 'https://goiridium.dev/og-image.png' }],
         ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-        ['meta', { name: 'twitter:url', content: 'https://docs.iridiumgo.dev/' }],
+        ['meta', { name: 'twitter:url', content: 'https://docs.goiridium.dev/' }],
         ['meta', { name: 'twitter:title', content: 'Iridium Docs' }],
         ['meta', { name: 'twitter:description', content: 'Documentation for Iridium' }],
-        ['meta', { name: 'twitter:image', content: 'https://iridiumgo.dev/og-image.png' }],
+        ['meta', { name: 'twitter:image', content: 'https://goiridium.dev/og-image.png' }],
     ],
     // vite: {
     //   resolve: {
@@ -352,63 +358,4 @@ export default defineConfig({
     //     ]
     //   }
     // }
-=======
-  title: 'Iridium Documentation',
-  description: 'Documentation for Iridium',
-  lastUpdated: true,
-  appearance: 'dark',
-  sitemap: {
-    hostname: 'https://docs.goiridium.dev/',
-  },
-  themeConfig: {
-    outline: {
-      level: [1, 4],
-    },
-    siteTitle: 'Iridium',
-    logo: '/svg/anvil.svg',
-    nav: [
-      { text: 'Site', link: 'https://goiridium.dev' },
-      { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
-      { text: 'Plugins', link: 'https://goiridium.dev/plugins' },
-      {
-        text: 'Version',
-        items: [{ text: 'V1', link: '/', activeMatch: '/v1' }],
-      },
-      { text: 'About', link: '/about' },
-    ],
-    search: {
-      provider: 'local',
-    },
-    sidebar: {
-      '/v1/tutorials/': tutorialsSidebar,
-      '/v1/docs/': v1Sidebar,
-    },
-    editLink: {
-      pattern: 'https://github.com/goiridium/iridium-specs/tree/main/:path',
-    },
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/goiridium/iridium' },
-    ],
-    footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2025-present August Sosick',
-    },
-  },
-  head: [
-    ['link', { rel: 'icon', href: '/icon.ico' }],
-    ['link', { rel: 'canonical', href: 'https://docs.goiridium.dev/' }],
-    ['meta', { name: 'keywords', content: 'golang, go, documentation, admin panel, htmx, templ, alpine.js, gorm, shadcn, developer tools, web framework' }],
-    ['meta', { name: 'author', content: 'August Sosick' }],
-    ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:url', content: 'https://docs.goiridium.dev/' }],
-    ['meta', { property: 'og:title', content: 'Iridium Docs' }],
-    ['meta', { property: 'og:description', content: 'Documentation for Iridium' }],
-    ['meta', { property: 'og:image', content: 'https://goiridium.dev/og-image.png' }],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:url', content: 'https://docs.goiridium.dev/' }],
-    ['meta', { name: 'twitter:title', content: 'Iridium Docs' }],
-    ['meta', { name: 'twitter:description', content: 'Documentation for Iridium' }],
-    ['meta', { name: 'twitter:image', content: 'https://goiridium.dev/og-image.png' }],
-  ],
->>>>>>> Stashed changes
 })

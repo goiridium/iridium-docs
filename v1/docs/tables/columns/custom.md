@@ -102,11 +102,7 @@ This means you could borrow our buttons, inputs, select boxes, etc. for your cus
 You can learn more about that [here](../../customization/using_our_components.md).
 
 ### Re-using Iridium Classes
-<<<<<<< Updated upstream
-We recommened using *inspect element* or taking a look at our [core.css](https://github.com/iridiumgo/iridium/blob/main/static/core.css) file to find the relevant class for your custom component.
-=======
-We recommend using *inspect element* or taking a look at our [core.css](https://github.com/goiridium/iridium/blob/main/static/core.css) file to find the relevant class for your custom component.
->>>>>>> Stashed changes
+We recommened using *inspect element* or taking a look at our [core.css](https://github.com/goiridium/iridium/blob/main/static/core.css) file to find the relevant class for your custom component.
 
 ## Going Futher (Advanced)
 If you need even more control over your custom components, the pipeline that renders them, (*like other columns*) is overridable. See more [here](../../advanced/overriding/index.md)

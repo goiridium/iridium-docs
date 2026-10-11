@@ -35,7 +35,6 @@ FormTextArea("text-area").
     ),
 ```
 ```go
-<<<<<<< Updated upstream
 // form_iridium.go
 type FieldContext = *context.FieldContext[models.User]
 
@@ -43,10 +42,6 @@ func FormTextArea(name string) *components.TextAreaResolvable[models.User] {
 	return components.NewTextAreaResolvable[models.User](name)
 }
 //... More aliases.
-=======
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=User -source=./iridium/models/user.go -driver=gorm
-package users
->>>>>>> Stashed changes
 ```
 ## Running your code gen
 Please see the getting started sections for resource, tables, & forms, for the generation command to run prior to crafting your definitions.

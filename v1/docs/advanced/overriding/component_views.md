@@ -19,13 +19,8 @@ To better understand how overrides work, take a look at Iridium's default Input 
 // default/fields.go
 import (
     "github.com/a-h/templ"
-<<<<<<< Updated upstream
-    "github.com/iridiumgo/iridium/bootstrap/views"
-    viewFields "github.com/iridiumgo/iridium/view/components/fields"
-=======
     "github.com/goiridium/iridium/bootstrap/views"
-    viewFields "github.com/goiridium/iridium/view/core/field/components"
->>>>>>> Stashed changes
+    viewFields "github.com/goiridium/iridium/view/components/fields"
 )
 
 // this is run for you when launching Iridium.

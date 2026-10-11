@@ -11,11 +11,7 @@ Or an optimize driver tailored directly for one data source.
 ## Writing a custom driver
 You'll need to develop your own custom driver, then register it with Iridium before using it. 
 
-<<<<<<< Updated upstream
-The best way to get started is by first taking a look at the source code for our [array driver](https://github.com/iridiumgo/iridium/blob/main/core/driver/drivers/array.go) and [gorm driver]()
-=======
-The best way to get started is by first taking a look at the source code for our [slice driver](https://github.com/goiridium/iridium/tree/main/core/driver/slicedriver) and [GORM driver](https://github.com/goiridium/iridium/tree/main/core/driver/gormdriver).
->>>>>>> Stashed changes
+The best way to get started is by first taking a look at the source code for our [array driver](https://github.com/goiridium/iridium/blob/main/core/driver/drivers/array.go) and [gorm driver]()
 
 You'll need to create a type or struct that implements the following functions
 
@@ -62,8 +58,4 @@ func init() {
 ```
 
 ## Sharing your custom driver
-<<<<<<< Updated upstream
-Did you create a useful driver? If you feel so inclined, please share it with the community. You can create a plugin and we'll list it publicly on our [website](https://iridiumgo.dev/plugins)!
-=======
 Did you create a useful driver? If you feel so inclined, please share it with the community. You can create a plugin and we'll list it publicly on our [website](https://goiridium.dev/plugins)!
->>>>>>> Stashed changes

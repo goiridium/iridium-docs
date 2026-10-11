@@ -6,10 +6,10 @@ an in-memory array.
 :::info Before you begin
 If you'd prefer to skip a lot of manual steps please use our [cli](./cli.md).
 
-Additionally, this example application is avaliable here: [https://github.com/iridiumgo/iridium-example](https://github.com/iridiumgo/iridium-example).
+Additionally, this example application is avaliable here: [https://github.com/goiridium/iridium-example](https://github.com/goiridium/iridium-example).
 Feel free to clone and run it yourself.
 
-Our full featured demo is also avaliable here: [a](https://iridiumgo.dev). Feel free to clone and run it yourself.
+Our full featured demo is also avaliable here: [a](https://goiridium.dev). Feel free to clone and run it yourself.
 :::
 
 ## 1. Create a new Iridium package
@@ -20,15 +20,6 @@ mkdir iridium
 
 Then create a new directory for your panels, and a file for your admin panel.
 
-<<<<<<< Updated upstream
-=======
-```go
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=Appointment -source=./iridium/models/appointment.go -driver=array
-package appointments
-```
-
-Run generation from your module's root:
->>>>>>> Stashed changes
 
 ```sh
 # in root directory.
@@ -43,7 +34,6 @@ Then in your `admin_panel.go` file paste the following code:
 ```go
 // admin_panel.go
 
-<<<<<<< Updated upstream
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 	return panel.NewPanel(mux).
 		ID("admin").
@@ -58,25 +48,6 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 			middleware.Spa,
 			middleware.ErrorPages,
 		)
-=======
-    "my-app/iridium/models"
-
-    "github.com/goiridium/iridium/core/driver"
-    "github.com/goiridium/iridium/core/driver/slicedriver"
-    "github.com/goiridium/iridium/core/form"
-    "github.com/goiridium/iridium/core/table"
-)
-
-var (
-    appointments = []models.Appointment{
-        {ID: 1, Name: "Planning meeting", Date: time.Now()},
-    }
-    appointmentsMu sync.RWMutex
-)
-
-func appointmentDriver() driver.IDriver[models.Appointment] {
-    return slicedriver.NewSliceDriver[models.Appointment](&appointments, &appointmentsMu)
->>>>>>> Stashed changes
 }
 ```
 *We'll be attaching a `resource` we're about to create later so Iridium can register it.*
@@ -119,12 +90,12 @@ touch iridium/resources/user/user_resource.go
 Inside your `user_resource.go` file, paste the following command to generate your resource's type aliases at the top of your file:
 
 ```go
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=<Your model name> -source=<path to model file> -driver=array
+//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=<Your model name> -source=<path to model file> -driver=array
 ```
 
 :::details Example of valid generation command
 ```go
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=Appointment -source=./models/appointment.go -driver=array
+//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=Appointment -source=./models/appointment.go -driver=array
 ```
 :::
 
@@ -248,38 +219,12 @@ func GetAppointmentResource() AppointmentResource {
 Go back to your `admin_panel.go` and register your new resource.
 
 ```go
-<<<<<<< Updated upstream
 // iridium/panels/admin_panel.go
 // ...
         Resources(
             resources.GetAppointmentResource(), // Register here <---
         ).
 // ...
-=======
-package panels
-
-import (
-    "net/http"
-
-    "my-app/iridium/resources/appointments"
-
-    "github.com/goiridium/iridium/core/panel"
-    "github.com/goiridium/iridium/network/middleware"
-)
-
-func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-    return panel.NewPanel(mux).
-        ID("admin").
-        Path("admin").
-        Resources(appointments.GetAppointmentResource()).
-        Middleware(
-            middleware.SetPanel,
-            middleware.Compression,
-            middleware.Spa,
-            middleware.ErrorPages,
-        )
-}
->>>>>>> Stashed changes
 ```
 
 ## 10. Launch your application
@@ -294,11 +239,6 @@ package main
 import (
     "net/http"
     "my-app/iridium/panels"
-<<<<<<< Updated upstream
-=======
-
-    "github.com/goiridium/iridium/core/iridium"
->>>>>>> Stashed changes
 )
 
 func main() {

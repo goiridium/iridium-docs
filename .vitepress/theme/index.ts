@@ -4,6 +4,7 @@ import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import Tooltip from './components/Tooltip.vue'
+import IridiumDemo from './components/IridiumDemo.vue'
 
 export default {
   extends: DefaultTheme,
@@ -33,5 +34,6 @@ export default {
   },
   enhanceApp({ app, router, siteData }) {
     app.component("Tooltip", Tooltip)
+    app.component("IridiumDemo", IridiumDemo)
   }
 } satisfies Theme

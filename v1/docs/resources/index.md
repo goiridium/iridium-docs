@@ -18,11 +18,7 @@ To build a resource:
 :::tip Type Generation
 To generate type aliases for your resource, please include & run the following at the top of your new resource file.
 ```go
-<<<<<<< Updated upstream
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=User -source=./iridium/models/user.go -driver=gorm
-=======
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=User -source=./model.go -driver=gorm
->>>>>>> Stashed changes
+//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=User -source=./iridium/models/user.go -driver=gorm
 ```
 :::
 
