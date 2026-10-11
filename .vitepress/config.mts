@@ -1,8 +1,22 @@
 import { defineConfig } from 'vitepress'
 import { forge } from './shiki-forge'
+import { promises as fs } from 'fs'
+import path from 'path'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+    // Maintenance mode: main replaces the built docs with a single page while the site is private.
+    // Real work lives on dev; revert this commit on main to go live again.
+    async buildEnd({ outDir, root }) {
+        const page = await fs.readFile(path.join(root, 'maintenance/index.html'))
+        await fs.rm(outDir, { recursive: true, force: true })
+        await fs.mkdir(outDir, { recursive: true })
+        await fs.writeFile(path.join(outDir, 'index.html'), page)
+        await fs.writeFile(path.join(outDir, '404.html'), page)
+        await fs.copyFile(path.join(root, 'public/logo.svg'), path.join(outDir, 'favicon.svg'))
+        await fs.writeFile(path.join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
+        await fs.writeFile(path.join(outDir, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n')
+    },
     title: "Iridium Documentation",
     description: "Documentation for Iridium",
     lastUpdated: true,
