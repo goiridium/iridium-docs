@@ -8,6 +8,7 @@ Iridium includes the following for you:
 * [Radio](./radio.md)
 * [Range](./range.md)
 * [Switch](./switch.md)
+* [Color Picker](./color.md)
 * [Text Area](./text_area.md)
 * [File Upload](./file_upload.md)
 * [Custom](./custom.md)

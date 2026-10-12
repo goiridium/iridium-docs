@@ -29,6 +29,7 @@ A form's `Schema` allows you to list form components that will then be displayed
 * [Radio](./components/fields/radio.md)
 * [Range](./components/fields/range.md)
 * [Switch](./components/fields/switch.md)
+* [Color Picker](./components/fields/color.md)
 * [Text Area](./components/fields/text_area.md)
 * [File Upload](./components/fields/file_upload.md)
 * [Custom](./components/fields/custom.md)
@@ -39,6 +40,7 @@ A form's `Schema` allows you to list form components that will then be displayed
 * [Card](./components/layouts/card.md)
 * [Fieldset](./components/layouts/fieldset.md)
 * [Tabs](./components/layouts/tabs.md)
+* [Wizard](./components/layouts/wizard.md)
 * [Repeater](./components/layouts/repeater.md)
 
 ## Naming Components

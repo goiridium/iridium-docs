@@ -13,6 +13,16 @@ the drivers pages). `deployment/desktop.md` stays an honest stub out of the side
 framing CSS (shared vs whole-panel examples), page header actions visible, signing in to the auth example, charts.
 Next: August's review, then the answers to the open questions, then re-checks as Iridium fixes land (bump `sandbox/go.mod`).
 
+## Coverage check (added 2026-10-12, after the wizard was missed)
+
+Agents were scoped from the existing docs pages, so features with no page never got assigned: the Wizard layout and the
+Color picker field were found missing after the full pass (both written and in the sidebar since 2026-10-12). Each time the sandbox moves to a new Iridium version, compare
+the source's building blocks against the docs:
+`ls $I/core/field/components/*_resolvable.go`, `ls -d $I/core/field/layout/*/`, `ls $I/core/table/column/components`,
+`ls $I/core/table/filter`, `ls $I/core/widget`, plus the generated alias names in `$I/cmd/alias/templates/*.go`.
+Known non-gaps: `universal_filter` (internal base of every filter), SelectColumn (section in columns/index.md), form
+widgets (section in widgets/index.md).
+
 ## Running lists for August (keep these current every session)
 
 * **Iridium bugs** → `~/dev/iridium/iridium_forge/iridium-core/DOCS_ISSUES.md` (verified, with repros and fix
@@ -302,6 +312,19 @@ Bump `sandbox/go.mod`, run `npm run sandbox`, and re-check these pages:
   `p/pages-dashboard`) and deleted.
 * **Client-side `notify` event:** document it. The notifications agent owns this (round 4).
 
+
+### From the Color Picker page (2026-10-12)
+* Swatches/presets (e.g. `Swatches(...)` rendering a `<datalist>`), and `Nullable`/`Clearable` for colours (Q34)?
+* First-class alpha-channel / colour-space options? These clash with the existing `Alpha()` letters-only rule (Q36).
+* Naming: the alias is `FormColorPicker`, the view `FormColor`, and the comment says "colour". Is that intended? The
+  page is titled "Color Picker".
+
+### From the Wizard page (2026-10-12)
+* When will the `FormWizard`/`WizardStep` aliases ship? Then remove the helper region in `sandbox/layouts/wizard.go` and
+  the "No alias yet" warning on wizard.md.
+* Is per-step validation on Next planned (the package doc says "a v2 feature")? A starting/default step like
+  `DefaultTab`? Should non-skippable wizards let users click back to visited steps, as `wizard.js` intends (Q29)?
+  Should steps render a grid like `FormTab` (Q31)?
 
 ### From the final pass (2026-10-12): Notifications, Widgets, Advanced, Customization, Auth, misc
 Bugs are Q1–Q26 in DOCS_ISSUES. Questions:

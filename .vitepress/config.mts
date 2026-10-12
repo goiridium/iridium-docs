@@ -109,6 +109,7 @@ export default defineConfig({
                                     { text: 'Radio', link: '/v1/docs/forms/components/fields/radio' },
                                     { text: 'Range', link: '/v1/docs/forms/components/fields/range' },
                                     { text: 'Switch', link: '/v1/docs/forms/components/fields/switch' },
+                                    { text: 'Color Picker', link: '/v1/docs/forms/components/fields/color' },
                                     { text: 'Text Area', link: '/v1/docs/forms/components/fields/text_area' },
                                     { text: 'File Upload', link: '/v1/docs/forms/components/fields/file_upload' },
                                     { text: 'Custom', link: '/v1/docs/forms/components/fields/custom' },
@@ -121,6 +122,7 @@ export default defineConfig({
                                     { text: 'Card', link: '/v1/docs/forms/components/layouts/card' },
                                     { text: 'Fieldset', link: '/v1/docs/forms/components/layouts/fieldset' },
                                     { text: 'Tabs', link: '/v1/docs/forms/components/layouts/tabs' },
+                                    { text: 'Wizard', link: '/v1/docs/forms/components/layouts/wizard' },
                                     { text: 'Repeater', link: '/v1/docs/forms/components/layouts/repeater' },
                                 ]
                             },

@@ -1,0 +1,72 @@
+# Color Picker
+The colour picker lets users choose a colour with the browser's native [`<input type="color">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color). The chosen value is shown in hex next to it.
+
+It works with a `string` struct field, and its typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive a `string`.
+
+You can create a colour picker as so:
+
+<<< @/sandbox/fields/color.go#basic{go}
+
+<IridiumDemo id="color-basic" />
+
+### Common Methods
+For a list of common field component methods, see [here](./index.md).
+
+
+## Value Format
+The browser always sends a colour as `#` followed by six lower case hex digits, like `#2563eb`. That's what ends up in your model.
+
+There's no "no colour": a colour input can't be empty. A field with no value shows (and submits) `#000000`, or your [DefaultValue](#default-value) if you set one. If "no colour" means something in your app, track it separately, e.g. with a [Switch](./switch.md).
+
+*The colour picker [has an implicit rule](../../validation.md#which-methods-have-implicit-rules), [HexColor](../../validation.md#hex-colour): the server rejects anything that isn't `#` and six hex digits (`red`, `#f80`, `ff8800` and `#ff880080` all fail). An empty value passes, so add [Required](./index.md#required) if a request must carry one.*
+
+## Default Value
+Without a default, a new form's picker starts at black. Give it a [DefaultValue](./index.md#defaultvalue) to start elsewhere:
+
+::: code-group
+<<< @/sandbox/fields/color.go#default-value{go} [static]
+<<< @/sandbox/fields/color.go#default-value-fn{go} [callback]
+:::
+
+<IridiumDemo id="color-default-value" />
+
+Write defaults as lower case `#rrggbb`. The browser converts anything else (`#FF8800`, `red`) to that format before submitting, but the hex text beside the picker shows exactly what you wrote until the user picks a colour.
+
+## Restricting the Palette
+The picker has no swatches or presets: users can pick any colour. To only accept some, use the `In` rule with lower case values, since that's what the browser sends:
+
+::: code-group
+<<< @/sandbox/fields/color.go#in{go} [static]
+<<< @/sandbox/fields/color.go#in-fn{go} [callback]
+:::
+
+<IridiumDemo id="color-in" />
+
+Pick anything other than the four colours and submit: the server rejects it. If users should only ever choose from a short list, a [Radio](./radio.md) or [Select](./select.md) keyed by hex values is friendlier.
+
+## Live
+A [Live](./index.md#live) colour picker sends its request when the user commits a colour (the input's `change` event, usually when the picker closes), not while they drag around the palette, so [DebounceMs](./index.md#debouncems) has no effect on it.
+
+Here `Color` [Sets](../../reactivity.md#set) `Accent` to its opposite colour:
+
+<<< @/sandbox/fields/color.go#live{go}
+
+<IridiumDemo id="color-live" />
+
+:::warning
+After a live update, the hex text beside each picker can show the colour from before the update; the swatch, and what's submitted, are right.
+:::
+
+## Alpha & Colour Spaces
+Some browsers support the [`alpha` and `colorspace`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color) attributes, which let users pick a transparent colour or one outside sRGB. Iridium doesn't have methods for them, but you can add them with [Attributes](./index.md#attributes).
+The browser then sends a CSS colour (like `color(display-p3 1 0.5 0 / 0.8)`) instead of `#rrggbb`, which the implicit `HexColor` rule rejects, so turn implicit rules off:
+
+<<< @/sandbox/fields/color.go#alpha{go}
+
+Browsers without support ignore both attributes and keep sending `#rrggbb`.
+
+## Read Only
+Browsers don't support the `readonly` attribute on colour inputs, so a [ReadOnly](./index.md#readonly) picker can still be opened and changed. The server still ignores its value (unless it's also [Dehydrated](./index.md#dehydrated)). To lock the picker visibly, use [Disabled](./index.md#disabled).
+
+## Showing Colours in Tables
+To show a saved colour in a table, give it to a [badge column's `CustomColorFn`](../../../tables/columns/badge.md#custom-color), or colour whole rows with [RowBackgroundColorFn](../../../tables/index.md#row-styling).

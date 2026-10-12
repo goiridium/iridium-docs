@@ -2,11 +2,13 @@
 Layouts allow you to group form elements into a defined area in your form. This can be for organization/display purposes or for representing
 model relationships cleanly.
 
-Iridium has 4 built-in form layouts
+Iridium has 6 built-in form layouts
 * [Grid](./grid.md)
 * [Card](./card.md)
 * [FieldSet](./fieldset.md)
 * [Tabs](./tabs.md)
+* [Wizard](./wizard.md)
+* [Repeater](./repeater.md)
 
 Additionally, layouts can be nested within each-other for multiple layers of grouping.
 

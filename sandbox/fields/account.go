@@ -29,6 +29,8 @@ type Account struct {
 	Price    float64
 	Drink    string
 	Drinks   []string
+	Color    string
+	Accent   string
 }
 
 func (a Account) GetID() uint { return a.ID }
