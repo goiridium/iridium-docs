@@ -1,185 +1,141 @@
 # Building your first Iridium application (manually)
-For this *manual* getting started guide, we'll be creating and launching a basic administrator panel with a list, edit, and create screen for a
-single resource type. We've chosen to use an `Appointment` model with an array driver. Meaning we'll store, create, edit, list, etc. our appointments from
-an in-memory array.
+In this guide we'll build and launch a basic admin panel with a list, view, create, and edit page for a
+single model: an `Appointment`. To keep things self-contained, the appointments live in an in-memory slice
+instead of a database.
 
 :::info Before you begin
-If you'd prefer to skip a lot of manual steps please use our [cli](./cli.md).
-
-Additionally, this example application is avaliable here: [https://github.com/goiridium/iridium-example](https://github.com/goiridium/iridium-example).
-Feel free to clone and run it yourself.
-
-Our full featured demo is also avaliable here: [a](https://goiridium.dev). Feel free to clone and run it yourself.
+* You'll need Go and a Go module with Iridium installed. See [Installation](../install.md).
+* If you'd rather skip some of the manual steps, use our [CLI](./cli.md).
+* Our full-featured demo is available [here](https://github.com/goiridium/iridium-demo). Feel free to clone and run it yourself.
 :::
 
-## 1. Create a new Iridium package
-Create a new go package in your application to store your iridium files
-```sh
-mkdir iridium
-```
-
-Then create a new directory for your panels, and a file for your admin panel.
-
+By the end, your project will look like this:
 
 ```sh
-# in root directory.
-# Create a new panel directory & admin_panel go file
-mkdir iridium/panels
-touch iridium/panels/admin_panel.go
+my-app/
+├── go.mod
+├── main.go
+├── models/
+│   └── appointment.go
+└── iridium/
+    ├── panels/
+    │   └── admin_panel.go
+    └── resources/
+        └── appointments/
+            ├── appointment_resource.go
+            └── appointment_resource_iridium.go # generated
 ```
-*See more on panels [here](../../panels/index.md)*
 
-Then in your `admin_panel.go` file paste the following code:
+The examples assume your module is called `my-app`. Swap in your own module path wherever you see it.
 
-```go
-// admin_panel.go
+## 1. Create a model
+Iridium builds its forms and tables from your own structs. Any struct works, and it doesn't need to be a database model.
 
-func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
-		ID("admin").
-		Path("admin").
-		Resources(
-            /* Will register your first resource here */
-        ).
-		RootMiddleware(
-			middleware.SetPanel,
-		).
-		PanelMiddleware(
-			middleware.Spa,
-			middleware.ErrorPages,
-		)
-}
-```
-*We'll be attaching a `resource` we're about to create later so Iridium can register it.*
-
-
-## 2. Create a resource
-A resource is a collection of CRUD endpoints for a single model type. 
-
-For example, we'll be using an `Appointment` model
-stored inside our `models` directory for the remainder of this tutorial. You, naturally, would use your own model(s).
-
-:::details Appointment example model
 ```go
 // models/appointment.go
 package models
 
+import "time"
+
 type Appointment struct {
-    ID        uint
-    Name      string 
-    Date      time.Time
+    ID   uint
+    Name string
+    Date time.Time
 }
-``` 
-:::
-
-
-Now, create a resources directory.
-```sh
-# in root directory.
-mkdir iridium/resources/
 ```
 
-Then create a new directory and file for your chosen resource. 
+## 2. Create a resource file
+A [resource](../../resources/index.md) is a collection of CRUD pages for a single model type. Create a package for it:
 
 ```sh
-mkdir iridium/resources/user/
-touch iridium/resources/user/user_resource.go
+mkdir -p iridium/resources/appointments
+touch iridium/resources/appointments/appointment_resource.go
 ```
 
-## 3. Generate your resource type aliases
-Inside your `user_resource.go` file, paste the following command to generate your resource's type aliases at the top of your file:
+## 3. Generate your type aliases
+Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`components.NewInputResolvable[models.Appointment, string]("Name")`).
+A [code generator](../code_gen.md) writes short aliases for them (`FormInput("Name")`) into your resource's package.
+
+Put this at the very top of `appointment_resource.go`:
 
 ```go
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=<Your model name> -source=<path to model file> -driver=array
+// iridium/resources/appointments/appointment_resource.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Appointment -source=models/appointment.go
+package appointments
 ```
 
-:::details Example of valid generation command
+`-type` is your struct's name and `-source` is the file declaring it, relative to your module's root. Now run the generator from your module's root:
+
+```sh
+go generate ./...
+```
+
+You should see `appointment_resource_iridium.go` appear next to your resource file. It contains the generated aliases and should not be edited by hand.
+Rerun `go generate` whenever you change the `//go:generate` line or update Iridium.
+
+## 4. Create a driver
+A [driver](../../drivers/data/index.md) tells Iridium how to read and write your records. We'll use the slice driver, which stores
+records in a Go slice guarded by a mutex.
+
 ```go
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=Appointment -source=./models/appointment.go -driver=array
+// iridium/resources/appointments/appointment_resource.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Appointment -source=models/appointment.go
+package appointments
+
+import (
+    "sync"
+    "time"
+
+    "my-app/models"
+
+    "github.com/goiridium/iridium/core/driver"
+    "github.com/goiridium/iridium/core/driver/slicedriver"
+)
+
+var (
+    appointments = []models.Appointment{
+        {ID: 1, Name: "Planning meeting", Date: time.Now()},
+        {ID: 2, Name: "Design review", Date: time.Now().Add(24 * time.Hour)},
+    }
+    appointmentsMu sync.RWMutex
+)
+
+// getDriver returns a driver over the in-memory appointments slice.
+func getDriver() driver.IDriver[models.Appointment] {
+    return slicedriver.NewSliceDriver(&appointments, &appointmentsMu)
+}
 ```
-:::
-
-Then run that command. You should see a file called `user_resource_iridium.go` generated in your `resources/user` directory. You can ignore this file for now - it contains the generated type aliases 
-and does not need to be edited.
-
-## 4. Create a basic driver
-In order to create a basic resource driven off an array driver, we'll need to create a new in-memory array with some example data and then register a driver for it.
 
 :::info
-In your actual application, you'd likely want to source this data from elsewhere, or use a [gorm](../../drivers/data/gorm.md) driver to connect to a database.
-For this example, we're just defining an array with some sample data next to our resource definition to make the initial walkthrough easier.
+In a real application you'd likely use the [GORM driver](../../drivers/data/gorm.md) to connect to a database, or write a [custom driver](../../drivers/data/custom.md).
+The rest of this guide doesn't change when you swap drivers.
 :::
 
-```go
-// resources/user/user_resource.go
-package user
-
-myAppointments := []models.Appointment{
-    {ID: 1, Name: "Appointment 1", Date: time.Now()},
-    {ID: 2, Name: "Appointment 2", Date: time.Now()},
-} 
-```
-
-After creating a new in-memory array of Appointments, we'll create a basic driver for it.
+## 5. Create a form
+Forms power the view, create, and edit pages. Add a function returning your form definition to the same file:
 
 ```go
-// resources/user/user_resource.go
-package user
+// iridium/resources/appointments/appointment_resource.go
 
-myAppointments := []models.Appointment{
-    {ID: 1, Name: "Appointment 1", Date: time.Now()},
-    {ID: 2, Name: "Appointment 2", Date: time.Now()},
-} 
-
-// Create a function that returns an array driver for our in-memory array.
-func getDriver() driver.IDriver[models.Appointment] {
-    return arraydriver.NewArrayDriver[models.Appointment](&myAppointments)
-}
-```
-
-## 5. Create a new resource
-Now that we have a driver, we can create a method that returns a new resource instance.
-
-```go
-// resources/user/user_resource.go
-package user
-
-func GetAppointmentResource() AppointmentResource {
-	return Resource("Jobs"). // Create a resource
-		Driver(getDriver()) // Register the driver for this resource.
-}
-```
-
-## 6. Create a new form
-Now that we have a basic resource setup, we can create a method that returns a new form definition for our resource.
-
-```go
-// resources/user/user_resource.go
-package user
-
-// Create a form definition for our resource.
-// Our form will have two fields:
-// - Name: A Name field to store data in the appointment's Name property
-// - Date: A Date field to store data in the appointment's Date property
-func GetAppointmentForm() *form.FormDefinitionResolvable[models.Job] {
+// GetAppointmentForm has two fields, bound to the appointment's
+// Name and Date properties.
+func GetAppointmentForm() *AppointmentForm {
     return Form(getDriver()).
         Schema(
-            FormInput("Name"),
+            FormInput("Name").Required(),
             FormTime("Date"),
         )
 }
 ```
-*You can read more about forms [here](../../forms/index.md).*
+`AppointmentForm`, `Form`, `FormInput`, and `FormTime` all come from the generated file. You can read more about forms [here](../../forms/index.md).
 
-
-## 7. Create a new table
-We can also create a method that returns a new table definition for our resource. This allows us to list all our records in a table.
+## 6. Create a table
+Tables power the list page:
 
 ```go
-// resources/user/user_resource.go
-package user
+// iridium/resources/appointments/appointment_resource.go
 
-func GetAppointmentTable() *table.TableDefinitionResolvable[models.Job] {
+func GetAppointmentTable() *AppointmentTable {
     return Table(getDriver()).
         Columns(
             TextColumn("Name"),
@@ -188,78 +144,144 @@ func GetAppointmentTable() *table.TableDefinitionResolvable[models.Job] {
 }
 ```
 
-*You can read more about tables [here](../../tables/index.md).*
+You can read more about tables [here](../../tables/index.md).
 
-## 8. Create your pages
-Iridium's type alias file also provides some methods to quickly create common pages for your resource.
-
-Below, we'll add a create, edit, view, and list page for our resource. To do this, go back to the function that defines your resource and add the following lines:
+## 7. Create the resource and its pages
+The generated file also has ready-made list, create, view, and edit pages. Hand them your table and form:
 
 ```go
-// resources/user/user_resource.go
-package user
+// iridium/resources/appointments/appointment_resource.go
 
 func GetAppointmentResource() AppointmentResource {
-	return Resource("Jobs"). 
-		Driver(getDriver()).
-		Pages(
-		    // List page needs your GetAppointmentTable() method passed in
-			ListPage(GetAppointmentTable()),
-			
-			// Create, view, and edit pages need 
-			// your GetAppointmentForm() method passed in
-			CreatePage(GetAppointmentForm()),
-			ViewPage(GetAppointmentForm()),
-			EditPage(GetAppointmentForm()),
-		)
+    return Resource("Appointments").
+        Pages(
+            // The list page shows your table
+            ListPage(GetAppointmentTable()),
+
+            // The create, view, and edit pages share your form
+            CreatePage(GetAppointmentForm()),
+            ViewPage(GetAppointmentForm()),
+            EditPage(GetAppointmentForm()),
+        )
 }
 ```
 
-## 9. Register your resource
-Go back to your `admin_panel.go` and register your new resource.
+The resource itself takes no driver: the table and form already have one. The create and edit pages save through it when submitted. The view page shows the same form read-only.
+
+## 8. Create a panel and register your resource
+A [panel](../../panels/index.md) is a self-contained admin area mounted under a path on your router. Create one and add your resource to it:
+
+```sh
+mkdir -p iridium/panels
+touch iridium/panels/admin_panel.go
+```
 
 ```go
 // iridium/panels/admin_panel.go
-// ...
-        Resources(
-            resources.GetAppointmentResource(), // Register here <---
+package panels
+
+import (
+    "net/http"
+
+    "my-app/iridium/resources/appointments"
+
+    "github.com/goiridium/iridium/core/page/example"
+    "github.com/goiridium/iridium/core/panel"
+    "github.com/goiridium/iridium/network/middleware"
+)
+
+func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
+    return panel.NewPanel(mux).
+        ID("admin").
+        Path("admin"). // served under /admin
+        PanelItems(
+            example.GetDefaultDashboard(),           // a starter dashboard at /admin
+            appointments.GetAppointmentResource(),   // your resource <---
         ).
-// ...
+        // Runs on every route of the panel
+        Middleware(
+            middleware.RecoveryMiddleware,
+            middleware.SecurityHeaders,
+            middleware.CSRFMiddleware,
+        ).
+        // Runs on the panel's pages, and on its "not found" answers
+        PanelMiddleware(
+            middleware.Compression,
+            middleware.Spa,
+            middleware.ErrorPages,
+        )
+}
 ```
 
-## 10. Launch your application
-Finally, find your `main.go` file and add in the following lines to create a new Iridium application and register your panel.
+:::warning
+Iridium doesn't mount any middleware on its own. Keep `RecoveryMiddleware`, `SecurityHeaders`, and `CSRFMiddleware`
+unless you are replacing them with your own equivalents. If you turn on [CSP mode](../global_config.md#csp-mode), mount
+`SecurityHeadersMiddleware` in place of `SecurityHeaders`: without it, nothing in your panel responds.
+:::
 
-*You'll need to create a mux and pass it into your panel's `NewAdminPanel` method as show below.*
+This panel has no login yet: anyone who can reach `/admin` can use it. Add [authentication](../../authentication/index.md) before exposing it to a network.
+
+## 9. Launch your application
+Finally, create your app in `main.go`, register the panel, and serve it.
 
 ```go
 // main.go
 package main
 
 import (
+    "log"
     "net/http"
+    "os"
+
     "my-app/iridium/panels"
+
+    "github.com/goiridium/iridium/config"
+    "github.com/goiridium/iridium/core/iridium"
 )
 
 func main() {
-   mux := http.NewServeMux()
+    cfg := config.NewIridiumConfig()
+    cfg.AppName = "My App"
+    cfg.AppEnv = "development"
+    cfg.AppKey = os.Getenv("APP_KEY")
+    cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-   iridium.NewIridiumApp().
-        RegisterPanels(
-            panels.NewAdminPanel(mux),
-        ).
+    mux := http.NewServeMux()
+    err := iridium.NewIridiumApp(cfg).
+        RegisterPanels(panels.NewAdminPanel(mux)).
         Serve(mux)
+    if err != nil {
+        log.Fatal(err)
+    }
 }
 ```
 
-Now run your app!
+Iridium signs and encrypts its session cookies, so it refuses to start without an `AppKey` and an `AppEncryptionKey`. Generate them once:
 
 ```sh
-go run main.go
+export APP_KEY=$(openssl rand -base64 64 | tr -d '\n')
+export APP_ENCRYPTION_KEY=$(openssl rand -base64 32)
 ```
 
-Visit `http://localhost:3333/admin` to see your new panel!
+Keep these values secret and out of source control. Changing `AppKey` signs every user out.
+See [Configuration](../global_config.md) for these and the other settings, including why `AppEnv` is set to `development` here.
 
+Now run your app:
+
+```sh
+go mod tidy
+go run .
+```
+
+Visit `http://localhost:3333/admin` and pick **Appointments** in the sidebar to see your table, then create, view, and edit a few records.
+
+:::tip
+If port 3333 is taken, Iridium picks the next free port during development and prints the address it chose.
+:::
 
 ## Next steps
-Now that you've created your first Iridium panel, you can begin exploring the rest of the Iridium documentation to learn more about the features available.
+Now that you've created your first Iridium panel, you can explore the rest of the documentation:
+* Add more [form fields](../../forms/components/fields/index.md) and [validation](../../forms/validation.md)
+* Add [filters](../../tables/filters/index.md) and [actions](../../tables/actions/index.md) to your table
+* Swap the slice driver for the [GORM driver](../../drivers/data/gorm.md)
+* Read our [best practices](../best_practices.md) for organizing a larger application

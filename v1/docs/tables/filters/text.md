@@ -4,73 +4,96 @@ A text filter will insert a text input field into your table that allows users t
 ### Common Methods
 For a list of common filter methods, see [here](./index.md).
 
-## Getting Started
-You can create a text filter as so
+:::tip
+The examples on this page use `AboveTable()` so the filter sits in plain sight. See [Position](./index.md#position).
+:::
 
-```go
-TextFilter("Name")
-```
+## Getting Started
+You can create a text filter as so:
+
+<<< @/sandbox/filters/text.go#intro{go}
+
+<IridiumDemo id="filter-text-intro" :min-height="300" />
+
+The table refreshes as you type (see [Debounce](#debounce)), and the input has a clear (X) button.
+
+:::warning Exact matches
+Without a query of your own, a text filter only matches the **exact** text: type `Ada Lovelace` above, not `Ada`.
+See [How a filter matches](./index.md#how-a-filter-matches).
+:::
+
+## Partial Matches
+For the usual "contains" search, register a query for your filter on the driver:
+
+<<< @/sandbox/filters/text.go#contains{go}
+
+<IridiumDemo id="filter-text-contains" :min-height="300" />
+
+The name filters in the examples below run on this driver too.
 
 ## Type
-You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#type) for your text filter using as so:
-```go 
-TextFilter("name").
-    Text(). // Default - Not required.
-    Email().
-    URL().
-    Password().
-    Number().
-    Telephone()
-```
+You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#type) of your text filter with
+`Text()` (the default), `Email()`, `URL()`, `Password()`, `Number()` or `Telephone()`, or pass a type to `Type(...)`.
 
-## Mode
-You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text filter as follows:
-```go
-TextFilter("name").
-    ModeText(). // Default - Not required.
-    ModeDecimal().
-    ModeEmail().
-    ModeNone().
-    ModeNumeric().
-    ModeSearch().
-    ModeTelephone().
-    ModeURL()
-```
+A number filter on a number field matches it by value:
 
+<<< @/sandbox/filters/text.go#number{go}
 
-## Description
-You can set the `Description` of your text filter as follows:
+<IridiumDemo id="filter-text-number" :min-height="300" />
 
-```go
-TextFilter("name"). 
-    Description("Enter the name of a manager here!")
-```
+## Integer & Float
+`Integer()` makes a number input that steps by whole numbers, `Float()` one that accepts decimals:
+
+::: code-group
+<<< @/sandbox/filters/text.go#integer{go} [Integer]
+<<< @/sandbox/filters/text.go#float{go} [Float]
+:::
 
 ## NumericStep
-When your input is a *Number* [type](#type), you can customize the numeric step as so:
+When your input is a *Number* [type](#type), `NumericStep` sets how far its arrows step: `125` in the [Type](#type) example above.
 
-```go
-TextFilter("name").
-    NumericStep(15)
-```
+## Min & Max Value
+`MinValue` and `MaxValue` set the `min` and `max` of a number input (see [Integer](#integer-float)).
+
+## Min & Max Length
+`MinLength`, `MaxLength` and `Length` (both at once) set how many characters the input takes:
+
+<<< @/sandbox/filters/text.go#length{go}
+
+:::info
+These are hints to the browser only. Like every other filter value, the server takes whatever the request sends.
+:::
+
+## Mode
+You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text filter,
+which picks the keyboard a phone shows, with `ModeText()`, `ModeDecimal()`, `ModeEmail()`, `ModeNone()`, `ModeNumeric()`,
+`ModeSearch()`, `ModeTelephone()` or `ModeURL()`:
+
+<<< @/sandbox/filters/text.go#mode{go}
+
+## Placeholder
+You can set the greyed out text shown while the filter is empty as so:
+
+<<< @/sandbox/filters/text.go#placeholder{go}
+
+<IridiumDemo id="filter-text-placeholder" :min-height="300" />
+
+## Prefix & Postfix Icons
+You can place an icon before and after your text input as so:
+
+<<< @/sandbox/filters/text.go#icons{go}
+
+<IridiumDemo id="filter-text-icons" :min-height="300" />
+
+## Debounce
+The table waits for a pause in your users' typing before it refreshes: 500ms by default (your app's global input debounce).
+You can change it per filter with `DebounceMs`:
+
+<<< @/sandbox/filters/text.go#debounce{go}
+
+<IridiumDemo id="filter-text-debounce" :min-height="300" />
 
 ## Autocomplete
-You can enable autocomplete for your input as so:
-```go
-TextFilter("Name").
-    Autocomplete()
-```
+Text filters ask the browser not to autocomplete them. You can turn your browser's autocomplete back on as so:
 
-## Prefix Icon
-You can specify the prefix icon for your text input as so:
-```go
-TextFilter("name").
-    PrefixIcon(icons.Anvil)
-```
-
-## Postfix Icon
-You can specify the postfix icon for your text input as so:
-```go
-TextFilter("name").
-    PostfixIcon(icons.Anvil)
-```
+<<< @/sandbox/filters/text.go#autocomplete{go}

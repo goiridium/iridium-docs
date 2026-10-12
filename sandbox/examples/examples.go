@@ -5,6 +5,7 @@ package examples
 
 import (
 	"fmt"
+	"net/http"
 	"reflect"
 	"strings"
 
@@ -14,6 +15,8 @@ import (
 	"github.com/iridiumgo/iridium/core/notification"
 	"github.com/iridiumgo/iridium/core/page/panel"
 	"github.com/iridiumgo/iridium/core/page/panel/IPanel"
+	panel2 "github.com/iridiumgo/iridium/core/panel"
+	"github.com/iridiumgo/iridium/core/table"
 )
 
 type Example struct {
@@ -37,6 +40,43 @@ func Add(slug string, p IPanel.IPanelPage) {
 // validation and, when that passes, a toast shows what Go received.
 func Form[T core.Model](slug string, f *form.FormDefinitionResolvable[T]) {
 	Add(slug, panel.NewPanelFormPage[T](slug, slug, f.Action(received[T])))
+}
+
+// Table serves t as the docs example <slug>.
+func Table[T core.Model](slug string, t *table.TableDefinition[T]) {
+	Add(slug, panel.NewPanelTablePage[T](slug, slug, t))
+}
+
+// PanelExample is a whole panel served for the docs, at /sandbox/p/<Slug>.
+// Its docs example id is p/<Slug>/<Start>: the page the embed opens first.
+type PanelExample struct {
+	Slug  string
+	Start string
+	Build func(mux *http.ServeMux, path string) *panel2.Panel
+}
+
+var panels []PanelExample
+
+// Panel registers a panel the docs embed whole. build receives the mux and
+// the path to mount the panel at (pass it to Path); start is the page, under
+// that path, the embed opens first ("" for the panel's root).
+func Panel(slug, start string, build func(mux *http.ServeMux, path string) *panel2.Panel) {
+	for _, p := range panels {
+		if p.Slug == slug {
+			panic("examples: duplicate panel slug " + slug)
+		}
+	}
+	panels = append(panels, PanelExample{Slug: slug, Start: start, Build: build})
+}
+
+func Panels() []PanelExample { return panels }
+
+// ID is the <IridiumDemo> id that opens the panel at its start page.
+func (p PanelExample) ID() string {
+	if p.Start == "" {
+		return "p/" + p.Slug
+	}
+	return "p/" + p.Slug + "/" + p.Start
 }
 
 func All() []Example { return all }

@@ -1,0 +1,486 @@
+package tables
+
+import (
+	"fmt"
+	"sync"
+
+	"github.com/a-h/templ"
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/iridiumgo/iridium/core/context/ctxDriver"
+	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/iridiumgo/iridium/core/notification"
+	"github.com/iridiumgo/iridium/core/table"
+	"github.com/iridiumgo/iridium/core/table/config"
+	"github.com/iridiumgo/iridium/network/request"
+)
+
+// Examples for v1/docs/tables/index.md. Each region is what the page shows,
+// and the live example below it runs that exact code.
+
+// #region create
+func EmployeeTableDefinition() *EmployeeTable {
+	return Table() // A new table, with no driver yet
+}
+
+// #endregion create
+
+func init() {
+	overview :=
+		// #region overview
+		Table(getDriver()).
+			Title("Employees").
+			Columns(
+				TextColumn("Name").Sortable().Searchable(),
+				TextColumn("Email").Searchable().Toggleable(),
+				BadgeColumn("Status").Sortable(),
+				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
+			).
+			Filters(
+				SelectFilter("Status").Options([]Pair{
+					{Key: "active", Value: "Active"},
+					{Key: "pending", Value: "Pending"},
+					{Key: "archived", Value: "Archived"},
+				}),
+			).
+			RowActions(
+				RowAction("greet").
+					Icon(icons.Hand).
+					Callback(func(ctx *ctxTable.TableRowAction[Employee]) error {
+						notification.New("Hello, " + ctx.Model.Name).Send(ctx)
+						return nil
+					}),
+			).
+			BulkActions(
+				BulkAction("count").
+					Label("Count selected").
+					Callback(func(ctx *ctxTable.TableBulkAction[Employee]) error {
+						notification.New(fmt.Sprintf("%d rows selected", len(ctx.Models))).Send(ctx)
+						return nil
+					}),
+			)
+		// #endregion overview
+	demo("tables-overview", overview)
+
+	columns :=
+		// #region columns
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+				BadgeColumn("Status"),
+				//...
+			)
+		// #endregion columns
+	demo("tables-columns", columns)
+
+	title :=
+		// #region title
+		Table(getDriver()).
+			Title("Employees").
+			TitleDescription("Everyone on the payroll").
+			TitleIcon(icons.Users).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+			)
+		// #endregion title
+	demo("tables-title", title)
+
+	search :=
+		// #region search
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Searchable(),
+				TextColumn("Email").Searchable(),
+				BadgeColumn("Status"), // not searched
+			).
+			SearchDebounceMs(300) // wait 300ms after the last keystroke
+		// #endregion search
+	demo("tables-search", search)
+
+	sorting :=
+		// #region sorting
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Sortable(),
+				BadgeColumn("Status").Sortable(),
+				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
+			)
+		// #endregion sorting
+	demo("tables-sorting", sorting)
+
+	singleSort :=
+		// #region single-sort
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Sortable(),
+				BadgeColumn("Status").Sortable(),
+				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
+			).
+			MultiSort(false).          // a new sort replaces the old one
+			ActiveSortingLabels(false) // no "sorted by" chips
+		// #endregion single-sort
+	demo("tables-single-sort", singleSort)
+
+	layout :=
+		// #region column-layout
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Resizable(),
+				TextColumn("Email").Toggleable().Resizable(),
+				BadgeColumn("Status").Toggleable(),
+				TextColumn("Amount").Label("Sales").HiddenByDefault(),
+			).
+			Reorderable() // drag column headers left and right
+		// #endregion column-layout
+	demo("tables-column-layout", layout)
+
+	perPage :=
+		// #region per-page
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+			).
+			PerPage([]uint{5, 10, 25}) // 5 rows by default
+		// #endregion per-page
+	demo("tables-per-page", perPage)
+
+	simple :=
+		// #region pagination-style
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+			).
+			PerPage([]uint{4, 8}).
+			PaginationStyle(config.PaginationStyleSimple) // only previous / next
+		// #endregion pagination-style
+	demo("tables-pagination-simple", simple)
+
+	infinite :=
+		// #region infinite
+		Table(crowdDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+				BadgeColumn("Status"),
+			).
+			PerPage([]uint{10}). // then fetch 10 rows at a time
+			InfiniteScroll().
+			InfiniteScrollingBottomBar() // show the record count below the table
+		// #endregion infinite
+	demo("tables-infinite", infinite)
+
+	empty :=
+		// #region empty
+		Table(emptyDriver()).
+			Columns(
+				TextColumn("Name").Searchable(),
+				TextColumn("Email"),
+			).
+			EmptyMessage("Nobody here yet. Hire someone!")
+		// #endregion empty
+	demo("tables-empty", empty)
+
+	compact :=
+		// #region density
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Email"),
+				BadgeColumn("Status"),
+			).
+			Compact() // or Mini(), or Density(config.TableDensityCompact)
+		// #endregion density
+	demo("tables-density", compact)
+
+	click :=
+		// #region click
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Searchable(),
+				TextColumn("Email"),
+			).
+			Click(func(ctx *ctxTable.TableRowAction[Employee]) error {
+				notification.New("You clicked " + ctx.Model.Name).Send(ctx)
+				return nil
+			})
+		// #endregion click
+	demo("tables-click", click)
+
+	rowColor :=
+		// #region row-color
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				BadgeColumn("Status"),
+			).
+			RowBackgroundColorFn(func(ctx *ctxTable.TableRowAction[Employee]) string {
+				if ctx.Model != nil && ctx.Model.Status == "archived" {
+					return "#fde68a" // text colour is picked for contrast
+				}
+				return ""
+			})
+		// #endregion row-color
+	demo("tables-row-color", rowColor)
+
+	hooks :=
+		// #region view-hooks
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Searchable(),
+				TextColumn("Email"),
+			).
+			ViewHook(table.HookToolbarEnd, templ.Raw(`<span class="text-sm opacity-70">Synced nightly</span>`)).
+			ViewHookFn(table.HookFooterCentre, func(ctx *ctxDriver.Column) templ.Component {
+				return templ.Raw(fmt.Sprintf("<span>Page %d</span>", ctx.TableRequest.Page))
+			})
+		// #endregion view-hooks
+	demo("tables-view-hooks", hooks)
+
+	polling :=
+		// #region poll-ms
+		Table(tickerDriver()).
+			Columns(
+				TextColumn("Name"),
+				TextColumn("Amount").Label("Sales").Numeric(),
+			).
+			PollMs(1000) // refresh every second
+		// #endregion poll-ms
+	demo("tables-polling", polling)
+}
+
+// crowd is a longer list, for scrolling through.
+var (
+	crowd   = crowdSeed()
+	crowdMu sync.RWMutex
+)
+
+func crowdSeed() []Employee {
+	var out []Employee
+	for i := range 8 {
+		for _, e := range seed() {
+			e.ID += uint(i * 12)
+			e.Email = fmt.Sprintf("user%d@example.com", e.ID)
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+func crowdDriver() driver.IDriver[Employee] {
+	return slicedriver.NewSliceDriver(&crowd, &crowdMu)
+}
+
+// emptyDriver lists a slice with no rows.
+func emptyDriver() driver.IDriver[Employee] {
+	var none []Employee
+	return slicedriver.NewSliceDriver(&none, &sync.RWMutex{})
+}
+
+// The snippets below compile but aren't live examples: they navigate away,
+// need a real panel page, or only differ from a live example in a detail.
+
+func clickURLExamples() {
+	_ =
+		// #region click-url
+		// static
+		Table(getDriver()).
+			ClickURL("/admin") // every row visits the dashboard when clicked
+	// #endregion click-url
+
+	_ =
+		// #region click-url-fn
+		// callback
+		Table(getDriver()).
+			ClickURLFn(func(ctx *ctxDriver.TableRow[Employee]) string {
+				// Visit the employee's page on click
+				return fmt.Sprintf("/admin/employees/%d/view", ctx.Model.ID)
+			})
+	// #endregion click-url-fn
+
+	// #region click-record-page
+	viewPage := ViewPage(Form())
+
+	Table(getDriver()).
+		ClickRecordPage(viewPage) // e.g. /admin/employees/{id}/View
+	// #endregion click-record-page
+
+	// #region click-to-select
+	Table(getDriver()).
+		ClickToSelect().
+		DoubleClick(func(ctx *ctxTable.TableRowAction[Employee]) error {
+			ctx.HXRedirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
+			return nil
+		})
+	// #endregion click-to-select
+}
+
+func driverExamples(d driver.IDriver[Employee]) {
+	// #region driver
+	Table(d) // a driver up front
+
+	Table().Driver(d) // or later on
+	// #endregion driver
+
+	// #region driver-fn
+	Table().
+		DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Employee], error) {
+			// Runs on every table request: pick the data source for this one
+			return getDriver(), nil
+		})
+	// #endregion driver-fn
+}
+
+func pollExamples() {
+	// #region poll
+	// static
+	Table(getDriver()).
+		Poll() // polls every 4 seconds (table.DefaultPollRateMs)
+
+	// static with rate
+	Table(getDriver()).
+		PollMs(500) // polls every 500ms
+
+	// callbacks
+	Table(getDriver()).
+		PollFn(func(ctx *ctxDriver.Column) bool {
+			return ctx.TableRequest.Search == "" // only poll while not searching
+		})
+
+	Table(getDriver()).
+		PollMsFn(func(ctx *ctxDriver.Column) int {
+			return 5000 // every 5000ms
+		})
+	// #endregion poll
+}
+
+func positionExamples() {
+	// #region bulk-action-position
+	// static
+	Table(getDriver()).
+		BulkActionPosition(config.BulkActionsHeader). // Place in header - default
+		BulkActionPosition(config.BulkActionsFooter). // Place in footer
+		BulkActionPosition(config.BulkActionsHidden)  // Hide
+
+	// callback
+	Table(getDriver()).
+		BulkActionPositionFn(func(ctx *ctxDriver.Column) config.BulkActionsPosition {
+			return config.BulkActionsHeader
+		})
+	// #endregion bulk-action-position
+
+	// #region active-filter-position
+	// static
+	Table(getDriver()).
+		ActiveFilterPosition(config.ActiveFilterHeader). // Place in header - default
+		ActiveFilterPosition(config.ActiveFilterFooter). // Place in footer
+		ActiveFilterPosition(config.ActiveFilterHidden)  // Hide
+
+	// callback
+	Table(getDriver()).
+		ActiveFilterPositionFn(func(ctx *ctxDriver.Column) config.ActiveFilterPosition {
+			return config.ActiveFilterHeader
+		})
+	// #endregion active-filter-position
+}
+
+func actionExamples() {
+	// #region filters
+	Table(getDriver()).
+		Filters(
+			TextFilter("Name"),
+			SwitchFilter("Active"),
+			//...
+		)
+	// #endregion filters
+
+	// #region header-actions
+	Table(getDriver()).
+		HeaderActions(
+			HeaderAction("export"),
+			//...
+		)
+	// #endregion header-actions
+
+	// #region row-actions
+	Table(getDriver()).
+		RowActions(
+			RowAction("delete"),
+			RowAction("duplicate"),
+			//...
+		)
+	// #endregion row-actions
+
+	// #region bulk-actions
+	Table(getDriver()).
+		BulkActions(
+			BulkAction("delete_all"),
+			BulkAction("run_report"),
+		)
+	// #endregion bulk-actions
+
+	// #region grouped-actions
+	Table(getDriver()).
+		GroupedActions(
+			GroupedActions().MenuActions(
+				MenuAction("edit"),
+				MenuAction("archive"),
+			),
+		).
+		GroupedActionLeft().    // next to the checkbox instead of the right edge
+		RightClickContextMenu() // right-clicking a row opens the menu too
+	// #endregion grouped-actions
+}
+
+// stateStore stands in for wherever you keep per-user settings.
+var stateStore = map[string]request.TableRequest{}
+
+func persistExamples() {
+	// #region persist
+	Table(getDriver()).
+		FEID("employees"). // a stable id to save the state under
+		Persist()
+	// #endregion persist
+
+	// #region persist-server
+	Table(getDriver()).
+		FEID("employees").
+		Persist().
+		LoadTableStateUsing(func(ctx *ctxDriver.Column, feID string) (*request.TableRequest, error) {
+			state, ok := stateStore[feID] // e.g. keyed by user + feID in your database
+			if !ok {
+				return nil, nil // nothing saved: use the table's defaults
+			}
+			return &state, nil
+		}).
+		SaveTableStateUsing(func(ctx *ctxDriver.Column, feID string, state request.TableRequest) error {
+			stateStore[feID] = state
+			return nil
+		})
+	// #endregion persist-server
+
+	// #region attributes
+	Table(getDriver()).
+		Attributes(templ.Attributes{"data-testid": "employees"}).
+		RowAttributesFn(func(ctx *ctxTable.TableRowAction[Employee]) templ.Attributes {
+			if ctx.Model != nil && !ctx.Model.Active {
+				// "class" replaces the default, so keep ir-table-row
+				return templ.Attributes{"class": "ir-table-row opacity-50"}
+			}
+			return nil
+		})
+	// #endregion attributes
+}
+
+var (
+	_ = clickURLExamples
+	_ = driverExamples
+	_ = pollExamples
+	_ = positionExamples
+	_ = actionExamples
+	_ = persistExamples
+)

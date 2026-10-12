@@ -1,14 +1,196 @@
-# Gorm Driver
-Iridium's GORM driver is our pre-built translation area to allow you to quickly converse with a database with minimal setup.
+# GORM Driver
+Iridium's GORM driver is our pre-built translation layer to quickly talk to a database with minimal setup. It works with any database [GORM](https://gorm.io) supports.
 
-## Getting Started
-The GORM driver can be installed as so:
+:::info
+The examples on this page need a database, so unlike most pages they have no live demos. The code has been checked by hand against Iridium's GORM driver (and run against SQLite).
+:::
+
+## Getting started
+The driver is part of Iridium (`core/driver/gormdriver`), so there's nothing extra to install besides GORM's driver for your database:
 ```sh
-go get "github.com/iridiumgo/iridium/drivers/gorm"
+go get gorm.io/driver/postgres # or mysql, sqlite, sqlserver
 ```
 
-## Creating a GORM driver
+Open your database, give it to Iridium once at startup with `SetGlobalDB`, then get a driver for each model with `Get`:
+```go
+import (
+	"github.com/goiridium/iridium/core/driver/gormdriver"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
 
+func main() {
+	db, err := gorm.Open(postgres.Open(os.Getenv("DATABASE_URL")), &gorm.Config{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	gormdriver.SetGlobalDB(db)
 
-## Global Queries
+	orders := gormdriver.Get[models.Order]()
+	// Table(orders), Form(orders), ...
+}
+```
 
+`Get` panics if `SetGlobalDB` hasn't been called yet.
+
+Each call to `Get` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
+
+For a database other than the global one, build the driver yourself:
+```go
+orders := gormdriver.NewGormDriver[models.Order](reportingDB)
+```
+
+## Global queries
+`WithGlobalQuery` adds conditions to everything the driver does: listing, finding, updating, upserting and deleting.
+```go
+openOrders := gormdriver.Get[models.Order]().
+	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+		return q.Where("status = ?", "open")
+	})
+```
+
+A record outside the global query is invisible: `FindByID` doesn't find it, `Update` and `Upsert` refuse it with `driver.ErrNotFound`, and `Delete` leaves it alone. `Upsert` checks this in a transaction before writing, and needs your model to have a single primary key to do so. `Create` doesn't check: the global query can't fill in your new record's fields, so set them yourself.
+
+This makes it the place to scope records per user or tenant. Build the driver per request in a `DriverFn`:
+```go
+DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
+	u, ok := ctx.User()
+	if !ok {
+		return nil, errors.New("not signed in")
+	}
+	teamID := u.(*models.User).TeamID
+	return gormdriver.Get[models.Order]().
+		WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+			return q.Where("team_id = ?", teamID)
+		}), nil
+})
+```
+
+Tables use `ctxDriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).
+
+:::warning
+Don't `Joins` in a global query for now: listing records then fails with an `ambiguous column name: id` error, because the driver's tie-breaking `ORDER BY id` doesn't name its table. Use `Preload`, or subqueries as in [Relationships](#relationships).
+:::
+
+## Filters, search and sorting
+Out of the box, the driver turns a table's request into SQL:
+* **Filters** match records whose column equals one of the values the user picked (`WHERE status IN (...)`), with the values converted to the field's Go type first, so a switch filter's `"true"` matches a boolean column. Filters name a field (`CountryCode`) or a column (`country_code`).
+* **Search** keeps records where any searchable column contains the search text, ignoring case (`LOWER(column) LIKE LOWER('%text%')`, with `%` and `_` in the text matched literally). Columns that don't hold text are cast to text first.
+* **Sorting** orders by the column, then by primary key, so records that tie don't jump between pages.
+
+A filter on a time field, or on a field through a relation (`Customer.Name`), is refused with an error, as is a search or sort through a relation: register your own for those.
+
+`WithFilter`, `WithSearch` and `WithSort` replace the default for one name. Each is handed the query to extend:
+```go
+orders := gormdriver.Get[models.Order]().
+	// A partial, case-insensitive match instead of an exact one.
+	WithFilter("Reference", func(q *gorm.DB, f driver.Filter) *gorm.DB {
+		return q.Where("LOWER(reference) LIKE ?", "%"+strings.ToLower(f.Get())+"%")
+	}).
+	// Orders placed on the picked day.
+	WithFilter("CreatedAt", func(q *gorm.DB, f driver.Filter) *gorm.DB {
+		day, err := time.Parse("2006-01-02", f.Get())
+		if err != nil {
+			return q
+		}
+		return q.Where("created_at >= ? AND created_at < ?", day, day.AddDate(0, 0, 1))
+	})
+```
+
+A custom search is OR-ed with the other searchable columns, like the default. A custom sort is only called with `asc` or `desc`, so `s.Direction.String()` is safe to put in SQL. The defaults are exported as `gormdriver.DefaultSearchQuery` and `gormdriver.DefaultSortQuery` if you want to wrap them.
+
+See [Filters](../../tables/filters/index.md) and [Columns](../../tables/columns/index.md) for the table side.
+
+## Relationships
+The driver `Preload`s the relationships your table uses: a column named `Customer.Name` loads each order's `Customer`. Forms do the same when loading a record (`FindByID` preloads the relationships of the form's fields).
+
+A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads:
+```go
+orders := gormdriver.Get[models.Order]().
+	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+		return q.Preload("Lines", func(q *gorm.DB) *gorm.DB {
+			return q.Order("id")
+		})
+	})
+```
+
+Filtering, searching or sorting by a related record's field needs your own query. Subqueries keep the main query on one table:
+```go
+orders := gormdriver.Get[models.Order]().
+	WithFilter("Customer.Name", func(q *gorm.DB, f driver.Filter) *gorm.DB {
+		customers := db.Model(&models.Customer{}).Select("id").Where("name IN ?", f.Values)
+		return q.Where("customer_id IN (?)", customers)
+	}).
+	WithSearch("Customer.Name", func(q *gorm.DB, s driver.Search) *gorm.DB {
+		customers := db.Model(&models.Customer{}).Select("id").
+			Where("LOWER(name) LIKE ?", "%"+strings.ToLower(s.Value)+"%")
+		return q.Where("customer_id IN (?)", customers)
+	}).
+	WithSort("Customer.Name", func(q *gorm.DB, s driver.Sort) *gorm.DB {
+		return q.Order("(SELECT name FROM customers WHERE customers.id = orders.customer_id) " + s.Direction.String())
+	})
+```
+
+See [Relationships](../../forms/relationships.md) for forms.
+
+## Saving
+* `Create` inserts your records, and their related records, using GORM's defaults.
+* `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It then reloads the record from the database.
+* `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
+* `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
+
+### After save
+`WithAfterSave` runs a function for each record after a successful `Create`, `Update` or `Upsert`:
+```go
+orders := gormdriver.Get[models.Order]().
+	WithAfterSave(func(o *models.Order) {
+		log.Printf("order %d saved", o.ID)
+	})
+```
+
+### Saving related records
+:::warning Current behaviour
+`Update` saves only the record's own table. Changes to related records (a `Customer` you edited through `Customer.Name`, lines in a [repeater](../../forms/components/layouts/repeater.md)) are **not** saved, and the record `Update` hands back has its relationships emptied, because it's reloaded without them. `Create` does save related records, so this is a known inconsistency and may change.
+:::
+
+Until then, save them yourself. One way is to wrap the driver and override `Update`:
+```go
+// OrderDriver is the GORM driver, plus saving an order's lines on Update.
+type OrderDriver struct {
+	*gormdriver.GormDriver[models.Order]
+	db *gorm.DB
+}
+
+func (d OrderDriver) Update(ctx context.Context, orders ...*models.Order) ([]*models.Order, error) {
+	lines := make([][]models.Line, len(orders))
+	for i, o := range orders {
+		if o != nil {
+			lines[i] = o.Lines
+		}
+	}
+	// The order's own columns, refused for an order outside the driver's scope.
+	updated, err := d.GormDriver.Update(ctx, orders...)
+	if err != nil {
+		return nil, err
+	}
+	for i, o := range updated {
+		if o == nil {
+			continue
+		}
+		o.Lines = lines[i]
+		tx := d.db.WithContext(ctx).Session(&gorm.Session{FullSaveAssociations: true})
+		if err := tx.Model(o).Association("Lines").Replace(o.Lines); err != nil {
+			return nil, err
+		}
+	}
+	return updated, nil
+}
+```
+
+Use it as `OrderDriver{gormdriver.Get[models.Order](), db}`. `Replace` saves edited and new lines, and unlinks removed ones (it clears their `order_id` rather than deleting them). Wrap the two steps in a transaction if you need them to succeed or fail together.
+
+## Performance tips
+* Index the columns you filter, search and sort on.
+* The default search (`LIKE '%text%'`) can't use an ordinary index. On large tables, register a `WithSearch` that uses your database's full-text search, or a prefix match.
+* Every relationship a column uses is preloaded with an extra query per page. Show only the related fields you need.
+* Each page of a table runs two queries: a `COUNT` for the total, then the page itself.

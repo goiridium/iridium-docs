@@ -1,0 +1,30 @@
+/* A shadcn-style theme: Iridium's views read these variables, so a theme
+   only needs the tokens it changes. */
+:root {
+  --radius: 0.25rem;
+  --primary: oklch(0.52 0.13 155);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.6 0.13 155);
+  --accent: oklch(0.95 0.03 155);
+  --accent-foreground: oklch(0.3 0.08 155);
+  --sidebar: oklch(0.97 0.02 155);
+  --sidebar-primary: oklch(0.52 0.13 155);
+  --sidebar-accent: oklch(0.93 0.04 155);
+  --chart-1: oklch(0.52 0.13 155);
+  --chart-2: oklch(0.7 0.12 120);
+}
+
+.dark {
+  --background: oklch(0.17 0.02 155);
+  --card: oklch(0.21 0.02 155);
+  --primary: oklch(0.72 0.15 155);
+  --primary-foreground: oklch(0.2 0.04 155);
+  --ring: oklch(0.72 0.15 155);
+  --accent: oklch(0.3 0.04 155);
+  --accent-foreground: oklch(0.95 0.02 155);
+  --sidebar: oklch(0.2 0.02 155);
+  --sidebar-primary: oklch(0.72 0.15 155);
+  --sidebar-accent: oklch(0.28 0.03 155);
+  --chart-1: oklch(0.72 0.15 155);
+  --chart-2: oklch(0.8 0.12 120);
+}

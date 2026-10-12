@@ -1,11 +1,21 @@
 # Installation
-You can install the latest version of Iridium (when finally publicly released) via
+
+## Requirements
+* [Go](https://go.dev/dl/) 1.27 or newer
+* A Go module for your application (`go mod init my-app` if you are starting from scratch)
+
+You don't need Node, npm, or a frontend build step. Iridium ships its compiled CSS and JavaScript inside the module.
+
+[templ](https://templ.guide/) is only needed once you write your own components or override Iridium's views.
+
+## Install
+Add Iridium to your module:
 ```sh
 go get github.com/goiridium/iridium
 ```
 
 ## Next Steps
-1. I want to quickly setup a new app. [Here](./first_steps/cli.md)
-1. I want to set up an app manually. [Here](./first_steps/manual.md)
-2. I want to see the app running first. [Live Demo](https://goiridium.dev)
-3. I want an example application I can run myself. [Demo source](https://goiridium.dev)
+1. I want to scaffold a new app quickly. [Use the CLI](./first_steps/cli.md)
+2. I want to understand each part of the setup. [Follow the manual guide](./first_steps/manual.md)
+3. I want to see an app running first. [Live demo](https://demo.goiridium.dev/admin/login)
+4. I want an example application I can run myself. [Demo source](https://github.com/goiridium/iridium-demo)

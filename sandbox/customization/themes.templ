@@ -1,0 +1,12 @@
+package customization
+
+// Components for v1/docs/customization/themes.md (compiled, not served).
+
+// #region switch-alpine
+templ themeButtons() {
+	<button type="button" class="ir-btn-sm-outline" @click="$store.theme.set('forest')">Forest</button>
+	<button type="button" class="ir-btn-sm-outline" @click="$store.theme.set('ocean')">Ocean</button>
+	<button type="button" class="ir-btn-sm-ghost" @click="$store.theme.clear()">Iridium</button>
+}
+
+// #endregion switch-alpine

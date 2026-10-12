@@ -2,40 +2,40 @@
 Iridium's table component maintains some client side state via an Alpine data component. 
 
 ## Common Alpine state 
-Here is a selection of some common alpine variables you can access via [attributes](../advanced/attributes.md) throughout many of the components you'll use apart of your table:
+Here is a selection of some common alpine variables you can access via [attributes](../advanced/attributes.md) throughout many of the components you'll use as part of your table:
 
 ```js
-selectedRows: [],
-rowIds: [],
-filters: {},
-sorts: {},
+selectedRows: [],   // ids of the selected rows
+rowIds: [],         // ids of the rows on screen
+filters: {},        // filter name -> value
+sorts: {},          // column name -> 'asc' | 'desc'
 bulkActions: [],
 search: '',
 page: 1,
 perPage: 10,
+hiddenColumns: [],  // keys of the columns the user hid
+columnOrder: [],    // column keys, in the user's order
+loading: false,     // true while the table is fetching
 ```
 
+Changing `search`, `page`, `perPage`, `sorts` or `filters` refreshes the table for you. There are helpers too, such as `setSearch(value)`, `setPage(page)`, `setPerPage(size)` and `setFilter(name, value)`.
+
 ## More Table State
-Please checkout the javascript for the table component directly to see everything you can tie into! [Link](https://github.com/iridiumgo/iridium/blob/main/static/js/components/table.js)
+Please check out the javascript for the table component directly to see everything you can tie into! [Link](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js)
 
 ## Custom actions + Alpine Example
-When working with custom actions, like header actions, you're able to tie into our alpine state client side to take more control of your table.
+When working with custom actions, like [header actions](./actions/header_actions.md), you're able to tie into our alpine state client side to take more control of your table.
 
 For example, here we're creating a header action that when clicked will set the search field of your table to a default:
 
-```go
-Table(driver).
-    HeaderActions(
-        // Clicking this header action updates your search to be
-        // 'licorice' on the client.
-        // Since our table component has a watch set for that variable
-        // clicking will automatically perform that search for you!
-        // Delicious and useful 🍬
-        HeaderAction("my-action").
-            Style(config.ButtonStyleGhost).
-            Icon(icons.Search).
-            Attributes(map[string]any{
-                "@click": "search = search == '' ? 'licorice' : ''",
-            })
-    )
-```
+<<< @/sandbox/tables/alpine.go#search-action{go}
+
+<IridiumDemo id="alpine-search-action" :min-height="460" />
+
+The action has no `Callback`, so clicking it never reaches your server: Alpine does all the work. Delicious and useful 🍬
+
+Attributes can bind state as well as react to clicks. This button shows every employee, and hides itself once they're all on screen:
+
+<<< @/sandbox/tables/alpine.go#per-page-action{go}
+
+<IridiumDemo id="alpine-per-page-action" :min-height="420" />

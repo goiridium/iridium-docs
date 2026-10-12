@@ -1,62 +1,109 @@
 # Code Generation
 ::: info Note
-Iridium's documentation operates on the assumption you are generating type aliases for your forms, resources, tables, etc.
+Iridium's documentation assumes you are generating type aliases for your forms, resources, tables, etc.
 
-You DO NOT have to generate these type aliases for Iridium to function. If you prefer to use the more verbose definitions, you are free to do so. However, we highly encourage you to use the type aliases to keep your code clean and readable.
+You DO NOT have to generate these type aliases for Iridium to function. If you prefer the more verbose definitions, you are free to use them. However, we highly encourage the type aliases to keep your code clean and readable.
 :::
-Iridium statically types form, table, resource, etc. elements for you based on the underlying struct you define them for. For example, a form based on a `User` struct will define a TextInput, Grid, Section, etc. with `User` as their generic type.
+Iridium statically types form, table, resource, etc. elements for you based on the underlying struct you define them for. For example, a form based on a `User` struct will define its inputs, grids, cards, etc. with `User` as their generic type.
 
-This can produce a verbose DSL that is ugly to look at, hence why iridium bundles in code generators for your resources to smooth over some visual noise when creating forms. The generated files are placed next to the file you create your form with the same name and a suffix of `_iridium`
+This produces a verbose DSL that is noisy to read, which is why Iridium bundles a code generator to smooth it over. The generated file is placed next to the file containing the `//go:generate` line, with the same name and an `_iridium` suffix.
 
 ### Example
-Simple text area definition before generation 
+A text area definition without the generated aliases:
 ```go
 // form.go
-components.NewTextAreaResolvable[models.User]("text-area").
+components.NewTextAreaResolvable[models.User, string]("Bio").
     Live().
     AfterStateUpdated(
-        func(state string, ctx *context.FieldContext[models.User]) (string, error) {
-            ctx.Set("name", state)
+        func(state string, ctx *ctxForm.Field[models.User]) (string, error) {
+            ctx.Set("Name", state)
             return state, nil
-        }
-    ),
+        },
+    )
 ```
 
-After type generation
+The same definition with them:
 ```go
 // form.go
-FormTextArea("text-area").
+FormTextArea("Bio").
     Live().
     AfterStateUpdated(
         func(state string, ctx FieldContext) (string, error) {
-            ctx.Set("name", state)
+            ctx.Set("Name", state)
             return state, nil
         },
-    ),
+    )
 ```
 ```go
-// form_iridium.go
-type FieldContext = *context.FieldContext[models.User]
+// form_iridium.go (generated)
+type FieldContext = *ctxForm.Field[models.User]
 
-func FormTextArea(name string) *components.TextAreaResolvable[models.User] {
-	return components.NewTextAreaResolvable[models.User](name)
+func FormTextArea(name string) *components.TextAreaResolvable[models.User, string] {
+	return components.NewTextAreaResolvable[models.User, string](name)
 }
 //... More aliases.
 ```
+
 ## Running your code gen
-Please see the getting started sections for resource, tables, & forms, for the generation command to run prior to crafting your definitions.
+Add a `//go:generate` line to the top of the file you'll write your definitions in:
+
+```go
+// iridium/resources/users/user_resource.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=User -source=models/user.go
+package users
+```
+
+Then, from your module's root, run:
+
+```sh
+go generate ./...
+```
+
+This writes `user_resource_iridium.go` next to `user_resource.go`. Rerun it whenever you change the `//go:generate` line or update Iridium, so the aliases match the version you're using.
+
+:::warning
+Don't edit the generated file by hand. Your changes are lost the next time it's generated.
+:::
+
+### Flags
+
+| Flag | Meaning |
+| --- | --- |
+| `-type` | *(required)* The struct to generate aliases for. Use `any` for aliases that aren't tied to a model. |
+| `-source` | The file declaring the struct, relative to your module's root. Leave it out when the struct is declared in the file you are generating for. |
+| `-group` | The set of templates to generate. Defaults to `resource`, which includes every template. |
+| `-templates` | A comma-separated list of templates to generate instead of a group: `form`, `table`, `filter`, `action`, `resource`, `page`, `general`, `widget`. |
+
+Pass either `-group` or `-templates`, not both.
+
+### What gets generated
+Beyond the constructors (`Form`, `FormInput`, `Table`, `TextColumn`, `Resource`, `ListPage`, ...), the generator writes type aliases named after your model, which make good return types for your own functions:
+
+```go
+type UserForm = form.FormDefinitionResolvable[models.User]
+type UserTable = table.TableDefinition[models.User]
+type UserResource = resource.IResource[models.User]
+```
+
+```go
+func GetUserForm() *UserForm {
+    return Form(getDriver()).Schema(FormInput("Name"))
+}
+```
+
+Because the generated names are fixed (`Form`, `Table`, `FieldContext`, ...), generate aliases for only one model per package. Give each resource its own package, as in our [suggested project structure](./best_practices.md#project-structure).
 
 ## FAQ
 
 ### Why generics here?
-Form elements, contexts, columns, etc. are statically typed to allow you to access the underlying struct for, say, an action, directly with full type support. For example, a `RecordAction` with type `actions.RecordActionResolvable[models.User]` will allow you to access the user struct directly when customizing your action's look & behaviour.
+Form elements, contexts, columns, etc. are statically typed so you can access the underlying struct in, say, an action, with full type support. For example, a record action for `models.User` hands your callbacks the `User` record directly, so you can customize your action's look & behaviour without type assertions.
 :::info Tip
 If this doesn't make sense, it doesn't have to! Experiment a little with forms, tables, resources, actions, etc. callback functions, and you'll understand the power of having a typed model within your request contexts.
 :::
 
 ### Are these underlying structs GORM models?
-Not necessarily. 
+Not necessarily.
 
-Iridium aims to let you drive your forms, tables, etc. off of GORM models, or elements in an array, or file, api, etc.
+Iridium aims to let you drive your forms, tables, etc. off of GORM models, elements in a slice, a file, an API, etc.
 
-Please see the drivers section in the documentation. The structs you define are interpreted by the `driver` you load for a particular resource.
+Please see the [drivers](../drivers/data/index.md) section of the documentation. The structs you define are interpreted by the `driver` you load for a particular resource.

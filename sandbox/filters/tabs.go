@@ -1,0 +1,138 @@
+package filters
+
+import (
+	"fmt"
+
+	"github.com/a-h/templ"
+	"github.com/iridiumgo/iridium/core/collections"
+	"github.com/iridiumgo/iridium/core/context/ctxDriver"
+	"github.com/iridiumgo/iridium/core/driver"
+)
+
+// Examples for v1/docs/tables/filters/tabs.md.
+
+func init() {
+	intro :=
+		// #region intro
+		TabFilter("Status").
+			Tabs([]collections.Pair[string, string]{
+				{Key: "active", Value: "Active"},
+				{Key: "pending", Value: "Pending"},
+				{Key: "archived", Value: "Archived"},
+			}).
+			AboveTable()
+		// #endregion intro
+	show("filter-tabs-intro", nil, intro)
+
+	{
+		f :=
+			// #region default-tab
+			TabFilter("Status").
+				Tabs(statuses).
+				DefaultTab("pending").
+				AboveTable()
+			// #endregion default-tab
+		show("filter-tabs-default", nil, f)
+	}
+
+	{
+		f :=
+			// #region required
+			TabFilter("Status").
+				Tabs(statuses).
+				DefaultTab("active").
+				Required().
+				AboveTable()
+			// #endregion required
+		show("filter-tabs-required", nil, f)
+	}
+
+	// #region sticky
+	tickets := getDriver().
+		WithFilter("Status", func(t *Ticket, f driver.Filter) bool {
+			return f.Get() == "all" || t.Status == f.Get()
+		})
+
+	status := TabFilter("Status").
+		Tabs([]collections.Pair[string, string]{
+			{Key: "all", Value: "All"},
+			{Key: "active", Value: "Active"},
+			{Key: "pending", Value: "Pending"},
+			{Key: "archived", Value: "Archived"},
+		}).
+		DefaultTab("all").
+		Sticky().
+		AboveTable()
+	// #endregion sticky
+	show("filter-tabs-sticky", tickets, status)
+
+	{
+		f :=
+			// #region multiple
+			TabFilter("Priority").
+				Tabs(priorities).
+				Multiple().
+				AboveTable()
+			// #endregion multiple
+		show("filter-tabs-multiple", nil, f)
+	}
+
+	{
+		f :=
+			// #region tabs-fn
+			TabFilter("Status").
+				TabsFn(func(ctx *ctxDriver.Column) []collections.Pair[string, string] {
+					// Count the tickets in each status.
+					rowsMu.RLock()
+					defer rowsMu.RUnlock()
+					counts := map[string]int{}
+					for _, t := range rows {
+						counts[t.Status]++
+					}
+					tabs := make([]collections.Pair[string, string], 0, len(statuses))
+					for _, s := range statuses {
+						label := fmt.Sprintf("%s (%d)", s.Value, counts[s.Key])
+						tabs = append(tabs, collections.Pair[string, string]{Key: s.Key, Value: label})
+					}
+					return tabs
+				}).
+				AboveTable()
+			// #endregion tabs-fn
+		show("filter-tabs-fn", nil, f)
+	}
+
+	ordered :=
+		// #region tabs-ordered-map
+		TabFilter("Status").
+			TabsOrderedMap(collections.NewOrderedMapFromPairs(statuses))
+		// #endregion tabs-ordered-map
+	_ = ordered
+
+	{
+		f :=
+			// #region shortcuts
+			TabFilter("Status").
+				Tabs(statuses).
+				TabsShortcuts(map[string]string{
+					"active":   "Alt+1",
+					"pending":  "Alt+2",
+					"archived": "Alt+3",
+				}).
+				AboveTable()
+			// #endregion shortcuts
+		show("filter-tabs-shortcuts", nil, f)
+	}
+
+	{
+		f :=
+			// #region attributes
+			TabFilter("Status").
+				Tabs(statuses).
+				TabsAttributes(map[string]templ.Attributes{
+					"archived": {"title": "Tickets nobody works on any more"},
+				}).
+				AboveTable()
+			// #endregion attributes
+		show("filter-tabs-attributes", nil, f)
+	}
+}

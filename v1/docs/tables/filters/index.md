@@ -1,133 +1,183 @@
 # Table Filters
-Table filters allow you to define custom filters for your data that are avaliable to your users.
+Table filters let your users narrow down the records in your table.
 
 Iridium supports 5 types of filters:
 1. [Text](./text.md)
 2. [Select](./select.md)
 3. [Switch](./switch.md)
-4. [Date](time.md)
+4. [Time](./time.md)
 5. [Tabs](./tabs.md)
 
 ## Getting Started
-Filters are defined in your table's `Filters` method like so:
+Filters are added to your table with its `Filters` method:
 
-```go
-Table("my-table", driver).
-    Columns(
-        TextColumn("Name"),
-    ).
-    Filters(
-        TextFilter("Name"),
-        SwitchFilter("OlderThan30"),
-        // etc...
-    )
-```
+<<< @/sandbox/filters/index.go#getting-started{go}
+
+<IridiumDemo id="filters-getting-started" :min-height="360" />
+
+Click the filter button to open the filter popover. Every filter you set shows up as a chip in the *Active filters* bar,
+where you can remove it again, or clear them all at once.
+
+## How a filter matches
+When a user sets a filter, its name and the value(s) they picked are handed to your table's [driver](../../drivers/data/index.md)
+as a `driver.Filter`.
+
+Out of the box, both built-in drivers match the **field of the same name**, exactly, compared in the field's type:
+- text must be equal (`"Ada"` doesn't match `"Ada Lovelace"`, and the match is case-sensitive)
+- numbers are compared by value, booleans in their `strconv.ParseBool` forms (the `"true"` a switch filter sends)
+- a filter with several values (a multi-select, multiple tabs) matches a record holding any one of them
+
+That's why `SelectFilter("Status")` and `SwitchFilter("Active")` above needed no extra code.
+
+The default match refuses (the table renders an error instead of its rows) a filter whose name isn't a field of your model, and a filter on a time field
+(a [time filter](./time.md) sends the picker's text, which can't be compared to a `time.Time`).
+
+### Custom queries
+For anything else (a partial or case-insensitive match, a date range, a filter that doesn't map to one field), register
+a query for the filter's name on your driver with `WithFilter`. It replaces the default match for that name.
+
+For the [slice driver](../../drivers/data/slice.md), your callback is handed each record and returns whether to keep it
+(`getDriver()` in these examples returns `slicedriver.NewSliceDriver(&rows, &mu)`):
+
+<<< @/sandbox/filters/index.go#custom-query{go}
+
+<IridiumDemo id="filters-custom-query" :min-height="300" />
 
 :::info Filter Names
-The name of your filter can be anything. It does not need to match a particular field.
+With a custom query, the name of your filter can be anything. It does not need to match a field.
 :::
 
-## Query
-`Query` is where you can define the callback method to choice how to handle your filter. 
+`driver.Filter` gives you the filter's `Name` and its `Values`. `Get()` returns the first value, `GetAll()` all of them.
 
-Not all `Query` method signatures are the same. They are directly defined by your driver of choice and inserted through a mix of generics and type generation behind the scenes.
+For the [GORM driver](../../drivers/data/gorm.md), your callback is handed the query to extend:
 
-### GORM
-For resources using the [Gorm](../../drivers/data/gorm.md) driver, you're provide a direct reference to a query variable that you can mutate to describe a filter.
 ```go
-TextFilter("name").
-    Query(func(query *gorm.DB, ctx context.FilterQueryContext) {
-        // Only display models where the name contains the substring `ctx.Value`.
-        // `ctx.Value` contains the text the user entered in the box.
-        query.Where("name LIKE ?", "%"+ctx.Value+"%")
-    }),
+tickets := gormdriver.Get[Ticket]().
+    WithFilter("Name", func(query *gorm.DB, f driver.Filter) *gorm.DB {
+        return query.Where("LOWER(name) LIKE LOWER(?)", "%"+f.Get()+"%")
+    })
 ```
 
-### Array
-For resources using the [Array](../../drivers/data/arrays.md) driver, you'll be passed a singular references to your model. You can then write a custom method on whether to include or filter this element.
-
-As an example, below a TextFilter is created for a `Job` model. When a user types in the TextFilter, we'll compare all elements of the array using a callback that checks if the Name of the model
-(`data.Name`) matches the name typed by the user (`ctx.Value`). If true, those records will be displayed in the table. 
-```go
-TextFilter("name").
-    Query(func(data *models.Job, ctx *context.FilterQueryContext) bool {
-        return data.Name == ctx.Value
-    }),
-```
-
-
+A query only runs when its filter has a value: a filter the user hasn't set (or has cleared) is skipped.
 
 ### Advanced - Custom
-Please see our custom driver section for an explanation how to satisfy our interfaces and insert your own custom callbacks by tying into our type generation methods.
-
+Please see our [custom driver](../../drivers/data/custom.md) section for writing a driver of your own.
 
 ## Position
-Filters can be placed in 3 locations on your table. They also can appear in multiple places at the same time.
+Filters can be placed in 3 locations on your table. They can also appear in several places at the same time.
 
-The supported positions are:
-1. Above your Table
-2. Pinned in your table's header
-3. Inside your filter modal
+1. Above your table: `AboveTable()`
+2. Pinned in your table's header, next to the filter button and search bar: `Pinned()`
+3. Inside your table's filter popover: `InFilterModal()`
 
-```go
-TextFilter("name").
-    AboveTable(). // Place this filter above the table 
-    Pinned(). // Place this filter directly in your table header
-    InFilterModal() // Place this filter inside your filter modal
-```
+A filter you don't give a position goes in the filter popover.
+
+<<< @/sandbox/filters/index.go#positions{go}
+
+<IridiumDemo id="filters-positions" :min-height="360" />
+
+The filter button shows how many of the popover's filters are set, and the popover's *Reset* button clears just those.
+
+## Active Filters
+Every filter that has a value shows up as a chip in the *Active filters* bar, labelled with the filter's [label](#label) and the picked value
+(for select and tab filters, the option's label). Clicking a chip removes that filter, *Clear all* removes them all along with the search.
+
+You can move the bar to the table's footer, or hide it, with the table's [ActiveFilterPosition](../index.md#active-filters-position) method.
+
+### Hide From Active Filters
+`HideFromActiveFilters` keeps a filter out of the bar and out of *Clear all*: its value stays put until the user changes the filter itself.
+Handy for a filter with a control of its own, such as [tabs](./tabs.md).
+
+<<< @/sandbox/filters/index.go#hide-from-active{go}
+
+<IridiumDemo id="filters-hide-from-active" :min-height="360" />
 
 ## Label
-The `Label` method allows you to define a label to be associated with your text input
+The `Label` method sets the label shown with your filter. It defaults to the filter's name.
 
-```go
-TextFilter("name").
-    Label("Enter a name")
-```
+Use `Description` to show a short line of help next to the label, and `Tooltip` for an info icon with a tooltip.
+
+<<< @/sandbox/filters/index.go#label{go}
+
+<IridiumDemo id="filters-label" :min-height="300" />
+
+The chip in the *Active filters* bar shows the label too.
 
 ## Inline
-The `Inline` method allows you to position your [Label](#label) inline with the filter itself
+The `Inline` method places your [Label](#label) inline with the filter itself:
 
-```go
-TextFilter("name").
-    Inline()
-```
+<<< @/sandbox/filters/index.go#inline{go}
+
+<IridiumDemo id="filters-inline" :min-height="300" />
 
 ## Disabled
-The `Disabled` method allows you to disable your filter input.
+The `Disabled` method shows the filter, but keeps your users from changing it.
 
-:::warning
-Please note the underlying route is still registered for this filter. This is a css `disabled` property applied to your filter's `<input/>` tag
+The table ignores any value a request (or a link, or a stored table state) gives a disabled filter and applies its
+[default value](#default-value) instead, or no value at all. So a disabled filter with a default keeps your users to one scope:
+
+<<< @/sandbox/filters/index.go#disabled{go}
+
+<IridiumDemo id="filters-disabled" :min-height="300" />
+
+## Hidden
+The `Hidden` method hides the filter's control.
+
+A hidden filter still takes the value a request gives it: a link into the table (`?filter[Status]=active`), or a form field
+elsewhere on the page that broadcasts its value.
+
+<<< @/sandbox/filters/index.go#hidden{go}
+
+:::warning Filters are not access control
+A request can give any filter that isn't disabled any value, including one outside its options. If your users may only see some
+records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
 :::
 
-```go
-TextFilter("name").
-    Disabled()
-```
-
 ## Attributes
-The `Attributes` method allows you to supply some [attributes](../../advanced/attributes.md) to be rendered on the `<input/>` of your filter:
+The `Attributes` method allows you to supply some [attributes](../../advanced/attributes.md) to be rendered on your filter's input:
 
-```go
-TextFilter("name").
-    Attributes(map[string]any{
-        "@click": "alert('You clicked the filter!')",
-    })
-```
+<<< @/sandbox/filters/index.go#attributes{go}
+
+:::warning
+Iridium wires each filter up with Alpine attributes of its own (`@input` on text filters, `@change` on select and switch filters).
+Supplying one of those replaces Iridium's, and your filter stops updating the table.
+:::
 
 ## Default Value
-The default value is an alias for [DefaultArrValue](#default-arr-value). It allows you to provide a single string as the default filter value:
+`DefaultValue` sets the value a filter starts with when the table is first shown, and `DefaultValueFn` works it out on each request
+(today's date for a [time filter](./time.md), say, which stays current in a long-running server):
 
-```go
-TextFilter("name").
-    DefaultValue("Joe Smith")
-```
+::: code-group
+<<< @/sandbox/filters/index.go#default-value{go} [static]
+<<< @/sandbox/filters/index.go#default-value-fn{go} [callback]
+:::
 
-## Default Arr Value
-The default arr value allows you to provide a default value for your input.
+<IridiumDemo id="filters-default-value" :min-height="300" />
 
-```go
-SelectFilter("Jobs").
-    DefaultArrValue([]string{
-        "1","5","8",
-    })
-```
+The default only applies when the page's URL doesn't already set the filter. Once a user clears it, it stays cleared
+until the page is loaded again.
+
+## Default Value Arr
+`DefaultValueArr` (or `DefaultValueArrFn`, per request) sets several default values, for filters that take several (a select filter with `Multiple()`):
+
+<<< @/sandbox/filters/index.go#default-value-arr{go}
+
+:::warning
+For now, a table's first render only applies the **first** of these values (`active` above). All of them apply only to a
+[disabled](#disabled) filter, which is locked to them.
+:::
+
+## Callbacks
+Most filter methods have an `Fn` twin (`LabelFn`, `DisabledFn`, `HiddenFn`, `OptionsFn`, ...) taking a callback that is run on each
+request with a `*ctxDriver.Column`. That context carries the request's `context.Context` and the table's current state
+(`ctx.TableRequest`). See the select filter's [OptionsFn](./select.md#options) for an example.
+
+## Filters in the URL
+The table keeps its filters in the page's URL, so a reload, a bookmark or a shared link shows the same records. Each table writes its
+keys with its front-end ID as a prefix (`<feid>_filter[Status]=active`), so several tables on one page don't clash. Give your table a
+fixed `FEID` if you want those URLs to stay valid.
+
+You can also link into a table with plain keys: `?filter[Status]=active`. A filter with several values takes a JSON array:
+`?filter[Status]=["active","pending"]`. A key naming a filter your table doesn't have is ignored.
+
+To remember a user's filters between visits, see the table's `Persist` method.

@@ -1,28 +1,72 @@
-## View Hooks
-Iridium has some basic view hooks dotted throughout the program. 
+# Static Views
+Static views are plain `templ.Component`s registered under a name. Unlike [component views](./component_views.md) they have no resolvable or concrete variant behind them: you're just swapping one component for another.
 
-The purpose of view hooks is to allow you to inject your own custom templ components directly into our templates without directly overriding them.
-
-### Example
-A typical example would be wanting to include a banner at the top of your Iridium application for announcements or critical information
-
-Here is how you'd register a banner for your page that sits above all content:
 ```go
-bootstrap.RegisterStaticView(
-    hooks.RootTop, 
-    templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-        io.WriteString(w, `
-        <div
-            id="status-content"
-            class="top-0 left-0 w-full z-50 bg-red text-destructive-foreground py-2 shadow-md"
-        >
-            <div class="mx-auto text-center px-4">
-                Redundancy Mode	
-            </div>
-        </div>
-    `)
-    return nil
-}))
+bootstrap.RegisterStaticView(name string, component templ.Component)
 ```
 
-You can read more about overriding []
+There are two kinds: **hooks**, empty slots Iridium leaves in its layout for you to fill, and a few of Iridium's own components, like the error pages.
+
+## View Hooks
+Iridium has some basic view hooks dotted throughout its layout. They let you inject your own templ components into our templates without overriding them.
+
+A typical example would be a banner at the top of your application for announcements or critical information:
+
+<<< @/sandbox/advanced/resolvers.go#hook-simple{go}
+
+where `banner` is your own templ component:
+
+<<< @/sandbox/advanced/views.templ#banner{templ}
+
+The hook names are constants in `github.com/goiridium/iridium/bootstrap/views/defaults/hooks`. Each one is an empty component until you register yours:
+
+| Hook | Where it renders |
+|---|---|
+| `RootTop`, `RootBottom` | The very top and bottom of `<body>`, on every page (panel pages, login pages and error pages alike) |
+| `MainTop` | Above the header bar, the full width of the main area |
+| `LeftHeaderActionsBefore`, `LeftHeaderActionsAfter` | In the header bar, either side of the sidebar collapse button |
+| `CentreHeaderActions` | The middle of the header bar |
+| `RightHeaderActionsBefore`, `RightHeaderActionsAfter` | In the header bar, on the right |
+| `NavLeftTop`, `NavLeftBottom` | In the sidebar: below its branding, and above the user menu |
+| `ContentWideTop`, `ContentWideBottom` | Above and below the page content, the full width of the main area |
+| `ContentTop`, `ContentBottom` | Above and below the page content, inside its padding |
+| `PersistedNotificationPanelHeaderActions`, `PersistedNotificationPanelContentBefore`, `PersistedNotificationPanelContentAfter` | In the [persisted notifications](../../panels/index.md#persisted-notifications) slide-over |
+
+:::warning ContentTop & ContentBottom
+These two sit inside the element that [`middleware.Spa`](../../panels/index.md)'s navigation replaces, and the navigation's response doesn't include them. They show on a page you load directly, but disappear as soon as you navigate to another page from the sidebar. Use `ContentWideTop`/`ContentWideBottom` (or `MainTop`) for anything that should stay.
+:::
+
+### Only on some pages
+A hook renders on every page of every panel. Your component renders with the request's context, though, so it can decide for itself.
+Here the banner only shows on the `helpdesk` panel. It also keeps the component that was registered before it, so if a plugin (or another part of your app) already uses the hook, both show:
+
+<<< @/sandbox/advanced/views.go#hook{go}
+
+<IridiumDemo id="p/overriding-hook/tickets" :min-height="420" />
+
+The context holds the panel (`ctxkeys.Panel`), and everything else your middleware put there.
+
+## Iridium's static views
+Iridium registers a few of its own components as static views, under the constants in `github.com/goiridium/iridium/bootstrap/views`. Register your own under the same name to replace them.
+
+| Const | What it is |
+|---|---|
+| `ThemeSwitcher` | The light/dark toggle in the header (`HideThemeSwitcher()` on your panel removes it) |
+| `SidebarSwitcher` | The sidebar/top navigation toggle in the header (`HideSidebarSwitcher()` removes it) |
+| `SidebarCollapser` | The button that collapses the sidebar |
+| `ErrorNotFoundView`, `ErrorForbiddenPageView`, `ErrorUnauthorizedView`, `ErrorBadRequestView`, `ErrorServiceUnavailableView`, `ErrorInternalServerErrorView` | The error pages (404, 403, 401, 400, 503, and 500 for every other error) |
+
+### Error pages
+The error pages are shown by the `middleware.ErrorPages` panel middleware, in place of the body of an error response. HTMX requests don't get a page: the error's message shows as a toast instead.
+
+Like hooks, an error page can check the request's context, and hand over to the page it replaces:
+
+<<< @/sandbox/advanced/views.go#not-found{go}
+
+<<< @/sandbox/advanced/views.templ#not-found-templ{templ}
+
+<IridiumDemo id="p/overriding-hook/missing" :min-height="300" />
+
+:::tip Restyle every error page at once
+Each default error page renders the named view `views.ErrorView` with a `*page.ErrorPageData` (`github.com/goiridium/iridium/view/root/page`) holding the status code, title and description. Override that [component view](./component_views.md) to change all of them in one go.
+:::

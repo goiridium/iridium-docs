@@ -1,1 +1,51 @@
 # Chart Widgets
+Chart widgets draw a chart in a card on your page. They're rendered with [ApexCharts](https://apexcharts.com/), which ships with Iridium (`/static/assets/js/charts.js`, loaded on every panel page), so there's nothing to install and no CDN involved.
+
+## Creating a chart widget
+There's no generated alias for charts yet: build one with `chart.NewChartWidgetResolvable[*ctxWidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxWidget` from `github.com/goiridium/iridium/core/context/ctxWidget`):
+
+<<< @/sandbox/widgets/charts.go#basic{go}
+
+<IridiumDemo id="widgets-charts" :min-height="700" />
+
+Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](index.md#adding-widgets-to-a-page)).
+
+`Label` is the chart's title (it falls back to "Chart"). The type parameter is the context your callbacks receive: use `*ctxWidget.Widget`, it's the one pages render widgets with.
+
+## Chart data
+`ChartData` takes a map, read by Iridium (it isn't passed to ApexCharts as is). These keys are used:
+
+| Key | Type | |
+|-----|------|-|
+| `categories` | `[]string` | The x-axis labels. |
+| `series` | `[]map[string]any` | The series, each with a `name` and its `data` (`[]int`, `[]float64`, ...), one value per category. |
+| `height` | `int` | The chart's height in pixels. Defaults to `280`. |
+| `description` | `string` | A line under the title. |
+
+Other keys are ignored: the rest of the chart's options (colours, grid, tooltips, animations, dark mode) are set by Iridium so charts match your [theme](../customization/themes.md). Charts are drawn in your theme's `--chart-1` colour.
+
+## Chart types
+`ChartType` sets the chart's [ApexCharts type](https://apexcharts.com/docs/options/chart/type/). It defaults to `area`. `area`, `line` & `bar` are the ones Iridium's options are made for:
+
+<<< @/sandbox/widgets/charts.go#types{go}
+
+<IridiumDemo id="widgets-charts-types" :min-height="620" />
+
+:::warning
+Stick to one series per chart for now: every series is drawn in the same colour, so several series can't be told apart. Types whose data isn't shaped like `categories` & `series` (`pie`, `donut`, `heatmap`, ...) don't render properly.
+:::
+
+## Dynamic charts
+`ChartDataFn` builds the data on every request, from your database say. `ChartTypeFn` & `LabelFn` do the same for the type and the title:
+
+<<< @/sandbox/widgets/charts.go#dynamic{go}
+
+<IridiumDemo id="widgets-charts-dynamic" :min-height="720" />
+
+*Toggle a book's stock in the table: its row action calls `ctx.Reload()`, which re-renders the page and redraws the chart.*
+
+## Sizing
+Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`, as in the chart types example above. See [layout](index.md#layout).
+
+## Live charts
+Chart widgets are drawn when the page renders. For charts that update live, streaming new points over server-sent events, see the separate [iridium-live-charts](https://github.com/goiridium/iridium-live-charts) package.

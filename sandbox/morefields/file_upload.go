@@ -1,0 +1,268 @@
+package morefields
+
+import (
+	"strings"
+
+	"github.com/iridiumgo/iridium/core/context/ctxRules"
+	"github.com/iridiumgo/iridium/core/files"
+	"github.com/iridiumgo/iridium/core/rules"
+)
+
+// Examples for v1/docs/forms/components/fields/file_upload.md. Each region is
+// what the page shows, and the live example below it runs that exact code.
+//
+// The live examples run in the reader's browser, which has no disk for the
+// local driver, so they pass uploads, an in-memory driver (memdriver.go).
+var uploads = newMemoryDriver()
+
+func init() {
+	basic :=
+		// #region basic
+		FormFileUpload("Attachment", uploads)
+		// #endregion basic
+	demo("file-upload-basic", basic)
+
+	multiple :=
+		// #region multiple
+		FormFileUpload("Photos", uploads).
+			Multiple() // model field: Photos []string
+		// #endregion multiple
+	demo("file-upload-multiple", multiple)
+
+	draggable :=
+		// #region draggable
+		FormFileUpload("Attachment", uploads).
+			Draggable()
+		// #endregion draggable
+	demo("file-upload-draggable", draggable)
+
+	accept :=
+		// #region accept
+		FormFileUpload("Attachment", uploads).
+			Accept([]string{"image/png", "image/jpeg"})
+		// #endregion accept
+	demo("file-upload-accept", accept)
+
+	maxSize :=
+		// #region max-size
+		FormFileUpload("Attachment", uploads).
+			MaxSizeBytes(100 << 10) // 100 KB
+		// #endregion max-size
+	demo("file-upload-max-size", maxSize)
+
+	maxCount :=
+		// #region storage-max-file-count
+		FormFileUpload("Photos", uploads).
+			Multiple().
+			StorageMaxFileCount(2)
+		// #endregion storage-max-file-count
+	demo("file-upload-max-count", maxCount)
+
+	nameLength :=
+		// #region max-filename-length
+		FormFileUpload("Attachment", uploads).
+			MaxFilenameLength(12)
+		// #endregion max-filename-length
+	demo("file-upload-filename-length", nameLength)
+
+	blocked :=
+		// #region blocked-extensions
+		FormFileUpload("Attachment", uploads).
+			BlockedExtensions([]string{"exe", "php"})
+		// #endregion blocked-extensions
+	demo("file-upload-blocked-extensions", blocked)
+
+	allowed :=
+		// #region allowed-extensions
+		FormFileUpload("Attachment", uploads).
+			AllowedExtensions([]string{"txt", "csv"})
+		// #endregion allowed-extensions
+	demo("file-upload-allowed-extensions", allowed)
+
+	mimeTypes :=
+		// #region allowed-mime-types
+		FormFileUpload("Attachment", uploads).
+			AllowedMIMETypes([]string{"image/*"})
+		// #endregion allowed-mime-types
+	demo("file-upload-mime-types", mimeTypes)
+
+	fileRules :=
+		// #region file-rules
+		FormFileUpload("Attachment", uploads).
+			FileRules(&rules.FileRule{
+				PerFile: true, // judge each new file on its own
+				ValidationCallback: func(ctx ctxRules.ICtxRule, fs []rules.FileRuleData) error {
+					for _, f := range fs {
+						if strings.Contains(strings.ToLower(f.GetName()), "secret") {
+							return rules.NewValidationError("No secrets, please.")
+						}
+					}
+					return nil
+				},
+			})
+		// #endregion file-rules
+	demo("file-upload-file-rules", fileRules)
+
+	required :=
+		// #region required
+		FormFileUpload("Attachment", uploads).
+			Required()
+		// #endregion required
+	demo("file-upload-required", required)
+}
+
+// The callback forms and the options that need a real disk or device. They
+// aren't served, but they compile with everything above so they can't drift.
+func fileUploadCallbacks() {
+	// #region default-driver
+	FormFileUpload("Attachment") // Iridium's local file driver
+	// #endregion default-driver
+
+	// #region custom-driver
+	driver := files.NewLocalFileUploader(
+		"./uploads/tmp",   // temporary storage, until the form is saved
+		"./uploads/files", // permanent storage
+		false,             // send CORS headers when serving files back
+	)
+	FormFileUpload("Attachment", driver)
+	// #endregion custom-driver
+
+	// #region path
+	FormFileUpload("Attachment").
+		Path("invoices") // ./storage/files/invoices
+	// #endregion path
+
+	// #region path-fn
+	FormFileUpload("Attachment").
+		PathFn(func(ctx FieldContext) string {
+			return "invoices"
+		})
+	// #endregion path-fn
+
+	// #region multiple-fn
+	FormFileUpload("Photos").
+		MultipleFn(func(ctx FieldContext) bool {
+			return true
+		})
+	// #endregion multiple-fn
+
+	// #region draggable-fn
+	FormFileUpload("Attachment").
+		DraggableFn(func(ctx FieldContext) bool {
+			return true
+		})
+	// #endregion draggable-fn
+
+	// #region accept-fn
+	FormFileUpload("Attachment").
+		AcceptFn(func(ctx FieldContext) []string {
+			return []string{"video/*"}
+		})
+	// #endregion accept-fn
+
+	// #region capture
+	FormFileUpload("Photos").
+		Accept([]string{"image/*"}).
+		Capture()
+	// #endregion capture
+
+	// #region capture-fn
+	FormFileUpload("Photos").
+		Accept([]string{"image/*"}).
+		CaptureFn(func(ctx FieldContext) bool {
+			return true
+		})
+	// #endregion capture-fn
+
+	// #region max-size-fn
+	FormFileUpload("Attachment").
+		MaxSizeBytesFn(func(ctx FieldContext) int64 {
+			return 5 << 20 // 5 MB
+		})
+	// #endregion max-size-fn
+
+	// #region storage-max-file-count-fn
+	FormFileUpload("Photos").
+		Multiple().
+		StorageMaxFileCountFn(func(ctx FieldContext) int {
+			return 5
+		})
+	// #endregion storage-max-file-count-fn
+
+	// #region temp-max-file-count
+	FormFileUpload("Photos").
+		Multiple().
+		TempMaxFileCount(10)
+	// #endregion temp-max-file-count
+
+	// #region temp-max-file-count-fn
+	FormFileUpload("Photos").
+		Multiple().
+		TempMaxFileCountFn(func(ctx FieldContext) int {
+			return 10
+		})
+	// #endregion temp-max-file-count-fn
+
+	// #region storage-max-dir-size
+	FormFileUpload("Photos").
+		StorageMaxDirSize(10 << 30) // 10 GB across everything stored under this Path
+	// #endregion storage-max-dir-size
+
+	// #region storage-max-dir-size-fn
+	FormFileUpload("Photos").
+		StorageMaxDirSizeFn(func(ctx FieldContext) int64 {
+			return 10 << 30
+		})
+	// #endregion storage-max-dir-size-fn
+
+	// #region temp-max-dir-size
+	FormFileUpload("Photos").
+		TempMaxDirSize(500 << 20) // 500 MB
+	// #endregion temp-max-dir-size
+
+	// #region temp-max-dir-size-fn
+	FormFileUpload("Photos").
+		TempMaxDirSizeFn(func(ctx FieldContext) int64 {
+			return 500 << 20
+		})
+	// #endregion temp-max-dir-size-fn
+
+	// #region max-filename-length-fn
+	FormFileUpload("Attachment").
+		MaxFilenameLengthFn(func(ctx FieldContext) int {
+			return 100
+		})
+	// #endregion max-filename-length-fn
+
+	// #region blocked-extensions-fn
+	FormFileUpload("Attachment").
+		BlockedExtensionsFn(func(ctx FieldContext) []string {
+			return []string{"php"}
+		})
+	// #endregion blocked-extensions-fn
+
+	// #region allowed-extensions-fn
+	FormFileUpload("Attachment").
+		AllowedExtensionsFn(func(ctx FieldContext) []string {
+			return []string{"png"}
+		})
+	// #endregion allowed-extensions-fn
+
+	// #region allowed-mime-types-fn
+	FormFileUpload("Attachment").
+		AllowedMIMETypesFn(func(ctx FieldContext) []string {
+			return []string{"image/png"}
+		})
+	// #endregion allowed-mime-types-fn
+
+	// #region built-in-file-rules
+	FormFileUpload("Photos").
+		Multiple().
+		FileRules(
+			rules.MaxFileSize(2<<20),
+			rules.MaxFileCount(4),
+			rules.AllowedExtensions([]string{"png", "jpg"}),
+			rules.AllowedMIMETypes([]string{"image/png", "image/jpeg"}),
+		)
+	// #endregion built-in-file-rules
+}

@@ -1,20 +1,78 @@
 # Deployment
-Iridium bundles all the required assets directly into your binary, meaning there is no build step required to push your first application to production. Iridium's css & js files are minified and compressed for you already, & it will serve that content for you.
+Iridium bundles all of its assets (CSS, JS, icons, ...) directly into your binary, so there's no build step before shipping your app. They're minified and pre-compressed already, and Iridium serves them for you.
 
-Assets you add in are your responsibility to handle. For example, a `favicon.ico`, custom theme css file, etc. will require you to write a handler to serve that content. You can do this using the mux you generate in your main.go file for example. This offers you the ability to deceide where these assets are fetched from.
+Your own assets (a favicon, a theme, the JS a custom component needs) can live in your binary too: embed them with `//go:embed` and [register them](../customization/assets.md), and Iridium serves them alongside its own.
+Your whole app ships as a single file.
 
 ## Security warning
-It should be apparent, but if you have not secured your application using our [auth]() flows (or one of your own), your app should never be deployed to the public internet. Iridium ships with NO security
-by default. If you're running this inside your own secure network or locally as a tool, this is probably fine, but never deploy an unsecured application to the internet!
+It should be apparent, but if you have not secured your application using our [auth](../authentication/index.md) flows (or one of your own), your app should never be deployed to the public internet. Iridium ships with NO security
+by default: it mounts no middleware, and doesn't make anyone sign in. If you're running this inside your own secure network or locally as a tool, this is probably fine, but never deploy an unsecured application to the internet!
 
-## Production deployment checklist
-1. Did you enable `production` mode in Iridium's configuration?
-2. Did you set your `AppKey` and `AppEncryptionKey` to random 64 and 32 bytes respectively (and have not accidentially commited this to source code)
-3. Did you create a build in `production` mode and spot check all your basic functionality to make sure the stricter policies didn't break anything?
+Read through our [security](../security.md) page before your first deployment.
+
+## Production checklist
+1. **Is `AppEnv` a production value?** Iridium runs with production settings unless [`AppEnv`](../getting-started/global_config.md#environment) is `development`, `dev`, `local` or `test`, so leave it unset (or `production`) when you deploy.
+   Iridium logs a warning at startup while it runs with development settings.
+2. **Are your keys set, random, and out of source control?** [`AppKey`](../getting-started/global_config.md#keys) must be at least 32 random bytes and `AppEncryptionKey` exactly 32, both base64 encoded.
+   Generate them with `openssl rand -base64 64` and `openssl rand -base64 32`, and read them from the environment. Iridium refuses to start without valid keys.
+   Changing `AppKey` later signs every user out.
+3. **Does your panel run the right middleware?** At least recovery, security headers, CSRF protection and `RequireUserAccount`. See [panel middleware](../panels/index.md#middleware) for the recommended set.
+4. **Is it served over HTTPS?** Session cookies are `Secure` in production, so browsers only send them over HTTPS: signing in doesn't work over plain HTTP.
+5. **Did you try a production build?** Run it with production settings and spot check your basic functionality, so the stricter settings don't surprise you after you ship.
+
+### What production changes
+Compared to development, production settings:
+* mark Iridium's cookies `Secure`;
+* send a `Strict-Transport-Security` header from `middleware.SecurityHeaders` (one year by default, see [`StrictTransportSecurity`](../getting-started/global_config.md#strict-transport-security));
+* serve Iridium's assets brotli or gzip compressed;
+* log [internal asserts](../getting-started/global_config.md#enable-internal-asserts) instead of panicking, so a misconfiguration doesn't take your app down;
+* throttle failed sign-ins (see [login throttle](../getting-started/global_config.md#login-throttle));
+* refuse to start when `AppPort` is taken, rather than moving to the next free port.
+
+## Your main.go
+Here's a `main.go` ready for production. Its settings come from the environment, so the same binary runs anywhere:
+
+<<< @/sandbox/misc/deploy.go#main{go}
+
+`Serve` listens on `AppHost:AppPort` (`localhost:3333` by default). When it gets `SIGINT` or `SIGTERM`, it stops taking new connections, closes the open
+[SSE](../panels/index.md#sse) streams and gives in-flight requests up to 30 seconds to finish, then returns `nil`. It returns an error when it can't start, such as
+when the port is in use. It never exits the process for you: that's the `log.Fatal`.
+
+`Serve` uses conservative timeouts (10 seconds for headers, 30 for a whole request). If your users upload large files over slow connections, raise [`ReadTimeout`](../getting-started/global_config.md#read-timeout).
+
+:::tip Using your own server
+`Serve` is optional. Call `app.Initialize(mux)` instead and serve `mux` with your own `http.Server` (for TLS, other timeouts, or alongside other handlers).
+Leave its `WriteTimeout` unset or long, as SSE streams stay open.
+:::
 
 ## Building a binary
-No additional steps are required. Simply build your go binary as you traditonal do and ship. SCP, pipeline, copy & paste - whatever you need.
+No additional steps are required. Simply build your Go binary as you traditionally would and ship it. SCP, a pipeline, copy & paste - whatever you need.
 
 ```sh
-go build . -o my_app
+go build -o my_app .
 ```
+
+Go cross-compiles, so you can build for your server from your own machine, e.g. `GOOS=linux GOARCH=amd64 go build -o my_app .`
+
+The binary needs nothing else at runtime, apart from what your app brings: a database, and a writable folder if you use the default [file uploader](../drivers/files/local.md)
+(`./storage/files` by default, so keep it on a persistent disk).
+
+## Behind a reverse proxy
+`Serve` speaks plain HTTP. Put a reverse proxy (Caddy, nginx, a load balancer, ...) in front of it to handle HTTPS, and forward requests to `AppPort`.
+
+* **Trusted proxies:** list your proxy in [`TrustedProxies`](../getting-started/global_config.md#trusted-proxies) (`127.0.0.1/32` when it runs on the same machine), so login throttling counts each client by its own address instead of the proxy's.
+* **Streaming:** each panel keeps an [SSE stream](../panels/index.md#sse) open (`<panel>/ir/sse`), which delivers your [notifications](../notifications/index.md). Iridium sends `X-Accel-Buffering: no` (so nginx doesn't buffer it) and a keepalive every 30 seconds, so proxy read timeouts of a minute or more are fine.
+* **More than one instance:** sessions and form state live in signed cookies and tokens, so any instance can serve any request as long as they all share the same keys.
+  Notifications, however, are sent to the SSE streams of the instance that sends them, so use sticky sessions (or a single instance) to make sure your users see them.
+
+For example, with [Caddy](https://caddyserver.com), which gets the HTTPS certificate for you:
+
+```
+admin.example.com {
+    reverse_proxy 127.0.0.1:3333
+}
+```
+
+## Content Security Policy
+For a stricter setup, turn on [CSP mode](../security.md#csp-mode) and use `middleware.SecurityHeadersMiddleware`: every page then carries a nonce, and the browser refuses scripts that don't have it.
+Check your [attributes](../advanced/attributes.md) and custom components still work under it before you ship.

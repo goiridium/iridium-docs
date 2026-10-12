@@ -1,104 +1,84 @@
 # Text Area
-The text area component allows users to enter in multi-line text into a resizable box.
+The text area component allows users to enter in multi-line text into a `<textarea>` box.
 
 You can create a text area component as so:
 
-```go
-FormTextArea("notes")
-```
+<<< @/sandbox/fields/text_area.go#basic{go}
+
+<IridiumDemo id="text-area-basic" />
 
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 
 
 ## Placeholder
-You can define the placeholder text inside your form text area using the `Placeholder` method. (This is not a default value and is never submitted with your form. For default values see [here](../../index.md))
+You can define the placeholder text inside your form text area using the `Placeholder` method. (This is not a default value and is never submitted with your form. For default values see [DefaultValue](./index.md#defaultvalue))
 
-```go
-// static
-FormTextArea("notes").
-    Placeholder("Please write your notes here!")
+::: code-group
+<<< @/sandbox/fields/text_area.go#placeholder{go} [static]
+<<< @/sandbox/fields/text_area.go#placeholder-fn{go} [callback]
+:::
 
-// callback
-FormTextArea("notes").
-    PlaceholderFn(
-        func (ctx FieldContext) string {
-            return "Place write your notes here!"
-        }
-    )
-```
+<IridiumDemo id="text-area-placeholder" />
 
-## Resizeable
-You can deceide whether the user can resize your text area box as so:
+## Resizable
+Text areas are not resizable by default. You can let users resize the box by dragging its corner as so:
 
-```go
-// static
-FormTextArea("notes").
-    Resizable()
+::: code-group
+<<< @/sandbox/fields/text_area.go#resizable{go} [static]
+<<< @/sandbox/fields/text_area.go#resizable-fn{go} [callback]
+:::
 
-// callback
-FormTextArea("notes").
-    ResizeableFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
+<IridiumDemo id="text-area-resizable" />
+
+## Rows
+`Rows` sets how many lines of text are visible at once (the HTML [rows](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea#rows) attribute). Without it, the browser's default height is used.
+
+::: code-group
+<<< @/sandbox/fields/text_area.go#rows{go} [static]
+<<< @/sandbox/fields/text_area.go#rows-fn{go} [callback]
+:::
+
+<IridiumDemo id="text-area-rows" />
 
 ## Max Length
-You can define the maximum length requirement for your text input field as so:
+You can define the maximum length requirement for your text area as so:
 
-```go
-// static
-FormTextArea("notes").
-    MaxLength(100)
-
-// callback
-FormTextArea("notes").
-    MaxLengthFn(
-        func (ctx FieldContext) int {
-            return 200
-        }
-    )
-```
-
-:::warning FE validation
-Max Length is [front-end validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength). Please apply the relevant [RuleMaxCount](../../validation.md#max-count) to ensure this rule is upheld server side. 
+::: code-group
+<<< @/sandbox/fields/text_area.go#max-length{go} [static]
+<<< @/sandbox/fields/text_area.go#max-length-fn{go} [callback]
 :::
+
+<IridiumDemo id="text-area-max-length" />
+
+Text areas have no maximum length by default. `MaxLength` sets the browser's [maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength) attribute *and* adds an implicit [Max Length](../../validation.md#max-length) rule, so it's checked again on the server.
+
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Min Length
-You can define the minimum length requirement for your text input field as so:
+You can define the minimum length requirement for your text area as so:
 
-```go
-// static
-FormTextArea("notes").
-    MinLength(10)
-
-// callback
-FormTextArea("notes").
-    MinLength(
-        func (ctx FieldContext) int {
-            return 10
-        }
-    )
-```
-:::warning FE validation
-Min Length is [front-end validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength). Please apply the relevant [RuleMinCount](../../validation.md#min-count) to ensure this rule is upheld server side. 
+::: code-group
+<<< @/sandbox/fields/text_area.go#min-length{go} [static]
+<<< @/sandbox/fields/text_area.go#min-length-fn{go} [callback]
 :::
 
+<IridiumDemo id="text-area-min-length" />
+
+Like `MaxLength`, this sets the browser's [minlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/minlength) attribute and adds an implicit [Min Length](../../validation.md#min-length) rule for the server. An empty text area passes; add [Required](./index.md#required) if a value must be given.
+
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
+
 ## SpellCheck
-You can define the [spellchecking options](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so: <Tooltip tip="We're ignoring the `default` option. It's either on or off"/>
+You can turn on the browser's [spellchecking](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so:
 
-```go
-// static
-FormTextArea("notes").
-    SpellCheck()
+::: code-group
+<<< @/sandbox/fields/text_area.go#spell-check{go} [static]
+<<< @/sandbox/fields/text_area.go#spell-check-fn{go} [callback]
+:::
 
-// callback
-FormTextArea("notes").
-    SpellCheckFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
+<IridiumDemo id="text-area-spell-check" />
+
+:::info
+`SpellCheck` adds the `spellcheck` attribute. Leaving it off (or returning `false`) doesn't add `spellcheck="false"`, it leaves the choice to the browser, and most browsers check text areas by default.
+:::

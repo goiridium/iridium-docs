@@ -38,6 +38,8 @@ We've listed them here in no particular order. Check them out and lend your supp
 |--------------| ------------------------------------------------------- |------------------------------------------------------|
 | HTMX         | [https://htmx.org/](https://htmx.org/)                  | The GOAT                                             |
 | Alpine.js    | [https://alpinejs.dev/](https://alpinejs.dev/)          | Client-side reactivity                               |
+| Floating UI  | [https://floating-ui.com/](https://floating-ui.com/)    | Positioning dropdowns, popovers & tooltips           |
+| DOMPurify    | [https://github.com/cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Sanitizing HTML in client-side notifications |
 | Templ        | [https://templ.guide/](https://templ.guide/)            | Component-based HTML templating                      |
 | BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | ShadCN styles                                        |
 | PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Notifications & table (built off their work + inspo) |

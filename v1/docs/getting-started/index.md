@@ -18,7 +18,7 @@ Join our [discord](https://discord.gg/WpCQ3EVRwg) to get involved!
 ## What Iridium is
 Iridium is a package to develop admin panels rapidly that perform well & look good. It lets you get resources, forms, tables, widgets, etc. up and running quickly so you, the backend loving Gopher, can stay in the backend yet still produce a quality interface.
 
-This package is ultimately intended for solo go developers, small teams, and larger teams that need straightforward admin panels built quickly, would prefer to keep the entire stack in Go and avoid writing their UIs in another JS framework, and are comfortable with some basics around SSR.
+This package is ultimately intended for solo Go developers, small teams, and larger teams that need straightforward admin panels built quickly, would prefer to keep the entire stack in Go and avoid writing their UIs in another JS framework, and are comfortable with some basics around SSR.
 
 ## What Iridium isn't
 Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit – and that's okay!
@@ -26,7 +26,7 @@ Iridium is not intended, nor is it recommended, as a general UI framework. For l
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
 ## Just how much of a `Framework` is this?
-Iridium is **not** a batteries-included, general application framework. We only take control over a section of your `net/http` router to display pages and handle requests. The rest of the application
+Iridium is **not** a batteries-included, general application framework. We only take control of a section of your `net/http` router to display pages and handle requests. The rest of the application
 is built from your choices.
 
 _In other words:_
@@ -38,7 +38,7 @@ _In other words:_
 * Have hidden, massive internal dependencies
 
 ***We do***:
-* Take control over sections of your `net/http` router, specifically routes under say `/admin` where your panel lives
+* Take control of sections of your `net/http` router, specifically the routes under, say, `/admin` where your panel lives
 * Require the use of [templ](https://templ.guide/) _when extending or overriding Iridium's components_
 * Encourage the use of HTMX, Alpine, and Tailwind when customizing Iridium
 
@@ -51,7 +51,7 @@ Iridium is not perfect (and is still pre-alpha) however, even in its final state
 
 ### Customization
 Iridium has many different paths to customize itself:
-1. CSS overridng
+1. CSS overriding
 2. Attributes
 3. View & Resolver overriding
 4. Using custom pages with our static components
@@ -60,8 +60,8 @@ That flexibility gives you a lot of power to account for unforeseen and unsuppor
 
 That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intended use case (Admin Panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
 
-### Before commiting
-You should scan our documentation first and ideally run our demo locally or build your own MVP. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
+### Before committing
+You should scan our documentation first and ideally run our [demo](https://github.com/goiridium/iridium-demo) locally or build your own MVP. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
 
 You'll end up with three likely conclusions:
 :::details Iridium fits what I need, and I feel confident that I can override it for any edge case features I need.
@@ -85,21 +85,18 @@ but even if no community forms or I had chosen to keep this closed-source, Iridi
 
 ## How is A.I. used in this project?
 A.I. was and continues to be used as a development aid for Iridium by its creator, however it would be wrong to classify this project as "vibe-coded". It very much
-is the work of single human over the course of a year who was assisted by A.I., rather than a project made by A.I. at the direction/assistance of a human.
+is the work of a single human over the course of a year who was assisted by A.I., rather than a project made by A.I. at the direction/assistance of a human.
 
 Certain sections involved much more A.I. use, like stylesheets, while others like the architecture, the common user API design, and the feature set leaned much heavier into hand-coded. A.I. was also used as one step in code review in an attempt to catch issues early.
-
-Additionally, this documentation site is hand-written, because as the creator, I find my own language
-a clearer explination of Iridium's concepts than any LLM I have used for this purpose.
 
 A.I. involvement in codebases is an evolving, complicated, and controversial topic, but we would be remiss if we were not transparent that it has and will continue to play a monitored and constrained role in the development of this project.
 
 ## Other Considerations
-* Binary Sizes: Iridium relies heavily on generics to provide type safe callbacks, forms, tables, etc. This increases the safety of your application by relying more-so on compile time checks for correctness, and speeds up your development, but it is not a free lunch - Using generics can inflate the size of your final binary. If you are working in an environment where your go binary needs
-to be as small as possible, or you are particularly attuned to binary sizes, Iridium may increase your binary size beyond what you find as acceptable. Be sure to experiment with a few pages and stripping the metadata from your final builds, to see what its impact could be.
+* Binary Sizes: Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics can inflate the size of your final binary. If your Go binary needs
+to be as small as possible, or you are particularly attuned to binary sizes, Iridium may grow it beyond what you find acceptable. Experiment with a few pages, and strip debug information from your builds (`go build -ldflags="-s -w"`), to see what its impact could be.
 
 ## Alternatives
-Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
+Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/docs/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
 
 * Comfortable with some Laravel and need an excellent admin panel builder?
   * 💡 [FilamentPHP](https://filamentphp.com)

@@ -49,7 +49,7 @@ features:
       light: /svg/ethernet-port.svg
     title: Drivers
     details: Choose or create your own data source layer.
-    link: /v1/docs/drivers
+    link: /v1/docs/drivers/data/
 
   - icon:
       dark: /svg/paintbrush-light.svg
@@ -63,7 +63,7 @@ features:
       dark: /svg/send-light.svg
       light: /svg/send.svg
     title: Deployment
-    details: Deploy Iridium via a binary or desktop application.
+    details: Ship your admin panel as a single Go binary.
     link: /v1/docs/deployment
 ---
 <script setup>

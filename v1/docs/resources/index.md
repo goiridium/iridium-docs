@@ -1,48 +1,113 @@
 # Resources
-Resources group together related pages that generally interact with a single source of data, like a database data.
+Resources group together the pages that work with a single kind of record, like the books in a shop or the users of your app.
 
-A typical resource will have `List`, `View`, `Edit`, & `Create` pages that provide users a location to perform traditional <Tooltip text="CRUD" tip="Create, Read, Update, Delete"/> operations. 
+A typical resource has `List`, `Create`, `View` & `Edit` pages, giving your users a place to perform traditional <Tooltip text="CRUD" tip="Create, Read, Update, Delete"/> operations.
 
 ### Pages
-Resources themselves have no renderable content, they simple contain links to related pages. These pages can contain tables, forms, widgets, and custom components.
-You are also able to define any number of pages under your resource, and are not require to have the traditional `CRUD` pages.
-
+Resources themselves have no renderable content. A resource is an entry in your sidebar, a slug its pages live under (`/admin/books/...`), and the list of those pages.
+The pages are regular [panel pages](../pages/index.md), so they can hold tables, forms, widgets and custom components. You can put any pages you like under a resource, you aren't required to have the traditional `CRUD` ones.
 
 ## Building a Resource
 To build a resource:
-1. Create a new directory/package to house your resource's files
-2. Create a new `resource.go` file inside your new package
-3. 
+1. Create a new directory/package to house your resource's files (see our [suggested project structure](../getting-started/best_practices.md#project-structure)).
+2. Generate the type aliases for your model with [code gen](../getting-started/code_gen.md).
+3. Define a table for the list page, and a form for the create, view & edit pages.
+4. Build the resource, and register it with your [panel](../panels/index.md).
 
-
-:::tip Type Generation
-To generate type aliases for your resource, please include & run the following at the top of your new resource file.
-```go
-//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=User -source=./iridium/models/user.go -driver=gorm
-```
+:::tip CLI
+The [CLI](../getting-started/first_steps/cli.md) can scaffold a resource for you: `make:resource Book` writes the resource, its pages, and an empty table & form to fill in.
 :::
 
-### Example
-The following basic resource is being created for a `Users` struct that interfaces with a GORM model.
+### Type Generation
+Put a `//go:generate` line at the top of your resource's file and run `go generate ./...` from your module's root:
 
 ```go
-// user_resource.go
-
-func NewUserResource() UserResource {
-	r := Resource("Users").
-		Driver(gormDriver).
-		Icon(icons.Users).
-		Table(*UserResourceTable()).
-		Form(*UserResourceForm()).
-	r.Pages(
-		r.NewListPage(),
-		r.NewViewPage(),
-		r.NewCreatePage(),
-		r.NewEditPage(),
-	)
-	return r
-}
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Book -source=models/book.go
+package books
 ```
 
-## Data Source
-By default, your resources assume your provided model type is a GORM model. If instead your model is contained in a plain array or api, you'll need to define a new driver 
+Among many others, this generates `Resource`, `ListPage`, `CreatePage`, `ViewPage` & `EditPage`, plus `BookResource`, `BookTable` & `BookForm` type aliases. The [code gen](../getting-started/code_gen.md) page has the details.
+
+### Table & Form
+The list page shows a table, and the create, view & edit pages share one form. Both read and write your records through a [driver](../drivers/data/index.md):
+
+<<< @/sandbox/pages/resources.go#definitions{go}
+
+### Example
+Hand the table and form to the generated pages, and the pages to your resource:
+
+<<< @/sandbox/pages/resources.go#resource{go}
+
+Then register the resource with your panel's `PanelItems`:
+
+<<< @/sandbox/pages/resources.go#register{go}
+
+The resource's sidebar entry links to its first page (there's no page at `/books` itself), and its pages are listed beneath it. The record pages (view & edit) are left out of the sidebar, as they need a record to show.
+
+## Generated Pages
+The generated pages are shortcuts for the [panel page](../pages/index.md#panel-pages) constructors, preconfigured for each job. They're served beneath the resource's slug:
+
+| Alias | Builds a | Route | Preconfigured with |
+| --- | --- | --- | --- |
+| `ListPage(table)` | `PanelTablePage` | `/books/list` | `Title("Book")`, `Description("List of Books")`, `ContentSize(enum.PageSize6Xl)` |
+| `CreatePage(form)` | `PanelFormPage` | `/books/create` | `Title("Create Book")`, the create operation, and a submit action that saves the record when your form has no `Action` of its own |
+| `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, the view operation, a disabled copy of your form, `PageTabHidden()` |
+| `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, the edit operation, a save action like `CreatePage`'s, `PageTabHidden()` |
+
+Each page takes its own copy of your form, so one form can build all three form pages. They're ordinary pages too: chain any [page method](../pages/index.md#page-configuration) to change their titles, descriptions, header actions, widgets, and so on.
+
+The record pages fill `{id}` from the URL, and load that record through their form's driver before rendering. An `{id}` that doesn't match a record answers with a 404.
+
+## Linking the Pages
+The generated pages don't link to each other on their own, that's up to you. A row click, and a couple of [header actions](../pages/index.md#header-actions) do the trick:
+
+<<< @/sandbox/pages/resources.go#linked{go}
+
+<IridiumDemo id="p/resources-books/books/list" :min-height="520" />
+
+*Click **New book** to add a book, a row to view it, then **Edit** to change it.*
+
+* `ClickRecordPage(view)` opens the clicked row's record page. See [tables](../tables/index.md).
+* A page's `URL(r, ...)` method builds the URL to that page, taking any route values (like `{id}`) from the current request. Pass `routes.Set("id", 7)` (from `github.com/goiridium/iridium/core/routes`) to override one.
+* `ctx.HXRedirect(url)` sends the browser there.
+* `TitleFn` on a record page receives a `*ctxPanel.PanelPageRecord[T]`, with the loaded record in `ctx.Model`.
+* `RecordAction` is the header action for record pages: its callback gets the same record context. It needs a driver to load the record, pass one in (or use its `DriverFn`).
+
+A form with an `Action` of its own replaces the generated save action, so the create page above saves the record itself, then returns to the list.
+
+:::info Record parameter
+`PanelFormRecordPage` routes are `/{id}/<name>` by default. Use `RecordParam("book")` to rename the parameter (`/{book}/edit`), and `Route(...)` for an entirely different pattern. See [nested record pages](../pages/index.md#nested-pages).
+:::
+
+## Navigation
+A resource is a sidebar entry. You can configure it with:
+
+* `NavigationLabel`: the text shown. Defaults to the resource's name.
+* `NavigationIcon`: an icon from `github.com/goiridium/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
+* `NavigationGroup`: puts the resource under a heading in the sidebar, with the other entries of that group.
+* `NavigationOrder`: the resource's position among its siblings, lower first.
+* `NavigationTooltip`: a tooltip shown when hovering the entry.
+* `NavigationHidden` / `NavigationVisible`: hides the resource from the sidebar (its pages are still served), or shows it again.
+
+Each has an `Fn` variant, resolved every time the sidebar is rendered, which receives a `*ctxPanel.PanelPage`: `NavigationLabelFn`, `NavigationIconFn`, `NavigationGroupFn`, `NavigationOrderFn`, `NavigationTooltipFn`, `NavigationHiddenFn` & `NavigationVisibleFn`.
+
+<<< @/sandbox/pages/resources.go#nav{go}
+
+<IridiumDemo id="p/resources-nav/books/list" :min-height="520" />
+
+There's no navigation badge yet: `NavigationLabelFn` above puts a count in the label instead.
+
+:::warning Navigation order
+Without a `NavigationOrder`, an entry gets a stable but arbitrary position (a number between 1000 and 1999 picked from its name), not the order you registered it in. Give entries an order between 0 & 999 when it matters. This applies to the pages beneath a resource too. See [panels](../panels/index.md#panel-items) for ordering the groups themselves.
+:::
+
+### Slug
+A resource's URL segment comes from its name: `Resource("Staff picks")` is served at `/staff-picks/...`. `Slug("picks")` changes it, which keeps your URLs stable if you later rename the resource.
+
+## Driver
+A resource doesn't take a driver: the list page reads through its table's driver, and the form pages through their form's. Give your table and form a driver, as above (or a `DriverFn` on each, to pick the driver per request).
+
+## Custom Pages
+`Pages` takes any panel page, so a resource can hold more than CRUD pages: a [custom page](../pages/custom.md) (here, the report from that page), a second table, a settings form, ... Each is served beneath the resource's slug, and listed beneath it in the sidebar.
+
+<<< @/sandbox/pages/resources.go#custom-subpage{go}

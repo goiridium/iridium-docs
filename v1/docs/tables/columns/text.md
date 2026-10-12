@@ -1,10 +1,44 @@
 # Text Columns
 
-The text column allows you simple to render some text inside a cell of your table.
+The text column allows you to simply render some text inside a cell of your table.
 
 You can create a text column as so:
-```go
-TextColumn("name")
-```
+
+<<< @/sandbox/columns/text.go#intro{go}
+
+<IridiumDemo id="text-column-intro" />
+
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).
+
+## Numeric
+`Numeric` marks the column as holding numbers. Values are right-aligned, use tabular figures so the digits line up down the column, and whole numbers get the thousands separator of your user's locale (`4300` becomes `4,300`).
+
+<<< @/sandbox/columns/text.go#numeric{go}
+
+<IridiumDemo id="text-column-numeric" />
+
+Only plain numbers (like `1250` or `-12.5`) are regrouped. Anything else, say `$49.99`, is shown as is, but still right-aligned.
+
+## Formatting values
+A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, booleans read `true`/`false`, and times look like `2026-01-05T09:00:00.000`.
+Use [StateFn](./index.md#state) to format them. The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
+
+::: code-group
+<<< @/sandbox/columns/text.go#format-price{go} [price]
+<<< @/sandbox/columns/text.go#format-date{go} [date]
+<<< @/sandbox/columns/text.go#format-bool{go} [boolean]
+:::
+
+<IridiumDemo id="text-column-formatting" />
+
+`StateFn` only changes what's displayed. Sorting and searching still use the field's real value.
+
+## Computed columns
+A text column doesn't need a matching field. Give it any name and build its value in `StateFn`:
+
+<<< @/sandbox/columns/text.go#computed{go}
+
+<IridiumDemo id="text-column-computed" />
+
+Since there's no field behind it, such a column can't use the default [sorting](./index.md#sortable) or [searching](./index.md#searchable). Register your own with `WithSort` / `WithSearch` on your driver if you need them.

@@ -278,9 +278,14 @@ func init() {
 
 	trigger :=
 		// #region live-trigger
+		// Only send the live request once the user leaves the field
+		// (and only if they changed it), instead of while they type.
 		FormInput("Name").
 			Live().
-			Attributes(templ.Attributes{"hx-trigger": "blur"})
+			Attributes(templ.Attributes{"hx-trigger": "change"}).
+			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+				return strings.ToUpper(state), nil
+			})
 		// #endregion live-trigger
 	demo("reactivity-live-trigger", trigger)
 
@@ -389,8 +394,14 @@ func reactivityExamples(ctx FieldContext) {
 	// #endregion set-types
 
 	// #region get-raw
-	GetRaw[string](ctx, "Name")
+	// Typed, exactly like Get, but the "Name" field's rules are skipped
+	name, err := GetRaw[string](ctx, "Name")
+
+	// The FieldContext has string versions too
+	rawName, err := ctx.GetRaw("Name")
+	rawStatues, err := ctx.GetRawArr("Statues")
 	// #endregion get-raw
+	_, _, _, _ = name, rawName, rawStatues, err
 
 	// #region why-validate
 	FormSelect("Folder").
@@ -405,79 +416,6 @@ func reactivityExamples(ctx FieldContext) {
 			return path
 		})
 	// #endregion why-validate
-
-	// #region ctx-set
-	// Will run `AfterStateUpdated` if a user changes the `Name`
-	FormInput("Name").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			// get the first & last names
-			names := strings.Split(state, " ")
-			// set the "FirstName" field to the first name
-			ctx.Set("FirstName", names[0])
-			return state, nil
-		})
-
-	// The value of `FirstName` is updated via
-	// the `ctx.Set` function inside name's AfterStateUpdated callback
-	FormInput("FirstName").
-		Label("First Name")
-	// #endregion ctx-set
-
-	// #region ctx-set-arr
-	// Will automatically select all the models for a particular
-	// car make, when the make is typed in
-	FormInput("Make").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			// Example method
-			ids := GetModelIdsByCarMake(state)
-
-			ctx.SetArr("Models", ids)
-			return state, nil
-		})
-
-	// This field contains all the models
-	FormSelect("Models").
-		Multiple()
-	// #endregion ctx-set-arr
-
-	// #region ctx-get
-	FormSwitch("UpperCase").
-		Label("Upper case all content?")
-
-	FormTextArea("Content").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			if upper, _ := ctx.Get("UpperCase"); upper == "true" {
-				return strings.ToUpper(state), nil
-			}
-			return state, nil
-		})
-	// #endregion ctx-get
-
-	// #region ctx-get-arr
-	// This form field could have many values
-	FormSelect("Jobs").
-		Multiple()
-
-	// We'll always make the first line of content be a list of the jobs selected.
-	FormTextArea("Content").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			jobs, _ := ctx.GetArr("Jobs")
-
-			if len(jobs) > 0 {
-				state = "Write up on the following jobs: " + strings.Join(jobs, ", ") + "\n" + state
-			}
-			return state, nil
-		})
-	// #endregion ctx-get-arr
 }
 
 var _ = reactivityExamples
-
-// GetModelIdsByCarMake stands in for a lookup in your own data.
-func GetModelIdsByCarMake(make string) []string {
-	return map[string][]string{"honda": {"civic", "accord"}, "toyota": {"corolla", "camry"}}[strings.ToLower(make)]
-}

@@ -1,272 +1,161 @@
 # Asset management
-<!-- ## NEEDS TO BE REWRITTEN BY ME
+Iridium has a shared asset system that lets your application (or a plugin) register CSS and JavaScript files, and a favicon, which Iridium then **serves** and **injects into the `<head>`** of every page, with the [CSP](#content-security-policy) nonce applied for you.
 
+This is how you ship the JS/CSS your custom templ components need, a favicon, or a compiled Tailwind stylesheet.
 
-Iridium has a shared asset system that lets your application — or a third‑party
-plugin — register CSS and JavaScript files (and a favicon) that Iridium then
-**serves** and **injects into the `<head>`** of every page, with the
-Content‑Security‑Policy nonce applied for you.
-
-This is how you ship the JS/CSS your custom `templ` components need, a favicon,
-or a compiled Tailwind stylesheet.
+:::info There's no build step
+Go embeds your files at compile time, so you register an `fs.FS` (normally a `//go:embed`) and Iridium serves the bytes straight from it. Your whole app, assets included, still ships as a single binary.
+:::
 
 ## Where to register
+Register your assets during start up, **before your app starts serving**:
 
-Register assets during bootstrap, **before `app.Serve(...)`**:
+<<< @/sandbox/customization/assets.go#embed{go}
 
-```go
-package main
+<<< @/sandbox/customization/assets.go#main{go}
 
-import (
-    "embed"
+That's it. `app.css` and `app.js` now load in the `<head>` of every page, and your favicon is served at `/favicon.ico`.
 
-    "github.com/goiridium/iridium/core/asset"
-)
+Each asset has an **id**, unique within its [package](#assets-for-a-plugin) & kind (CSS or JS), which becomes its served file name. Registering the same package, kind & id twice keeps the first one (and logs a warning).
 
-//go:embed assets
-var appAssets embed.FS
+:::tip
+Our live examples use this exact mechanism: the docs' blue accent is a stylesheet the sandbox registers in its `main.go`.
+:::
 
-func registerAssets() {
-    asset.Register(
-        asset.Css("app", appAssets, "assets/app.css"),
-        asset.Js("app", appAssets, "assets/app.js").Module(),
-    )
-    asset.Favicon(appAssets, "assets/favicon.ico")
-}
+## CSS
+`asset.CSS` serves a stylesheet from your file system at `/static/registered/app/<id>.css`. `asset.CSSURL` links an external stylesheet (a CDN, say) without serving it.
 
-func main() {
-    registerAssets()
+<<< @/sandbox/customization/assets.go#css{go}
 
-    app := iridium.NewIridiumApp(config).RegisterPanels(/* ... */)
-    app.Serve(mux)
-}
-```
+## JavaScript
+`asset.JS` & `asset.JSURL` work the same way for scripts. `Module()` and `Defer()` add `type="module"` / `defer` to the tag, and `Attr` adds any other attribute (`integrity`, `crossorigin`, `data-*`, ...) to a CSS or JS tag.
 
-That's it — `app.css` and `app.js` now load in the `<head>` of every page, and
-`/favicon.ico` is served. There is no separate "build assets" command.
+<<< @/sandbox/customization/assets.go#js{go}
 
-## Registering CSS
+## Assets for a plugin
+If you're writing a plugin, namespace your assets with `Package` so your ids never clash with the host app's or another plugin's. Without one, assets belong to the `app` package.
 
-```go
-asset.Register(
-    asset.Css("custom-stylesheet", appAssets, "assets/custom.css"),
-)
-```
+<<< @/sandbox/customization/assets.go#plugin{go}
 
-- The first argument is the **id**; the file is served at
-  `/static/registered/app/custom-stylesheet.css`.
-- It's linked into every page's `<head>` automatically.
+These are served under `/static/registered/acme/blog/...`.
 
-### From a URL / CDN
+## Loading on request
+By default every registered asset loads on every page. Mark heavy or page-specific assets with `LoadedOnRequest` and they're served, but **not** added to the `<head>`:
 
-External stylesheets are linked but **not** served or embedded by Iridium:
+<<< @/sandbox/customization/assets.go#lazy{go}
 
-```go
-asset.Register(
-    asset.CssURL("fontawesome", "https://cdn.example.com/fa.css"),
-)
-```
+Then link them where you need them. `asset.StyleHref(id, pkg...)` and `asset.ScriptSrc(id, pkg...)` return an asset's served URL (an empty string when it isn't registered):
 
-> External origins must be allowed by your CSP. See [CSP](#content-security-policy) below.
+<<< @/sandbox/customization/assets.templ#lazy-templ{templ}
 
-## Registering JavaScript
+## Per-request head tags
+The registry above is static: the same tags on every page. `asset.RegisterHead` adds a function that runs on **every** render with the request's context, so it can read the signed in user, their [locale](./translations.md), a cookie, etc. Return `nil` to add nothing to that request. These run after the registered assets, so they can override their styles.
 
-```go
-asset.Register(
-    asset.Js("custom-script", appAssets, "assets/custom.js"),       // classic <script>
-    asset.Js("app-module", appAssets, "assets/app.js").Module(),    // <script type="module">
-    asset.Js("analytics", appAssets, "assets/analytics.js").Defer(),
-)
-asset.Register(
-    asset.JsURL("stripe", "https://js.stripe.com/v3/"),             // external
-)
-```
+<<< @/sandbox/customization/assets.go#head{go}
 
-`.Module()` and `.Defer()` add `type="module"` / `defer` to the tag.
-`.Attr("crossorigin", "anonymous")` adds arbitrary attributes (e.g. `integrity`).
+<<< @/sandbox/customization/assets.templ#stylesheet{templ}
 
-## Registering assets for a plugin
-
-If you're writing a plugin, namespace your assets with `.Package(...)` so your
-ids never clash with the host app or another plugin:
-
-```go
-asset.Register(
-    asset.Css("styles", pluginAssets, "assets/styles.css").Package("acme/blog"),
-    asset.Js("editor", pluginAssets, "assets/editor.js").Package("acme/blog").Module(),
-)
-```
-
-These serve under `/static/registered/acme/blog/...`. Re‑registering the same
-`package + kind + id` is ignored (first registration wins), so a plugin and an
-app can't double‑inject the same file.
-
-## Lazy loading (load on request)
-
-By default every registered asset loads on every page. Mark heavy or
-page‑specific assets as load‑on‑request so they are **not** auto‑injected:
-
-```go
-asset.Register(
-    asset.Css("editor", appAssets, "assets/editor.css").LoadedOnRequest(),
-)
-```
-
-Then fetch the URL where you need it and load it yourself (e.g. with Alpine):
-
-```go
-// In a templ component:
-<div x-data x-init={ "loadCss('" + asset.StyleHref("editor") + "')" }>
-    ...
-</div>
-```
-
-`asset.StyleHref(id, pkg...)` and `asset.ScriptSrc(id, pkg...)` return the served
-URL of a registered asset (empty string if it isn't registered).
+Anything inline you render here (a `<style>` or `<script>`) needs the nonce, as above. See [CSP](#content-security-policy).
 
 ## CSS variables
-
 Expose backend values to your CSS as `:root` custom properties:
 
-```go
-asset.RegisterCSSVariables(map[string]string{
-    "brand-color":      "#0a7cff",
-    "background-image":  "url(/static/registered/app/bg.jpg)",
-})
-```
+<<< @/sandbox/customization/assets.go#css-vars{go}
 
 ```css
 .btn-brand { background: var(--brand-color); }
 body       { background-image: var(--background-image); }
 ```
 
-These render into a nonce'd `<style>:root{ ... }</style>` block in the `<head>`.
+They're rendered into a `<style>:root{ ... }</style>` block in the `<head>`. A name that isn't a valid custom property name (letters, digits, `-` and `_`) is skipped with a warning.
 
 ## Favicon
+`asset.Favicon` serves your icon at `/favicon.ico` and links it in the `<head>`; `asset.FaviconURL` only links it.
 
-```go
-asset.Favicon(appAssets, "assets/favicon.ico") // served at /favicon.ico + <link rel="icon">
-// or
-asset.FaviconURL("https://cdn.example.com/favicon.ico")
-```
+<<< @/sandbox/customization/assets.go#favicon{go}
+
+## Other files
+For anything else your app needs at a fixed URL (`robots.txt`, a web app manifest, a service worker, `.well-known` files), `asset.File` serves an embedded file at exactly the URL you give it, without adding anything to the `<head>`. The content type comes from the file's extension; override it with `ContentType`, and add response headers with `Header`.
+
+<<< @/sandbox/customization/assets.go#file{go}
+
+To also link it from the `<head>` (e.g. `<link rel="manifest">`), use [`RegisterHead`](#per-request-head-tags) or the [`RootTags`](../getting-started/global_config.md#root-tags) config.
+
+:::info Caching
+Registered files are served with `Cache-Control: no-cache` while `AppEnv` is a development value, and `public, max-age=3600` otherwise. Their URLs aren't content hashed, so a deploy can take up to an hour to reach a browser with the old file cached.
+:::
+
+## Themes
+A theme is just a stylesheet, so you can register one like any other asset. Iridium also lets you register several and switch between them in the browser. See [Themes](./themes.md).
 
 ## Custom templ components with their own JS/CSS
+A templ component doesn't bundle assets. Register the component's CSS/JS once at boot (as in [Where to register](#where-to-register)), then write the component normally. The stylesheet and script are already in every page's `<head>`, so the component just renders its markup. Use [Loading on request](#loading-on-request) when only a few pages need them.
 
-A `templ` component doesn't bundle assets. Register the component's CSS/JS once
-at boot, then write the component normally:
-
-```go
-//go:embed assets
-var appAssets embed.FS
-
-func init() {
-    asset.Register(
-        asset.Css("rating", appAssets, "assets/rating.css"),
-        asset.Js("rating", appAssets, "assets/rating.js").Module(),
-    )
-}
-```
-
-```templ
-templ StarRating(value int) {
-    <div class="star-rating" data-value={ strconv.Itoa(value) }>
-        // ...
-    </div>
-}
-```
-
-The stylesheet and script are already in the page `<head>`, so the component
-just renders its markup. For a one‑off inline script inside a component, see CSP
-below — you must attach the nonce yourself.
+:::tip Alpine components in live markup
+Live form updates and live table refreshes morph the new markup onto the page, so an Alpine component keeps its state and an input keeps its focus. Render the same `x-data` on an element every time: Alpine sets a component up once, and an element that gains or loses `x-data` between renders is replaced rather than morphed.
+:::
 
 ## Content Security Policy
+Iridium sends no Content-Security-Policy by itself: the policy, and the per-request nonce, come from `middleware.SecurityHeadersMiddleware`, which [CSP Mode](../security.md#csp-mode) needs.
 
-Iridium runs with a CSP and (in `CSPMode`) a strict, nonce‑based policy.
-
-- **Registered assets are handled for you.** Every `<link>`/`<script>` the asset
-  system injects gets the request nonce automatically, and is served from your
-  own origin, so it satisfies the policy.
-- **Inline scripts/styles inside your own templ components are NOT automatic.**
-  If you hand‑write an inline `<script>`, attach the nonce or it will be blocked:
-
-  ```templ
-  import "github.com/goiridium/iridium/core/security/csp"
-
-  templ MyWidget() {
-      <script nonce={ csp.Nonce(ctx) }>
-          /* ... */
-      </script>
-  }
-  ```
-
-  Prefer registering a real `.js` file via `asset.Js(...)` over inline scripts.
-- **External origins** (CDN `CssURL`/`JsURL`) must be added to your CSP's
-  `script-src` / `style-src`. Self‑hosting via `asset.Css/asset.Js` avoids this.
+* **Registered assets are handled for you.** Every `<link>`/`<script>` the asset system adds gets the request's nonce, and is served from your own origin, so it satisfies the policy. So do the `RegisterCSSVariables` block and `<script>`/`<style>` tags in `RootTags`.
+* **Inline scripts and styles in your own templ components are not.** Add `nonce={ csp.Nonce(ctx) }` (from `github.com/goiridium/iridium/core/security/csp`) yourself, or they're blocked. Prefer registering a real `.js` file over an inline script.
+* **External origins** (`CSSURL`/`JSURL`) must be allowed by the policy's `script-src`/`style-src`, which means sending your own policy. Self-hosting with `asset.CSS`/`asset.JS` avoids this.
 
 ## Compiling your own Tailwind CSS
+Iridium ships its styles pre-compiled (`iridium.css`, plus its colour tokens in `ir-theme.css`), and that file only contains the utility classes Iridium's own views use. If you want Tailwind classes in **your** components, build your own stylesheet and register it. Iridium doesn't run Tailwind for you.
 
-Iridium ships a pre‑compiled core stylesheet (`core.css`). If you want to use
-Tailwind utility classes in **your** components, you build your own Tailwind
-file and register it — Iridium does not run Tailwind for you.
+Iridium is built with Tailwind 4. Point Tailwind at your templ files (and the generated Go, which covers class strings), map Iridium's [theme tokens](./themes.md#theme-variables) to colours so `bg-primary` & co. follow the theme, and make `dark:` follow Iridium's dark mode:
 
-A Tailwind build only includes the classes it finds in your `content` globs, so
-point them at your templ/Go files (and any plugin you use that relies on the
-host to compile its classes):
+```css
+/* assets/app.css */
+@import "tailwindcss";
 
-```js
-// tailwind.config.js
-export default {
-  content: [
-    './**/*.templ',                 // your components
-    './**/*_templ.go',              // generated templ (covers class strings)
-    // If a plugin documents that you must compile its classes, add its files:
-    // './vendor/acme/blog/**/*.templ',
-  ],
-  // ...
+@source "../**/*.templ";
+@source "../**/*_templ.go";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  /* ...any other token you use */
 }
 ```
 
-Build it (input is your own CSS entrypoint with the Tailwind directives):
+Build it:
 
 ```bash
-npx tailwindcss -i ./assets/app.css -o ./assets/app.build.css --minify
+npx @tailwindcss/cli -i ./assets/app.css -o ./assets/app.build.css --minify
 ```
 
-Then embed and register the **compiled** output:
-
-```go
-//go:embed assets
-var appAssets embed.FS
-
-asset.Register(
-    asset.Css("app", appAssets, "assets/app.build.css"),
-)
-```
+Then embed and register the **compiled** output (`asset.CSS("app", appAssets, "assets/app.build.css")`). Anything using `@theme`, `@apply` or other Tailwind directives must be compiled before you register it.
 
 ### Notes for plugin authors
-
-- **Don't ship a pre‑built Tailwind file from a plugin** unless you have to.
-  Tailwind output is specific to each application's class usage. Instead, ship
-  the **raw** CSS and tell users to add your files to their `content` array so
-  their build picks up your classes.
-- The exception: if your plugin uses utility classes the host app's build would
-  never see (e.g. classes only present in compiled Go strings the user can't
-  glob), compile and register a Tailwind stylesheet in the plugin instead.
+* **Don't ship a pre-built Tailwind file from a plugin** unless you have to. Tailwind output is specific to each app's class usage. Ship your templ files and tell users to add them to their `@source` list so their build picks up your classes.
+* The exception: if your plugin uses classes the host app's build would never see (e.g. classes only present in compiled Go strings the user can't point at), compile and register a stylesheet in the plugin instead.
 
 ## Reference
 
 | Function | Purpose |
 | --- | --- |
-| `asset.Css(id, fsys, path)` | Register a served stylesheet |
-| `asset.CssURL(id, url)` | Register an external stylesheet (linked only) |
-| `asset.Js(id, fsys, path)` | Register a served script |
-| `asset.JsURL(id, url)` | Register an external script (linked only) |
+| `asset.CSS(id, fsys, path)` | A served stylesheet |
+| `asset.CSSURL(id, url)` | An external stylesheet (linked only) |
+| `asset.JS(id, fsys, path)` | A served script |
+| `asset.JSURL(id, url)` | An external script (linked only) |
 | `.Package(name)` | Namespace the asset (plugins) |
 | `.Module()` / `.Defer()` | `type="module"` / `defer` on a script |
-| `.LoadedOnRequest()` | Don't auto‑inject; load on demand |
-| `.Attr(k, v)` | Extra tag attribute (`integrity`, `crossorigin`, …) |
+| `.Attr(k, v)` | Extra tag attribute (`integrity`, `crossorigin`, ...) |
+| `.LoadedOnRequest()` | Serve it, but don't add it to the `<head>` |
+| `.Theme(name)` / `.DefaultTheme()` | A [switchable theme](./themes.md#switchable-themes) |
 | `asset.Register(...)` | Add assets to the registry |
-| `asset.RegisterCSSVariables(map)` | Expose `:root` CSS variables |
-| `asset.Favicon(fsys, path)` / `asset.FaviconURL(url)` | Register a favicon |
-| `asset.StyleHref(id, pkg...)` / `asset.ScriptSrc(id, pkg...)` | Served URL of an asset |
- -->
+| `asset.RegisterHead(fn)` | Per-request `<head>` markup |
+| `asset.RegisterCSSVariables(map)` | `:root` CSS variables |
+| `asset.Favicon(fsys, path)` / `asset.FaviconURL(url)` | A favicon |
+| `asset.File(url, fsys, path)` | Any file at a fixed URL |
+| `asset.StyleHref(id, pkg...)` / `asset.ScriptSrc(id, pkg...)` | An asset's served URL |

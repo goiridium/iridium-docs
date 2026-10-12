@@ -1,119 +1,78 @@
 # Radio
 The radio component allows users to select option(s) from a predefined list.
 
-
-## Map Ordering
-:::info Unsorted Maps
-Go does not provide a built-in data structure for maintaining insertion order into maps.
-
-Iridium has it's own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. This means you're required to use or satisfy our `ordered_map` struct/interface, to populate a list of radio options with a particular order. If you don't care about order, you can pass in a simple `map[string]string` as well.
-:::
-
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 
 
+## Options Ordering
+:::info Unsorted Maps
+Go maps don't keep the order you inserted items in. To show your radio options in a particular order, pass them as a
+slice of `Pair`s (Iridium's key/value [pair](../../../other/collections/ordered_map.md)) to `Options`. If you don't care about order, you can pass in a simple `map[string]string` with [OptionsUnordered](#options-unordered) instead.
+:::
+
+The examples on this page use this list of options:
+
+<<< @/sandbox/fields/radio.go#drinks{go}
+
 ## Options
 You can specify your radio options via:
 
-```go
-// static
-FormRadio("beverages").
-    Options(beveragesMap())
+::: code-group
+<<< @/sandbox/fields/radio.go#options{go} [static]
+<<< @/sandbox/fields/radio.go#options-fn{go} [callback]
+:::
 
-// callback
-FormRadio("beverages").
-    OptionsFn(
-        func(ctx FieldContext) collections.IOrderedMap[string,string] {
-            return beveragesMap()
-        }
-    )
+<IridiumDemo id="radio-options" />
 
-// Example of creating an in order map
-func beveragesMap() collections.IOrderedMap[string, string]{
-    pairs := []collections.Pair[string, string]{
-        {Key: "coffee", Value: "Coffee"},
-        {Key: "tea", Value: "tea"},
-        {Key: "kombucha", Value: "Kombucha"},
-    }
-    return collections.NewOrderedMapFromPairs(pairs)
-}
+The key of each pair is the value submitted with your form, the value is the label your users see.
 
-```
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
-## Options Random
+## Options Unordered
 If you don't care about order, you can also provide a `map[string]string` for your options
 
-```go
-// static
-FormRadio("beverages").
-    OptionsRandom(map[string]string{
-        "coffee": "Coffee",
-        "tea" : "Tea",
-        "kombucha": "Kombucha",
-    })
+::: code-group
+<<< @/sandbox/fields/radio.go#options-unordered{go} [static]
+<<< @/sandbox/fields/radio.go#options-unordered-fn{go} [callback]
+:::
 
-// callback
-FormRadio("beverages").
-    OptionsRandomFn(
-        func(ctx FieldContext) map[string]string {
-            return map[string]string{
-                "coffee": "Coffee",
-                "tea" : "Tea",
-                "kombucha": "Kombucha",
-            }
-        }
-    )
-```
+<IridiumDemo id="radio-options-unordered" />
 
-## Description
-You can provide descriptions for each of your radio elements using the `Description` or `DescriptionFn` methods.
+## Descriptions
+You can provide descriptions for each of your radio options using the `Descriptions` or `DescriptionsFn` methods.
 
 You need to match the description key to the key of your option for it to render.
 
-```go
-// static
-FormRadio("beverages").
-    OptionsRandom(map[string]string{
-        "coffee": "Coffee",
-        "tea" : "Tea",
-        "kombucha": "Kombucha",
-    }).
-    // static
-    Descriptions(map[string]string{
-        "coffee": "Delicious.",
-        "tea": "Soothing.",
-        "kombucha": "Great for gut health.",
-    }).
-    // callback
-    DescriptionsFn(
-        func (ctx FieldContext) map[string]string {
-            if model, err := ctx.GetModel(); err == nil {
-                return map[string]string {
-                    "coffee": "A great choice for you " + ctx.Model.Name + "."
-                }
-            }
-            return map[string]string {
-                "coffee": "A great choice."
-            }
-            
-        }
-    )
-```
+::: code-group
+<<< @/sandbox/fields/radio.go#descriptions{go} [static]
+<<< @/sandbox/fields/radio.go#descriptions-fn{go} [callback]
+:::
+
+<IridiumDemo id="radio-descriptions" />
 
 ## Grouped
 You can 'group' radio options, by placing them inside their own cards. This is a purely cosmetic choice.
 
-```go
-// static
-FormRadio("beverage").
-    Grouped()
+::: code-group
+<<< @/sandbox/fields/radio.go#grouped{go} [static]
+<<< @/sandbox/fields/radio.go#grouped-fn{go} [callback]
+:::
 
-// callback
-FormRadio("beverages").
-    GroupedFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
+<IridiumDemo id="radio-grouped" />
+
+## Multiple
+`Multiple` lets users pick more than one option, rendering your options as checkboxes. Like a [multiple select](./select.md#multiple), its struct field should be a `[]string`.
+
+::: code-group
+<<< @/sandbox/fields/radio.go#multiple{go} [static]
+<<< @/sandbox/fields/radio.go#multiple-fn{go} [callback]
+:::
+
+<IridiumDemo id="radio-multiple" />
+
+:::warning MultipleFn and typed callbacks
+`Multiple()` also switches the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`. `MultipleFn` can't,
+since it's only decided per request, so those callbacks keep seeing a single `string` (the first selected value). With `MultipleFn`,
+use the untyped variants such as [AfterStateUpdatedArr](./index.md#afterstateupdated).
+:::

@@ -1,182 +1,101 @@
 # Gates
-Gates are small, specific authorization checks you can reuse throughout Iridium. You define a gate with a name, and target(s), and then
-can call that gate throughtout your application to perform a permissions check.
+Gates are small, named authorization checks you can reuse throughout Iridium. You define a gate once, with a name and a callback, and then
+call it by name throughout your application to perform a permission check.
 
 :::info
-If you need a set of permissions for your resource that map directly to traditional CRUD application and a particular model (rules for who can create, delete, edit, etc, a particular model),
+If you need a set of permissions for a particular model that map to traditional CRUD operations (who can create, update, delete, ... it),
 please see [policies](policies.md) instead.
 :::
 
-
-## Creating a basic gate
-To create a basic gate, you will provide a name and a callback function to the perform your permission check. That callback returns a `bool` indicating if the permission check was passed, 
-or it failed. 
-
-
-You can do this by calling the `DefineGate` method as so:
-
-```go
-import	"github.com/goiridium/iridium/bootstrap/auth/gate"
-
-gate.DefineGate("my-custom-gate", func(ctx context.CustomContext, args ...interface{}) bool {
-    // Your permission check here.
-    // return true or false based on the results
-})
-```
-* `context.CustomContext` -> A general context interface. You can access the http request & writer objects, as well as your logged in user's model.
-* `args` -> A list of arguments you provide when calling your gate. You can pass anything in here, but you are required to cast them to use them.
-
-
-### Call a gate
-You can call a gate simply with:
-
-```go
-import	"github.com/goiridium/iridium/bootstrap/auth/gate"
-
-gate.Call(ctx, "my-custom-gate", "Joe", 25)
-```
-Explanation:
-* `ctx` -> the `context.CustomContext` interface. You can provide any of Iridium's contexts here.
-* `"my-custom-gate"` -> The name of your gate you defined elsewhere
-* `"Joe"` -> A string argument used in your gate's definition
-* `25` -> A random int used in your gate's definition
-
-## Gate arguments
-Gate arguments can by anything since they map directly to `...interface{}`. You'll want to cast them to use them properly in your definition however.
-
-## Gate without arguments
-If you do not require arguments for your gate, you can instead call the `DefineSimpleGate` method.
-
-```go
-gate.DefineSimpleGate("my-custom-gate", func(ctx context.CustomContext) bool {
-    // No arguments required for your gate
-})
-```
-
-### Calling a `Simple` Gate
-You can call a simple gate the same as a traditional gate. All arguments are ignored, so you can set these to nil.
-
-```go
-gate.Can(ctx, "my-custom-gate", nil)
-```
-
-## Gate Example
-Here is an example of defining and using a gate.
-
-:::details A traditional gate example
-In this example, we're defining a custom gate to check if the currently logged in user can rent a car.
-
-To be able to rent a car, you need to:
-1. Have the `admin` role
-2. Be above the age of 25
-
-#### Notes:
-* Please not that in this example we're casting the `ctx.User()` method to a custom `models.User`. That `models.User` is not an
-iridium type. That is your custom user struct you define. You need to register it to perform this cast. Please see more [here](../logins/user_auth.md)
-
-```go
-import	"github.com/goiridium/iridium/bootstrap/auth/gate"
-
-// Defining a gate that makes sure a user has the `admin` role, and is over a certain age
-gate.DefineGate("rent-car", func(ctx context.CustomContext, args ...interface{}) bool {
-    // Get the age from the first gate argument (must cast to an int)
-    age := args[0].(int)
-    // Get the value of the current user in our ctx.
-    // Cast that user to your custom model struct to access its fields
-    user := ctx.User().(*models.User)
-    if user.Role != "admin" {
-        return false
-    }
-    if user.Age <= age {
-        return false
-    }
-    return true
-})
-
-// form.go <- An example form
-Form().
-    Schema(
-        FormInput("age").
-            Decimal(),
-        // Users should only be able to see this if they are an Admin and over 25
-        FormSwitch("rent-a-car").
-            HiddenFn(func (ctx FormContext) bool {
-               // Get the age the user entered
-               selectedAge, err := ctx.Get("age")
-               // If err or age is empty, then hide this switch
-               if err != nil || selectedAge == "" {
-                    return false
-               }
-               var ageInt int
-               ageInt, err = strconv.Atoi(s)
-               // If age is not a integer, then return false
-               if err != nil {
-                   return false
-               }
-               // check if the current user can rent a car
-               return gate.Can(ctx, "rent-car", ageInt)            
-            }),
-    )
-```
+:::warning No live examples here
+Gate checks go through Iridium's policy lookup, which uses reflection that makes a WebAssembly build of the docs far bigger. So the examples on this page are compiled, but don't run in your browser. Your server app is affected too: see [binary size](policies.md#binary-size).
 :::
 
+All of this lives in `github.com/goiridium/iridium/bootstrap/auth/gate`.
 
+## Creating a gate
+To create a gate, call `DefineGate` with a name and a callback. The callback returns a `bool`: whether the check passed.
 
+<<< @/sandbox/auth/gates.go#define{go}
 
+* `ctx` is the context the gate was called with (`context.CustomContext`, from `github.com/goiridium/iridium/core/context`). You get the signed in user from it with `ctx.User()`, or `user.As` for [your own type](../logins/user_auth.md#the-current-user).
+* `args` are the arguments the gate was called with. You can pass anything, but you have to cast them to use them (and check there are any).
 
-## Typing Gates
-Iridium offers methods when defining gates to statically type your expected context, user model, and an argument. There is some important information [here](./special_notes.md)
-about how Iridium handles this.
+Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics in development, and replaces the first gate otherwise.
 
-*Fully typing gates does not allow for variadic arguments. You need to provide one argument struct in order to preserve your typing.*
+:::warning A panicking gate fails the request
+A gate's callback isn't recovered: an `args[0]` without arguments, or a failed cast without `, ok`, panics the request.
+:::
 
-### DefineTypedGate  
-You can fully type your gate definition with the `DefineTypedGate` method as so:
+### Gates without arguments
+If your gate doesn't need arguments, `DefineSimpleGate` saves you the `args`:
 
-```go
-gate.DefineTypedGate[Ctx, Model, Argument]("custom-gate", func(ctx Ctx, model Model, arg Argument)bool{
-    // You know have access to a typed context, model, and argument in here
-})
+<<< @/sandbox/auth/gates.go#simple{go}
 
-```
+## Checking a gate
+Call a gate with `gate.Can`, passing the context you have at hand (any Iridium context works), the gate's name, and its arguments:
 
-### DefineSimpleTypedGate
-If your gate does not require arguments but you still want to enforce the context and user type, you can do so as follows:
+<<< @/sandbox/auth/gates.go#call{go}
 
-```go
-gate.DefineSimpleTypedGate[Ctx]("simple-custom-gate", func(ctx Ctx) bool {
-    // You now have access to a typed context in here. 
-})
-```
+* `Can` checks whether the current user passes the gate. A gate that doesn't exist fails.
+* `Cannot` is the opposite.
 
+A simple gate is called without arguments: `gate.Can(ctx, "view-reports")`.
 
+:::warning The first argument is special
+If the first argument is a model with a registered [policy](policies.md), Iridium asks the policy instead of your gate, and never reaches the gate. See [special notes](special_notes.md#gates-policy-ordering).
+:::
 
-### Naming
-*Gate names must be unique across your application.*
+### Several abilities
 
+<<< @/sandbox/auth/gates.go#many{go}
 
-## Gate Methods
-* [Can](#can)
-* [Cannot](#cannot)
+* `Any` passes if the user passes at least one of them.
+* `HasAbilities` passes if they pass all of them. It stops at the first failure.
 
-
-### Can
-`Can` will check whether the current user is authorized for an ability.
-
-### Cannot
-`Cannot` will check whether the current user is **not** authorized for an ability.
-
-### All
-`All` will check whether the current user is authorized for all listed abilities
-
-`All` will apply the same user and arguments to each listed ability. If you require different arguments for each ability, you'll need to write your own implementation.
+Both give every ability the same arguments. If each needs its own, call `Can` for each.
 
 ### Inspect
-`Inspect` will return additional information in the form of a `Response` object about the particular check.
+`Inspect` runs the same check, but returns an `auth.Response` (from `github.com/goiridium/iridium/bootstrap/auth`) that says how it went: `Allowed`, a `Message`, and an optional `Code`.
 
-This is useful for debugging to see where, either via a policy, gate, or hook, your authorization check passed or failed.
+<<< @/sandbox/auth/gates.go#inspect{go}
 
-### HasAbilities
-`HasAbilities` will check to see if the user can pass all listed checks. This short-circuits on a failure. 
+It's useful for debugging: the message tells you whether a policy, its `Before` hook, or a gate decided.
 
-`HasAbilities` will apply the same user and arguments to each listed ability. If you require different arguments for each ability, you'll need to write your own implementation.
+`gate.HasGate(name)` tells you whether a gate exists, and `gate.GetDefinedGates()` lists them.
+
+## Where to use them
+Anywhere you have a context. A few common places:
+
+A page's [`CanAccess`](../../pages/index.md#access):
+
+<<< @/sandbox/auth/gates.go#page{go}
+
+An action's [`Can`](../../actions/index.md#authorization), which also hides the button from users who can't use it:
+
+<<< @/sandbox/actions/index.go#can{go}
+
+A field's `HiddenFn` (or `DisabledFn`, ...):
+
+<<< @/sandbox/auth/gates.go#field{go}
+
+## Typed gates
+Iridium can cast the user, the context and one argument for you, with `DefineTypedGate`:
+
+<<< @/sandbox/auth/gates.go#typed{go}
+
+The type parameters are inferred from your callback:
+* the context: use `context.CustomContext` to accept any context, or a specific one (like `*ctxPanel.PanelPage`) if the gate is only ever checked there,
+* your user type, exactly as you registered it (`*User` for `user.RegisterType[*User]()`),
+* the one argument. Typed gates take a single argument: pass a struct if you need more.
+
+If nobody is signed in, a typed gate fails without calling your callback.
+
+### DefineSimpleTypedGate
+A typed gate without an argument:
+
+<<< @/sandbox/auth/gates.go#simple-typed{go}
+
+:::warning Types are checked when the gate runs
+Go can't check, at compile time, that a gate is called with the types it was defined with. A mismatch (an argument of another type, no argument, another context) panics in development, so you catch it before you ship, and fails the check otherwise. See [special notes](special_notes.md#type-safety-is-not-guaranteed).
+:::

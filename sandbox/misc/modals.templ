@@ -1,0 +1,31 @@
+package misc
+
+import (
+	"strconv"
+
+	"github.com/goiridium/iridium-specs/sandbox/pages"
+)
+
+// Examples for v1/tutorials/attributes/index.md.
+
+// #region preview-templ
+// bookPreview is what the preview modal shows. Iridium's modal puts it
+// under its close button, so it only needs its own content.
+templ bookPreview(b pages.Book) {
+	<header class="ir-modal-header">
+		<h2 class="ir-modal-title">{ b.Title }</h2>
+		<p class="ir-modal-description">{ b.Author }, { strconv.Itoa(b.Year) }</p>
+	</header>
+	<div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+		if b.InStock {
+			<span class="ir-badge-primary">In stock</span>
+		} else {
+			<span class="ir-badge-secondary">Out on loan</span>
+		}
+		<button type="button" class="ir-btn-sm-outline" @click="$dispatch('close-modal')">
+			Close
+		</button>
+	</div>
+}
+
+// #endregion preview-templ

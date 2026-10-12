@@ -15,17 +15,22 @@
   --chart-1: oklch(0.63 0.19 262);
 }
 
-/* Framing for an example inside the docs: the panel's page without its
-   navigation, sized to its content. The components themselves are untouched. */
-#sidebar, .ir-nav-header, .ir-panel-page-header { display: none !important; }
-html, body, [data-app], [data-main] {
+/* Framing for an example inside the docs: a page of the shared docs panel
+   (/sandbox/<slug>, the only panel streaming from /sandbox/ir/sse) without its
+   navigation or auto-generated title, sized to its content. Whole-panel
+   examples (/sandbox/p/<slug>) keep their navigation and layout. Page header
+   actions stay visible. The components themselves are untouched. */
+body:has([data-sse-route='"/sandbox/ir/sse"']) :is(#sidebar, .ir-nav-header, .ir-panel-page-title, .ir-panel-page-description) { display: none !important; }
+body:has([data-sse-route='"/sandbox/ir/sse"']) .ir-panel-page-header:not(:has(.ir-panel-page-actions > *)) { display: none !important; }
+html:has([data-sse-route='"/sandbox/ir/sse"']),
+html:has([data-sse-route='"/sandbox/ir/sse"']) :is(body, [data-app], [data-main]) {
   display: block !important;
   min-height: 0 !important;
   height: auto !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html { overflow: hidden; }
-#content { padding: 0 !important; }
-.ir-panel-page { max-width: none !important; margin: 0 !important; padding: 20px 22px 22px !important; }
+html:has([data-sse-route='"/sandbox/ir/sse"']) { overflow: hidden; }
+body:has([data-sse-route='"/sandbox/ir/sse"']) #content { padding: 0 !important; }
+body:has([data-sse-route='"/sandbox/ir/sse"']) .ir-panel-page { max-width: none !important; margin: 0 !important; padding: 20px 22px 22px !important; }
 .ir-panel-page-widgets:not(:has(*)) { display: none !important; }

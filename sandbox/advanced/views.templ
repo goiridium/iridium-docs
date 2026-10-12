@@ -1,0 +1,74 @@
+package advanced
+
+import (
+	"strconv"
+
+	"github.com/iridiumgo/iridium/core/security/csp"
+	"github.com/iridiumgo/iridium/core/table/column/components"
+
+	"github.com/goiridium/iridium-specs/sandbox/fields"
+)
+
+// Templ components for v1/docs/advanced/overriding/.
+
+// #region counted-input
+// countedInput renders Iridium's own input view with a character counter
+// under it.
+templ countedInput(input templ.Component, max int) {
+	<div
+		x-data="{ count: 0 }"
+		x-init="count = $el.querySelector('input').value.length"
+		x-on:input="count = $event.target.value.length"
+	>
+		@input
+		<p style="text-align: right; font-size: 0.75rem; opacity: 0.7;">
+			<span x-text="count"></span> / { strconv.Itoa(max) }
+		</p>
+	</div>
+}
+
+// #endregion counted-input
+
+// #region banner
+templ banner(message string) {
+	<div style="padding: 0.5rem 1rem; text-align: center; background: #fef3c7; color: #92400e;">
+		{ message }
+	</div>
+}
+
+// #endregion banner
+
+// #region page-view
+// withHelp lays a form out next to a short help text.
+templ withHelp(form templ.Component) {
+	<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
+		@form
+		<aside style="font-size: 0.875rem; opacity: 0.8;">
+			<p><strong>Need a hand?</strong></p>
+			<p>Your username is public. Pick something you're happy for everyone to see.</p>
+		</aside>
+	</div>
+}
+
+// #endregion page-view
+
+// #region not-found-templ
+templ notFound() {
+	<main style="max-width: 32rem; margin: 4rem auto; text-align: center;">
+		<h1 style="font-size: 2rem; font-weight: 700;">No ticket here</h1>
+		<p>That page doesn't exist. Head back to <a href="tickets" style="text-decoration: underline;">your tickets</a>.</p>
+	</main>
+}
+
+// #endregion not-found-templ
+
+// #region text-cell
+// textCell keeps the <td> and its attributes: the table's scripts find
+// columns by them.
+templ textCell(c *components.TextColumnInstance[fields.Account]) {
+	<td { csp.WithHTMXNonce(ctx, c.GetCellAttributes(ctx))... }>
+		<strong>{ c.DisplayValue(ctx) }</strong>
+	</td>
+}
+
+// #endregion text-cell

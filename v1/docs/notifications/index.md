@@ -1,76 +1,204 @@
 # Notifications
-Iridium supports a basic form of notifications for `V1`. <Tooltip text="What's coming?" tip="Persisted notifications, live-streamed notifications, and additional customization (like more icons)."/>
-
-Notifications can be fired to your user on any request, by writing to a specific response header and allowing [Alpine.js](https://alpinejs.dev/) to display them.
+Notifications are the toasts that pop up in the corner of your users' screen to tell them how something went. You build one
+with the `notification` package (`github.com/goiridium/iridium/core/notification`) and send it with `Send(ctx)` from any of your callbacks.
 
 ## Sending a notification
-Any place within your forms, tables, pages, etc., where you have access to the current `net/http` writer struct allows you to send a notification to your users when their request finishes. You'll generally have access to the writer in your contexts, like in a form field's `FieldContext`, or an action's `ActionContext`.
+`notification.New` takes the toast's title. Pass the context your callback received to `Send`. Here it's a [table header action](../tables/actions/header_actions.md), as in all the examples on this page:
 
-#### Example of sending a notification
-```go
-RecordAction("my-action").
-    Handler(
-        func(ctx RecordActionContext) {
-            notification.NewNotification("Notifying you!").
-                Type(notification.Success).
-                Description("here's a description of your notification").
-                Position(notification.BottomLeft).
-                Send(ctx.Writer)
-        },
-    )
+<<< @/sandbox/notifications/notifications.go#intro{go}
+
+<IridiumDemo id="notifications-intro" />
+
+`Send` takes any Iridium context, so you can send a notification from pretty much anywhere you write a callback:
+
+* [action](../actions/index.md#notifications) callbacks, including [table actions](../tables/actions/row_actions.md),
+* [form hooks](../forms/index.md#afteraction) and [live field callbacks](../forms/reactivity.md),
+* [notification actions](#action-buttons) (a toast's own buttons).
+
+In a plain `http.HandlerFunc` of your panel (say, a custom page's [CustomRoutes](../pages/custom.md#custom-routes)), wrap the request in a
+context first, with `ircontext.NewContext` (from `github.com/goiridium/iridium/core/context`):
+
+<<< @/sandbox/notifications/persisted.go#handler{go}
+
+:::tip Success notifications for forms
+Forms can send a notification for you once they've saved. See [success notification](../forms/index.md#success-notification).
+:::
+
+## How notifications reach the browser
+Toasts travel over your panel's [SSE stream](../panels/index.md#sse) (`<panel path>/ir/sse`), which every page of your panel opens. `Send` pushes the toast down that stream
+right away (it doesn't wait for your callback's response) to every open page of the current user: a signed-in user is found by their ID, everyone else by the
+anonymous session cookie their browser was given.
+
+So a toast only shows on a page that's listening when it's sent:
+
+* Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast sent to a hidden tab is lost; it's not replayed.
+* A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
+* [Standalone pages](../pages/index.md#standalone-pages) don't open the stream, so they get no toasts.
+
+:::warning Send while handling the request
+`Send(ctx)` renders the toast with the request's context, which is cancelled once your callback returns. Called later (from a goroutine you started, say), your
+user gets a *Something went wrong* toast instead of yours. For work that finishes after the request, use [SendTo](#sending-to-other-users).
+:::
+
+## Type
+Notifications come in four types: `Success()`, `Danger()`, `Warning()` and `Info()` (the default). Each comes with its own colour and icon. `Type(notification.Success)` does the same with a value.
+
+<<< @/sandbox/notifications/notifications.go#types{go}
+
+<IridiumDemo id="notifications-types" />
+
+*Hover the stack to fan it out.*
+
+## Description
+`Description` adds a line of text under the title. `Title` changes the title you gave `New`.
+
+<<< @/sandbox/notifications/notifications.go#description{go}
+
+<IridiumDemo id="notifications-description" />
+
+## Icon
+Each type picks an icon for you; `Icon` swaps it for any icon from `github.com/iridiumgo/iridium-icons/icon/icons`, whatever the type. `Icon(nil)` leaves it out.
+
+<<< @/sandbox/notifications/notifications.go#icon{go}
+
+<IridiumDemo id="notifications-icon" />
+
+## Position
+Toasts show in the top right corner unless you say otherwise. `TopLeft()`, `Top()`, `TopRight()`, `BottomLeft()`, `Bottom()` and `BottomRight()` move one toast (`Top` and `Bottom` are the centre of the edge),
+and so does `Position(...)` with one of the `notification` package's positions:
+
+<<< @/sandbox/notifications/notifications.go#positions{go}
+
+<IridiumDemo id="notifications-positions" />
+
+*Each button sends one of the first six.*
+
+To move every toast that doesn't pick its own position, set [NotificationPosition](../getting-started/global_config.md#notification-position) in your config. It also moves the toasts the browser shows by itself (request errors, a lost connection, ...).
+
+<<< @/sandbox/notifications/notifications.go#config{go}
+
+:::info One stack
+All toasts share one stack. A toast with a different position moves the toasts already on screen along with it.
+:::
+
+## Timeout & Dismissing
+A toast goes away after 5 seconds, and hovering the stack pauses that timer. Your users can close one early with its close button, by shift-clicking it, or by swiping it away on a touch screen.
+
+* `TimeoutMs(ms)` changes how long it stays. `0` (or not setting it) means the 5 second default, so use `MustBeDismissed` for a toast that should stay.
+* `MustBeDismissed()` keeps it on screen until it's closed.
+* `NotDismissable()` takes the ways to close it away, so it goes when its time is up.
+
+<<< @/sandbox/notifications/notifications.go#timeout{go}
+
+<IridiumDemo id="notifications-timeout" />
+
+:::warning
+Don't combine `MustBeDismissed()` with `NotDismissable()`: your users would have no way to get rid of the toast until they reload the page.
+:::
+
+## Action Buttons
+A toast can carry buttons that run code on your server, like an *Undo* after archiving something. Create the action once, when your app starts, with `notification.NewAction`
+and `notification.Register`. Its key (lowercase letters, numbers, `-` and `_`) must be unique in your app. Its button takes the usual [action](../actions/index.md) options, like `Label`, `Icon`, the styles and `RequiresConfirmation`, and `Can` refuses users who may not run it (with a 403).
+
+<<< @/sandbox/notifications/notifications.go#action-definition{go}
+
+Then attach it to a notification with `Actions(notification.Invoke(action, payload))`:
+
+<<< @/sandbox/notifications/notifications.go#actions{go}
+
+<IridiumDemo id="notifications-actions" />
+
+*Archive, then click Undo on the toast.*
+
+* The payload is stored in the button (signed with your [App Key](../getting-started/global_config.md#app-key)) and decoded into your callback's `ctx.Payload`. Keep it small, like an ID: a payload over 8 KiB leaves the button off the notification (and logs an error).
+* The button works for the user (or browser) the toast was sent to, for 24 hours. `Invoke(...).ValidFor(time.Hour)` changes that. Until then it can be clicked more than once, so an action that must not run twice should check what it changes.
+* Once your callback returns without an error, the toast is closed.
+
+## Sending to Other Users
+`Send(ctx)` notifies the user making the request. `SendTo` notifies signed-in users by account, from anywhere: a background job, a goroutine, or another user's request. If your user type has a `GetLocale()` method, each user gets the toast in their own language.
+
+<<< @/sandbox/notifications/persisted.go#sendto{go}
+
+It reaches the pages those users have open right now. Use the [inbox](#notification-inbox) for anything they shouldn't miss.
+
+## Client Side
+Iridium's toasts listen for a `notify` event on `window`, so your own JavaScript can show one without a round trip to the server (Iridium uses it for request errors).
+From [Alpine.js](https://alpinejs.dev/), `$dispatch` it from any element: an action's [Attributes](../actions/index.md#attributes-client-side), or the markup of a [custom page](../pages/custom.md).
+
+<<< @/sandbox/notifications/notifications.go#client{go}
+
+<IridiumDemo id="notifications-client" />
+
+From plain JavaScript, it's a `CustomEvent`:
+
+```js
+window.dispatchEvent(new CustomEvent('notify', {
+    detail: { type: 'warning', message: 'You are offline', description: 'Changes will sync later.' },
+}))
 ```
 
-You're also able to directly instantiate a notification instead of using a builder pattern
+The event's `detail` takes:
+
+| Field             | Default                     | What it does                                                                                                    |
+|-------------------|-----------------------------|-----------------------------------------------------------------------------------------------------------------|
+| `message`         |                             | The title.                                                                                                      |
+| `description`     |                             | The line under the title.                                                                                       |
+| `type`            | `'default'` (no icon)       | `'success'`, `'info'`, `'warning'`, or `'danger'` (or `'error'`).                                               |
+| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`; `0` closes it straight away.            |
+| `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
+| `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
+| `position`        | your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
+| `id`              | a random id                 | Lets you close it later.                                                                                        |
+| `html`            |                             | Shown instead of `message`, `description` and the icon. It's sanitised first, so scripts and event handlers are dropped. |
+| `padHtml`         | `true`                      | `false` removes the padding around your `html`.                                                                 |
+
+To close a toast, dispatch `toast-burn` with its `id`. That's what the *Start upload* and *Finish upload* buttons above do:
+
+<<< @/sandbox/notifications/notifications.go#client-burn{go}
+
+These toasts never reach your server, so don't use them to report something it needs to know about.
+
+## Notification Inbox
+Toasts are gone once they're closed. For notifications your users should be able to come back to, Iridium has an inbox: a bell in your panel's top bar with
+the number of unread notifications, opening a list of the latest 50. Users can mark them read and clear them, one at a time or all at once.
+
+The inbox is only shown to signed-in users (see [authentication](../authentication/index.md)), since notifications are stored per user ID.
+
+### Setup
+Give your app a store with `PersistedNotifications`. `notification.NewPersistedCentre` takes the store and a function that returns a new, empty record. Iridium
+comes with two stores: `slicestore` (`github.com/goiridium/iridium/core/notification/slicestore`) keeps them in memory, which is handy for trying it out:
+
+<<< @/sandbox/notifications/persisted.go#persisted-setup{go}
+
+For notifications that survive a restart, use `gormstore` (`github.com/goiridium/iridium/core/notification/gormstore`) and its ready made `DatabaseNotification` model:
 
 ```go
-RecordAction("my-action").
-    Handler(
-        func(ctx RecordActionContext) {
-            notification.Notify(
-                ctx.Writer, &notification.Notification{
-                    TitleStr:    ctx.Record.Name,
-                    TypeStr:     "info",
-                    PositionStr: "bottom-right",
-                },
-            )
-        },
-    )
+store := gormstore.New[*notification.DatabaseNotification](db)
+if err := store.AutoMigrate(); err != nil {
+    log.Fatal(err)
+}
+inbox := notification.NewPersistedCentre(store, func() *notification.DatabaseNotification {
+    return &notification.DatabaseNotification{}
+})
 ```
 
-## Notification Methods
-### New Notification
-You can create a new notification as so. The provided string is the title of your notification
-```go
-notification.NewNotification("Notifying you!").
-```
+Your own model works too: embed `notification.Record` in it for the fields Iridium needs. For a store of your own, implement `notification.PersistedStore`.
 
-### Type
-Notifications support four types: `success`, `danger`, `info`, and `warning`. If none is provided, it will default to an `info` notification.
+`PersistedNotifications` on the app turns the inbox on for all of your panels. To turn it on for a single panel, call `PersistedNotifications(inbox)` on that panel instead,
+and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
 
-```go
-// Your custom theme can override these colours.
+### Sending to the inbox
+`Persist(user)` stores a notification in one user's inbox, `PersistAll(users...)` in several. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:
 
-Type(notifications.Success) // Green check mark 
-Type(notifications.Danger) // Red alert
-Type(notifications.Info) // Grey info icon
-Type(notification.Warning) // Yellow warning sign
-```
+<<< @/sandbox/notifications/persisted.go#persist{go}
 
-### Description
-You can optionally include a description for your notifications. It will render underneath your notifications icon & title.
+The inbox keeps the title, description, type and [action buttons](#action-buttons) (not the icon, position or timeout). Both return `notification.ErrPersistedNotificationsDisabled` if the app has no inbox.
 
-```go
-Description("My description here!")
-```
+### Actions in the inbox
+Action buttons work in the inbox too, for as long as the notification is kept. There, `ctx.Persisted` is `true` and `ctx.NotificationID` is the stored notification.
+Clicking one doesn't mark it read; `ctx.CloseNotificationPanel()` closes the inbox once your callback succeeds:
 
-### Position
-You can choose which part of the user's screen a notification will render on. The default location is `top-right`.
+<<< @/sandbox/notifications/persisted.go#persisted-action{go}
 
-```go
-Position(notifications.TopLeft)
-Position(notifications.Top)
-Position(notifications.TopRight)
-Position(notifications.BottomLeft)
-Position(notifications.Bottom)
-Position(notifications.BottomRight)
-```
+## Customizing the toast
+A notification is rendered by the `views.Notification` view, which you can [override](../advanced/overriding/component_views.md) to change how every toast looks.

@@ -25,22 +25,29 @@ Every example below is a real Iridium form, answered by Iridium compiled to WebA
 
 
 ## AfterStateUpdated
-Form fields contain an `AfterStateUpdated` hook that allows you to write a custom callback that uses the current request to mutate it's and other form's values.
+Form fields contain an `AfterStateUpdated` hook that allows you to write a custom callback that uses the current request to mutate its own value and the values of other fields.
+
+Your callback receives the field's current state and returns the state the field should have afterwards.
 
 :::info Live
 After writing a `AfterStateUpdated` method, if you want user input on that form element to trigger its callback in a *live* manner, you'll need to include the `Live()` method on your field. See more about `live` fields [here](#live).
+
+A field that is `Disabled` or `ReadOnly` (or made so by `DisabledFn`/`ReadOnlyFn`) won't send live requests, even with `Live()`.
 :::
 
 ### Mutate the current value
-Here we've set up the this `FormInput` to always upper case whatever text is written into it:
+Here we've set up this `FormInput` to always upper case whatever text is written into it:
 
 <<< @/sandbox/reactivity/reactivity.go#uppercase{go}
 
 <IridiumDemo id="reactivity-uppercase" />
 
 ### Validation
-Any `AfterStateUpdated` method attached to a field will *never* run if the provided value does not pass any of that's fields rules/validation hooks. This applies to fields
-that are the entry point (meaning the field you have `Live`) or any fields along the `AfterStateUpdated` chain.
+When a user changes a `Live` field, its `AfterStateUpdated` method will *never* run if the value they entered does not pass that field's rules/validation hooks. Iridium skips the
+callback and shows the user the validation error instead.
+
+This check is about what the *user* sent. A value you pass to [Set](#set) comes from your own code, so it isn't validated before the target field's `AfterStateUpdated` runs
+along a [chain](#chains). If you need a value you can trust from another field, read it with [Get](#get), which always validates.
 
 :::details More on this...
 Why do this?
@@ -53,15 +60,31 @@ only select a file name from your "logs/" directory, that is then appended to th
 
 Of course, someone could try to craft a custom form submission with the value for "file" being a completely different filename/path.
 
-You as the developer of an Iridium app, already specified the avaliable options for this select as 
-~whatever is in the logs/ directory~ when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
-that its one of the options you gave in `OptionsFn`.
+You as the developer of an Iridium app, already specified the available options for this select as 
+*whatever is in the logs/ directory* when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
+that it's one of the options you gave in `OptionsFn`.
 
 Hence this is why we always validate at the boundary before passing you a value.
 
 <<< @/sandbox/reactivity/reactivity.go#validation{go}
 
 <IridiumDemo id="reactivity-validation" :min-height="280" />
+:::
+
+### Errors
+`AfterStateUpdated` returns an `error`, but that's for things going genuinely wrong. Returning one ends the live request, and the user just sees a generic
+"Request error" notification.
+
+To tell the user their input isn't acceptable, call `ctx.Fail` instead. The message shows under the field, just like a failing [rule](./validation.md), and
+the form keeps working.
+
+<<< @/sandbox/reactivity/live.go#fail{go}
+
+<IridiumDemo id="reactivity-fail" />
+
+:::warning Live requests only
+`AfterStateUpdated` only runs on live requests and during [chains](#chains), never when the form is submitted. Type "admin" above and hit Submit: it goes straight through.
+A check that has to hold belongs in a [custom rule](./validation.md#custom-rules), which runs on live requests *and* on submit.
 :::
 
 ## State Types
@@ -75,13 +98,13 @@ Example:
 
 To avoid this, you can indicate to Iridium the value type for a form component through its different configuration methods and allow it to automatically cast your values for you.
 
-For example, cast your `FormInput` with a call to it's `Integer()` method, and it now provides and accepts `int` values instead of `string` values.
+For example, cast your `FormInput` with a call to its `Integer()` method, and it now provides and accepts `int` values instead of `string` values.
 
 <<< @/sandbox/reactivity/reactivity.go#casting{go}
 
 <IridiumDemo id="reactivity-casting" />
 
-You can imagine the usefulness of this, particularly when dealing with a date/time input that already casts an nice array of dates for you to work with.
+You can imagine the usefulness of this, particularly when dealing with a date/time input that already casts a nice array of dates for you to work with.
 
 **Notes:** 
 * Of course, inside of Iridium, that `int` is still a `[]string`, but working with [State Types](#state-types) gives you a much nicer developer experience.
@@ -94,7 +117,7 @@ There are a few things to keep in mind when working with type casting.
 We recommend you write type-dependent methods after calling type mutating methods. 
 
 For example, a `FormInput` for an integer should 
-have it's `Integer()` method be placed first in the chain.
+have its `Integer()` method be placed first in the chain.
 This allows Iridium to correctly recast your form component with an appropriate type.
 
 <<< @/sandbox/reactivity/reactivity.go#order{go}
@@ -105,46 +128,29 @@ Iridium can struggle to understand when a user input should be considered `null`
 For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Furthermore, should it run the `AfterStateUpdated` callback with a blank string which is type corrected to `0`? If you return the state,
 then a blank string magically becomes `0` on your form!
 
-To overcome this ambiguity, you can pass a boolean directly after your `AfterStateUpdated` method to tell Iridium whether you want your method run on blank entries.
+Today, Iridium always runs a typed `AfterStateUpdated` on blank entries and hands it the type's default value. In the [State Types](#state-types) example above,
+clear the Age field and the callback receives `0`, so the field comes back as `1`.
 
-:::warning Not in the current Iridium
-In v0.1.0-alpha.3, `AfterStateUpdated` takes no second argument, so the example below is kept as it was and isn't compiled with the others. It also runs on blank entries: clear the Age field in the [State Types](#state-types) example and the callback receives `0`, so the field comes back as `1`.
-:::
+`string` and array types aren't ambiguous: they are simply passed blank strings or arrays with lengths of 0.
 
-```go
-// If a user has a "" value for the age field, this callback will be skipped!
-FormInput("Age").
-    Integer().
-    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
-        return state + 1,
-    }, true)
-    
-// If a user has a "" value for the age field, the callback will still run.
-// You'll be provided the integer's default value of `0`
-FormInput("Age").
-    Integer().
-    AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
-        return state + 1,
-    }, false)
-```
-:::info Important Cavet For Default Behaviour
-By default, Iridium will skip `AfterStateUpdated` when the form's field is blank to guard against ambiguity.
+To tell a blank entry apart from a real `0`, use `AfterStateUpdatedArr`. It works exactly like `AfterStateUpdated`, but does no type casting on your behalf: you get, and return,
+the field's raw `[]string`.
 
-However, this only applies to types which are not `string` or any array type. Those are not ambiguous, as they are simply passed blank strings or arrays with lengths of 0. Hence, these
-types' `AfterStateUpdated` methods will always be called on blank entries by default.
+<<< @/sandbox/reactivity/live.go#blank{go}
 
-You can still override any default behaviour by passing `true` or `false` directly after your `AfterStateUpdated` method however.
-:::
+<IridiumDemo id="reactivity-blank" />
 
 
 ## Set
 The `Set` method allows you to set the value of another form field. `Set` is a generated method that is received from [type generation](../getting-started/code_gen.md).
 
 Set accepts 4 pieces of information:
+* The current field context.
 * The path to the field you want to set.
 * The value you want to set it to.
-* The current field context.
 * A generic type. (Optional via inference)
+
+It returns an `error` if the [chain](#chains) it starts runs into a problem, like a cycle. A path that doesn't lead to a field is treated as a typo, see [Pathing](#pathing).
 
 ### Basic Set Example
 Here is a basic example of setting the value of a `FormInput` based on the value of another field.
@@ -177,17 +183,18 @@ can be omitted to save you some typing.
 :::info Type Targets at Compile Time
 Without more advanced code generation (that may come in the future), Iridium can not enforce correct type targets at compile time.
 Please keep this in mind when mutating the underlying type of a targeted field. If a `FormInput` is marked as `Integer`, or `Float`,
-you should update `Set` calls targeting it to correctly match it's type, and so on for other fields.
+you should update `Set` calls targeting it to correctly match its type, and so on for other fields.
 
-If a type mismatch occurs, Iridium will error.
+`Set` won't catch a mismatch for you. The value is stored as-is, and you'll find out later: a `Get[int]` on that field fails to parse it, or, for a number input that's been
+handed `"abc"`, the browser can't display it and sends the field back blank.
 :::
 
 ## Get
 The `Get` method allows you to retrieve the value of another form field. `Get` is a generated method that is received from [type generation](../getting-started/code_gen.md).
 
 Get accepts 3 pieces of information:
-* The path to the field you want to retrieve.
 * The current field context.
+* The path to the field you want to retrieve.
 * A generic type.
 
 ### Basic Get Example
@@ -219,22 +226,24 @@ accepted values are the keys of the map. The server will verify that for you.
 
 Just because the client and server verify that "folder A" and "folder B" are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
 "folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `Get` call would still return "folderC" and end up 
-uploading a file to a folder you didn't intend. You would (reasonably) assume when developping that if you said only 2 options are avaliable, you'll only ever get one of the two when using `Get`.
+uploading a file to a folder you didn't intend. You would (reasonably) assume when developing that if you said only 2 options are available, you'll only ever get one of the two when using `Get`.
 That is why `Get` validates the value before returning it.
 
 TL;DR: If you trust your users, feel free to use `GetRaw` to retrieve the raw value of a field if you need it. Otherwise, you should always use `Get`.
 
-Its also worth mentioning that if you access your context's Data field directly, all those values are RAW and unvalidated. This is nice to have for fetching or setting lots of fields and sidestepping
-Set or Get, but these values are unvalidated since they are literally what the request posted to your server  + any mutations applied by you. Point being, please be mindful that the safe way to fetch values is always using `Get`, 
+It's also worth mentioning that if you read your context's [FormValues](#data) directly, all those values are RAW and unvalidated. This is nice to have for reading lots of fields at once and sidestepping
+Get, but these values are unvalidated since they are literally what the request posted to your server + any mutations applied by you. Point being, please be mindful that the safe way to fetch values is always using `Get`, 
 and any other approaches do leave you vulnerable to a crafted form post by an attacker.
 :::
 
 ## Set/Get in Callbacks
-`Set` & `Get` are not limited to your `AfterStateUpdated` hook. They can be used in any field's configuration callbacks to set or retrieve values from other fields.
+`Get` is not limited to your `AfterStateUpdated` hook. It can be used in any field's configuration callbacks to retrieve values from other fields.
 
 You can set the label of a field based off another, hide a section based on another, or a multitude of other things.
 
 *All field callbacks are re-evaluated on each render. See more about this in the [live](#live) section.*
+
+Keep `Set` inside `AfterStateUpdated` though. Configuration callbacks like `LabelFn` run on every render, and some renders are read-only, where `Set` just returns an error.
 
 ### Example
 Here we're going to simply change the label of a text area to match a chosen job.
@@ -245,7 +254,14 @@ Here we're going to simply change the label of a text area to match a chosen job
 
 
 ## Pathing
-Navigation is done by providing a path in the FieldContext's [Get](#get)/[GetArr](#getarr) & [Set](#set)/[Set](#setarr) methods.
+Navigation is done by providing a path to [Get](#get)/[GetArr](#getarr) & [Set](#set)/[SetArr](#setarr).
+
+Paths work like directories, starting from the layout your field sits in. A name steps into a field or layout and `..` steps out of one. A path of just `.` is the field itself, while a leading `./` (as in `./Details/LastName`) changes nothing.
+There are no absolute paths: to reach the top of your form, climb out with `..` (extra `..` at the top are ignored). Repeaters add their row index to the path, see
+[repeater reactivity](./components/layouts/repeater.md#reactivity).
+
+A path that doesn't lead to a field is a bug in your form, not something your users can cause. With `EnableInternalAsserts` on (the default in development), Iridium panics
+so you spot the typo straight away; otherwise it logs the problem and `Get`/`Set` return an error.
 
 ### Inward
 In this example, we'll navigate into a `FormGrid` to set a value:
@@ -289,8 +305,8 @@ Pathing is relative, so if two elements are within the same layout, they can dir
 [//]: # (:::)
 
 ## Chains
-When using `Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element. 
-This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values 
+When using `Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element
+(the target doesn't need to be `Live`). This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values.
 
 ### Example
 In this example, if a user updates the `name` field, it will then set the `city` field to "Toronto".
@@ -302,43 +318,81 @@ That `city` field's `AfterStateUpdated` method will then run, with the supplied 
 
 ### Infinite Loops & Depth Limits
 You may question what happens if two fields continually update each other, or some cycle appears in your chain. By default, Iridium tracks
-visited nodes/fields during a chain, and will have your `Set` call return an error if it detects a cycle.
+visited nodes/fields during a chain, and will have your `Set` call return an error if it detects a cycle
+(`circular dependency detected! Field Name is already being updated in this chain...`). The field that closed the loop isn't set again.
 
-Additionally, Iridium will limit the depth of the chain to 20 nodes as a safety measure. If you're running into this limit, it's a sign you may have overcomplicated your form.
+Additionally, Iridium will limit the depth of the chain to 20 fields as a safety measure, and `Set` returns an error past that. If you're running into this limit, it's a sign you may have overcomplicated your form.
 
-
+If you return one of these errors from your `AfterStateUpdated`, the live request fails, see [Errors](#errors).
 
 ### Chain Validation
-When interacting with a form component via a `live` request, it will run the validation for the current field and any other fields visited during its [chain](#chains).
+When a user interacts with a form component via a `live` request, Iridium runs the validation for the fields the *user* has changed: the one they're editing now, and any
+they changed earlier on this form. These validation errors will be displayed to the user, and will re-run on all future live requests until they are cleared.
 
-These validation errors will be displayed to the user, and will re-run on all future requests until they are cleared.
+Fields you change with `Set` along a [chain](#chains) aren't validated during the live request, so they keep whatever validation state the user last saw. Everything is
+validated when the form is submitted.
 
 Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
+
+<<< @/sandbox/reactivity/live.go#touched{go}
+
+<IridiumDemo id="reactivity-touched" />
 
 ## Live
 The `Live` method applies [attributes](../advanced/attributes.md) to your form field that will trigger a request to the server when interacted with. 
 
 For certain form elements the request is triggered
-with no delay (say for switchs, radios, single date/time pickers, etc.), and for others like the text input field, the live request is triggered after a debounce.
+with no delay (say for switches, radios, selects, single date/time pickers, etc.), and for the ones you type into (`FormInput` and `FormTextArea`), the live request is triggered after a [debounce](#debounce).
 
-Any field marked `Live` will run it's [AfterStateUpdated](#afterstateupdated) hook when triggered.
+Any field marked `Live` will run its [AfterStateUpdated](#afterstateupdated) hook when triggered.
+
+If the user changed other fields since the last live request, their values ride along with it, and any of those fields that are `Live` run their `AfterStateUpdated` hooks too.
 
 ### Live Attributes
-The attributes applied during a live request are similar the following:
+The attributes applied to a live field are similar to the following:
 
 ```html
-<input hx-post="/admin/users/form/live?feid=iridium-22960f66"
+<input name="Name"
+    data-iridium-live-field="Name" data-iridium-live-policy="replace"
+    hx-post="/admin/users/form/live?feid=iridium-22960f66"
     hx-trigger="input changed delay:500ms"
     hx-target="closest form" hx-swap="outerMorph"/>
 
-<!-- For inputs like a switch, there is no included delay -->
+<!-- For inputs like a switch, there is no included delay: hx-trigger="change" -->
 ```
+
+Each live request re-renders your whole form on the server, and the response is morphed into the page, so what the user is typing and where their cursor sits are kept.
+While a request is in flight, text fields stay editable and their newest value is sent once it finishes. Switches, selects and other click-to-change fields are locked until it does.
+
+### Debounce
+Fields you type into wait for the user to stop typing before sending their live request. That wait comes from the global
+[InputDebounceMs](../getting-started/global_config.md#input-debounce) setting, which is `500`ms by default.
+
+Override it per field with `DebounceMs` (or `DebounceMsFn`). `0` sends a request on every keystroke.
+
+<<< @/sandbox/reactivity/live.go#debounce{go}
+
+<IridiumDemo id="reactivity-debounce" />
+
+`DebounceMs` only affects `FormInput` and `FormTextArea`. Other fields accept it, but they send their live request as soon as they change.
+
+:::info When the global setting applies
+A field reads `InputDebounceMs` when you create it, e.g. when `FormInput("Name")` runs. Forms you build after creating your app with `iridium.NewIridiumApp(cfg)`
+pick up your setting. A form built earlier (say, in a package-level `var` or an `init` function) keeps the `500`ms default, so give its fields `DebounceMs` directly.
+:::
+
+### LiveFn
+Like most field options, `Live` has a callback version. `LiveFn` is re-evaluated on each render, so a field can become live (or stop being live) as the form changes.
+
+<<< @/sandbox/reactivity/live.go#live-fn{go}
+
+<IridiumDemo id="reactivity-live-fn" />
 
 #### Custom Live Triggers
 Using Iridium's [attributes](../advanced/attributes.md) you can customize the triggers for your live requests by passing a different "hx-trigger" value to overwrite the default.
 
 For example, some users may type particularly slowly into a `FormInput` field and cause unwanted requests to the server.
-You could therefore, change the live trigger from a debounce to "keyup[enter]", or a lose-focus event.
+You could therefore, change the live trigger from a debounce to a lose-focus event: `"blur"` fires whenever the user leaves the field, while `"change"` only fires when they leave it after changing it.
 
 <<< @/sandbox/reactivity/reactivity.go#live-trigger{go}
 
@@ -358,7 +412,8 @@ the user if they have entered incorrect information.
 <IridiumDemo id="reactivity-live-validation" />
 
 ### Live for form re-renders
-`Live` is also useful for re-evalutating your form. When you customize form components with dynamic callbacks, like `LabelFn`, those are re-evaluated on each render.
+`Live` is also useful for re-evaluating your form. When you customize form components with dynamic callbacks, like `LabelFn`, those are re-evaluated on each render,
+and every live request re-renders the whole form, not just the field that changed.
 
 This really allows your form elements to be dynamic. A particularly useful example is triggering the hidden state of a `FormGrid` based on the value of another field.
 
@@ -367,64 +422,82 @@ This really allows your form elements to be dynamic. A particularly useful examp
 <IridiumDemo id="reactivity-rerender" :min-height="260" />
 
 
-
-
 ## FieldContext
-The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method.
+The field context provides useful methods for mutating your form within the [AfterStateUpdated](#afterstateupdated) method, and for reading it in any field callback.
+
+Its methods work with raw strings. The generated [Set](#set) & [Get](#get) are typed wrappers around them, and behave the same way: setting a field runs its
+[chain](#chains), and getting one validates it first.
 
 ### Set
 The FieldContext's `Set` method can be used to set the values of other fields. *This is a wrapper for [SetArr](#setarr).*
 
 A basic example is as follows. When the user updates the field "name", it will set another form field called "First Name" with the first word in the name.
 
-<<< @/sandbox/reactivity/reactivity.go#ctx-set{go}
+<<< @/sandbox/reactivity/context.go#ctx-set{go}
+
+<IridiumDemo id="reactivity-ctx-set" />
 
 ### SetArr
-The FieldContext's `SetArr` method is used to all of a field's values:
+The FieldContext's `SetArr` method is used to set all of a field's values:
 
-<<< @/sandbox/reactivity/reactivity.go#ctx-set-arr{go}
+<<< @/sandbox/reactivity/context.go#ctx-set-arr{go}
 
+<IridiumDemo id="reactivity-ctx-set-arr" :min-height="260" />
 
 :::info  Set or SetArr?
-All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+All values for the form, including fields that support one or many values, are stored as `[]string` behind the scenes.
 
-`SetArr` allows you to directly set that `[]string` value for each form element, which is necessary if the form element you are mutating has multiple values. [Set](#set) is just a convenience
-wrapper when your targeted field only support one value (like a switch).
+`SetArr` allows you to directly set that `[]string` value for each form element, which is necessary if the form element you are mutating has multiple values. [Set](#set-1) is just a convenience
+wrapper when your targeted field only supports one value (like a switch).
 :::
 
 
 ### Get
 The FieldContext's `Get` method is used to fetch a value from another form field. *`Get` is a wrapper for [GetArr](#getarr).*
 
-<<< @/sandbox/reactivity/reactivity.go#ctx-get{go}
+<<< @/sandbox/reactivity/context.go#ctx-get{go}
 
-*This is example is a bit contrived. You'd also want `FormSwitch("Uppercase")` to uppercase everything when toggled as well*
+<IridiumDemo id="reactivity-ctx-get" />
+
+*This is example is a bit contrived. You'd also want `FormSwitch("UpperCase")` to uppercase everything when toggled as well.*
+
+`Get` returns an error when the targeted field is empty, where `GetArr` just hands you an empty slice.
 
 ### GetArr
 `GetArr` will return all the values of your targeted field:
 
-<<< @/sandbox/reactivity/reactivity.go#ctx-get-arr{go}
+<<< @/sandbox/reactivity/context.go#ctx-get-arr{go}
+
+<IridiumDemo id="reactivity-ctx-get-arr" :min-height="260" />
 
 :::info  Get or GetArr?
-All values for the form, include fields that support one or many values, are stored as `[]string` apart of a `url.Values` variable behind the scenes.
+All values for the form, including fields that support one or many values, are stored as `[]string` behind the scenes.
 
-`GetArr` allows you to directly get that `[]string` value for each form element, which is necessary if the form element you are targeting has multiple values. [Get](#get) is just a convenience
-wrapper when your targeted field only support one value (like a switch).
+`GetArr` allows you to directly get that `[]string` value for each form element, which is necessary if the form element you are targeting has multiple values. [Get](#get-1) is just a convenience
+wrapper when your targeted field only supports one value (like a switch).
 :::
 
+`GetRaw` and `GetRawArr` are the same, minus the validation. See [Get Raw](#get-raw).
 
 ### Data
+`FormValues` returns everything your form currently holds as `url.Values`: what the browser posted, plus any changes your callbacks have made so far.
+It's a copy, so changing it doesn't change your form (use [Set](#set) for that).
+
+These values are RAW and unvalidated, so the same warning as [Get Raw](#get-raw) applies.
+
+<<< @/sandbox/reactivity/context.go#ctx-data{go}
+
+<IridiumDemo id="reactivity-ctx-data" />
 
 ### Model
+`Record` returns the record your form is editing, loaded through your form's [driver](../drivers/data/index.md). On a create page there's no record yet, so you get `nil`.
+This is the saved record, not what the user has typed: for that, use [Get](#get).
 
-###
-
-
-
+<<< @/sandbox/reactivity/context.go#ctx-model{go}
 
 
 ## Client Side Reactivity
-Iridium's core focus is on server-side validation & reactivity, however client-side validation & reactivity still has it's place. 
+Iridium's core focus is on server-side validation & reactivity, however client-side validation & reactivity still has its place. 
 
 Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) and will support better Alpine.js hook integration in the future.
 

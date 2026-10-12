@@ -4,308 +4,145 @@ A time filter allows you to select a date and/or time to filter your table by.
 ### Common Methods
 For a list of common filter methods, see [here](./index.md).
 
-## Getting Started
-You can create a time filter as so:
+:::tip
+The examples on this page use `AboveTable()` so the filter sits in plain sight. See [Position](./index.md#position).
+:::
 
-```go
-FilterTime("age")
-```
+## Getting Started
+A time filter needs a query of its own: the drivers' default match refuses to compare a time field
+(see [How a filter matches](./index.md#how-a-filter-matches)). The filter sends the picked date as text, written
+in the picker's date format (`2006-01-02` by default), so your query decides what "matching" a date means:
+
+<<< @/sandbox/filters/time.go#intro{go}
+
+<IridiumDemo id="filter-time-intro" :min-height="420" />
+
+The picker shows the filter's current value, whether your user picked it, it came from the page's URL (a reload, a shared link), or from a
+[default value](./index.md#default-value).
 
 ## Single
-Allow your users to select a single date:
-
-```go
-FilterTime("Appointment").
-    Single()
-```
-**This is the default setting**
-
-## Multiple
-Allow your users to select multiple dates:
-
-```go
-FilterTime("Appointment").
-    Multiple()
-```
+Allow your users to select a single date with `Single()`. **This is the default setting.**
 
 ## Range
-Allow your users to select a range of dates:
-```go
-FilterTime("Appointment").
-    Range()
-```
+Allow your users to select a range of dates with `Range()`. Once both days are picked, the filter sends them as one value,
+`2006-01-02 to 2006-01-09`:
+
+<<< @/sandbox/filters/time.go#range{go}
+
+<IridiumDemo id="filter-time-range" :min-height="420" />
+
+:::warning Translated separators
+The ` to ` between the two days comes from the picker's translations. For a user browsing your app in another language
+(German, French, ...), flatpickr writes its own word there (` bis `, ` au `, ...), so split on what your app's languages use.
+:::
+
+## Multiple
+Allow your users to select multiple dates with `Multiple()`. Each picked date is one of the filter's values:
+
+<<< @/sandbox/filters/time.go#multiple{go}
+
+<IridiumDemo id="filter-time-multiple" :min-height="420" />
 
 ## Mode
-You can use one of our configuration constants to set the mode as well.
+You can use one of our configuration constants (`config.ModeSingle`, `config.ModeRange`, `config.ModeMultiple`, from
+`github.com/goiridium/iridium/core/field/components/config`) to set the mode as well:
 
-```go
-import "github.com/goiridium/iridium/core/field/components/config"
-
-// static
-FilterTime("Appointment").
-    Mode(config.ModeRange)
-
-// callback
-FilterTime("Appointment").
-    ModeFn(
-        func (ctx FieldContext) string {
-            return "time"
-        }
-    )
-```
+<<< @/sandbox/filters/time.go#mode{go}
 
 These mode constants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
 
+## Show Time
+`ShowTime` lets your users pick a time as well as a date. The value is then written as `2006-01-02 15:04`,
+and `Time24Hr` shows the time in a 24 hour format:
 
-## Has Time
-You can specify whether to display a time a part of your date selection as so:
+<<< @/sandbox/filters/time.go#show-time{go}
 
-```go
-// static
-FilterTime("Appointment").
-    HasTime()
-    
-// callback
-FilterTime("Appointment").
-    HasTimeFn(func (ctx FieldContext) bool {
-        return true
-    })
+<IridiumDemo id="filter-time-show-time" :min-height="460" />
 
-```
-
-## Custom Config
-You can pass your own [flatpickr](https://flatpickr.js.org/) config to take full control over your component's configuration:
-
-```go
-// static
-FilterTime("Appointment").
-    CustomConfig(map[string]any{
-        "dateFormat": "d.m.Y",
-        "maxDate": "15.12.2017"
-    })
-
-// callback
-FilterTime("Appointment").
-    CustomConfig(
-        func (ctx FieldContext) map[string]any {
-            return map[string]any{
-                "dateFormat": "d.m.Y",
-                "maxDate": "15.12.2017"
-            }
-        }
-    )
-```
+:::info
+The picked time is the time your user sees on their clock: the value carries no time zone. Above, `time.Parse` reads it as UTC.
+:::
 
 ## Display Format
-You can specify the display form for flatpickr using a format string as so:
+`DisplayFormat` sets the [flatpickr format](https://flatpickr.js.org/formatting/) (not a Go layout) of the picked date.
+That is also the format your query receives:
 
-```go
-// static
-FilterTime("Appointment").
-    DisplayFormat("Y-m-d")
-    
-// callback
-FilterTime("Appointment").
-    DisplayFormatFn(func (ctx FieldContext) string {
-        return "Y-m-d"
-    })
-```
+<<< @/sandbox/filters/time.go#display-format{go}
 
-This display format is the flatpickr format, not a golang format. See [here](https://flatpickr.js.org/options/).
-
-## Time24Hr
-You can specify whether the flatpickr time is displayed in a 24 hour format as so:
-
-```go
-// static
-FilterTime("Appointment").
-    Time24Hr()
-    
-// callback
-FilterTime("Appointment").
-    Time24HrFn(func (ctx FieldContext) bool {
-        return true
-    })
-```
+<IridiumDemo id="filter-time-display-format" :min-height="420" />
 
 ## HideCalendar / TimeOnly
-:::tip
-Hiding your calendar allows you to create a simple *Time Only* selector.
-Iridium will still set a date for your time, but it will be Go's standard 'no-date' date of Jan 1, 0001
-:::
-You can specify whether to hide the calendar as so:
+`HideCalendar` turns the filter into a *time only* selector. Its value is written as `15:04` (`15:04:05` with [ShowSeconds](#show-seconds)):
 
-```go
-// static
-FilterTime("StartTime").
-    HideCalendar()
+<<< @/sandbox/filters/time.go#hide-calendar{go}
 
-// callback
-FilterTime("StartTime").
-    HideCalendarFn(func (ctx FieldContext) bool {
-        return true
-    })
-```
+## Hour & Minute Increment
+You can specify the hour and minute increments of the time selector as so:
 
-## Disable Mobile
-You can set the *disable mobile* flatpickr option as so:
+<<< @/sandbox/filters/time.go#increments{go}
 
-```go
-// static
-FilterTime("Appointment").
-    DisableMobile()
+## Show Seconds
+You can let the time selector include seconds as so:
 
-// callback
-FilterTime("Appointment").
-    DisableMobileFn(func (ctx FieldContext) bool {
-        return true
-    })
-```
+<<< @/sandbox/filters/time.go#show-seconds{go}
 
-When set to true, the user will always user the non-native picker. See more [here](https://flatpickr.js.org/options/).
+## Default Hour & Minute
+You can specify the hour and minute the time selector starts on as so:
 
-## Hour increment
-You can specify the hour increments for the time selector as so:
-
-```go
-// static
-FilterTime("StartTime").
-    HourIncrement(2)
-    
-// callback
-FilterTime("StartTime").
-    HourIncrementFn(func (ctx FieldContext) uint {
-        return 2
-    })
-```
-
-## Minute Increment
-You can specify the minute increments for the time selector as so:
-
-```go
-// static
-FilterTime("StartTime").
-    MinuteIncrement(2)
-    
-// callback
-FilterTime("StartTime").
-    MinuteIncrementFn(func (ctx FieldContext) uint {
-        return 2
-    })
-```
-
-## Has Seconds
-You can specify whether the time selector includes options for seconds as so:
-
-```go
-// static
-FilterTime("StartTime").
-    HasSeconds()
-    
-// callback
-FilterTime("StartTime").
-    HasSecondsFn(func (ctx FieldContext) bool {
-        return true
-    })
-```
+<<< @/sandbox/filters/time.go#default-hour{go}
 
 ## Week Numbers
-You can specify whether to display week numbers in your flatpickr calendar as so:
+You can display week numbers in your calendar as so:
 
-```go
-// static
-FilterTime("Appointment").
-    WeekNumbers(true)
-    
-// callback
-FilterTime("Appointment").
-    WeekNumbersFn(func (ctx FieldContext) bool {
-        return true
-    })
-```
+<<< @/sandbox/filters/time.go#week-numbers{go}
 
-## Default Hour
-You can specify the default hour for your time selector as so:
+## Native Mobile
+By default, phones get the same picker as everyone else. `NativeMobile` uses the phone's own date picker instead
+(flatpickr's `disableMobile` option, turned off). See more [here](https://flatpickr.js.org/mobile-support/).
 
-```go
-// static
-FilterTime("Appointment").
-    DefaultHour(3)
-    
-// callback
-FilterTime("Appointment").
-    DefaultHourFn(func (ctx FieldContext) uint {
-        return 3
-    })
-```
-
-## Default Minute
-You can specify the default minute for your time selector as so:
-
-```go
-// static
-FilterTime("Appointment").
-    DefaultMinute(23)
-    
-// callback
-FilterTime("Appointment").
-    DefaultMinuteFn(func (ctx FieldContext) uint {
-        return 23
-    })
-```
+<<< @/sandbox/filters/time.go#native-mobile{go}
 
 ## Allow Input
-You can specify whether to enable the flatpickr *allow input* option as so:
+`AllowInput` lets your users type their dates directly into the input box. See more [here](https://flatpickr.js.org/options/).
 
-```go
-// static
-FilterTime("Appointment").
-    AllowInput()
-    
-// callback
-FilterTime("Appointment").
-    AllowInputFn(func (ctx FieldContext) bool {
-        return false
-    })
-```
+<<< @/sandbox/filters/time.go#allow-input{go}
 
-Flatpickr's allow input allows the user to directly type their dates into the input box. See more [here](https://flatpickr.js.org/options/).
+## Min & Max Date
+You can specify the earliest and latest dates your users can pick as so:
 
-## Max Date
-You can specify the max date allowable in your calendar as so:
-
-```go
-// static
-FilterTime("Appointment").
-    MaxDate(time.Now()) // No dates past the current date
-    
-// dynamic
-FilterTime("Appointment").
-    MaxDateFn(func (ctx FieldContext) time.Time {
-        // Not dates past a year from now
-        return time.Now().AddDate(1, 0, 0)
-    })
-```
-
-:::warning Friendly Reminder
-Don't forget this, and other methods that configure flatpickr are client-side! If you really want to make sure users can't filter particular dates, you'll want to add a check in your `Query` callback
+::: code-group
+<<< @/sandbox/filters/time.go#min-max{go} [static]
+<<< @/sandbox/filters/time.go#min-max-fn{go} [callback]
 :::
 
-## Min Date
-You can specify the min date allowable in your calendar as so:
+<IridiumDemo id="filter-time-min-max" :min-height="420" />
 
-```go
-// static
-FilterTime("Appointment").
-    MinDate(time.Now()) // No dates before the present!
-
-// callback
-FilterTime("Appointment").
-    MinDateFn(func (ctx FieldContext) time.Now {
-        return time.Now()
-    })
-```
+A static bound like `time.Now()` is computed once, when your table is built. `MinDateFn` and `MaxDateFn` work it out on each request instead, so
+"today" stays today in a long-running server. A `nil` result leaves that end of the picker open. A static `MinDate` or `MaxDate` called after its
+callback replaces it (and the other way round).
 
 :::warning Friendly Reminder
-Remember this, and other methods that configure flatpickr, are client-side! If you really want to make sure users can't filter particular dates, you'll want to add a check in your `Query` callback.
+Don't forget this, and the other methods that configure flatpickr, are client-side! If you really want to make sure users can't
+filter by particular dates, check them in your driver query.
 :::
+
+## Whitelist Dates
+`WhitelistDates` only lets your users pick the dates you list. `WhitelistDatesFn` lists them on each request, for example the days your data
+has entries for (an empty list allows every date):
+
+::: code-group
+<<< @/sandbox/filters/time.go#whitelist{go} [static]
+<<< @/sandbox/filters/time.go#whitelist-fn{go} [callback]
+:::
+
+## Custom Config
+You can pass your own [flatpickr](https://flatpickr.js.org/options/) options to take full control over your picker's configuration.
+They're applied over the options Iridium sets, except for `disableMobile` (see [Native Mobile](#native-mobile)) and the
+[Display Format](#display-format), which always win. Mind that a `dateFormat` of your own changes the value your query receives:
+
+<<< @/sandbox/filters/time.go#custom-config{go}
+
+## Prefix & Postfix Icons
+A time filter shows a calendar icon before its input. You can swap it with `PrefixIcon`, and add one after with `PostfixIcon`:
+
+<<< @/sandbox/filters/time.go#icons{go}

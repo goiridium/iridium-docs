@@ -1,0 +1,32 @@
+package columns
+
+import "strconv"
+
+// Examples for v1/docs/tables/columns/custom.md.
+
+// #region stock-meter
+// stockMeter draws a small bar that fills up as stock grows.
+templ stockMeter(stock int) {
+	<div style="display: flex; align-items: center; gap: 0.5rem;">
+		<div style="width: 6rem; height: 0.5rem; border-radius: 9999px; background: var(--ir-muted, #e5e7eb); overflow: hidden;">
+			<div style={ meterStyle(stock) }></div>
+		</div>
+		<span>{ strconv.Itoa(stock) }</span>
+	</div>
+}
+
+// #endregion stock-meter
+
+// #region click-buttons
+templ clickButtons() {
+	<div style="display: flex; gap: 0.5rem;">
+		<button type="button" class="ir-btn-sm-outline">
+			Opens the row
+		</button>
+		<button type="button" class="ir-btn-sm-outline" @click.stop>
+			Stays put
+		</button>
+	</div>
+}
+
+// #endregion click-buttons

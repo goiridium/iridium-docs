@@ -1,0 +1,19 @@
+package pages
+
+import "github.com/iridiumgo/iridium/view/root"
+
+// Examples for v1/docs/pages/index.md.
+
+// #region contact-templ
+// contactLayout is the whole document of the contact page: root.Root adds
+// Iridium's <html>, <head>, scripts and styles, and the form goes inside.
+templ contactLayout(form templ.Component) {
+	@root.Root() {
+		<main style="max-width: 28rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem;">
+			<h1 style="font-size: 1.5rem; font-weight: 600;">Can't find a book?</h1>
+			@form
+		</main>
+	}
+}
+
+// #endregion contact-templ

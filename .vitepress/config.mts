@@ -72,19 +72,14 @@ export default defineConfig({
                 text: 'Panels',
                 collapsed: true,
                 items: [
-                    { text: 'Getting started', link: '/v1/docs/panels/' },
+                    { text: 'Introduction', link: '/v1/docs/panels/' },
+                    { text: 'Dashboard', link: '/v1/docs/panels/dashboard.md' },
+                    { text: 'User Menu', link: '/v1/docs/panels/menu.md' },
                     { text: 'Resources', link: '/v1/docs/resources/index.md' },
                     {
                         text: 'Pages', items: [
                             { text: 'Introduction', link: '/v1/docs/pages/index.md', },
-                            { text: 'Dashboard', link: '/v1/docs/pages/dashboard.md', },
                             { text: 'Custom', link: '/v1/docs/pages/custom.md', },
-                        ]
-                    },
-                    {
-                        text: 'Further Configuration', items: [
-                            { text: 'User Menu', link: '/v1/docs/panels/menu.md' },
-                            { text: 'Dashboard', link: '/v1/docs/panels/dashboard.md' },
                         ]
                     },
                 ]
@@ -103,7 +98,6 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     { text: 'Introduction', link: '/v1/docs/forms/' },
-                    // { text: 'Data Source', link: '/v1/docs/forms/data_source' },
                     {
                         text: 'Components', collapsed: false, items: [
                             {
@@ -127,7 +121,7 @@ export default defineConfig({
                                     { text: 'Card', link: '/v1/docs/forms/components/layouts/card' },
                                     { text: 'Fieldset', link: '/v1/docs/forms/components/layouts/fieldset' },
                                     { text: 'Tabs', link: '/v1/docs/forms/components/layouts/tabs' },
-                                    // { text: 'Repeater', link:'/v1/docs/forms/components/layouts/repeater'},
+                                    { text: 'Repeater', link: '/v1/docs/forms/components/layouts/repeater' },
                                 ]
                             },
                         ]
@@ -169,8 +163,8 @@ export default defineConfig({
                             { text: 'Introduction', link: '/v1/docs/tables/actions/index.md' },
                             { text: 'Row', link: '/v1/docs/tables/actions/row_actions' },
                             { text: 'Bulk', link: '/v1/docs/tables/actions/bulk_actions' },
-                            // { text: 'Grouped', link: '/v1/docs/tables/actions/grouped_row_actions' },
-                            // { text: 'Context Menu', link: '/v1/docs/tables/actions/context_menu' },
+                            { text: 'Grouped', link: '/v1/docs/tables/actions/grouped_row_actions' },
+                            { text: 'Context Menu', link: '/v1/docs/tables/actions/context_menu' },
                             { text: 'Header Actions', link: '/v1/docs/tables/actions/header_actions' },
                         ],
                     },
@@ -186,7 +180,7 @@ export default defineConfig({
                         text: "Data", collapsed: false, items: [
                             { text: 'Introduction', link: '/v1/docs/drivers/data/' },
                             { text: 'GORM', link: '/v1/docs/drivers/data/gorm.md' },
-                            { text: 'Arrays', link: '/v1/docs/drivers/data/arrays.md' },
+                            { text: 'Slice', link: '/v1/docs/drivers/data/slice.md' },
                             { text: 'Custom', link: '/v1/docs/drivers/data/custom.md' },
                         ]
                     },
@@ -226,28 +220,28 @@ export default defineConfig({
                 items: [
                     { text: 'Introduction', link: '/v1/docs/widgets/index.md' },
                     { text: 'Stats', link: '/v1/docs/widgets/stats' },
-                    { text: 'Chart', link: '/v1/docs/widgets/charts' },
-                    // { text: 'Table', link: '/v1/docs/widgets/table' },
+                    { text: 'Charts', link: '/v1/docs/widgets/charts' },
+                    { text: 'Table', link: '/v1/docs/widgets/table' },
                     { text: 'Custom', link: '/v1/docs/widgets/custom' },
                 ]
             },
 
-            // {
-            //   text: 'Auth',
-            //   collapsed: true,
-            //   items: [
-            //     { text: 'Introduction', link: '/v1/docs/authentication/' },
-            //       {text: 'Logins', items: [
-            //           { text: 'Getting Started', link: '/v1/docs/authentication/logins/user_auth' },
-            //           { text: 'Custom Login Page', link: '/v1/docs/authentication/logins/login_page' },
-            //       ]},
-            //       {text: 'Permissions', items:[
-            //           { text: 'Gates', link: '/v1/docs/authentication/permissions/gates' },
-            //           { text: 'Policies', link: '/v1/docs/authentication/permissions/policies' },
-            //           { text: 'Special Notes', link: '/v1/docs/authentication/permissions/special_notes' },
-            //       ]},
-            //   ]
-            // },
+            {
+                text: 'Auth',
+                collapsed: true,
+                items: [
+                    { text: 'Introduction', link: '/v1/docs/authentication/' },
+                    { text: 'Logins', items: [
+                        { text: 'Getting Started', link: '/v1/docs/authentication/logins/user_auth' },
+                        { text: 'Custom Login Page', link: '/v1/docs/authentication/logins/login_page' },
+                    ]},
+                    { text: 'Permissions', items: [
+                        { text: 'Gates', link: '/v1/docs/authentication/permissions/gates' },
+                        { text: 'Policies', link: '/v1/docs/authentication/permissions/policies' },
+                        { text: 'Special Notes', link: '/v1/docs/authentication/permissions/special_notes' },
+                    ]},
+                ]
+            },
             {
                 text: 'Advanced',
                 collapsed: true,
@@ -257,11 +251,11 @@ export default defineConfig({
                         text: 'Overriding', items: [
                             { text: 'Introduction', link: '/v1/docs/advanced/overriding/index' },
                             { text: 'Static Views', link: '/v1/docs/advanced/overriding/static_views' },
-                            { text: 'Components Views', link: '/v1/docs/advanced/overriding/component_views' },
+                            { text: 'Component Views', link: '/v1/docs/advanced/overriding/component_views' },
                             { text: 'Resolvers', link: '/v1/docs/advanced/overriding/resolvers' },
                         ]
                     },
-                    // { text: 'Resolution Pipeline', link: '/v1/docs/advanced/resolution_pipeline' },
+                    { text: 'Resolution Pipeline', link: '/v1/docs/advanced/resolution_pipeline' },
                 ]
             },
             {
@@ -288,9 +282,9 @@ export default defineConfig({
                 text: 'Other',
                 collapsed: true,
                 items: [
-                    // { text: 'Collections', items: [
-                    //   { text: 'Ordered Maps', link: '/v1/docs/other/collections/ordered_map' },
-                    // ]},
+                    { text: 'Collections', items: [
+                        { text: 'Ordered Maps', link: '/v1/docs/other/collections/ordered_map' },
+                    ]},
                     { text: 'Logging', link: '/v1/docs/other/logger' },
                 ]
             },

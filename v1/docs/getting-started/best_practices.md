@@ -1,7 +1,7 @@
 # Best Practices for Iridium
 These are recommendations for working with and organizing an Iridium-based application. 
 
-[Want to contribute your recommendations?](https://github.com/goiridium/iridium-specs/tree/main/v1/getting-started/best_practices.md)
+[Want to contribute your recommendations?](https://github.com/goiridium/iridium-specs/tree/main/v1/docs/getting-started/best_practices.md)
 
 ## Inspect your contexts
 Frequently when using a callback like `AfterStateUpdated` or something as simple as `LabelFn` you want to use some additional
@@ -17,7 +17,7 @@ If you choose to create your own custom components for Iridium, we highly recomm
 You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
 ## Complex Customization Callbacks are a code smell
-Iridium continually reuses the `Fn` variants through the application. `LabelFn`, `RequriedFn`, etc., just to name a few. These are customization callbacks
+Iridium continually reuses the `Fn` variants through the application. `LabelFn`, `RequiredFn`, etc., just to name a few. These are customization callbacks
 that allow you to mutate behaviour. 
 
 *These callbacks should be simple and idempotent.*
@@ -32,7 +32,7 @@ performance.
 
 
 ## Escape user content in templ files
-A *very* common oversight when developping your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
+A *very* common oversight when developing your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
 
 Templ's HTML escaping does not protect you when manually creating JS strings and injecting them for use with Alpine.
 
@@ -63,14 +63,14 @@ templ GoodComponent(userValue string) {
 Note: this protects against JS injection in x-data, x-on, etc. contexts, but is not sufficient if the value is later rendered as HTML via x-html. In that case, sanitize with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid x-html with user sourced content entirely. 
 
 ## Project structure
-It's recommened to group together your Iridium specific files into one general section in your application.
+It's recommended to group together your Iridium specific files into one general section in your application.
 
 Here is an example of how to organize your Iridium project.
 ```sh
 # Root Project Dir
 -- iridium/
     -- panels/
-        -- admin_panel.go # Your adminstrator panel
+        -- admin_panel.go # Your administrator panel
         -- user_panel.go # Your user panel
 
     -- resources/

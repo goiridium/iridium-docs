@@ -1,211 +1,203 @@
 # Overriding Views
-Overriding allows you to supplant our registered resolvers in our bootstrap registry for how we generate context, convert resolvable varients to concrete varianets, and finally how we pick a view for our concrete varients. <Tooltip text="What's a varient?" tip="Just jargon. You define static variables or callbacks on a `resolvable` component/varient like a text input, that is then resolved at runtime based on the current request to a `concrete` component/varient. Finally we take your `concrete` component/varient, and pass it to a view to render your, say, text input based on it's final configuration."/>
+A view is the last step of a component's journey: a function that takes the component's *concrete* variant (everything resolved for the current request) and returns the `templ.Component` that gets rendered. <Tooltip text="What's a variant?" tip="Just jargon. You define static values or callbacks on a `resolvable` component, like a text input, which is resolved for the current request to a `concrete` component. Finally that `concrete` component is passed to a view to render your text input based on its final configuration."/>
+Overriding a view means registering your own function in its place.
 
 :::info Rendering Pipeline Notes
-You don't have to understand how we resolve components to templ components to start overriding. If you need to override a view quickly you can
-just to this section [here](#view-component-list)
-
-If you need more information on how this works, which is recommended when overriding resolvable & context factories, it's recommended you first read about how the [pipeline & bootstrapping works](../resolution_pipeline.md). This all sounds more complicated than it actually is.
+You don't have to understand how we resolve components to start overriding views. If you need more information on how this works, read the [introduction](./index.md), and then [the resolution pipeline](../resolution_pipeline.md). This all sounds more complicated than it actually is.
 :::
 
 ## Overriding a View
-You're able to override the view templ component for a varitey of Iridium's content. You first need to identify ***what*** you'll be overriding.
-Please see our section [here](#view-consts) for what views you can override.
+First identify ***what*** you'll be overriding: its view name and its concrete type. See the [list of views](#view-list).
 
 ## Default Registration
-To better understand how overrides work, take a look at Iridium's default Input view binding.
+To better understand how overrides work, take a look at Iridium's default registration for text inputs. Iridium runs it for you at startup:
 
-```go
-// default/fields.go
-import (
-    "github.com/a-h/templ"
-    "github.com/goiridium/iridium/bootstrap/views"
-    viewFields "github.com/goiridium/iridium/view/components/fields"
-)
+<<< @/sandbox/advanced/pipeline.go#default-view{go}
 
-// this is run for you when launching Iridium.
-bootstrap.RegisterNamedView[components.InputConcrete](
-		views.Input, func(u components.InputConcrete) (templ.Component, error) {
-            return viewFields.NewInput(u).Component(), nil
-		},
-	)
-```
-
-and here would be it's (simplified) view component it calls to with `viewFields.NewInput(u)`
-
-```go
-// Most view structs just embed their concrete form and have a `Component` method to 
-// get the actual templ.Component for rendering.
-type Input struct {
-    components.InputConcrete
-}
-
-// We pass in a concrete form generally to setup our view
-// struct with the info required to render out all the options.
-func NewInput(u components.InputConcrete) {
-    return Input{
-        InputConcrete: u,
-    }
-}
-
-// Massively simplified templ function. The actual HTML does not
-// matter for the purposes of this exercise however
-templ (i *Input) Component() {
-    <input id={i.Key}/>
-}
-```
+`views.FormInput` is the view's name, a constant from `github.com/goiridium/iridium/bootstrap/views`. `fieldViews` is Iridium's templ package for fields (`github.com/goiridium/iridium/view/core/field/components`): most view structs just embed their concrete and have a `Component` method that returns the actual `templ.Component`.
 
 :::details Explanation
-When you define a `FormInput` on a form, you're interacting with it's `resolvable` varient when you call methods like `Label` or `LabelFn` etc. It's called a `resolvable` because those callbacks you write need to be ***resolved*** at runtime based on the current request.
+When you define a `FormInput` on a form, you're interacting with its `resolvable` variant when you call methods like `Label` or `LabelFn`. It's called a `resolvable` because those callbacks you write need to be ***resolved*** at runtime based on the current request.
 
-When Iridium begins to resolve all your form components, it first generates a context struct based on the current request, and then passes that to your `resolvable` component to produce a `concrete` varient. This concrete varient defines the final options for your input based on the current request.
+When Iridium renders your form, it first builds a context struct for the current request, and passes it to your `resolvable` component to produce a `concrete` variant. The concrete variant holds the final options for your input for this request.
 
-Iridium then takes that `concrete` varient, and searches for which view component belongs to it. Above, you see we bound a `InputConcrete` to the `Input` struct in our view file via that `RegisterNamedView` callback. 
+Iridium then takes that `concrete` variant, and looks up the view registered for its type (`*components.InputConcrete`) under its name (`views.FormInput`), the function above.
 
-**Each time you create a concrete input it will run that callback to produce the final templ.Component that is then rendered**
+**Each time a concrete input renders, Iridium runs that function to get the `templ.Component` that is rendered.**
 
-:::info 
-Since you can define just the final `concrete` to `view` binding, you can let Iridium handle creating a context based on the current request and producing a concrete form. You are then free to use that concrete form for your own view component, or not to use it, or to add or remove fields! It only expects a final templ.Component - it doesn't care what that templ.Component actually is.
+:::info
+Since you only replace the final `concrete` to `view` step, Iridium still builds the context and the concrete for you. You are then free to use that concrete in your own view component, or not to use it at all! Iridium only expects a `templ.Component` back - it doesn't care what that component actually is.
 :::
 
-
-
 ## View Override Example
-Lets say you need greater control over how inputs are rendered out as part of Iridium.
+Let's say you want some of your inputs to show a character counter.
 
-Somewhere in your <Tooltip text="initilization logic" tip="This is just your main file or wherever you start Iridium from"/> you can write a function to call our bootstrap and override our input view.
+### Creating a custom templ component
+Create a new `.templ` file for your component. This one takes Iridium's own input view and adds a counter under it:
 
-## Creating a custom templ component
-You'll want to create a new `.templ` file where you can create a custom component:
+<<< @/sandbox/advanced/views.templ#counted-input{templ}
 
-```go
-// my_custom_input.templ
-package views
-
-
-templ Input() {
-    // Put anything you want in here.
-    // Doesn't even need to be an input. Could be nothing,
-    // or a ton of custom HTML & scripting.
-    <p>Hey I override your input with this message!</p>
-}
-```
-
-:::tip 
-Make sure after generating your new templ component, you run `templ generate` in your terminal to be able to use it! 
+:::tip
+Make sure after creating or changing your templ component, you run `templ generate` in your terminal to be able to use it!
 
 <Tooltip text="That command doesn't work..." tip="No worries. It's probably not installed. Check out the templ documentation to get yourself setup. <a target='_' href='https://templ.guide/quick-start/installation'>Link</a>"/>
 :::
 
-
 ### Registering your new component
-You can now bind your custom templ component to the concrete input component. That way, whenever a concrete input is produced, your callback not Iridium's will run.
-```go
-// overrides.go
-package overrides
-import (
-	"github.com/a-h/templ"
+Somewhere in your <Tooltip text="initialization logic" tip="This is just your main file or wherever you start Iridium from. See 'Where to register' in the introduction."/>, register a view for the concrete input under the same name, so your function runs instead of ours:
 
-	"github.com/goiridium/iridium/bootstrap"
-	"github.com/goiridium/iridium/bootstrap/views"
-	"github.com/goiridium/iridium/core/field/components"
+<<< @/sandbox/advanced/views.go#override-input{go}
 
-    // Your own directory where you created your templ component.
-    // This is not apart of the Iridium library
-    "views/overrides" 
-)
+The override applies to every text input in your app, so it only adds the counter to inputs that ask for it with a `data-counter` [attribute](../attributes.md), and renders Iridium's view for all the others:
 
-func OverrideIridiumButton() {
-    bootstrap.RegisterNamedView[components.InputConcrete](
-		views.Input, func(u components.InputConcrete) (templ.Component, error) {
-            return overrides.Input(), nil
-		},
-	)
-}
-```
+<<< @/sandbox/advanced/views.go#counted-field{go}
 
-## Finishing Up
-That's basically all you need to override Iridium's `Input` component.
+<IridiumDemo id="overriding-input-view" />
+
+*The Name input below it is untouched.*
+
+### The key has to match
+A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*components.InputConcrete` here, a pointer). `RegisterNamedView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
+
+### Finishing Up
+That's basically all you need to override Iridium's input.
+
+## Table & column views
+The views of tables, columns, tab filters and table widgets take your model in their type, so they're registered once per model (when your generated alias file's `init` runs `batch.RegisterUserType[T]()`). That lets you override them for one model only:
+
+<<< @/sandbox/advanced/resolvers.go#column-view{go}
+
+<<< @/sandbox/advanced/views.templ#text-cell{templ}
+
+Register it after Iridium has registered that model's views, e.g. from `main` (see [where to register](./index.md#where-to-register)).
+
+:::warning Keep what the scripts rely on
+Tables, forms and selects are driven by Iridium's JavaScript, which finds its elements by their attributes (`data-col-key` on a cell, `name` on an input, ...). When you replace a view, keep those, ideally by rendering the attributes the concrete gives you, like the `<td>` above. Rendering Iridium's own view inside yours (like the counter) is the safest.
+:::
+
+## A single form page
+A `PanelFormPage` can render its form in a view of its own with `View`, without touching any other page. Your function gets the resolved form, `*form.FormConcrete` (`github.com/goiridium/iridium/core/form`), and returns the page's content:
+
+<<< @/sandbox/advanced/views.templ#page-view{templ}
+
+<<< @/sandbox/advanced/views.go#page-view-usage{go}
+
+<IridiumDemo id="overriding-page-view" />
+
+`View` only lays out the page: the form inside it still re-renders itself (live updates, validation errors) with the default form view.
 
 ### FAQ
 * Can I use a Go template instead?
     * At the bootstrapping level everything is understood via `templ.Component`. So no, but:
-    * Templ integrates with go templates! [See here](https://templ.guide/syntax-and-usage/using-with-go-templates)
-* Does this have to override everything? Can i choose?
-    * In your callback method you can include if statements and still call out to our original components if you want! <Tooltip tip="You may need the request context as well. Possible improvement for the future. Right now you only have the concrete form"/>
+    * Templ integrates with Go templates! [See here](https://templ.guide/syntax-and-usage/using-with-go-templates)
+* Does this have to override everything? Can I choose?
+    * Yes, in your function you can use if statements and still call out to our original components, like the counter above. <Tooltip tip="Your function only gets the concrete, not the request. The templ component you return does get the request's context when it renders, though."/>
 
-
-
-## View Component List
-
-### Pages
-| Const         | Name                          |
-|---------------|-------------------------------|
-| PagePanelBase | page::view:panel:base         |
-| PagePanelForm | page::view:panel:form         |
-| PagePanelTable| page::view:panel:table        |
-
-### Forms
-| Const        | Name                |
-|--------------|---------------------|
-| FormViewBase | form::view:base     |
-
-### Navigation
-| Const            | Name                       |
-|------------------|----------------------------|
-| NavBar           | nav::view:bar              |
-| NavLinkGroup     | nav::view:link-group       |
-| NavLink          | nav::view:link             |
-| NavHeader        | nav::view:header           |
-| NavSideBarFooter | nav::view:side:footer      |
-| NavTopBarFooter  | nav::view:top:footer       |
-
-### Table
-| Const         | Name                |
-|---------------|---------------------|
-| TableViewBase | table::view:base    |
-| TableViewData | table::view:data    |
-| TableViewRow  | table::view:row     |
-
-### Widgets
-| Const        | Name                 |
-|--------------|----------------------|
-| StatWidget   | widget::view:stat    |
-| ChartWidget  | widget::view:chart   |
-| TableWidget  | widget::view:table   |
+## View List
+The view names are constants in `github.com/goiridium/iridium/bootstrap/views`. Each is registered for the concrete type listed next to it; type it exactly as shown in your function.
 
 ### Fields
-| Const          | Name                           |
-|----------------|--------------------------------|
-| Button         | field::view:button             |
-| Input          | field::view:input              |
-| Radio          | field::view:radio              |
-| Range          | field::view:range              |
-| Select         | field::view:select             |
-| Switch         | field::view:switch             |
-| DateTimePicker | field::view:datetime-picker    |
-| TextArea       | field::view:textarea           |
+From `github.com/goiridium/iridium/core/field/components`:
 
-### Layout
-| Const   | Name                 |
-|---------|----------------------|
-| Grid    | layout::view:grid    |
-| Section | layout::view:section |
-| Tabs    | layout::view:tabs    |
-| Tab     | layout::view:tab     |
+| Const | Concrete type | Renders |
+|---|---|---|
+| `FormInput` | `*components.InputConcrete` | `FormInput` |
+| `FormSelect` | `*components.SelectConcrete` | `FormSelect` |
+| `FormSelectNative` | `*components.SelectNativeConcrete` | `FormSelect(...).Native()` |
+| `FormSwitch` | `*components.SwitchConcrete` | `FormSwitch` |
+| `FormRadio` | `*components.RadioConcrete` | `FormRadio` |
+| `FormRange` | `*components.RangeConcrete` | `FormRange` |
+| `FormColor` | `*components.ColorConcrete` | `FormColorPicker` |
+| `FormTimePicker` | `*components.TimeConcrete` | `FormTime` |
+| `FormTextArea` | `*components.TextAreaConcrete` | `FormTextArea` |
+| `FormFileUpload` | `*components.FileUploadConcrete` | `FormFileUpload` |
 
-### Actions
-| Const      | Name               |
-|------------|--------------------|
-| ActionView | action::view:base  |
+### Field blocks
+Most field views render a *block*, the actual control with its label and messages. Blocks are shared with [table filters](../../tables/filters/index.md), so overriding one changes both. Each takes an interface from `github.com/goiridium/iridium/core/blocks/bfield`:
 
-### Error Pages
-| Const                        | Name                                |
-|------------------------------|-------------------------------------|
-| ErrorView                    | error::view:base                    |
-| ErrorNotFoundView            | error::view:not-found               |
-| ErrorInternalServerErrorView | error::view:internal-server-error   |
-| ErrorForbiddenPageView       | error::view:forbidden               |
-| ErrorUnauthorizedView        | error::view:unauthorized            |
-| ErrorBadRequestView          | error::view:bad-request             |
-| ErrorServiceUnavailableView  | error::view:service-unavailable     |
+| Const | Type |
+|---|---|
+| `InputBlock` | `bfield.ITextInputBlock` |
+| `SelectBlock` | `bfield.ISelectBlock` |
+| `SelectNativeBlock` | `bfield.ISelectNativeBlock` |
+| `SwitchBlock` | `bfield.ISwitchBlock` |
+| `RadioBlock` | `bfield.IRadioBlock` |
+| `RangeBlock` | `bfield.IRangeBlock` |
+| `ColorBlock` | `bfield.IColorBlock` |
+| `TimePickerBlock` | `bfield.ITimeBlock` |
+| `TextAreaBlock` | `bfield.ITextAreaBlock` |
+| `SelectSearch` | `collections.IOrderedMap[string, string]` (a searchable select's results) |
+
+### Layouts
+| Const | Concrete type |
+|---|---|
+| `Grid` | `*layout.GridConcrete` |
+| `Card` | `*layout.CardConcrete` |
+| `FieldSet` | `*layout.FieldSetConcrete` |
+| `Repeater` | `*repeater.RepeaterConcrete` |
+| `RepeaterCard` | `*repeater.RepeaterCardConcrete` |
+| `TabContainer` | `*tabs.TabContainerConcrete` |
+| `Tab` | `*tabs.TabConcrete` |
+| `Wizard` | `*wizard.WizardConcrete` |
+| `WizardStep` | `*wizard.WizardStepConcrete` |
+
+The packages are `core/field/layout` and its `repeater`, `tabs` and `wizard` subpackages.
+
+### Forms
+| Const | Concrete type |
+|---|---|
+| `FormViewBase` | `*form.FormConcrete`: every form |
+| `FormViewModal` | `*form.FormConcrete`: a form in an action's modal |
+
+### Buttons & menus
+| Const | Concrete type |
+|---|---|
+| `Button` | `*blocks.ButtonConcrete` (`core/blocks`): every action's button |
+| `TabButtons` | `*blocks.TabButtonsConcrete` |
+| `Menu` | `*menu.MenuConcrete` (`core/layout/menu`): the user menu |
+| `MenuAction` | `*actions.MenuActionConcrete` (`core/action/actions`) |
+| `TableGroupedActions` | `*action.RowGroupedActionsConcrete` (`core/table/action`) |
+
+### Tables
+Registered per model `T`:
+
+| Const | Concrete type |
+|---|---|
+| `TableViewBase` | `*table.TableInstance[T]`: the whole table |
+| `TableViewData` | `*table.TableInstance[T]`: its content, re-rendered on search, sort, filter, ... |
+| `TableViewRow` | `*table.TableInstance[T]`: just the rows, for refreshes that leave the rest alone |
+| `TableRow` | `*table.TableRowInstance[T]` |
+| `TablePagination` | `*table.PaginationConcrete` |
+| `TableFooter` | `*table.TableFooterConcrete` |
+| `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*components.TextColumnInstance[T]`, ... (`core/table/column/components`) |
+| `TableTabsFilter` | `*filter.TabFilterConcrete[T]` (`core/table/filter`) |
+
+The other filters render through the [field blocks](#field-blocks).
+
+### Widgets
+| Const | Concrete type |
+|---|---|
+| `StatWidget` | `*stats.StatsWidgetConcrete` (`core/widget/stats`) |
+| `ChartWidget` | `*chart.ChartWidgetConcrete` (`core/widget/chart`) |
+| `TableWidget` | `*table.TableWidgetInstance[T]` (`core/widget/table`, per model) |
+| `FormWidget` | `*form.FormWidgetInstance` (`core/widget/form`) |
+
+### Navigation
+From `github.com/goiridium/iridium/core/layout/navigation`:
+
+| Const | Concrete type |
+|---|---|
+| `NavBar` | `*navigation.NavBar` |
+| `NavLinkGroup` | `*navigation.NavLinkGroup` |
+| `NavLink` | `*navigation.NavLink` |
+| `NavTopMenu` | `*navigation.NavTopMenu`: the branding at the top of the navigation |
+
+### Pages & others
+| Const | Concrete type |
+|---|---|
+| `PanelPage` | `*panel.PanelPageInstance` (`core/page/panel`): a page inside a panel |
+| `BasePage` | `*page.BasePageInstance` (`core/page`): the content of a standalone form page |
+| `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
+| `Notification` | `*notification.Notification` (`core/notification`): a toast |
+
+The package declares a few more constants (`ActionView`, `PagePanelForm`, `TableInputFilter`, `LayoutMenu`, ...) that Iridium doesn't render anything with today: registering a view under them does nothing. Action buttons, for example, render through `Button`.

@@ -8,6 +8,20 @@ importScripts(RT + 'wasm_exec.js');
 let booting = null; // resolves to the manifest of the running build
 let running = '';   // that build's module name
 
+// The bridge's cookie jar (Iridium's session), kept in Cache Storage so it
+// outlives the browser stopping this worker while the reader is elsewhere.
+const COOKIES = new Request(RT + 'cookie-jar.json');
+const cookieCache = () => caches.open('iridium-sandbox');
+self.irSaveCookies = state => { cookieCache().then(c => c.put(COOKIES, new Response(state))).catch(() => {}); };
+async function savedCookies() {
+  try {
+    const r = await (await cookieCache()).match(COOKIES);
+    return r ? await r.text() : '';
+  } catch {
+    return '';
+  }
+}
+
 const latest = async () => (await fetch(RT + 'manifest.json', { cache: 'no-cache' })).json();
 
 // Requests reuse whatever build is running, starting one if needed.
@@ -34,6 +48,7 @@ function start(manifest) {
     const wasm = new Response(body, { headers: { 'Content-Type': 'application/wasm' } });
     const go = new Go();
     const { instance } = await WebAssembly.instantiateStreaming(wasm, go.importObject);
+    self.irCookieState = await savedCookies();
     self.irHandle = undefined;
     let exited = false;
     go.run(instance).finally(() => { exited = true; });

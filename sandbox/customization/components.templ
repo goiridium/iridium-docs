@@ -1,0 +1,29 @@
+package customization
+
+import "github.com/iridiumgo/iridium/core/context/helper"
+
+// Components for v1/docs/customization/using_our_components.md.
+
+// #region templ
+templ newsletter() {
+	<form
+		class="ir-card"
+		style="padding: 1.5rem; display: grid; gap: 1rem; max-width: 28rem;"
+		hx-post={ helper.GetPanelPath(ctx) + "/components-custom-page/subscribe" }
+		hx-target="#newsletter-result"
+	>
+		@emailInput()
+		@topicSelect()
+		@weeklySwitch()
+		<div style="display: flex; align-items: center; gap: 1rem;">
+			@subscribeButton()
+			<span id="newsletter-result"></span>
+		</div>
+	</form>
+}
+
+// #endregion templ
+
+templ subscribed(email, topic string) {
+	<span>Subscribed <strong>{ email }</strong> ({ topic }).</span>
+}

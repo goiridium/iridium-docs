@@ -1,0 +1,305 @@
+package validation
+
+import (
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/iridiumgo/iridium/core/context/ctxRules"
+	"github.com/iridiumgo/iridium/core/rules"
+)
+
+// Examples for v1/docs/forms/validation.md. Each region is what the page
+// shows, and the live example below it runs that exact code.
+
+func init() {
+	direct :=
+		// #region direct
+		FormInput("Name").
+			Required(). // Shared by every field: must contain a value
+			Ascii()     // A string rule: only ASCII characters
+		// #endregion direct
+
+	rulesList :=
+		// #region rules-list
+		FormInput("Username").
+			Rules(
+				rules.Required(),
+				rules.Ascii(),
+			)
+		// #endregion rules-list
+	demo("validation-basics", direct, rulesList)
+
+	demo("validation-rule-callbacks",
+		// #region rule-callbacks
+		FormRadio("Country").
+			Required().
+			Options([]Pair{
+				{Key: "CA", Value: "Canada"},
+				{Key: "IE", Value: "Ireland"},
+			}),
+
+		FormInput("PostalCode").
+			AlphaNumeric().
+			ExactLengthFn(func(ctx FieldContext) (length int, run bool) {
+				country, err := Get[string](ctx, "Country")
+				if err != nil {
+					// Country failed its own rules and shows its own error.
+					return 0, false
+				}
+				switch country {
+				case "CA":
+					return 6, true // K1A0B1
+				case "IE":
+					return 7, true // D02X285
+				default:
+					return 0, false
+				}
+			}),
+		// #endregion rule-callbacks
+	)
+
+	demo("validation-rules-fn",
+		// #region rules-fn
+		FormRadio("ContactBy").
+			Options([]Pair{
+				{Key: "email", Value: "Email"},
+				{Key: "phone", Value: "Phone"},
+			}),
+
+		FormInput("Contact").
+			RulesFn(func(ctx FieldContext) []*rules.Rule {
+				by, _ := Get[string](ctx, "ContactBy")
+				if by == "phone" {
+					return []*rules.Rule{rules.Required(), rules.Digits(10)}
+				}
+				return []*rules.Rule{rules.Required(), rules.Email()}
+			}),
+		// #endregion rules-fn
+	)
+
+	integer :=
+		// #region implicit-integer
+		FormInput("Age").
+			Integer()
+		// #endregion implicit-integer
+	options :=
+		// #region implicit-options
+		FormSelect("Jobs").
+			OptionsUnordered(map[string]string{
+				"engineer": "Engineer",
+				"lawyer":   "Lawyer",
+			})
+		// #endregion implicit-options
+	url :=
+		// #region implicit-url
+		// Try `javascript:alert(1)`: your browser accepts it, Iridium doesn't.
+		FormInput("Website").
+			URL()
+		// #endregion implicit-url
+	demo("validation-implicit", integer, options, url)
+
+	demo("validation-required-fn",
+		// #region required-fn
+		FormSwitch("IsBusiness").
+			Live(),
+
+		// Only businesses need to give us a VAT number.
+		FormInput("VATNumber").
+			RequiredFn(func(ctx FieldContext) bool {
+				isBusiness, _ := Get[bool](ctx, "IsBusiness")
+				return isBusiness
+			}),
+		// #endregion required-fn
+	)
+
+	demo("validation-prohibits",
+		// #region prohibits
+		FormInput("Email"),
+
+		// If Phone is filled, Email must be empty.
+		// If Phone is empty, Email can be anything.
+		FormInput("Phone").
+			Prohibits("Email"),
+		// #endregion prohibits
+	)
+
+	demo("validation-lengths",
+		// #region lengths
+		// 123 | 12345 -> Invalid
+		// 1234 -> Valid
+		FormInput("PIN").
+			ExactLength(4),
+
+		// Mo | Alexander -> Invalid
+		// Joe | Harry -> Valid
+		FormInput("Nickname").
+			LengthBetween(3, 5),
+		// #endregion lengths
+	)
+
+	demo("validation-bail",
+		// #region bail
+		// Type "12": both rules fail, and you see both errors.
+		FormInput("Code").
+			Rules(
+				rules.Alpha(),
+				rules.ExactLength(4),
+			),
+
+		// Type "12": Alpha fails, so ExactLength never runs.
+		FormInput("CodeBail").
+			Rules(
+				rules.Bail(
+					rules.Alpha(),
+					rules.ExactLength(4),
+				),
+			),
+		// #endregion bail
+	)
+
+	demo("validation-arrays",
+		// #region arrays
+		FormSelect("Tags").
+			Multiple().
+			Options([]Pair{
+				{Key: "go", Value: "Go"},
+				{Key: "rust", Value: "Rust"},
+				{Key: "php", Value: "PHP"},
+				{Key: "js", Value: "JavaScript"},
+			}).
+			ArrayContains("go").       // Go has to be picked
+			ArrayDoesntContain("php"). // PHP can't be
+			ArrayMaxCount(2),          // and no more than two
+		// #endregion arrays
+	)
+
+	demo("validation-booleans",
+		// #region booleans
+		FormSwitch("Terms").
+			Checkbox().
+			Accepted(), // Must be ticked
+
+		FormInput("Name"),
+
+		// Taxed must be switched on when the Name is Joe.
+		FormSwitch("Taxed").
+			AcceptedFn(func(ctx FieldContext) bool {
+				name, _ := Get[string](ctx, "Name")
+				return name == "Joe"
+			}),
+		// #endregion booleans
+	)
+
+	demo("validation-dates",
+		// #region dates
+		// Anything in 2026. A date picker's value is midnight UTC
+		// of the picked day, so its bounds are too.
+		FormTime("Appointment").
+			DateAfterOrEqual(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)).
+			DateBefore(time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)),
+		// #endregion dates
+	)
+
+	demo("validation-numbers",
+		// #region numbers
+		// 0 | 1.999 | ten -> Invalid
+		// 0.5 | 19.99 -> Valid
+		FormInput("Price").
+			Numeric().
+			Decimals(2).
+			GreaterThan(0),
+
+		// Sold in packs of 6: 6, 12, 18...
+		FormInput("Pack").
+			Step(6),
+
+		// 1999 -> Valid, 99 -> Invalid
+		FormInput("Year").
+			Digits(4),
+
+		FormInput("Discount").
+			NumberBetween(0, 100),
+		// #endregion numbers
+	)
+
+	demo("validation-strings",
+		// #region strings
+		FormInput("Username").
+			AlphaDash().
+			Lowercase().
+			DoesntStartWith("admin"),
+
+		FormInput("Website").
+			StartsWith("https://"),
+
+		FormInput("Server").
+			IPAddressWithPort(), // 10.0.0.1:8080 or [::1]:8080
+
+		FormInput("SKU").
+			Regex(`^[A-Z]{3}-\d{3}$`), // ABC-123
+
+		FormTextArea("Metadata").
+			JSON(),
+		// #endregion strings
+	)
+
+	demo("validation-custom",
+		// #region custom
+		FormInput("Coupon").
+			ValidateFn(func(ctx FieldContext) error {
+				code, err := Get[string](ctx, "Coupon")
+				if err != nil || code == "" {
+					return nil // Leave empty values to Required
+				}
+				if !strings.HasPrefix(code, "IRIDIUM") {
+					return rules.NewValidationError("That coupon doesn't exist")
+				}
+				return nil
+			}),
+
+		FormInput("Handle").
+			Rules(NotReserved("admin", "root")),
+		// #endregion custom
+	)
+
+	demo("validation-cross-field",
+		// #region cross-field
+		FormInput("Password").
+			Password().
+			Required(),
+
+		FormInput("PasswordConfirmation").
+			Password().
+			Same("Password"),
+
+		FormInput("MinGuests").
+			Integer(),
+
+		// MaxGuests can't be below MinGuests.
+		FormInput("MaxGuests").
+			Integer().
+			GreaterThanOrEqualFn(func(ctx FieldContext) (threshold float64, run bool) {
+				min, err := Get[int](ctx, "MinGuests")
+				return float64(min), err == nil
+			}),
+		// #endregion cross-field
+	)
+}
+
+// #region reusable-rule
+// NotReserved is a rule you can attach to any field with Rules(...).
+func NotReserved(words ...string) *rules.Rule {
+	return &rules.Rule{
+		ValidationCallback: func(ctx ctxRules.ICtxRule, value []string) error {
+			for _, v := range value {
+				if slices.Contains(words, strings.ToLower(v)) {
+					return rules.NewValidationError(v + " is reserved")
+				}
+			}
+			return nil
+		},
+	}
+}
+
+// #endregion reusable-rule

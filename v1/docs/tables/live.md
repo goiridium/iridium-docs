@@ -8,25 +8,70 @@ Iridium also supports basic [polling](./index.md#polling) options for a simpler 
 :::
 
 ## Getting Started
-*`Live` tables require server-sent events to be enabled a part of your panel.*
+*`Live` tables require server-sent events, which every panel serves by default (see [forms SSE](../forms/sse.md)).*
 
-Certain Iridium components has a `FeId` which stands for *front-end ID*. This is a globally unique identifier used to distinguish
+Certain Iridium components have a `FEID`, which stands for *front-end ID*. This is a globally unique identifier used to distinguish
 certain components on the client side.
 
-For tables, the `FeId` is set for you, and is used to receive SSE requesting the table to update itself, as well as being used as a prefix
-for the table's filter/searching fields in the URL (mandatory if multiple tables are present on the same page).
+For tables, a random `FEID` is set for you. It's used to receive SSE requesting the table to update itself, as well as being used as a prefix
+for the table's filter/searching fields in the URL (which is what lets several tables share one page).
+
+To refresh a table from your server, give it a fixed `FEID` you can refer to, and switch on `Live`:
+
+<<< @/sandbox/tables/live.go#live{go}
+
+`LiveFn` decides per request:
+
+<<< @/sandbox/tables/live.go#live-fn{go}
 
 ## Triggering an update request
-Anywhere in your application you can call upon Iridium's sse package to issue a sse broadcast to all clients telling them that if
-a component with a specific `FeId` is on their page, they need to trigger it's update method.
+Anywhere in your application you can call upon Iridium's sse package (`github.com/goiridium/iridium/network/sse`) to issue a sse broadcast to all clients telling them that if
+a component with a specific `FEID` is on their page, they need to trigger its update method.
 
-## Minor Security concerns
-For Iridium's alpha, all registered clients will receive a broadcast notification for a `FeId` regardless of whether the assocaited component for the `FeId` is present on their page.
-This means even `FeId` on pages the client does not have access to will be broadcast to them.
+Here a background job records a sale every couple of seconds, and tells the table each time:
 
-This is a very minor leak of information, and won't expose much unless you name your `FeId` for your table something like \<\<Insert Joe Smith's social security number\>\>,
-but it's worth keeping in mind. We recommend creating a constant that contains a random id mapped to a more explicit name so you can reference it in your 
-source code, without exposing any intelligible information client side.
+<<< @/sandbox/tables/live.go#job{go}
 
-Iridium may make this broadcasting more sophisticated post-alpha to avoid requiring all clients to receive all broadcasts. Right now it's a medium lift for minor gain.
+<IridiumDemo id="live-sales" :min-height="460" />
 
+*Sort by sales and watch the rows move.*
+
+When a live table refreshes:
+* Only its rows are fetched again, with the user's current search, filters, sorts and page. The rest of the table (and what the user is typing) is left alone.
+* Rows that disappeared are dropped from the user's selection.
+* An infinitely scrolling table re-fetches every page it has loaded, and keeps its scroll position.
+* A burst of updates is coalesced: the table refreshes at most every 400ms or so, and never runs two refreshes at once.
+* A browser tab that's hidden stops listening, and refreshes the table once it's shown again (or after its connection comes back), since the
+  updates it missed are gone.
+
+Tables that aren't `Live` ignore these updates.
+
+### Pausing
+A live table shows a small dot in its toolbar. Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
+catching up on anything they missed.
+
+## Addressing tables
+### FEIDPrefix
+When the same table can be on screen several times (or you want to refresh a group of tables at once), give it a prefix instead. Each copy gets the prefix
+plus a short random suffix:
+
+<<< @/sandbox/tables/live.go#prefix{go}
+
+and refresh them all with `UpdateByFEIDPrefix`:
+
+<<< @/sandbox/tables/live.go#update-prefix{go}
+
+`FEIDFn` computes the id per request instead, for one definition rendered as several independently-scoped tables.
+
+### Panels
+`sse.GlobalBroker` is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them. Send through a panel's view of the broker to only reach that panel:
+
+<<< @/sandbox/tables/live.go#for-panel{go}
+
+## Security
+`UpdateByFEID` and friends broadcast to every connection that passed your panel's auth (of one panel, with `ForPanel`), not only the users allowed to see that table.
+The broadcast itself only carries the `FEID`. The refresh it triggers is an ordinary request from each browser, so users only ever see rows their own requests are allowed to render.
+
+Still, every signed in user receives every `FEID` you broadcast, whether that table is on their page or not. That's a very minor leak of information, and won't expose much unless you
+name your table something like \<\<Insert Joe Smith's social security number\>\>, but it's worth keeping in mind. Keep identifying details out of your `FEID`s, e.g. use a constant
+like `"sales-feed"` rather than an id built from a customer's name.

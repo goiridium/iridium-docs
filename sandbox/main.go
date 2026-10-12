@@ -13,9 +13,27 @@ import (
 	"github.com/iridiumgo/iridium/core/panel"
 	"github.com/iridiumgo/iridium/network/middleware"
 
+	_ "github.com/goiridium/iridium-specs/sandbox/actions"
+	_ "github.com/goiridium/iridium-specs/sandbox/advanced"
+	_ "github.com/goiridium/iridium-specs/sandbox/auth"
+	_ "github.com/goiridium/iridium-specs/sandbox/columns"
+	_ "github.com/goiridium/iridium-specs/sandbox/customization"
+	_ "github.com/goiridium/iridium-specs/sandbox/drivers"
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	_ "github.com/goiridium/iridium-specs/sandbox/fields"
+	_ "github.com/goiridium/iridium-specs/sandbox/filters"
+	_ "github.com/goiridium/iridium-specs/sandbox/forms"
+	_ "github.com/goiridium/iridium-specs/sandbox/layouts"
+	_ "github.com/goiridium/iridium-specs/sandbox/misc"
+	_ "github.com/goiridium/iridium-specs/sandbox/morefields"
+	_ "github.com/goiridium/iridium-specs/sandbox/notifications"
+	_ "github.com/goiridium/iridium-specs/sandbox/pages"
+	_ "github.com/goiridium/iridium-specs/sandbox/panels"
 	_ "github.com/goiridium/iridium-specs/sandbox/reactivity"
+	_ "github.com/goiridium/iridium-specs/sandbox/tableactions"
+	_ "github.com/goiridium/iridium-specs/sandbox/tables"
+	_ "github.com/goiridium/iridium-specs/sandbox/validation"
+	_ "github.com/goiridium/iridium-specs/sandbox/widgets"
 )
 
 func newHandler() http.Handler {
@@ -32,13 +50,18 @@ func newHandler() http.Handler {
 	asset.Register(asset.CSSURL("docs-theme", "/sandbox/rt/theme.css"))
 
 	mux := http.NewServeMux()
+	panels := []*panel.Panel{panel.NewPanel(mux).
+		ID("sandbox").
+		Path("sandbox").
+		PanelItems(examples.Pages()...).
+		HideTopBar().
+		PanelMiddleware(middleware.Spa)}
+	// Examples that are whole panels, each under /sandbox/p/<slug>.
+	for _, p := range examples.Panels() {
+		panels = append(panels, p.Build(mux, "sandbox/p/"+p.Slug))
+	}
 	iridium.NewIridiumApp(cfg).
-		RegisterPanels(panel.NewPanel(mux).
-			ID("sandbox").
-			Path("sandbox").
-			PanelItems(examples.Pages()...).
-			HideTopBar().
-			PanelMiddleware(middleware.Spa)).
+		RegisterPanels(panels...).
 		Initialize(mux)
 	return mux
 }

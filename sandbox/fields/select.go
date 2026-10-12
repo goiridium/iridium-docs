@@ -1,8 +1,10 @@
 package fields
 
 import (
+	"slices"
 	"strings"
 
+	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/iridiumgo/iridium/core/collections"
 	"github.com/iridiumgo/iridium/core/context/ctxForm"
 )
@@ -124,6 +126,42 @@ func init() {
 			})
 		// #endregion search-results-using
 	demo("select-search", search)
+
+	pairsExample :=
+		// #region options-pairs
+		FormSelect("City").
+			Options([]Pair{
+				{Key: "toronto", Value: "Toronto"},
+				{Key: "vancouver", Value: "Vancouver"},
+				{Key: "montreal", Value: "Montreal"},
+			})
+		// #endregion options-pairs
+	demo("select-options-pairs", pairsExample)
+
+	disabledOptions :=
+		// #region disabled-options
+		FormSelect("City").
+			OptionsOrderedMap(myOrderedMap).
+			DisabledOptions([]string{"montreal"})
+		// #endregion disabled-options
+	demo("select-disabled-options", disabledOptions)
+
+	betweenExample :=
+		// #region array-count-between
+		FormSelect("Cities").
+			OptionsOrderedMap(myOrderedMap).
+			Multiple().
+			ArrayCountBetween(2, 3)
+		// #endregion array-count-between
+	demo("select-array-count-between", betweenExample)
+
+	selectIcons :=
+		// #region icons
+		FormSelect("City").
+			OptionsOrderedMap(myOrderedMap).
+			PrefixIcon(icons.MapPin)
+		// #endregion icons
+	demo("select-icons", selectIcons)
 
 	native :=
 		// #region native
@@ -250,6 +288,25 @@ func selectCallbacks() {
 			return labelForKey(value)
 		})
 	// #endregion option-label-from-value
+
+	// #region validate-key
+	FormSelect("City").
+		Searchable().
+		SearchResultsUsing(func(ctx *ctxForm.SelectSearch) ([]Pair, error) {
+			return searchCities(ctx.Search), nil
+		}).
+		ValidateKey(func(ctx FieldContext, value string) bool {
+			// accept any city we know about, even beyond the first results
+			return slices.Contains(worldCities, value)
+		})
+	// #endregion validate-key
+
+	// #region disabled-options-fn
+	FormSelect("City").
+		DisabledOptionsFn(func(ctx FieldContext) []string {
+			return []string{"montreal"}
+		})
+	// #endregion disabled-options-fn
 
 	// #region remote-search-debounce
 	FormSelect("City").

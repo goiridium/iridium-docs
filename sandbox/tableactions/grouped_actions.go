@@ -1,0 +1,155 @@
+package tableactions
+
+import (
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+	blockconfig "github.com/iridiumgo/iridium/core/blocks/config"
+	"github.com/iridiumgo/iridium/core/context/ctxForm"
+	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/iridiumgo/iridium/core/notification"
+	tableconfig "github.com/iridiumgo/iridium/core/table/config"
+)
+
+// Examples for v1/docs/tables/actions/grouped_row_actions.md. Each region is what the page shows, and the live example
+// below it runs that exact code.
+
+// #region set-status
+// setStatus saves a new status on the row behind ctx and refreshes the table.
+func setStatus(ctx *ctxTable.TableRowAction[Invoice], status string) error {
+	ctx.Model.Status = status
+	if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
+		return err
+	}
+	ctx.RefreshTable()
+	return nil
+}
+
+// #endregion set-status
+
+func init() {
+	intro :=
+		// #region intro
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name"),
+				BadgeColumn("Status"),
+				TextColumn("Amount"),
+			).
+			GroupedActions(
+				GroupedActions().
+					MenuActions(
+						MenuAction("Approve").
+							Icon(icons.Check).
+							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+								return setStatus(ctx, "active")
+							}),
+						MenuAction("Archive").
+							Icon(icons.Archive).
+							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+								return setStatus(ctx, "archived")
+							}),
+					),
+			)
+		// #endregion intro
+	demo("grouped-row-actions-intro", intro)
+
+	groups :=
+		// #region groups
+		GroupedActions().
+			MenuTitle("Invoice").
+			ShowGroupNames().
+			MenuActions(
+				MenuAction("Approve").
+					GroupName("Status").
+					Icon(icons.Check).
+					DisabledFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+						return ctx.Model.Status == "active"
+					}).
+					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+						return setStatus(ctx, "active")
+					}),
+				MenuAction("Archive").
+					GroupName("Status").
+					Icon(icons.Archive).
+					HiddenFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+						return ctx.Model.Status == "archived"
+					}).
+					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+						return setStatus(ctx, "archived")
+					}),
+				MenuAction("Delete").
+					GroupName("Danger zone").
+					Icon(icons.Trash2).
+					RequiresConfirmation().
+					ConfirmationTitle("Delete invoice?").
+					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+						if err := getDriver().Delete(ctx.Request.Context(), ctx.Model); err != nil {
+							return err
+						}
+						notification.New("Invoice deleted").Danger().Send(ctx)
+						ctx.RefreshTable()
+						return nil
+					}),
+			)
+		// #endregion groups
+	demo("grouped-row-actions-groups", invoices().GroupedActions(groups))
+
+	modal :=
+		// #region modal
+		GroupedActions().
+			MenuActions(
+				MenuAction("Edit").
+					Icon(icons.Pencil).
+					ModalTitle("Edit invoice").
+					ModalForm(
+						Form(getDriver()).
+							Schema(
+								FormInput("Name"),
+								FormInput("Amount").Integer(),
+							).
+							Action(func(ctx *ctxForm.FormSubmit[Invoice]) error {
+								_, err := ctx.Save()
+								return err
+							}),
+					),
+			)
+		// #endregion modal
+	demo("grouped-row-actions-modal", invoices().GroupedActions(modal))
+
+	trigger :=
+		// #region trigger
+		GroupedActions().
+			TriggerLabel("Manage").
+			TriggerIcon(icons.ChevronDown).
+			TriggerStyle(blockconfig.ButtonStyleOutline).
+			MenuActions(
+				MenuAction("Approve").
+					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+						return setStatus(ctx, "active")
+					}),
+			)
+		// #endregion trigger
+	demo("grouped-row-actions-trigger", invoices().GroupedActions(trigger))
+
+	left :=
+		// #region left
+		invoices().
+			GroupedActionPosition(tableconfig.GroupedActionsLeft). // or .GroupedActionLeft()
+			BulkActions(
+				BulkAction("Archive").
+					Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+						// ...
+						return nil
+					}),
+			).
+			GroupedActions(
+				GroupedActions().
+					MenuActions(
+						MenuAction("Approve").
+							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+								return setStatus(ctx, "active")
+							}),
+					),
+			)
+		// #endregion left
+	demo("grouped-row-actions-left", left)
+}

@@ -1,170 +1,236 @@
 # Configuration
 
-Iridium has a global configuration used to configure the entire application.
+Iridium has a single global configuration for the whole application. Its values are shared by all of your [panels](../panels/index.md).
 
-You can override this state and provide your own configuration. These values are shared across all [panels](../panels/index.md).
+## Creating a config
 
-## Creating a config struct
-
-Create a new configuration instance:
+Start from the defaults with `config.NewIridiumConfig()`, change what you need, and pass the config to your app:
 
 ```go
-import "github.com/goiridium/iridium/config"
+import (
+    "os"
 
-conf := config.NewIridiumConfig()
+    "github.com/goiridium/iridium/config"
+    "github.com/goiridium/iridium/core/iridium"
+)
+
+cfg := config.NewIridiumConfig()
+cfg.AppName = "My App"
+cfg.AppKey = os.Getenv("APP_KEY")
+cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
+
+app := iridium.NewIridiumApp(cfg)
 ```
 
-Register your custom configuration with your application:
+:::warning
+`AppKey` and `AppEncryptionKey` have no defaults. `NewIridiumApp` panics if either is missing or isn't a valid key; see [Keys](#keys).
+:::
 
-```go
-iridium.NewIridiumApp().
-    RegisterConfig(conf)
-```
+Configure everything before calling `NewIridiumApp`. Iridium reads its configuration as the app starts, so changes made afterwards may not apply.
 
-## Common Fields
-
-Below is a list of commonly used configuration fields. For the complete and up-to-date list, see the [source code](https://github.com/goiridium/iridium/blob/main/config/config.go).
-
-### App Name
-
-**Field:** `AppName`
-
-Specifies the name of your application. This is commonly displayed on the login screen and in navigation headers.
-
----
-
-### App Icon
-
-**Field:** `AppIcon`
-
-Defines the icon used by your application. If no custom icon is provided, Iridium falls back to a default icon.
-
----
+## Keys
 
 ### App Key
 
 **Field:** `AppKey`
 
-The session key used by `gorilla/sessions`. This should be unique and kept secret.
+Signs your users' session cookies. It must be a base64-encoded, cryptographically random value of at least 32 bytes.
+
+```sh
+openssl rand -base64 64
+```
+
+Changing it signs every user out, since their existing session cookies no longer verify.
+
+---
+
+### App Encryption Key
+
+**Field:** `AppEncryptionKey`
+
+Encrypts session cookies and the state Iridium keeps for your forms. It must be a base64-encoded, cryptographically random value of exactly 32 bytes.
+
+```sh
+openssl rand -base64 32
+```
+
+:::danger
+Treat both keys as secrets. Load them from the environment or a secret store, never commit them to source control, and use different keys for each environment.
+:::
+
+## Environment
+
+**Field:** `AppEnv`
+
+Names the environment your application runs in. Iridium runs with production settings unless `AppEnv` is a development value: `development`, `dev`, `local`, or `test` (in any case).
+
+Leaving it unset gives you production settings. For local work, set it to `"development"`, which:
+
+* Sends session cookies without the `Secure` flag, so you can sign in over plain HTTP
+* Makes [internal asserts](#enable-internal-asserts) panic
+* Stops Iridium's assets from being cached
+* Skips the `Strict-Transport-Security` header
+* Moves the server to the next free port when `AppPort` is taken
+* Turns [login throttling](#login-throttle) off
+
+Iridium logs a warning at startup while it runs with development settings, so a deployment can't use them by accident.
+
+## Application
+
+### App Name
+
+**Field:** `AppName` · **Default:** `"Iridium"`
+
+The name of your application, shown on the login screen and in the navigation header.
+
+---
+
+### App Description
+
+**Field:** `AppDescription` · **Default:** `"v0.1.0"`
+
+The text shown under your app's name in the navigation header.
+
+---
+
+### App Icon
+
+**Field:** `AppIcon` · **Default:** `icons.Anvil`
+
+The icon used for your application. See [Icons](../customization/icons.md).
 
 ---
 
 ### App Locale
 
-**Field:** `AppLocale`
+**Field:** `AppLocale` · **Default:** `"en"`
 
-Determines the language used by Iridium (for example: `"en"`).
-
----
-
-### App Environment
-
-**Field:** `AppEnv`
-
-Defines the environment your application is running in.
-
-Iridium treats `"production"` and `"prod"` as production environments. In production:
-
-* Certain static assets are embedded into the binary
-* Internal assertions log errors instead of panicking
-
-All other values (`"development"`, `"debug"`, `"test"`, etc.) are treated as non-production.
-
----
-
-### App Host
-
-**Field:** `AppHost`
-
-The default host Iridium will bind to when using its internal server.
-
----
-
-### App Port
-
-**Field:** `AppPort`
-
-The default port Iridium will bind to when using its internal server.
+The language Iridium uses when a request has no account or cookie preference. See [Translations](../customization/translations.md).
 
 ---
 
 ### Time Zone
 
-**Field:** `TimeZone`
+**Field:** `TimeZone` · **Default:** `time.Local`
 
-Sets the internal timezone used by the application. If unset, the system local timezone is used. It is recommended that this matches your database timezone.
+The time zone Iridium uses internally. It's a good idea to match your database's time zone.
 
----
+## Serving
 
-### Internal Log Level
+These only apply when Iridium serves your application through `Serve`.
 
-**Field:** `InternalLogLevel`
+### App Host
 
-Controls the verbosity of Iridium’s internal logger. Valid values are:
+**Field:** `AppHost` · **Default:** `"localhost"`
 
-* `debug`
-* `info`
-* `warn`
-* `error`
+The host Iridium binds to. Use `"0.0.0.0"` to listen on every interface, e.g. inside a container.
 
 ---
 
-### Default Screen Size
+### App Port
 
-**Field:** `DefaultScreenSize`
+**Field:** `AppPort` · **Default:** `"3333"`
 
-Defines the default page width for Iridium’s internal pages.
-
----
-
-### Multipart Form Memory Size
-
-**Field:** `MultiPartFormSizeBytes`
-
-Specifies the maximum amount of multipart form data (in bytes) that may be stored in memory when parsing a request. Any additional data is written to temporary files.
+The port Iridium binds to.
 
 ---
 
-### Max Multipart Form Size
+### Read Timeout
 
-**Field:** `MaxMultiPartFormSizeBytes`
+**Field:** `ReadTimeout` · **Default:** 30 seconds
 
-A hard limit on the total size (including files) of multipart forms Iridium will attempt to parse. Requests exceeding this limit are rejected entirely. This acts as a safeguard against large payload and DDOS-style attacks.
-
----
-
-### Enable Internal Asserts
-
-**Field:** `EnableInternalAsserts`
-
-Controls whether Iridium panics when internal invariants are violated.
-
-* When `true`, Iridium will panic on critical developer misconfigurations
-* When `false`, Iridium will log errors instead
-
-This value is automatically set to `false` in production environments.
-
----
-
-### HTMX Preload
-
-**Field:** `HTMXPreload`
-
-Enables HTMX’s preload extension globally. When enabled, pages may be preloaded on link interaction, making navigation feel faster.
-
-:::warning 
-Enabling this increases backend and network load and is disabled by default.
-::::
-
-See: [https://htmx.org/extensions/preload/](https://htmx.org/extensions/preload/)
+How long the server waits for a whole request, including its body. Apps taking large uploads over slow connections may need longer.
 
 ---
 
 ### Show Startup Banner
 
-**Field:** `ShowStartupBanner`
+**Field:** `ShowStartupBanner` · **Default:** `true`
 
-Controls whether the Iridium banner is printed to the terminal on application startup. Only applies when using Iridium’s internal server.
+Prints the Iridium banner and your app's address to the terminal at startup.
+
+## Logging
+
+### Internal Logging
+
+**Field:** `EnableInternalLogging` · **Default:** `true`
+
+Whether Iridium emits its own logs.
+
+---
+
+### Internal Log Level
+
+**Field:** `InternalLogLevel` · **Default:** `"debug"`
+
+The verbosity of Iridium's internal logger: `debug`, `info`, `warn`, or `error`. You'll likely want `info` or higher in production.
+
+---
+
+### Enable Internal Asserts
+
+**Field:** `EnableInternalAsserts` · **Default:** `true`
+
+Controls whether Iridium panics when one of its internal invariants is violated, which usually means a developer misconfiguration.
+
+* When `true`, Iridium panics so you catch the mistake before shipping
+* When `false`, Iridium logs the error instead
+
+Iridium turns this off automatically unless `AppEnv` is a development value.
+
+## Interface
+
+### Default Screen Size
+
+**Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
+
+The default content width of Iridium's pages.
+
+---
+
+### Animation Mode
+
+**Field:** `AnimationMode` · **Default:** `enum.AnimationModeFull`
+
+How much motion Iridium's interface uses. A user's `prefers-reduced-motion` setting always takes precedence.
+
+---
+
+### Notification Position
+
+**Field:** `NotificationPosition` · **Default:** `notification.TopRight`
+
+Where toasts appear when they don't set a position of their own: the [notifications](../notifications/index.md) your app sends, and the ones the browser shows by itself (request errors, a lost connection, a copied value). Takes any of the `notification` package's positions: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `Top` or `Bottom` (the centre of the top or bottom edge). An unknown value falls back to `TopRight`, with a warning at startup.
+
+---
+
+### Warn On Unsaved Changes
+
+**Field:** `WarnOnUnsavedChanges` · **Default:** `false`
+
+Warns users before they leave a form with unsaved changes. Individual forms can override this.
+
+---
+
+### Input Debounce
+
+**Field:** `InputDebounceMs` · **Default:** `500`
+
+How long (in milliseconds) Iridium waits after a user stops typing before refreshing from the server. Applies to live form fields, table search, remote select search, and table text filters. `0` disables debouncing. Individual fields, filters, and tables can override it.
+
+---
+
+### HTMX Preload
+
+**Field:** `HTMXPreload` · **Default:** `false`
+
+Enables HTMX's preload extension on every link, so a page starts loading on `mousedown` and navigation feels faster.
+
+:::warning
+This increases backend and network load, as preloaded pages aren't always viewed.
+:::
+
+See: [https://htmx.org/extensions/preload/](https://htmx.org/extensions/preload/)
 
 ---
 
@@ -172,20 +238,155 @@ Controls whether the Iridium banner is printed to the terminal on application st
 
 **Field:** `RootTags`
 
-Allows you to inject custom attributes or markup into the `<head />` section of the root HTML document. This is commonly used for:
+Markup injected into the `<head />` of every page. Commonly used for:
 
 * Additional JavaScript includes
 * Metadata
 * Custom styles
 
-:::warning **Security warning:** 
+:::warning **Security warning:**
 This content is rendered using `templ.Raw` and is not escaped. Do not populate this field with user-controlled data, as it may introduce XSS vulnerabilities.
 :::
+
+In [CSP mode](#csp-mode), Iridium adds the page's nonce to any `<script>` and `<style>` tag here.
+
+Iridium renders its own `htmx-config` meta tag first in the `<head />`, and htmx only reads the first one, so an `htmx-config` meta tag here is ignored. Set `htmx.config` options from a registered script instead.
+
+## Security
+
+### CSP Mode
+
+**Field:** `CSPMode` · **Default:** `false`
+
+Loads Alpine.js's [CSP build](https://alpinejs.dev/advanced/csp) and htmx's CSP extension, so your panels run under a `Content-Security-Policy` without `'unsafe-eval'`.
+
+Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`). Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
+
+:::warning
+CSP mode needs `middleware.SecurityHeadersMiddleware` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.
+:::
+
+With CSP mode off, `SecurityHeadersMiddleware` sends no `Content-Security-Policy`, only the other security headers.
+
+---
+
+### Allowed Origins
+
+**Field:** `AllowedOrigins`
+
+The origins `middleware.CORSMiddleware` accepts cross-origin requests from.
+
+---
+
+### Trusted Proxies
+
+**Field:** `TrustedProxies`
+
+The reverse proxies and load balancers in front of your app, as `netip.Prefix` values (write a single address as a `/32` or `/128`). Login throttling counts a request from a trusted proxy against the client it forwards. Without them, every client behind your proxy shares its address.
+
+---
+
+### Strict Transport Security
+
+**Field:** `StrictTransportSecurity` · **Default:** `"max-age=31536000"`
+
+The `Strict-Transport-Security` header sent in production. Only add `includeSubDomains` or `preload` once you're sure you want them, as browsers remember them for a long time.
+
+---
+
+### Login Throttle
+
+**Field:** `LoginThrottle`
+
+Limits failed sign-ins and concurrent password checks. The zero value uses Iridium's defaults. None of these limits apply when `AppEnv` is a development value.
+
+---
+
+### Bulk Action Max Selection
+
+**Field:** `BulkActionMaxSelection` · **Default:** `1000`
+
+The most rows a single [bulk action](../tables/actions/bulk_actions.md) may select. Larger selections are rejected before any records are looked up.
+
+## Sessions & Cookies
+
+### Session Lifetime
+
+**Field:** `SessionMaxAge` · **Default:** 8 hours
+
+How long a signed-in session lasts. Sessions are stored entirely in cookies, so signing out doesn't revoke a copied cookie; it stays valid until this lifetime ends.
+
+---
+
+### Anonymous Session Lifetime
+
+**Field:** `AnonCookieMaxAge` · **Default:** 30 days
+
+How long the anonymous session cookie lasts.
+
+---
+
+### Cookie Options
+
+**Fields:** `CookiePath`, `CookieDomain`, `CookieSecure`, `CookieHTTPOnly`, `CookieSameSite`
+
+Apply to every cookie Iridium writes: the session, the CSRF token, and the anonymous session ID.
+
+| Field | Default |
+| --- | --- |
+| `CookiePath` | `"/"` |
+| `CookieDomain` | The request's host only |
+| `CookieSecure` | `true`, unless `AppEnv` is a development value |
+| `CookieHTTPOnly` | `true` |
+| `CookieSameSite` | `http.SameSiteStrictMode` |
+
+`CookieSecure`, `CookieHTTPOnly`, and `CookieSameSite` are pointers, so a `nil` value keeps the default.
+
+## Forms & Uploads
+
+### Multipart Form Memory Size
+
+**Field:** `MultiPartFormSizeBytes` · **Default:** 32 MB
+
+The maximum amount of multipart form data (in bytes) held in memory while parsing a request. Anything beyond it is written to temporary files.
+
+---
+
+### Max Multipart Form Size
+
+**Field:** `MaxMultiPartFormSizeBytes` · **Default:** 32 MB
+
+A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely, protecting you from oversized payloads.
+
+---
+
+### File Storage Paths
+
+**Fields:** `RootFileStoragePath` · **Default:** `"./storage/files"`, `RootFileTempStoragePath` · **Default:** `"./storage/tmp"`
+
+Where Iridium's default file uploader stores uploaded and temporary files. Ignored when you provide a custom [file driver](../drivers/files/local.md).
+
+:::warning
+A file upload field reads these paths when it's built, not when it's used. Build your forms after `NewIridiumApp(cfg)`
+(or pass the field a configured [local driver](../drivers/files/local.md)), or the field keeps the default paths.
+:::
+
+## Other Fields
+
+For the complete and up-to-date list, including form state key rotation, see the [source code](https://github.com/goiridium/iridium/blob/main/config/config.go).
 
 ## Notes
 
 ### Environment Variables
 
-Iridium does not automatically read configuration values from environment variables. If you wish to configure Iridium using env vars, you must implement this yourself.
+Iridium doesn't read environment variables itself. Read them however you like, with `os.Getenv` or a library such as [go-env](https://github.com/Netflix/go-env), and set them on your config before passing it to `NewIridiumApp`:
 
-You may use any library (such as [go-env](https://github.com/Netflix/go-env)) to read environment variables and apply them to your configuration struct before registering it with the application.
+```go
+cfg := config.NewIridiumConfig()
+cfg.AppEnv = os.Getenv("APP_ENV")
+cfg.AppKey = os.Getenv("APP_KEY")
+cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
+if port := os.Getenv("PORT"); port != "" {
+    cfg.AppPort = port
+}
+```

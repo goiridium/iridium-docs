@@ -23,6 +23,9 @@ func serve(h http.Handler) {
 		for _, e := range examples.All() {
 			slugs = append(slugs, e.Slug)
 		}
+		for _, p := range examples.Panels() {
+			slugs = append(slugs, p.ID())
+		}
 		_ = json.NewEncoder(os.Stdout).Encode(slugs)
 		return
 	}

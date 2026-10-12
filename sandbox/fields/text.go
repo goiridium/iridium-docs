@@ -35,6 +35,37 @@ func init() {
 		// #endregion type-fn
 	demo("text-type-fn", typeFn)
 
+	demo("text-numeric-types",
+		// #region numeric-types
+		FormInput("Quantity").
+			Integer(), // whole numbers only
+		FormInput("Price").
+			Float(), // decimals allowed
+		// #endregion numeric-types
+	)
+
+	clearable :=
+		// #region clearable
+		FormInput("Search").
+			Clearable()
+		// #endregion clearable
+	demo("text-clearable", clearable)
+
+	visualPassword :=
+		// #region visual-password
+		FormInput("Code").
+			VisualPassword()
+		// #endregion visual-password
+	demo("text-visual-password", FormInput("Password").Password(), visualPassword)
+
+	pattern :=
+		// #region pattern
+		FormInput("Code").
+			Pattern("[A-Z]{3}-[0-9]{3}"). // e.g. ABC-123
+			Placeholder("ABC-123")
+		// #endregion pattern
+	demo("text-pattern", pattern)
+
 	step :=
 		// #region step
 		FormInput("Quantity").
@@ -103,6 +134,45 @@ func init() {
 // The callback forms and the options that don't change what you see. They
 // aren't served, but they compile with everything above so they can't drift.
 func textCallbacks() {
+	// #region type
+	FormInput("Birthday").
+		Type("date")
+	// #endregion type
+
+	// #region nullable-numbers
+	// The callback state is a *int / *float32, so an empty input stays nil
+	FormInput("Quantity").
+		NullableInteger()
+	FormInput("Price").
+		NullableFloat()
+	// #endregion nullable-numbers
+
+	// #region clearable-fn
+	FormInput("Search").
+		ClearableFn(func(ctx FieldContext) bool {
+			return true
+		})
+	// #endregion clearable-fn
+
+	// #region visual-password-fn
+	FormInput("Code").
+		VisualPasswordFn(func(ctx FieldContext) bool {
+			return true
+		})
+	// #endregion visual-password-fn
+
+	// #region pattern-fn
+	FormInput("Code").
+		PatternFn(func(ctx FieldContext) string {
+			return "[0-9]+" // return "" for no pattern
+		})
+	// #endregion pattern-fn
+
+	// #region mode
+	FormInput("Name").
+		Mode("numeric")
+	// #endregion mode
+
 	// #region step-fn
 	FormInput("Quantity").
 		Number().

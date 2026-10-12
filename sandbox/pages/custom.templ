@@ -1,0 +1,65 @@
+package pages
+
+import (
+	"strconv"
+
+	"github.com/iridiumgo/iridium/core/context/helper"
+)
+
+// Examples for v1/docs/pages/custom.md.
+
+// #region report-templ
+// readingReport is the content of the Reports page. It renders on every
+// request, so the counts are always current.
+templ readingReport() {
+	<div class="ir-card" style="padding: 1.5rem; display: grid; gap: 1rem;">
+		<h2 style="font-weight: 600;">Books per genre</h2>
+		<ul style="display: grid; gap: 0.25rem;">
+			for _, g := range countByGenre() {
+				<li style="display: flex; justify-content: space-between;">
+					<span>{ g.Value }</span>
+					<span class="ir-badge-secondary">{ strconv.Itoa(g.Count) }</span>
+				</li>
+			}
+		</ul>
+		<div style="display: flex; align-items: center; gap: 1rem;">
+			<button
+				type="button"
+				class="ir-btn-sm-outline"
+				hx-get={ helper.GetPanelPath(ctx) + "/reports/pick" }
+				hx-target="#staff-pick"
+			>
+				Pick a book for me
+			</button>
+			<span id="staff-pick"></span>
+		</div>
+	</div>
+}
+
+// #endregion report-templ
+
+// #region pick-templ
+templ staffPick(b Book) {
+	<span>Try <strong>{ b.Title }</strong> by { b.Author }.</span>
+}
+
+// #endregion pick-templ
+
+// #region dashboard-templ
+templ welcome() {
+	<div class="ir-card" style="padding: 1.5rem;">
+		<h2 style="font-weight: 600;">Welcome back</h2>
+		<p style="margin-top: 0.5rem;">
+			Head to <a href={ templ.SafeURL(helper.GetPanelPath(ctx) + "/books/list") } style="text-decoration: underline;">Books</a>
+			to add to the catalog.
+		</p>
+	</div>
+}
+
+// #endregion dashboard-templ
+
+// note is a short block of text, used as the content of the example pages
+// in v1/docs/pages/index.md.
+templ note(text string) {
+	<div class="ir-card" style="padding: 1.5rem;">{ text }</div>
+}

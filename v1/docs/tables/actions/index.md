@@ -3,14 +3,30 @@ Table actions allow you to create actions on your table that act on individual r
 
 Iridium supports the following table actions:
 
-* [Row Actions](./row_actions.md)
-* [Bulk Actions](./bulk_actions.md)
-* [Header Actions](./header_actions.md)
+* [Row Actions](./row_actions.md): buttons inside each row.
+* [Bulk Actions](./bulk_actions.md): buttons that act on the rows your users have selected.
+* [Header Actions](./header_actions.md): buttons in the table's header.
+* [Grouped Row Actions](./grouped_row_actions.md): a dropdown menu of actions inside each row.
+* [Context Menu](./context_menu.md): the same menu, opened by right clicking a row.
 
-[//]: # (* [Grouped Row Actions]&#40;./grouped_row_actions.md&#41;)
+## Contexts
+Each kind of action hands its callback a context with what it needs to know:
 
-[//]: # (* [Context Menu Actions]&#40;./context_menu.md&#41;)
+| Action | Constructor | Callback context | What's on it |
+|---|---|---|---|
+| Row | `RowAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `TableRequest` |
+| Grouped row | `MenuAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `TableRequest` |
+| Bulk | `BulkAction(name)` | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `TableRequest` |
+| Header | `HeaderAction(name)` | `*ctxTable.Table[T]` | the request (see [header actions](./header_actions.md#table-context)) |
 
+Every callback returns an `error`. Returning one stops the action and answers the request with an internal server error.
+
+You don't need to give table actions a driver: the table hands its own driver to every action you pass it, and row and bulk actions use it to load their rows before your callback runs.
+
+:::tip Refreshing the table
+Actions don't re-render your table on their own. After changing your data, call `ctx.RefreshTable()` (row, grouped row and header actions) or
+`ctx.AppendHXTrigger("refresh-table", nil)` (bulk actions) so your users see the change. Saving a [modal form](./row_actions.md#modal-forms) refreshes the table for you.
+:::
 
 ## Common Methods
-Table actions follow the same documentation as [actions](../../actions/index.md). See more information there.
+Table actions share their configuration methods (labels, icons, styles, confirmation, visibility, attributes, ...) with every other action in Iridium. See [actions](../../actions/index.md) for the full list.

@@ -22,6 +22,13 @@ type Account struct {
 	Country  string
 	Plan     string
 	Tags     []string
+	Notes    string
+	Active   bool
+	Terms    bool
+	Volume   float64
+	Price    float64
+	Drink    string
+	Drinks   []string
 }
 
 func (a Account) GetID() uint { return a.ID }

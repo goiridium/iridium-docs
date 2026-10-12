@@ -1,118 +1,219 @@
 # Panels
-Panels are the staging ground for related resources & pages under a shared route. 
+Panels are the staging ground for related resources & pages under a shared route.
 
-They are the top level structure of your application, & allow you customize route information, middleware, authentication, themes, styles, etc. that are inherited by the rest of your app's pages.
+They are the top level structure of your application, & allow you to customize route information, middleware, authentication, navigation, themes, etc. that are inherited by everything registered on them.
 
-You can have multiple panels per application with different configurations, allowing you to for example, have a designated area for administrator access, and user access.
+You can have multiple panels per application with different configurations, allowing you to, for example, have a designated area for administrators, and another for your users.
 
 ## Defining a panel
-It recommended to define your panels in a new go file.
+We recommend defining each panel in its own go file. A panel is created with `panel.NewPanel`, which takes the `*http.ServeMux` your app serves:
 
-Panels need to be registered in your applications initalization logic using the panel registry and passed a `mux` during creation. See [initilization](../getting-started/first_steps/manual.md) for instructions.
+<<< @/sandbox/panels/panel.go#basic{go}
 
-### Basic Admin Panel Example
-```go
-// admin_panel.go
+<IridiumDemo id="p/panels-basic" :min-height="520" />
 
-func NewAdminPanel(mux *http.ServerMux) *panel.Panel {
-    return panel.NewPanel(mux).
-        ID("admin").
-        Path("admin").
-        Resources(
-            resources.NewUserResource()
-        ).
-        Pages(
-            pages.NewGeneralPage()
-        ).
-        Middleware(
-            middleware.SetPanel,
-            middleware.Spa,
-            middleware.ErrorPages,
-        )
-}
-```
-We'll break down each of these functions (and more) below.
+*This is the whole panel: click around. The examples on this page run inside the docs, so their URLs start with `/sandbox/p/...` instead of `/admin`.*
 
-## Panel Configuration
-### ID
-Your panel requires a unique identifier for it's own name. If a name is not set, your app will default to the `admin` name and route.
-
-## Route
-Your panel requires a unique base route to prefix all subsequent routes that will be registered beneath it. This defaults to `/admin` behind the scenes if no route is provided.
-
-Both `/admin` and `admin` are accepted as route prefixes as a leading slash is included if none is provided.
-
-## Resources
-*See how to create resources [here](../resources/index.md)*
-
-If you've created a resource to manage a particular set of data, you'll need to register that with your panel under the `Resources` method. 
-
-The same resource can be registered across multiple panels. Each time it is registered, your resource routes are registered for that panel. Mean a resource registered for an `admin` & `app` panel, will have two sets of routes registered. <Tooltip tip='This is important for clear routing and for different middleware across panels'></Tooltip>
+Panels then need to be registered with your app, which registers all of their routes on the mux:
 
 ```go
-// example of registering a User resource
-Resources(
-    resources.NewUserResource()
-).
+mux := http.NewServeMux()
+err := iridium.NewIridiumApp(cfg).
+    RegisterPanels(panels.NewAdminPanel(mux)).
+    Serve(mux)
 ```
 
-## Pages
-*See how to create pages [here](../pages/index.md)*
+See [manual setup](../getting-started/first_steps/manual.md) for the rest of your `main`, or let the [CLI](../getting-started/first_steps/cli.md) generate it all for you. We'll break down each of the panel's methods (and more) below.
 
-If you've created a page you'd like to include under a panel, you'll need to register them in the `Pages` method.
+## ID
+Your panel's unique identifier. It defaults to `admin`.
+
+## Path
+The URL prefix every route of your panel is registered beneath. It defaults to `/admin`.
+
+Both `/admin` and `admin` are accepted, a leading slash is added if you leave it off.
+
+:::warning
+Don't mount a panel at the root of your site (`Path("")` or `Path("/")`) for now: only its root page is served, every other route redirects to itself.
+:::
+
+## Panel Items
+`PanelItems` registers everything that lives inside your panel and shows up in its navigation. You can mix four kinds of items:
+
+* **Pages**: [panel pages](../pages/index.md) such as custom pages, table pages or form pages.
+* **Resources**: [resources](../resources/index.md) bring their own set of pages (list, create, edit, ...) beneath their slug.
+* **Navigation groups** (`PanelNavGroup`): a parent entry in the sidebar with pages, links or other groups beneath it. The group doesn't have a page of its own, but its children's routes are nested beneath its slug (`/admin/settings/profile`), and sibling pages share a strip of page tabs. Call `NavigateToFirstChild()` to make clicking the group open its first child.
+* **Navigation links** (`PanelNavLink`): a sidebar entry that just links somewhere. Relative URLs are prefixed with the panel's path, call `FullURL()` to use the URL as is (for other sites, or another panel).
+
+<<< @/sandbox/panels/panel.go#items{go}
+
+<IridiumDemo id="p/panels-items" :min-height="520" />
+
+`note(...)` stands in for a templ component of your own. `PanelCustomPage`, `PanelNavGroup` and `PanelNavLink` are aliases generated for you by [code gen](../getting-started/code_gen.md) (for `panel.NewCustomPanelPage`, `panel.NewPanelNavGroup` & `panel.NewPanelNavLink` from `github.com/goiridium/iridium/core/page/panel`).
+
+`PanelItems` appends, so you can call it more than once.
+
+:::warning Navigation order
+Items aren't shown in the order you register them. Each entry has a `NavigationOrder`, and ones you don't set get a stable number between 1000 and 1999 picked from their name, which looks random. Give your entries a `NavigationOrder` (0 - 999 sits above the defaults) when the order matters.
+:::
+
+The same resource can be registered across multiple panels. Each time it is registered, its routes are registered for that panel, meaning a resource registered on an `admin` & a `staff` panel will have two sets of routes (`/admin/customers/...` & `/staff/customers/...`), each behind that panel's middleware. See [multiple panels](#multiple-panels).
+
+### Navigation groups & ordering
+Resources and pages can also be grouped under a heading in the sidebar with `NavigationGroup`, without changing their routes. `NavigationOrder`, `NavigationIcon`, `NavigationLabel` & `NavigationTooltip` control the entry itself.
+
+Groups are shown in the order they first appear, unless you pin them with `NavGroupOrder`. Lower numbers come first, groups you leave out count as `0` (that includes the entries with no group, under the name `""`), so use negative values to lift a group up and positive ones to push it down:
+
+<<< @/sandbox/panels/panel.go#groups{go}
+
+<IridiumDemo id="p/panels-groups/customers/list" :min-height="520" />
+
+## Standalone Pages
+`StandalonePages` registers pages that share your panel's path & middleware, but are meant to render *without* the panel around them (no navigation, no header). That's what you want for a login page, or a public landing page.
+
+:::warning
+Standalone pages still run through your panel's `PanelMiddleware`, and `middleware.Spa` wraps them in the panel's navigation. Call `SkipPanel()` (and `SkipAuth()` for public pages) on a standalone page to keep it bare. See [standalone pages](../pages/index.md#standalone-pages) for what does and doesn't work on them.
+:::
 
 ```go
-Pages(
-    pages.NewGeneralPage()
-)
+StandalonePages(example.UserLoginPage()) // served at /admin/login
 ```
+
+Unlike `PanelItems`, `StandalonePages` replaces the list each time it's called. These pages don't show up in the navigation.
 
 ## Middleware
-Middleware wraps all requests that occur under this particular panel's route. This means that routes generated from your resources & pages and registered to the current panel, will flow through your middleware in the order you define them. <Tooltip tip="In the listed example, SetPanel -> Spa -> ErrorPages -> your custom middleware, will be the flow of a new request since that's the order they were listed in."/>
-
-Iridium has some middleware of it's own that should be included on each new panel. Those are listed below:
+Iridium mounts no middleware on its own: what your panel's routes run through is up to you. Middleware is any function of the form:
 
 ```go
-// Please include the listed middleware.
-// Your custom middleware should be included here as well.
-Middleware(
-    // Sets the current panel id as part of your request context.
-    middleware.SetPanel, // <- Required
-    // Performs proper wrapping of templ components for refreshes & other navigation/requests.
-    middleware.Spa, // <- Required
-    // Renders error pages. 
-    middleware.ErrorPages, // <- optional.
-
-    //Your custom middleware here    
-)
-```
-
-The `Middleware` function expects your middleware to conform to the following pattern:
-```go
-import "net/http"
 func(next http.Handler) http.Handler
 ```
 
-## Theme route
-*For more on themeing, see [here](../customization/themes.md)*
+Panels have three stacks of middleware. Every request runs them in this order:
 
-Iridium supports shadcn & custom themes. You can set the theme path with the `ThemePath` method.
+1. `Middleware`: wraps *every* route of the panel, public pages included. Use it for cross-cutting concerns like recovering from panics, security headers or CSRF protection.
+2. `PanelMiddleware`: wraps every route except pages that skip both the panel and auth tiers (`SkipPanel()` + `SkipAuth()`, like a bare login page). The request isn't authenticated yet at this point. This is where the response handling goes: `Spa`, `ErrorPages` & `Compression`.
+3. `AuthMiddleware`: authenticates the request, on every route except pages marked `SkipAuth()`. Checks that need the signed in user go here (or in a page's `CanAccess`).
+
+<Tooltip tip="Each of these replaces its list. AppendMiddleware, AppendPanelMiddleware & AppendAuthMiddleware add to it instead."/>
+
+This is the set the [CLI](../getting-started/first_steps/cli.md) starts your panel with, and what we recommend:
+
+<<< @/sandbox/panels/panel.go#middleware{go}
+
+| Middleware | What it does |
+|---|---|
+| `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to HTMX requests. Without it your pages render bare. |
+| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages. |
+| `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
+| `middleware.RecoveryMiddleware` | Turns a panic in a handler into a 500 instead of a dropped connection. |
+| `middleware.SecurityHeaders` | Sends the usual security headers (no framing from other sites, no MIME sniffing, HSTS in production, ...). With `config.CSPMode` on, use `middleware.SecurityHeadersMiddleware` in its place: it also sends the Content-Security-Policy that mode needs. |
+| `middleware.CSRFMiddleware` | Protects your forms & actions against cross-site request forgery. |
+| `middleware.RequireUserAccount` | Sends anyone who isn't signed in to the panel's `/login` page. Goes in `AuthMiddleware`. |
+
+`middleware.Lang`, `middleware.CORSMiddleware`, `middleware.MaxRequestBodySize` & `middleware.RemoveTrailingSlash` are also there if you need them.
+
+### Authentication
+To make users sign in, register your user model, give the panel a login page and put `RequireUserAccount` in its auth middleware:
+
+<<< @/sandbox/panels/panel.go#auth{go}
+
+See [authentication](../authentication/index.md) for the user model and how the [login page](../authentication/logins/login_page.md) signs users in. *This one can't run in the docs: there are no real users here.*
+
+## Navigation Style
+Iridium supports two navigation layouts: a sidebar on the left (`panel.NavLeft`, the default) and a bar along the top (`panel.NavTop`). Set it with `NavStyle`:
+
+<<< @/sandbox/panels/panel.go#nav-top{go}
+
+<IridiumDemo id="p/panels-nav-top" :min-height="520" />
+
+On phones the navigation always folds into a sidebar.
+
+:::info Your users can switch
+Unless you `HideSidebarSwitcher()`, the header has a button that lets users flip between the left & top layouts, and their choice is remembered in their browser, over your `NavStyle`.
+:::
+
+`panel.NavSideFullyCollapsible` also exists, but currently renders the same as `NavLeft`.
+
+## Top Bar & Header
+With left navigation, your pages get a header bar along the top. It holds the sidebar collapser, your [header actions](#header-actions), and the built-in theme (light/dark) & sidebar position switchers. You can trim it down:
+
+<<< @/sandbox/panels/panel.go#top-bar{go}
+
+<IridiumDemo id="p/panels-top-bar/customers/list" :min-height="520" />
+
+*Move your pointer to the top of the example to bring the header in.*
+
+* `HideTopBar()` removes the header entirely (along with everything in it).
+* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *context.Context) bool)` decides per request.
+* `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls.
+
+With top navigation, these controls sit at the right of the top bar instead.
+
+### Header Actions
+`HeaderActions` adds buttons to your panel's header, on every page. Create them with `panel.NewHeaderAction`, they're regular [actions](../actions/index.md):
+
+<<< @/sandbox/panels/panel.go#header-actions{go}
+
+<IridiumDemo id="p/panels-header-actions" :min-height="520" />
+
+`HeaderActions` replaces the panel's header actions each time it's called.
+
+### Branding
+The top left of your navigation shows your app's icon, name & description, taken from your [config](../getting-started/global_config.md) (`AppIcon`, `AppName` & `AppDescription`). Clicking it goes to your panel's root. Each panel can override them:
+
+<<< @/sandbox/panels/panel.go#brand{go}
+
+<IridiumDemo id="p/panels-brand" :min-height="520" />
+
+* `NavTopTitle`, `NavTopDescription` & `NavTopIcon` set the name, description & icon.
+* `NavTopLink(url)` changes where clicking it goes. The URL is used as is, it isn't prefixed with the panel's path.
+* `NavTopCallback` runs an action on the server instead of following a link (like the example).
+* `NavTopAttributes` adds HTML attributes, and `NavTopHidden()` removes the whole block.
+
+:::warning
+The defaults are read from your config when `panel.NewPanel` runs. Build your panels after `iridium.NewIridiumApp(cfg)` (as in the `RegisterPanels(...)` example above), or they'll show Iridium's default name.
+:::
+
+## User Menu
+Your panel can have a menu for the signed in user, at the bottom of the sidebar (or the right of the top bar). See [user menu](menu.md).
+
+## Dashboard
+The page at your panel's root (`/admin`) is its dashboard. See [dashboard](dashboard.md).
+
+## Theme
+*For more on theming, see [here](../customization/themes.md)*
+
+Iridium supports shadcn & custom themes. You can give a panel its own stylesheet with `ThemePath`:
+
+<<< @/sandbox/panels/panel.go#theme{go}
+
+The path ends up as the `href` of a `<link rel="stylesheet">` on each of the panel's pages, so you'll need to serve that file yourself (and embed it if required). See [assets](../customization/assets.md).
+
+## SSE
+Every panel opens a server-sent events stream at `<path>/ir/sse`, which Iridium uses to push [notifications](../notifications/index.md) and refresh tables live. It's registered for you. `SSE` lets you add middleware that wraps just that stream:
+
+<<< @/sandbox/panels/panel.go#sse{go}
+
+The stream runs beneath your panel's `Middleware` only, so anyone can connect (your login page included). Iridium then runs your `PanelMiddleware` & `AuthMiddleware` against the connection: if they let it through, it also receives broadcasts, otherwise it only gets messages sent to its own session or user.
+
+## Persisted Notifications
+Panels can show an inbox of notifications kept for your signed in users. It's normally switched on for every panel at once, through your app:
 
 ```go
-ThemePath("./static/assets/custom_theme.css")
+iridium.NewIridiumApp(cfg).PersistedNotifications(centre)
 ```
 
-You'll also need to properly serve that `custom_theme.css` file (and embed it if required) for Iridium to read it for your panel. Please see our [networking section](../getting-started/first_steps/manual.md).
+`PersistedNotifications(centre)` on a panel does the same for just that panel. The inbox button only appears for signed in users.
 
-## Nav Bar Position
-Iridium supports three nav bar positions: `Left`, `Right`, & `Top`
+## Multiple Panels
+An app can serve as many panels as you like, each with its own path, navigation & middleware. Here's a second panel for your staff, sharing the customers resource with the admin panel:
 
-You can set the navigation's positions using the `NavStyle` method
+<<< @/sandbox/panels/multi.go#staff{go}
 
-```go
-import "github.com/asosick/iridium/core/panel"
+Register them all with your app:
 
-// also supports panel.NavTop, panel.NavRight
-NavStyle(panel.NavLeft)
-```
+<<< @/sandbox/panels/multi.go#register{go}
 
+The customers resource now has two sets of routes: `/admin/customers/...` behind the admin panel's middleware, and `/staff/customers/...` behind the staff panel's. Give each panel its own ID & path (two panels on the same path panic when their routes are registered).
+
+Navigating from one panel to another (with a `PanelNavLink(...).FullURL()`, say) loads the whole page, so the other panel's navigation and theme come with it.

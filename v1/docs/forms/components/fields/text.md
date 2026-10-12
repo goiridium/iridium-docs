@@ -1,5 +1,5 @@
 # Text 
-A text input is the simpilest form component as it maps directly to a `<input/>` HTML element.
+A text input is the simplest form component as it maps directly to a `<input/>` HTML element.
 
 #### Example
 <<< @/sandbox/fields/text.go#basic{go}
@@ -16,16 +16,38 @@ You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Referen
 
 <IridiumDemo id="text-types" />
 
-You're also able to set the type via a callback to any string of your choosing.
+*`Email`, `URL` and `Number` [have implicit rules](../../validation.md#which-methods-have-implicit-rules): the server checks the value really is an email, an absolute `http(s)` URL, or a number.*
 
-<<< @/sandbox/fields/text.go#type-fn{go}
+You're also able to set the type to any string of your choosing, statically or via a callback:
+
+::: code-group
+<<< @/sandbox/fields/text.go#type{go} [static]
+<<< @/sandbox/fields/text.go#type-fn{go} [callback]
+:::
 
 <IridiumDemo id="text-type-fn" />
 
-*[Type number has implicit rule](../../validation.md)*
+## Numbers
+`Number` gives you a `number` input. For whole numbers use `Integer` (which also sets a step of 1), and for decimals use `Float`:
+
+<<< @/sandbox/fields/text.go#numeric-types{go}
+
+<IridiumDemo id="text-numeric-types" />
+
+Each of these also sets the type your typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive: an `int` for `Number` and `Integer`, a `float32` for `Float`.
+
+:::warning
+`Number` keeps the default `0.01` [step](#numeric-steps), so users can type `1.5`. Into an `int` struct field that fails validation (*Please enter a valid value*), and its typed callbacks expect an `int` too. Prefer `Integer` or `Float`, which say what they accept.
+:::
+
+If an empty input should stay `nil` rather than `0`, use the nullable variants, which hand your callbacks a `*int` / `*float32`:
+
+<<< @/sandbox/fields/text.go#nullable-numbers{go}
+
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ### Numeric Steps
-When a form input is placed into the `numeric` type. You are able to customize the [numeric step](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step):
+When a form input is a number, you are able to customize the [numeric step](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step). It defaults to `0.01` (`1` for `Integer`).
 
 ::: code-group
 <<< @/sandbox/fields/text.go#step{go} [static]
@@ -34,8 +56,10 @@ When a form input is placed into the `numeric` type. You are able to customize t
 
 <IridiumDemo id="text-step" />
 
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts whole steps, counted from the [minimum value](#numeric-min-value) when there is one.*
+
 ### Numeric Max Value
-When a form input is placed into the `numeric` type, you are able to set a maximum value for the input:
+When a form input is a number, you are able to set a maximum value for the input:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#max-value{go} [static]
@@ -44,10 +68,10 @@ When a form input is placed into the `numeric` type, you are able to set a maxim
 
 <IridiumDemo id="text-max-value" />
 
-*[Has implicit rule](../../validation.md)*
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ### Numeric Min Value
-When a form input is placed into the `numeric` type, you are able to set a minimum value for the input:
+When a form input is a number, you are able to set a minimum value for the input:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#min-value{go} [static]
@@ -56,20 +80,23 @@ When a form input is placed into the `numeric` type, you are able to set a minim
 
 <IridiumDemo id="text-min-value" />
 
-*[Has implicit rule](../../validation.md)*
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Mode
-You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text input as follows:
+You can set the [mode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#inputmode) of your text input as follows. The mode hints which on-screen keyboard a phone or tablet should show.
 
 <<< @/sandbox/fields/text.go#modes{go}
 
-You're also able to set the mode via a callback to any string of your choosing.
+You're also able to set the mode to any string of your choosing, statically or via a callback.
 
-<<< @/sandbox/fields/text.go#mode-fn{go}
+::: code-group
+<<< @/sandbox/fields/text.go#mode{go} [static]
+<<< @/sandbox/fields/text.go#mode-fn{go} [callback]
+:::
 
 
 ## Icons
-Text Inputs can have prefix or postfix icons included inside the text input container.
+Text Inputs can have prefix or postfix icons included inside the text input container. Both also have a callback variant (`PrefixIconFn`, `PostfixIconFn`).
 
 For a list of avaliable icons, please see our [icons section](../../../customization/icons.md).
 ### Prefix Icons
@@ -80,9 +107,47 @@ For a list of avaliable icons, please see our [icons section](../../../customiza
 
 <IridiumDemo id="text-icons" />
 
+## Clearable
+`Clearable` adds an `X` button to the end of your input that empties it in one click. It only shows while the input has a value.
+
+::: code-group
+<<< @/sandbox/fields/text.go#clearable{go} [static]
+<<< @/sandbox/fields/text.go#clearable-fn{go} [callback]
+:::
+
+<IridiumDemo id="text-clearable" />
+
+## Visual Password
+`Password` gives you a real `password` input, with an eye button to reveal what was typed. If you want the same masking for something
+that isn't a password (a recovery code, an API key you're displaying), `VisualPassword` masks the text and adds the eye button
+without changing the type, so browsers and password managers won't treat it as a login field.
+
+::: code-group
+<<< @/sandbox/fields/text.go#visual-password{go} [static]
+<<< @/sandbox/fields/text.go#visual-password-fn{go} [callback]
+:::
+
+<IridiumDemo id="text-visual-password" />
+
+## Pattern
+`Pattern` sets the HTML [pattern](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/pattern) attribute, and checks the same regular expression on the server. Like the browser,
+the server matches it against the whole value, so `[0-9]+` means digits only.
+
+::: code-group
+<<< @/sandbox/fields/text.go#pattern{go} [static]
+<<< @/sandbox/fields/text.go#pattern-fn{go} [callback]
+:::
+
+<IridiumDemo id="text-pattern" />
+
+:::tip
+Write an expression both Go and JavaScript understand. Browsers compile patterns with the `v` flag, so escape a literal hyphen inside a character class: `[A-Za-z\-]+`, not `[A-Za-z-]+`.
+:::
+
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Autocomplete
-Autocompletion defaults to false. You can enable [autocompletion](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) of your input element using:
+Autocompletion defaults to false (`autocomplete="off"`). You can enable [autocompletion](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) of your input element using:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#autocomplete{go} [static]
@@ -90,7 +155,7 @@ Autocompletion defaults to false. You can enable [autocompletion](https://develo
 :::
 
 ## Max Length
-You can set the maximum length of your input using:
+Text inputs have no maximum length by default. You can set one using:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#max-length{go} [static]
@@ -99,7 +164,7 @@ You can set the maximum length of your input using:
 
 <IridiumDemo id="text-max-length" />
 
-*[Has implicit rule](../../validation.md)*
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Min Length
 You can set the minimum length of your input using:
@@ -111,7 +176,7 @@ You can set the minimum length of your input using:
 
 <IridiumDemo id="text-min-length" />
 
-*[Has implicit rule](../../validation.md)*
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Length
 You can specify the exact length of your input using:
@@ -123,7 +188,7 @@ You can specify the exact length of your input using:
 
 <IridiumDemo id="text-length" />
 
-*[Has implicit rule](../../validation.md)*
+*[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Placeholder
 You can set the placeholder text for your input using:

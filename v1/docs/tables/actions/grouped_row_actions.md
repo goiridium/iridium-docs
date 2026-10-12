@@ -1,3 +1,60 @@
 # Grouped Row Actions
-Table row actions can be grouped into a dropdown modal apart of each table row.
+Table row actions can be grouped into a dropdown menu apart of each table row. Instead of a row of buttons, each row gets a single trigger (a `⋮` button by default) that opens a menu of your actions.
 
+Build the menu with `GroupedActions()` and fill it with `MenuAction`s:
+
+<<< @/sandbox/tableactions/grouped_actions.go#intro{go}
+
+<IridiumDemo id="grouped-row-actions-intro" :min-height="300" />
+
+The examples on this page share a small helper that saves a new status and refreshes the table:
+
+<<< @/sandbox/tableactions/grouped_actions.go#set-status{go}
+
+## Menu Actions
+A `MenuAction` gets the same context as a [row action](./row_actions.md#callback) (`*ctxTable.TableRowAction[T]`, with the row's `Model`), and
+supports the same methods: `Callback`, `Can`, `Label`, `Icon`, `Tooltip`, `Shortcut`, `Hidden`/`Disabled`, `RequiresConfirmation`,
+`Attributes`, `ModalForm` and the `Modal*` methods, all with their `*Fn` variants.
+
+Style and size methods (`Destructive()`, `Small()`, ...) exist on menu actions too, but menu items are all rendered alike, so they have no visible effect.
+
+## Groups
+Give menu actions a `GroupName` to split the menu into sections, and call `ShowGroupNames()` to print each group's name above it.
+`MenuTitle` adds a title at the top of the menu.
+
+<<< @/sandbox/tableactions/grouped_actions.go#groups{go}
+
+<IridiumDemo id="grouped-row-actions-groups" :min-height="340" />
+
+Like row actions, `HiddenFn` and `DisabledFn` are resolved per row, and a hidden or disabled menu action refuses its request with a 403.
+A menu action whose [Can](./row_actions.md#authorization) refuses the row is left out of that row's menu too, and a row with no menu action left
+to show gets no trigger at all.
+
+## Modal Forms
+Menu actions open [modal forms](./row_actions.md#modal-forms) just like row actions do. The form loads the row the menu was opened on:
+
+<<< @/sandbox/tableactions/grouped_actions.go#modal{go}
+
+<IridiumDemo id="grouped-row-actions-modal" :min-height="380" />
+
+## Trigger
+The button that opens the menu can be changed with `TriggerLabel`, `TriggerIcon`, `TriggerStyle`, `TriggerSize` and `TriggerDisabled`
+(each with a `*Fn` variant that receives the row). `Shortcut` and `HideShortcut` set a keyboard shortcut on the trigger.
+
+<<< @/sandbox/tableactions/grouped_actions.go#trigger{go}
+
+<IridiumDemo id="grouped-row-actions-trigger" :min-height="260" />
+
+*`blockconfig` is `github.com/goiridium/iridium/core/blocks/config`.*
+
+## Position
+By default the menu sits at the end of the row, after any [row actions](./row_actions.md). `GroupedActionPosition(config.GroupedActionsLeft)`
+(or the `GroupedActionLeft()` shorthand) moves it to the start of the row, next to the selection checkbox:
+
+<<< @/sandbox/tableactions/grouped_actions.go#left{go}
+
+<IridiumDemo id="grouped-row-actions-left" :min-height="260" />
+
+*The positions live in `github.com/goiridium/iridium/core/table/config`, imported here as `tableconfig`.*
+
+Want the menu on right click as well? See the [context menu](./context_menu.md).

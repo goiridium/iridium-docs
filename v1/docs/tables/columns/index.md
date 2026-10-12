@@ -7,140 +7,177 @@ Iridium currently supports the following columns:
 * [Badge](./badge.md)
 * [Image](./image.md)
 * [Custom](./custom.md)
+* [Select](#select-column) (an inline editable select, see below)
 
-Columns have a list of shared methods. Certain methods apply to the `column` itself, while others can configure each individual `cell` within that `column`.
+You add them to your table with the `Columns` method:
 
-## Label
-The `Label` method allows you to define a custom label for this column.
+<<< @/sandbox/columns/index.go#overview{go}
 
-```go
-// static
-TextColumn("name").
-    Label("Name")
+<IridiumDemo id="columns-overview" />
 
-// callback
-TextColumn("name").
-    LabelFn(func(ctx *ctxDriver.Column) string {
-        return "Name"
-    })
-```
+The name you give a column is the name of the struct field it displays. Iridium turns that field's value into a string for the cell (a `time.Time` becomes something like `2026-01-05T09:00:00.000`), which you can reshape with [State](#state).
+A column doesn't have to match a field though: give it any name and fill it in with `StateFn`, or with the column's own callbacks (`IconFn`, `PathFn`, `ComponentFn`...).
 
-## Sortable
-The `Sortable` method indicates that this row can be sorted by your user.
-
-:::info 
-Iridium provides default implementations for sorting for your data rows based on your chosen [driver](../../drivers/data/index.md)
+:::warning Column names are unique
+Column names must be unique within a table. If two columns share a name, only the last one is kept (in the first one's position).
 :::
 
-```go
-// static
-TextColumn("name").
-    Sortable()
+Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxDriver.Column` (the current request), cell level callbacks receive a `TableCellContext` with the row's `Model` and its `Value`.
 
-// callback
-TextColumn("name").
-    SortableFn(func(ctx *ctxDriver.Column) bool {
-        return true
-    })
-```
+## Label
+The `Label` method allows you to define a custom label for this column. By default, the label is the column's name.
+
+::: code-group
+<<< @/sandbox/columns/index.go#label{go} [static]
+<<< @/sandbox/columns/index.go#label-fn{go} [callback]
+:::
+
+<IridiumDemo id="columns-label" />
+
+## Tooltips
+`Tooltip` adds a hint to the column's header, shown when it's hovered or focused. `CellTooltip` does the same for every cell in the column, and `CellTooltipFn` lets each cell say something different.
+
+::: code-group
+<<< @/sandbox/columns/index.go#tooltip{go} [header]
+<<< @/sandbox/columns/index.go#cell-tooltip{go} [cells]
+:::
+
+<IridiumDemo id="columns-tooltips" />
+
+Both have callback versions: `TooltipFn` and `CellTooltipFn`.
+
+## Sortable
+The `Sortable` method indicates that this column can be sorted by your user. Columns aren't sortable by default.
+
+:::info 
+Iridium provides default implementations for sorting your data rows based on your chosen [driver](../../drivers/data/index.md)
+:::
+
+::: code-group
+<<< @/sandbox/columns/index.go#sortable{go} [static]
+<<< @/sandbox/columns/index.go#sortable-fn{go} [callback]
+:::
+
+<IridiumDemo id="columns-sortable" />
+
+### Custom sorting
+The default sort compares the field's values. When that's not what you want, you register your own sort for the column's name on your [driver](../../drivers/data/index.md) with `WithSort`.
+Here we sort statuses in their workflow order (draft, active, archived) instead of alphabetically:
+
+<<< @/sandbox/columns/index.go#custom-sort{go}
+
+<IridiumDemo id="columns-custom-sort" />
+
+With the slice driver your function reports whether `a` comes before `b`, and handles the direction itself. With the GORM driver, `WithSort(name, func(query *gorm.DB, sort driver.Sort) *gorm.DB)` returns the query with your ordering applied.
 
 ## Searchable
-The `Searchable` method indicates that this row should be searchable by your user.
-If any field had the `Searchable` method applied, a search box will appear on your table. `Searchable` can be applied
+The `Searchable` method indicates that this column should be searchable by your user.
+If any column has the `Searchable` method applied, a search box will appear on your table. `Searchable` can be applied
 to as many columns as needed, and all will be searched at the same time.
 
 :::info
-Iridium provides default implementations for searching for your data rows based on your chosen [driver](../../drivers/data/index.md)
+Iridium provides default implementations for searching your data rows based on your chosen [driver](../../drivers/data/index.md)
 :::
 
-```go
-// static
-TextColumn("name").
-    Searchable()
-    
-// callback
-TextColumn("name").
-    SearchableFn(func(ctx *ctxDriver.Column) bool {
-        return true
-    })
-```
+::: code-group
+<<< @/sandbox/columns/index.go#searchable{go} [static]
+<<< @/sandbox/columns/index.go#searchable-fn{go} [callback]
+:::
+
+<IridiumDemo id="columns-searchable" />
+
+### Custom searching
+Like sorting, you can replace the default search (a case-insensitive "contains") for a column by registering `WithSearch` on your driver. Here, searching `1001`, `sku1001` or `#1001` all find `SKU-1001`:
+
+<<< @/sandbox/columns/index.go#custom-search{go}
+
+<IridiumDemo id="columns-custom-search" />
+
+With the GORM driver, `WithSearch(name, func(query *gorm.DB, search driver.Search) *gorm.DB)` adds your own `Where` clause.
 
 ## State
 The `State` method allows hooking into the cell value before it is rendered, allowing you to modify the value before it is displayed on a per-cell/per-record basis.
 
-```go
-// static
-TextColumn("name").
-    State("Joe Smith") // All cells under the name column will be set to "Joe Smith"
-    
-// callback
-TextColumn("name").
-    StateFn(func(value string, ctx *ctxDriver.TableCell[T]) string {
-        return strings.ToUpper(value) // Always uppercase names
-    })
-```
+::: code-group
+<<< @/sandbox/columns/index.go#state{go} [static]
+<<< @/sandbox/columns/index.go#state-fn{go} [callback]
+:::
 
-## SortQueryUsing
-The `SortQueryUsing` method allows you to define a custom sort query for this column. The method inject for you to describe this behaviour
-is dependent on your chosen [driver](../../drivers/data/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
+<IridiumDemo id="columns-state" />
 
-```go
-// GormDriver
-TextColumn("name").
-    SortQueryUsing(func(query *gorm.DB, ctx *ctxDriver.ColumnSortQueryContext) {
-        query.Order("name " + ctx.Direction)
-    })
+`StateFn` is also the place for formatting: see [formatting text](./text.md#formatting-values) for dates, prices and booleans.
 
-// ArrayDriver - where T is your model type
-TextColumn("name").
-    SortQueryUsing(func(a, b *T, ctx *ctxDriver.ColumnSortQueryContext) bool {
-        return strings.Compare(a.Name, b.Name) > 0
-    }).
-```
+## Toggleable
+`Toggleable` lets your users show and hide the column themselves, from the columns button above the table. `HiddenByDefault` does the same, but starts with the column hidden.
 
-## SearchQueryUsing
-The `SearchQueryUsing` method allows you to define a custom search query for this column. The method inject for you to describe this behaviour
-is dependent on your chosen [driver](../../drivers/data/index.md) and generated through [type-aliasing](../../getting-started/code_gen.md).
+<<< @/sandbox/columns/index.go#toggleable{go}
 
-```go
-// GormDriver
-TextColumn("name").
-    SearchQueryUsing(func(query *gorm.DB, ctx *ctxDriver.ColumnSearchQueryContext) {
-        query.Where("name LIKE ?", "%"+ctx.Value+"%")
-    })
-    
-    
-// ArrayDriver - where T is your model type
-TextColumn("name").
-    SearchQueryUsing(func(data *T, ctx *ctxDriver.ColumnSearchQueryContext) bool {
-        return strings.Contains(data.Name, ctx.Value)
-    }),
-```
+<IridiumDemo id="columns-toggleable" :min-height="300" />
 
+This happens in the browser: a hidden column is still sent with the page. To keep a column from ever reaching the browser, use [Exclude](#exclude-include).
+
+## Resizable
+`Resizable` lets your users drag the column's right edge to change its width. Widths are saved in the URL, so they survive a reload. Double click the edge to reset it.
+
+<<< @/sandbox/columns/index.go#resizable{go}
+
+## Max Text Width
+`MaxTextWidth` caps the column's width (in pixels) and truncates whatever doesn't fit. Long descriptions are the usual suspect:
+
+<<< @/sandbox/columns/index.go#max-text-width{go}
+
+<IridiumDemo id="columns-resizable" />
+
+## Click To Copy
+`ClickToCopy` copies the cell's value to your user's clipboard when they click it. Handy for IDs, SKUs and emails.
+
+<<< @/sandbox/columns/index.go#click-to-copy{go}
+
+<IridiumDemo id="columns-click-to-copy" />
+
+The click doesn't reach the row, so it won't also trigger a [row click](../index.md). Pass `false` (`ClickToCopy(false)`) to turn it back off.
+
+## Exclude / Include
+`Exclude` hides the column on the server: it isn't rendered, sorted, searched or sent to the browser at all. `ExcludeFn` decides per request, which makes it a good fit for permissions.
+
+::: code-group
+<<< @/sandbox/columns/index.go#exclude{go} [static]
+<<< @/sandbox/columns/index.go#exclude-fn{go} [callback]
+:::
+
+`Include` and `IncludeFn` are the inverse: `Include` brings back a column a shared definition excluded, and `IncludeFn` shows the column only when your callback returns `true`.
+
+<<< @/sandbox/columns/index.go#include-fn{go}
 
 ## Cell Attributes
-The `CellAttributes` method allows you to provide a list of attributes on a per-cell basis. This means you can change how cells look, behave, etc., using any [attribute](../../advanced/attributes.md)
+The `CellAttributes` method allows you to provide a list of attributes on each cell's `<td>` tag. This means you can change how cells look, behave, etc., using any [attribute](../../advanced/attributes.md). `CellAttributesFn` lets you decide per cell:
 
-```go
-// static
-TextColumn("name").
-    CellAttributes(map[string]any{
-        "style": "color:red", // This will apply to all cell columns. 
-    })
+<<< @/sandbox/columns/index.go#cell-attributes{go}
 
-// callback
-TextColumn("name").
-    CellAttributesFn(
-        func (ctx CellContext) map[string]any {
-            if strings.Contains(ctx.Model.Name, "Joe") {
-                return map[string]any {
-                    "style": "color: blue"
-                }
-            }
-            return map[string]any {
-                "style": "color: green"
-            }
-        }
-    )
-```
+## Component Attributes
+`ComponentAttributes` targets the column's component inside the cell instead: the text's `<span>`, the badge, the icon's `<svg>`, the `<img>`, or the custom column's wrapper.
 
+<<< @/sandbox/columns/index.go#component-attributes{go}
+
+<IridiumDemo id="columns-attributes" />
+
+Both have callback versions: `CellAttributesFn` and `ComponentAttributesFn`.
+
+:::info Which columns have what
+Every column has the methods above, with a few exceptions: `ClickToCopy` and `MaxTextWidth` aren't available on [custom columns](./custom.md), and `Numeric` is only on [text columns](./text.md#numeric).
+:::
+
+## Select Column
+`SelectColumn` renders a [select](../../forms/components/fields/select.md) in each cell, so your users can change a value right from the table. When they pick an option, Iridium validates it with the same rules as a form select, checks they're allowed to edit the row, and hands the value to your `UpdateUsing` callback to save it.
+
+<<< @/sandbox/columns/index.go#select{go}
+
+A few things to know:
+* `UpdateUsing` is required: without it the selects render disabled. It receives the chosen value and a context holding the row's `Model`, your `Driver`, and the request.
+* `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. By default it asks your `update` [gate or policy](../../authentication/permissions/policies.md) about the row's model.
+* Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
+* `MutateStateBeforeValidate` and `AfterStateUpdated` run on the value just like in a form.
+
+If you already have the select in a form, hand it over with `Field` instead of configuring it twice. The column takes a copy, so the two don't affect each other:
+
+<<< @/sandbox/columns/index.go#select-field{go}
