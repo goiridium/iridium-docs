@@ -3,7 +3,7 @@ A view is the last step of a component's journey: a function that takes the comp
 Overriding a view means registering your own function in its place.
 
 :::info Rendering Pipeline Notes
-You don't have to understand how we resolve components to start overriding views. If you need more information on how this works, read the [introduction](./index.md), and then [the resolution pipeline](../resolution_pipeline.md). This all sounds more complicated than it actually is.
+You don't have to understand how we resolve components to start overriding views. If you need more information on how this works, read the [introduction](./index.md), and its section on [the registry](./index.md#the-registry). This all sounds more complicated than it actually is.
 :::
 
 ## Overriding a View

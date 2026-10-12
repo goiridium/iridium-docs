@@ -56,6 +56,42 @@ Finally the concrete is handed to a **view**: a function, registered for the con
 
 If you're looking to do some overriding, you're almost certainly interested in this step. [Skip to view overriding here!](./component_views.md)
 
+## The registry
+Each of those steps is a function stored in the bootstrap registry, so each is overridable:
+
+1. A **context factory** builds a context from the request, for a *resolvable* variant (`bootstrap.RegisterContextFactory`).
+2. A **resolver** turns the resolvable into a *concrete* variant, using that context (`bootstrap.RegisterContextResolver`).
+3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`).
+
+Every entry is keyed by a name **and** the Go types of its function:
+
+| Registration | Key |
+|---|---|
+| `RegisterContextFactory[T, C]` | name, resolvable type `T`, context type `C` |
+| `RegisterContextResolver[T, M, C]` | name, resolvable type `T`, context type `C` (it returns concrete `M`) |
+| `RegisterNamedView[M]` | name, concrete type `M` |
+| `RegisterStaticView` | name only |
+
+The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*components.InputResolvable[User, string]` and the one for `*components.InputResolvable[Post, string]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
+
+Iridium walks the steps with the matching `Resolve*` functions. A form does this for each of its inputs:
+
+<<< @/sandbox/advanced/pipeline.go#by-hand{go}
+
+| Function | Does |
+|---|---|
+| `ResolveContextFromRequest` | Step 1 |
+| `ResolveConcreteWithContext` | Step 2, with a context you already have |
+| `ResolveConcreteWithRequest` | Steps 1 and 2 |
+| `ResolveTypedView` | Step 3 |
+| `ResolveComponentFromResolvableWithContext` / `...WithRequest` | Steps 2 and 3, or all three |
+| `ResolveStaticView` | Looks up a static view |
+
+### When something fails
+Each `Resolve*` function returns an error: nothing registered under the key, a nil context or concrete, or your function's own error. Pages and forms use them directly, and answer the request with an error.
+
+The `Must*` versions (`MustResolveConcreteWithContext`, `MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
+
 ## What you can override
 
 | What | Registered with | Read more |
@@ -71,16 +107,22 @@ The registry is global: an override applies to every panel in your app, and the 
 * Iridium registers its default views in an `init` function of `github.com/goiridium/iridium/core/iridium`, which your `main` package imports. Anything you register from `main` (before you serve) runs after it.
   An `init` in one of your own packages may run *before* Iridium's, unless that package imports `core/iridium` itself, and Iridium's default would then replace your override.
 * The views of tables, columns, tab filters and table widgets are registered per model, when the model is: in your generated alias file's `init` (`batch.RegisterUserType[T]()`), or when you build a table page.
-* Resolvers are registered the first time a component of that type is built, see [resolvers](./resolvers.md#when-to-register).
+* Resolvers are registered the first time a component of that type is built (the input resolvers for model `T` when you first call `FormInput` for `T`), see [resolvers](./resolvers.md#when-to-register). Each type registers once per process.
 
 :::tip Only some components
 An override replaces the view for every component of that type. To change just some of them, check something on the concrete (like an attribute you set) or in the request's context (like the panel), and fall back to Iridium's own view for the rest. Both [component views](./component_views.md) and [static views](./static_views.md) show how.
 :::
 
 ## Optional advanced reading
-Please do not consider this page an exhaustive introduction to Iridium's rendering pipeline. For the details of the registry (how its keys work, and what happens when something is missing), see [the resolution pipeline](../resolution_pipeline.md). To fully understand how a particular component renders, read its source.
+Please do not consider this page an exhaustive introduction to Iridium's rendering pipeline. To fully understand how a particular component renders, read its source.
 
-For example, while it's true most components have a three-step journey, some, like the `Table`, take more steps due to their complex nature. And internally, to keep things orthogonal, views often receive an interface rather than a concrete type.
+For example, while it's true most components have a three-step journey, some, like the `Table`, take more steps due to their complex nature (it resolves its columns, filters and actions, each through the pipeline, while it resolves itself). And internally, to keep things orthogonal, views often receive an interface rather than a concrete type.
+
+::: details Other exceptions to the three steps
+1. To prevent every single form element on the page from building the same context over & over (which would all have the same state), fields are given a context built by their form. So you can't define how the context of a single field is built.
+2. Some content just has no resolvable variant, like the root template that defines your base HTML document (scripts, CSS, meta tags, ...). It isn't in the registry at all: use [hooks](./static_views.md), [assets](../../customization/assets.md) and your [config](../../getting-started/global_config.md) to change it.
+3. Some other content is completely static, like the theme switcher button in the header. You can override these as [static views](./static_views.md), but with no concrete or resolvable variants, you're just swapping the templ component.
+:::
 
 The good news is, it's very unlikely you'll need to do anything more than change your views! If you need more, the tools are there,
 but we recommend you question, if at a certain point, you just need to fork our repository. That is your choice :)

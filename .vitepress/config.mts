@@ -257,7 +257,6 @@ export default defineConfig({
                             { text: 'Resolvers', link: '/v1/docs/advanced/overriding/resolvers' },
                         ]
                     },
-                    { text: 'Resolution Pipeline', link: '/v1/docs/advanced/resolution_pipeline' },
                 ]
             },
             {

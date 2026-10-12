@@ -1,7 +1,7 @@
 # Using our components
 You're able to use a lot of Iridium's components directly inside your [custom pages](../pages/custom.md) and templ components.
 
-Behind every field, layout, button and table is a **concrete** type: the plain, already resolved version of the component that Iridium's views render. <Tooltip tip="Your form definitions are resolved into concretes on every request. See the <a href='../advanced/resolution_pipeline'>resolution pipeline</a>."/> You can create and configure concretes yourself, from anywhere, and render them with `Component()`.
+Behind every field, layout, button and table is a **concrete** type: the plain, already resolved version of the component that Iridium's views render. <Tooltip tip="Your form definitions are resolved into concretes on every request. See the <a href='../advanced/overriding/'>overriding introduction</a>."/> You can create and configure concretes yourself, from anywhere, and render them with `Component()`.
 
 ## Example
 Here's a custom page with a small form built from Iridium's input, select, switch and button. It posts to a route of the page's own:

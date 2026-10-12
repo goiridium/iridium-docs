@@ -13,8 +13,8 @@ import (
 	"github.com/goiridium/iridium-specs/sandbox/fields"
 )
 
-// Snippets for v1/docs/advanced/overriding/index.md and
-// resolution_pipeline.md. They compile, but nothing calls them.
+// Snippets for v1/docs/advanced/overriding/index.md. They compile, but
+// nothing calls them.
 
 func labels() {
 	// #region label
