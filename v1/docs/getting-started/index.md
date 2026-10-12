@@ -8,9 +8,9 @@ Iridium is a <Tooltip text="SSR" tip="<a href='https://developer.mozilla.org/en-
 UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
 
 ::: danger NOTICE
-Iridium is pre-alpha currently.
+Iridium is in alpha.
 
-APIs are subject to change, and stabilization is an ongoing process. We will be releasing an experimental alpha version soon.
+APIs are subject to change between releases, and stabilization is an ongoing process. See [Versions & Upgrading](./versions.md) for what changed in each release.
 
 Join our [discord](https://discord.gg/WpCQ3EVRwg) to get involved!
 :::
@@ -47,7 +47,7 @@ _In other words:_
 ## Should I use Iridium for my project?
 If you're looking for a Go-based Admin Panel builder, Iridium may fit your needs!
 
-Iridium is not perfect (and is still pre-alpha) however, even in its final state it will have shortcomings you should think carefully about before investing your time and energy.
+Iridium is not perfect (and is still in alpha) however, even in its final state it will have shortcomings you should think carefully about before investing your time and energy.
 
 ### Customization
 Iridium has many different paths to customize itself:
@@ -68,7 +68,7 @@ You'll end up with three likely conclusions:
 Great! Get to work then :)
 :::
 :::details Iridium could work, but doesn't have enough native features today to commit
-This is likely a common conclusion, particularly in Iridium's (pre-)alpha phases. Still need an Admin Panel builder? See our [alternatives](#alternatives) section!
+This is likely a common conclusion, particularly in Iridium's alpha phases. Still need an Admin Panel builder? See our [alternatives](#alternatives) section!
 
 Just one (or a couple) things holding you back? Feel free to join our [discord](https://discord.gg/WpCQ3EVRwg) and share what you need!
 :::

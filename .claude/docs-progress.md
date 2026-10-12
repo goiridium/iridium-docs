@@ -13,6 +13,20 @@ the drivers pages). `deployment/desktop.md` stays an honest stub out of the side
 framing CSS (shared vs whole-panel examples), page header actions visible, signing in to the auth example, charts.
 Next: August's review, then the answers to the open questions, then re-checks as Iridium fixes land (bump `sandbox/go.mod`).
 
+## Structure changes (2026-10-12, August: "do all suggestions")
+
+* Sidebar order: Getting Started → Panels → Forms → Tables → Actions → Notifications → Widgets → Drivers → Auth & Security
+  (Security moved in) → Customization → Advanced (+ Collections/Ordered Maps) → Going to Production (Testing, Logging,
+  Deployment) → Troubleshooting → Community (Contributing, Plugins, Support). The "Other" group is gone. The sidebar says
+  "Configuration", not "Global Config". The commented-out dead blocks were removed.
+* New pages: getting-started/concepts.md, getting-started/versions.md (changelog alpha.1–6; most of the a227→alpha.6
+  changes actually landed in alpha.4, which has ~12 breaking changes), testing.md (real passing tests in
+  `sandbox/testguide`), troubleshooting.md (symptom-first).
+* Top nav: Docs and Tutorials links. Home page: 12 cards (+ Notifications, Auth & Security, Advanced, Tutorials; Lucide
+  icons in public/svg). Intro notice: "in alpha", linking to versions.md.
+* The resolution pipeline page was merged into advanced/overriding/index.md. `deployment/desktop.md` is excluded from the
+  build (`srcExclude` in the VitePress config) until there's a desktop guide.
+
 ## Coverage check (added 2026-10-12, after the wizard was missed)
 
 Agents were scoped from the existing docs pages, so features with no page never got assigned: the Wizard layout and the
@@ -312,6 +326,19 @@ Bump `sandbox/go.mod`, run `npm run sandbox`, and re-check these pages:
   `p/pages-dashboard`) and deleted.
 * **Client-side `notify` event:** document it. The notifications agent owns this (round 4).
 
+
+### From the new pages (2026-10-12): Concepts, Testing, Troubleshooting, Versions
+* **Module path (open question 1 again):** both the alpha.1 and alpha.6 tags declare `module github.com/iridiumgo/iridium`,
+  but the docs (install.md, versions.md) tell people to `go get github.com/goiridium/iridium`. It won't resolve until the
+  module is renamed. Also: while Iridium is private, `go get` needs `GOPRIVATE`.
+* **Release notes:** versions.md's changelog is built from tags and commits (there's no CHANGELOG.md or GitHub release
+  notes). Do you want GitHub releases to link from it?
+* **Testing requests:** an `iridiumtest` helper package (a session-aware client that opens a page and submits/live-posts its
+  form, carrying `_iridium_state`, CSRF and the HX headers; it would replace the regexp form reader on testing.md), an
+  in-memory notification sink for tests, and a way to tell `Halt` from validation failures (Q44).
+* **Troubleshooting:** should "This form can no longer be continued" say why (Q40)? Are the form-state rejection
+  `reason=` names stable enough to document? troubleshooting.md lists them.
+* `CanAccess` on `TablePage` takes `*context.Context` while other pages take panel contexts (Q38). Intended?
 
 ### From the Color Picker page (2026-10-12)
 * Swatches/presets (e.g. `Swatches(...)` rendering a `<datalist>`), and `Nullable`/`Clearable` for colours (Q34)?

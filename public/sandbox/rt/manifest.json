@@ -1,5 +1,5 @@
 {
-  "wasm": "iridium.c4f3994268.wasm.gz",
+  "wasm": "iridium.0f57c6d249.wasm.gz",
   "iridium": "v0.1.0-alpha.6",
   "examples": [
     "badge-intro",
@@ -357,6 +357,7 @@
     "actions-visibility",
     "actions-shortcut",
     "actions-client",
+    "concepts-label-fn",
     "custom-driver-catalogue",
     "slice-driver-basic",
     "slice-driver-global-query",

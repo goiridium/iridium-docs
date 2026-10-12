@@ -61,3 +61,6 @@ The example above uses the [GORM driver](../../drivers/data/gorm.md). For an in-
 
 ## 4. Serve the panel
 The CLI doesn't touch your `main.go`. Build the app and serve the panel from there, as shown in step 9 of the [manual guide](./manual.md#_9-launch-your-application).
+
+## Next steps
+Read the [core concepts](../concepts.md) to see how the generated files fit together.

@@ -281,6 +281,7 @@ If port 3333 is taken, Iridium picks the next free port during development and p
 
 ## Next steps
 Now that you've created your first Iridium panel, you can explore the rest of the documentation:
+* Read the [core concepts](../concepts.md) to see how the pieces you just used fit together
 * Add more [form fields](../../forms/components/fields/index.md) and [validation](../../forms/validation.md)
 * Add [filters](../../tables/filters/index.md) and [actions](../../tables/actions/index.md) to your table
 * Swap the slice driver for the [GORM driver](../../drivers/data/gorm.md)

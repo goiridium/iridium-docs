@@ -6,6 +6,8 @@ export default defineConfig({
     title: "Iridium Documentation",
     description: "Documentation for Iridium",
     lastUpdated: true,
+    // Hidden until there's a tested desktop guide (no Wails integration yet).
+    srcExclude: ['v1/docs/deployment/desktop.md'],
     appearance: 'dark',
     markdown: {
         theme: { light: forge, dark: forge },
@@ -20,6 +22,8 @@ export default defineConfig({
         siteTitle: 'Iridium',
         logo: '/logo.svg',
         nav: [
+            { text: 'Docs', link: '/v1/docs/getting-started/', activeMatch: '/v1/docs/' },
+            { text: 'Tutorials', link: '/v1/tutorials/', activeMatch: '/v1/tutorials/' },
             { text: 'Site', link: 'https://goiridium.dev' },
             { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
             { text: 'Plugins', link: "https://goiridium.dev/plugins" },
@@ -63,9 +67,11 @@ export default defineConfig({
                             { text: 'Manual', link: '/v1/docs/getting-started/first_steps/manual' },
                         ]
                     },
-                    { text: 'Global Config', link: '/v1/docs/getting-started/global_config' },
+                    { text: 'Core Concepts', link: '/v1/docs/getting-started/concepts' },
+                    { text: 'Configuration', link: '/v1/docs/getting-started/global_config' },
                     { text: 'Code Gen', link: '/v1/docs/getting-started/code_gen' },
                     { text: 'Best Practices', link: '/v1/docs/getting-started/best_practices.md' },
+                    { text: 'Versions & Upgrading', link: '/v1/docs/getting-started/versions' },
                 ],
             },
             {
@@ -84,15 +90,6 @@ export default defineConfig({
                     },
                 ]
             },
-            // {
-            //   text: 'Resources',
-            //   collapsed: true,
-            //   items: [
-            //     { text: 'View page', link: '/v1/docs/resources/view_page' },
-            //     { text: 'Edit page', link: '/v1/docs/resources/edit_page' },
-            //     { text: 'Create page', link: '/v1/docs/resources/create_page' },
-            //   ]
-            // },
             {
                 text: 'Forms',
                 collapsed: true,
@@ -175,34 +172,6 @@ export default defineConfig({
                 ]
             },
             {
-                text: 'Drivers',
-                collapsed: true,
-                items: [
-                    {
-                        text: "Data", collapsed: false, items: [
-                            { text: 'Introduction', link: '/v1/docs/drivers/data/' },
-                            { text: 'GORM', link: '/v1/docs/drivers/data/gorm.md' },
-                            { text: 'Slice', link: '/v1/docs/drivers/data/slice.md' },
-                            { text: 'Custom', link: '/v1/docs/drivers/data/custom.md' },
-                        ]
-                    },
-                    {
-                        text: "Files", collapsed: false, items: [
-                            { text: 'Local', link: '/v1/docs/drivers/files/local.md' },
-                        ]
-                    }
-                ]
-            },
-            // {
-            //   text: 'Pages',
-            //   collapsed: true,
-            //   items: [
-
-            //     // { text: 'External', link: '/v1/docs/pages/external.md',},
-            //     // { text: 'Resource', link: '/v1/docs/pages/resource.md',},
-            //   ]
-            // },
-            {
                 text: 'Actions',
                 collapsed: true,
                 items: [
@@ -229,12 +198,31 @@ export default defineConfig({
             },
 
             {
-                text: 'Auth',
+                text: 'Drivers',
+                collapsed: true,
+                items: [
+                    {
+                        text: "Data", collapsed: false, items: [
+                            { text: 'Introduction', link: '/v1/docs/drivers/data/' },
+                            { text: 'GORM', link: '/v1/docs/drivers/data/gorm.md' },
+                            { text: 'Slice', link: '/v1/docs/drivers/data/slice.md' },
+                            { text: 'Custom', link: '/v1/docs/drivers/data/custom.md' },
+                        ]
+                    },
+                    {
+                        text: "Files", collapsed: false, items: [
+                            { text: 'Local', link: '/v1/docs/drivers/files/local.md' },
+                        ]
+                    }
+                ]
+            },
+            {
+                text: 'Auth & Security',
                 collapsed: true,
                 items: [
                     { text: 'Introduction', link: '/v1/docs/authentication/' },
                     { text: 'Logins', items: [
-                        { text: 'Getting Started', link: '/v1/docs/authentication/logins/user_auth' },
+                        { text: 'User Authentication', link: '/v1/docs/authentication/logins/user_auth' },
                         { text: 'Custom Login Page', link: '/v1/docs/authentication/logins/login_page' },
                     ]},
                     { text: 'Permissions', items: [
@@ -242,6 +230,18 @@ export default defineConfig({
                         { text: 'Policies', link: '/v1/docs/authentication/permissions/policies' },
                         { text: 'Special Notes', link: '/v1/docs/authentication/permissions/special_notes' },
                     ]},
+                    { text: 'Security', link: '/v1/docs/security' },
+                ]
+            },
+            {
+                text: 'Customization',
+                collapsed: true,
+                items: [
+                    { text: 'Assets', link: '/v1/docs/customization/assets' },
+                    { text: 'Themes', link: '/v1/docs/customization/themes' },
+                    { text: 'Icons', link: '/v1/docs/customization/icons' },
+                    { text: 'Translations', link: '/v1/docs/customization/translations' },
+                    { text: 'Using our components', link: '/v1/docs/customization/using_our_components' },
                 ]
             },
             {
@@ -257,61 +257,32 @@ export default defineConfig({
                             { text: 'Resolvers', link: '/v1/docs/advanced/overriding/resolvers' },
                         ]
                     },
-                ]
-            },
-            {
-                text: 'Customization',
-                collapsed: true,
-                items: [
-                    // { text: 'Introduction', link: '/v1/docs/customization/' },
-                    { text: 'Assets', link: '/v1/docs/customization/assets' },
-                    { text: 'Themes', link: '/v1/docs/customization/themes' },
-                    { text: 'Icons', link: '/v1/docs/customization/icons' },
-                    { text: 'Translations', link: '/v1/docs/customization/translations' },
-                    { text: 'Using our components', link: '/v1/docs/customization/using_our_components' },
-                ]
-            },
-            // {
-            //   text: 'Deployment',
-            //   collapsed: true,
-            //   items: [
-            //     { text: 'Introduction', link: '/v1/docs/deployment/' },
-            //     { text: 'Desktop App', link: '/v1/docs/deployment/desktop' },
-            //   ]
-            // },
-            {
-                text: 'Other',
-                collapsed: true,
-                items: [
                     { text: 'Collections', items: [
                         { text: 'Ordered Maps', link: '/v1/docs/other/collections/ordered_map' },
                     ]},
-                    { text: 'Logging', link: '/v1/docs/other/logger' },
                 ]
             },
             {
-                text: 'Security',
+                text: 'Going to Production',
                 collapsed: true,
-                link: '/v1/docs/security',
+                items: [
+                    { text: 'Testing', link: '/v1/docs/testing' },
+                    { text: 'Logging', link: '/v1/docs/other/logger' },
+                    { text: 'Deployment', link: '/v1/docs/deployment/index.md' },
+                ]
             },
             {
-                text: 'Deployment',
-                link: '/v1/docs/deployment/index.md'
+                text: 'Troubleshooting',
+                link: '/v1/docs/troubleshooting',
             },
             {
-                text: 'Contributing',
+                text: 'Community',
                 collapsed: true,
-                link: '/v1/docs/contributing',
-            },
-            {
-                text: 'Plugins',
-                collapsed: true,
-                link: '/v1/docs/plugins/',
-            },
-            {
-                text: 'Supporting Iridium',
-                collapsed: true,
-                link: '/v1/docs/support',
+                items: [
+                    { text: 'Contributing', link: '/v1/docs/contributing' },
+                    { text: 'Plugins', link: '/v1/docs/plugins/' },
+                    { text: 'Supporting Iridium', link: '/v1/docs/support' },
+                ]
             },
             ]
         },

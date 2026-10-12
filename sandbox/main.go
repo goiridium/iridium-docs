@@ -17,6 +17,7 @@ import (
 	_ "github.com/goiridium/iridium-specs/sandbox/advanced"
 	_ "github.com/goiridium/iridium-specs/sandbox/auth"
 	_ "github.com/goiridium/iridium-specs/sandbox/columns"
+	_ "github.com/goiridium/iridium-specs/sandbox/concepts"
 	_ "github.com/goiridium/iridium-specs/sandbox/customization"
 	_ "github.com/goiridium/iridium-specs/sandbox/drivers"
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -32,6 +33,8 @@ import (
 	_ "github.com/goiridium/iridium-specs/sandbox/reactivity"
 	_ "github.com/goiridium/iridium-specs/sandbox/tableactions"
 	_ "github.com/goiridium/iridium-specs/sandbox/tables"
+	_ "github.com/goiridium/iridium-specs/sandbox/testguide"
+	_ "github.com/goiridium/iridium-specs/sandbox/troubleshooting"
 	_ "github.com/goiridium/iridium-specs/sandbox/validation"
 	_ "github.com/goiridium/iridium-specs/sandbox/widgets"
 )
