@@ -17,6 +17,11 @@ import (
 // shows, and the live example below it runs that exact code.
 
 func init() {
+	// The quick look on v1/docs/getting-started/index.md runs exactly the
+	// definitions and resource shown there.
+	demoPanel("intro-books", "books/list", func() []IPanel.IPanelItem {
+		return []IPanel.IPanelItem{NewBookResource()}
+	})
 	demoPanel("resources-books", "books/list", func() []IPanel.IPanelItem {
 		return []IPanel.IPanelItem{NewLinkedBookResource()}
 	})

@@ -20,6 +20,21 @@ Iridium is a package to develop admin panels rapidly that perform well & look go
 
 This package is ultimately intended for solo Go developers, small teams, and larger teams that need straightforward admin panels built quickly, would prefer to keep the entire stack in Go and avoid writing their UIs in another JS framework, and are comfortable with some basics around SSR.
 
+## A quick look
+Here's a complete resource for a `Book` struct: a table to list your books, a form to create, view & edit them, and the pages that use both. That's all the UI code there is.
+
+<<< @/sandbox/pages/resources.go#definitions{go}
+
+<<< @/sandbox/pages/resources.go#resource{go}
+
+Register it with a panel, and you have a working admin panel:
+
+<<< @/sandbox/pages/resources.go#register{go}
+
+<IridiumDemo id="p/intro-books/books/list" :min-height="520" />
+
+*Go ahead, add a book. That's real Iridium, compiled to WebAssembly and running in your browser, like every example in these docs.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
+
 ## What Iridium isn't
 Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit – and that's okay!
 
@@ -51,17 +66,17 @@ Iridium is not perfect (and is still in alpha) however, even in its final state 
 
 ### Customization
 Iridium has many different paths to customize itself:
-1. CSS overriding
-2. Attributes
-3. View & Resolver overriding
-4. Using custom pages with our static components
+1. [CSS overriding](../customization/themes.md)
+2. [Attributes](../advanced/attributes.md)
+3. [View & Resolver overriding](../advanced/overriding/index.md)
+4. Using [custom pages](../pages/custom.md) with our [static components](../customization/using_our_components.md)
 
 That flexibility gives you a lot of power to account for unforeseen and unsupported functionality in Iridium while still reaping the benefits of rapid development. However, a lot of devs do not like working with Admin builders or UI frameworks because ultimately you need to buy into our way of doing things. 
 
 That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intended use case (Admin Panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
 
 ### Before committing
-You should scan our documentation first and ideally run our [demo](https://github.com/goiridium/iridium-demo) locally or build your own MVP. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
+You should scan our documentation first and ideally run our [demo](https://github.com/goiridium/iridium-demo) locally or build your own MVP. Most features in these docs come with a live example, so you can try them before you install anything. Imagine features Iridium does not have that may be asked of you or your team, and explore our customization and overriding sections to see how you can bend Iridium to your will.
 
 You'll end up with three likely conclusions:
 :::details Iridium fits what I need, and I feel confident that I can override it for any edge case features I need.
@@ -95,6 +110,8 @@ A.I. involvement in codebases is an evolving, complicated, and controversial top
 * Binary Sizes: Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics can inflate the size of your final binary. If your Go binary needs
 to be as small as possible, or you are particularly attuned to binary sizes, Iridium may grow it beyond what you find acceptable. Experiment with a few pages, and strip debug information from your builds (`go build -ldflags="-s -w"`), to see what its impact could be.
 
+* Network round trips: Iridium renders on the server, so live form fields, filters, table pages, etc. are requests to your app. On a reasonably fast connection that feels instant, but on a slow one your users will notice. See [reactivity](../forms/reactivity.md#drawbacks).
+
 ## Alternatives
 Iridium is early in development and hence is probably not the right fit for a production application today. <Tooltip tip="Hey! <a href='/v1/docs/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
 
@@ -103,3 +120,9 @@ Iridium is early in development and hence is probably not the right fit for a pr
 * Want to build everything yourself? 
   * Our style sheets are forked from the lovely [BasecoatUI](https://basecoatui.com)
   * We forked some prebuilt tailwind + alpine components from the awesome [PinesUI](https://devdojo.com/pines)
+
+## Next Steps
+Ready to give it a go?
+1. [Install](./install.md) Iridium.
+2. Scaffold a panel with the [CLI](./first_steps/cli.md), or build one by hand with the [manual guide](./first_steps/manual.md).
+3. Read the [core concepts](./concepts.md) to see how the pieces fit together.

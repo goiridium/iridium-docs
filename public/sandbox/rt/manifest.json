@@ -1,5 +1,5 @@
 {
-  "wasm": "iridium.65aae71a66.wasm.gz",
+  "wasm": "iridium.620ba7b959.wasm.gz",
   "iridium": "v0.1.0-alpha.8",
   "examples": [
     "badge-intro",
@@ -419,6 +419,7 @@
     "p/pages-header/shelf",
     "p/pages-tabs/settings",
     "p/pages-standalone/contact",
+    "p/intro-books/books/list",
     "p/resources-books/books/list",
     "p/resources-nav/books/list",
     "p/themes-panel/books/list",
