@@ -219,6 +219,6 @@ You generated aliases for two models in one package. The generated names are fix
 Run `go generate ./...` again: the aliases are generated against the Iridium version you had at the time. See [Running your code gen](getting-started/code_gen.md#running-your-code-gen).
 
 ### My binary is huge
-Mostly **generics**: every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Other considerations](getting-started/index.md#other-considerations). Strip your builds with `go build -ldflags="-s -w"`, and reuse a model where you can rather than declaring a near-copy.
+Mostly **generics**: every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Trade-offs](getting-started/index.md#trade-offs). Strip your builds with `go build -ldflags="-s -w"`, and reuse a model where you can rather than declaring a near-copy.
 
 If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself no longer does.
