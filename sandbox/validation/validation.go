@@ -241,7 +241,8 @@ func init() {
 			IPAddressWithPort(), // 10.0.0.1:8080 or [::1]:8080
 
 		FormInput("SKU").
-			Regex(`^[A-Z]{3}-\d{3}$`), // ABC-123
+			Regex(`^[A-Z]{3}-\d{3}$`). // ABC-123
+			NotRegex(`^XXX-`),         // but no placeholder codes
 
 		FormTextArea("Metadata").
 			JSON(),

@@ -4,6 +4,30 @@ Working log for the section-by-section documentation pass. Each session picks up
 verifies every snippet against the real Iridium source, and records what changed and what's still open.
 (Kept in `.claude/` so VitePress doesn't publish it.)
 
+## alpha.9 (2026-10-13): the open questions, decided
+
+August answered every INPUT item. The outcomes are in `~/dev/iridium/iridium_forge/.worktrees/DOCS_ISSUES.md` (the marked
+copy) and in AUDIT.md ("Docs rewrite fixes", "Decisions recorded 2026-10-12"). The sandbox builds against
+**v0.1.0-alpha.9** (529ef3c5e). Done this session, by hand (no agents: the Mac was at load 150–375 after a reboot):
+* The wizard helpers were deleted (the aliases are generated now) and the "No alias yet" warning removed. Steps lay out
+  their own grid (the example uses step `SchemaColumnsFixed` instead of a FormGrid).
+* Custom fields: an omitted control keeps the stored value, `ClearWhenOmitted()` empties it, and a hidden `false` input
+  before a checkbox; bare rendering is by design.
+* Colour fields can be empty, with a clear button (not on Required/Disabled/ReadOnly); an invalid default leaves it empty.
+* New APIs: `LiveOnBlur` (reactivity section and the `reactivity-live-on-blur` example), `ColumnSpanFullFn`, `NotRegex`
+  (strings example + section).
+* Removed APIs are gone from the docs (`ColumnsFixed`, `NavSideFullyCollapsible`, deprecated view names).
+* Decided behaviours documented: panel needs a path, Lang before Spa, toasts top right over header actions, a filter
+  default returns after reload, tabs don't remember the active tab, Visibility-hidden files listed by name without a link,
+  RequiredIf/Confirmed/UUID aren't coming (info box in validation.md).
+* versions.md: alpha.9 entry; the docs match alpha.9.
+* **D6 is held** (GORM Update saving related records, on a separate branch): drivers/gorm.md keeps describing the current
+  root-only Update.
+* **N1–N12 weren't in the marked copy**, so the fixer never saw them. N1 (chart colours: only `--color-chart-1` ships)
+  is still broken in alpha.9; charts.md keeps the CSS workaround. Send the N items to the fixer.
+* Scratchpad note: a reboot wipes `/private/tmp`, scratchpad included. Recreate `gobuild.sh` from memory
+  `throttle-parallel-compiles` (the script is short).
+
 ## Reactivity rewrite + Field Types page (2026-10-12, August's request)
 
 * forms/reactivity.md: 514 → 317 lines. Order is now Live (what a live request does: validate, AfterStateUpdated,
@@ -23,7 +47,7 @@ verifies every snippet against the real Iridium source, and records what changed
 ## alpha.7 / alpha.8 update (2026-10-12)
 
 August fixed the DOCS_ISSUES list in v0.1.0-alpha.7 (119 commits; AUDIT.md records each fix as "Docs rewrite <id>").
-The sandbox now builds against **v0.1.0-alpha.8** (alpha.8 = one change: an action's Attributes win over the ones that
+The sandbox then built against **v0.1.0-alpha.8** (alpha.8 = one change: an action's Attributes win over the ones that
 run it). Six agents (brief `.claude/docs-agent-brief-r5.md`) removed fixed-bug caveats, restored held-back examples, and
 documented the new APIs:
 * **Restored or now live:** the SelectColumn example (D1 fixed: +0.5 MB instead of +63 MB), a live gates/policies example
@@ -93,7 +117,7 @@ widgets (section in widgets/index.md).
 
 ## How each section is verified
 
-* **Source of truth:** the Iridium version the sandbox builds against (since 2026-10-12: `v0.1.0-alpha.8`), not the local `../iridium` checkout (which is older). Find it with:
+* **Source of truth:** the Iridium version the sandbox builds against (since 2026-10-13: `v0.1.0-alpha.9`), not the local `../iridium` checkout (which is older). Find it with:
   `cd sandbox && GOFLAGS=-mod=mod go list -m -f '{{.Dir}}' github.com/iridiumgo/iridium`
   (2026-10-11: `v0.1.0-alpha.3.0.20261003122558-a227f6a3185e`).
 * **Compile the snippets.** Build a throwaway module in the scratchpad that uses the code exactly as the

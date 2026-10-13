@@ -20,7 +20,7 @@ func init() {
 				_, err := io.WriteString(w, `<p class="ir-card" style="padding: 1rem;">Hey! This is a custom field.</p>`)
 				return err
 			})).
-			ReadOnly() // it has no input of its own, see below
+			ReadOnly() // it only shows something: no input of its own
 		// #endregion component
 	demo("custom-component", component, FormInput("Name"))
 

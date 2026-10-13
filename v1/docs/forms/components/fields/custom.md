@@ -11,7 +11,7 @@ It's best to freshen up on [templ's documentation](https://templ.guide/core-conc
 Here, for the purposes of illustration, we're using templ component functions to inline our first custom components. We [recommend](../../../getting-started/best_practices.md) for larger components, placing them in their own area in your project with a dedicated `.templ` file, like our [plan picker](#posting-a-value) below.
 :::
 
-Iridium renders exactly your component: there's no label, description or validation message wrapped around it like our other fields have. Draw whatever you need yourself.
+Iridium renders exactly your component: there's no label, description or validation message wrapped around it like our other fields have, and no live wiring. That's by design: your component draws whatever it needs itself.
 
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
@@ -26,8 +26,8 @@ The component method allows you to provide a single templ component to be render
 
 The `ctx` here is Go's standard `context.Context`. Iridium has its own `context` package too, so if you need both in one file, alias one of them to avoid a collision.
 
-:::warning Display-only fields
-A custom field that doesn't post a value of its own (no `<input/>` named after the field) must be marked `ReadOnly()`, as above. Otherwise Iridium expects the field's value with every submission, and refuses the whole form when it's missing.
+:::info Display-only fields
+A custom field that doesn't post a value of its own (no `<input/>` named after the field) keeps the value its model field already holds: a submission with nothing under the field's name leaves it alone. Marking a display-only field `ReadOnly()`, as above, says so plainly.
 :::
 
 ## Component Callback
@@ -63,8 +63,8 @@ between renders is replaced instead, and loses focus and typed text. When a comp
 other render.
 :::
 
-:::warning Always post a value
-Like a [display-only](#component) field, a custom field must post something under its name with every submission, or Iridium refuses the form. That's why our plan picker always has a plan selected. For inputs that can be left empty, render a hidden `<input type="hidden" name="..." value=""/>` while nothing is chosen.
+:::info When nothing is posted
+A control that can be left empty (radios with nothing picked, an unchecked checkbox) sends nothing under its name, and then the stored value is kept, like a [display-only](#component) field's. Call `ClearWhenOmitted()` to empty the value instead. For a checkbox you can also render a hidden `<input type="hidden" name="..." value="false"/>` before it, so an unchecked box saves `false`.
 :::
 
 ## Lifecycle Wiring
@@ -77,7 +77,7 @@ Wanna better develop this area? Check [here](../../../contributing.md)
 This is optional, and only required if you want your custom form field to behave like a fully fledged Iridium field.
 :::
 
-`Required()`, `Rules(...)` and `ValidateFn(...)` work on custom fields, but since Iridium doesn't wrap your component, a failing rule has nowhere to show its message. Methods like `Live()` don't wire anything up for you either: our built-in fields add the HTMX attributes that trigger the live endpoints themselves.
+`Required()`, `Rules(...)` and `ValidateFn(...)` work on custom fields, but since Iridium doesn't wrap your component, showing a failing rule's message is up to your component. Methods like `Live()` don't wire anything up for you either: our built-in fields add the HTMX attributes that trigger the live endpoints themselves, and a custom field's component adds its own.
 
 You can make your custom component behave like a live component if desired. This is getting into *plugin* territory. Iridium does not have a guide for this level of integration yet, but it's not too hard to figure out how to wire this yourself for its alpha version.
 

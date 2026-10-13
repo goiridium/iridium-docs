@@ -1,6 +1,6 @@
 {
-  "wasm": "iridium.620ba7b959.wasm.gz",
-  "iridium": "v0.1.0-alpha.8",
+  "wasm": "iridium.a9e012d5fb.wasm.gz",
+  "iridium": "v0.1.0-alpha.9",
   "examples": [
     "badge-intro",
     "badge-prefix-icon",
@@ -279,6 +279,7 @@
     "reactivity-ctx-set-arr",
     "reactivity-ctx-data",
     "reactivity-debounce",
+    "reactivity-live-on-blur",
     "reactivity-live-fn",
     "reactivity-blank",
     "reactivity-touched",

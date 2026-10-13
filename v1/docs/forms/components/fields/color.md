@@ -16,12 +16,12 @@ For a list of common field component methods, see [here](./index.md).
 ## Value Format
 The browser always sends a colour as `#` followed by six lower case hex digits, like `#2563eb`. That's what ends up in your model.
 
-There's no "no colour": a colour input can't be empty. A field with no value shows (and submits) `#000000`, or your [DefaultValue](#default-value) if you set one. If "no colour" means something in your app, track it separately, e.g. with a [Switch](./switch.md).
+A colour field can be empty: with no value it shows a struck-through swatch and posts nothing, so your model field stays `""`. Once a colour is picked, a clear button empties it again (a live field sends that straight away). The clear button is left off a field that's [Required](./index.md#required), Disabled or ReadOnly.
 
 *The colour picker [has an implicit rule](../../validation.md#which-methods-have-implicit-rules), [HexColor](../../validation.md#hex-colour): the server rejects anything that isn't `#` and six hex digits (`red`, `#f80`, `ff8800` and `#ff880080` all fail). An empty value passes, so add [Required](./index.md#required) if a request must carry one.*
 
 ## Default Value
-Without a default, a new form's picker starts at black. Give it a [DefaultValue](./index.md#defaultvalue) to start elsewhere:
+Without a default, a new form's colour field starts empty. Give it a [DefaultValue](./index.md#defaultvalue) to start on a colour:
 
 ::: code-group
 <<< @/sandbox/fields/color.go#default-value{go} [static]
@@ -30,7 +30,7 @@ Without a default, a new form's picker starts at black. Give it a [DefaultValue]
 
 <IridiumDemo id="color-default-value" />
 
-The picker shows a value the way the browser keeps it: `#FF8800` and `#f80` both show (and submit) as `#ff8800`. Anything that isn't a hex colour, like `red`, shows black, so stick to `#rrggbb` or `#rgb`.
+The picker shows a value the way the browser keeps it: `#FF8800` and `#f80` both show (and submit) as `#ff8800`. Anything that isn't a hex colour, like `red`, leaves the field empty, so stick to `#rrggbb` or `#rgb`.
 
 ## Restricting the Palette
 The picker has no swatches or presets: users can pick any colour. To only accept some, use the `In` rule with lower case values, since that's what the browser sends:

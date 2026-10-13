@@ -28,7 +28,7 @@ A locale Iridium doesn't have is ignored, so the next one applies. Setting the c
 Iridium's text follows the language you pick (the select's placeholder, the submit button, the date picker, ...), while the labels you wrote stay as they are.
 
 :::warning Put `Lang` before `Spa`
-`middleware.Spa` renders the page around your content (the `<html lang dir>`, navigation, and the strings Iridium's scripts use) itself. Middleware listed after it only affects the content, so put `Lang` first.
+`middleware.Spa` renders the page around your content (the `<html lang dir>`, navigation, and the strings Iridium's scripts use) itself. Middleware listed after it only affects the content, so list `Lang` before `Spa` in your `PanelMiddleware`.
 :::
 
 :::info Reloading after the switch
@@ -45,7 +45,7 @@ Give your user model a `GetLocale() string` method (the optional `user.LocalePro
 <<< @/sandbox/customization/translations.go#lang-auth{go}
 
 :::warning
-With `Spa` in your `PanelMiddleware`, a `Lang` placed after authentication translates the page's content but not the page around it ([see above](#per-reader-language)). Until that changes, also put `Lang` before `Spa`, and keep the account's language in the `iridium-locale` cookie too (set it when the user signs in or changes their preference).
+With `Spa` in your `PanelMiddleware`, a `Lang` placed after authentication translates the page's content but not the page around it ([see above](#per-reader-language)). So put `Lang` before `Spa` as well, and keep the account's language in the `iridium-locale` cookie too (set it when the user signs in or changes their preference).
 :::
 
 ## Translating in code

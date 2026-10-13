@@ -84,7 +84,7 @@ Your panel is missing `middleware.Spa`. It's what wraps your pages in the panel 
 See [middleware](panels/index.md#middleware).
 
 ### Every page redirects to itself
-Your panel is mounted at the root of your site (`Path("")` or `Path("/")`). That doesn't work for now: only the root page is served. Give the panel a [path](panels/index.md#path) like `/admin`.
+Your panel is mounted at the root of your site (`Path("")` or `Path("/")`). That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
 
 ### Buttons and forms do nothing
 If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersMiddleware` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
@@ -137,7 +137,7 @@ Your log has two lines about it. The `debug` one says why:
 |---|---|
 | `checkpoint_authentication` | The token doesn't belong to this browser (any more). See below. |
 | `undeclared_control` | The browser posted an input the form didn't render, like an `<input name="...">` in a custom component or view of yours. |
-| `editable_control_omitted` | A field posted nothing at all. Usually a [custom field](forms/components/fields/custom.md#component) without an input of its own. |
+| `editable_control_omitted` | A field posted nothing at all, usually a built-in one whose input was removed from the page. (A [custom field](forms/components/fields/custom.md#component) that posts nothing just keeps its value.) |
 | `multiple_values` | A single value field posted several values (two inputs of yours with the field's name, say). |
 | `changed_non_editable` | A [read-only](forms/components/fields/index.md#readonly) field came back with a different value, changed by a script. |
 

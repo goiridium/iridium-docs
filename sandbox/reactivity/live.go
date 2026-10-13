@@ -29,6 +29,17 @@ func init() {
 		// #endregion debounce
 	)
 
+	demo("reactivity-live-on-blur",
+		// #region live-on-blur
+		// Sends its live request once, when the user leaves the field
+		FormInput("Name").
+			LiveOnBlur().
+			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+				return strings.ToUpper(state), nil
+			}),
+		// #endregion live-on-blur
+	)
+
 	demo("reactivity-live-fn",
 		// #region live-fn
 		FormSwitch("UpperCase").

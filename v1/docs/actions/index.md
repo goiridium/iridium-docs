@@ -176,7 +176,7 @@ Use [Alpine.js](https://alpinejs.dev/) attributes to interact with other compone
 
 See [client side notifications](../notifications/index.md#client-side) for everything the `notify` event takes.
 
-Your attributes win if the same name is set twice, even over the ones Iridium uses to run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so don't replace those by accident. Prefer server side redirects (see [above](#redirects-responses)) over `window.location` if you can.
+A `class` you set joins the button's own classes. Other attributes win if the same name is set twice, even over the ones Iridium uses to run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so don't replace those by accident. Prefer server side redirects (see [above](#redirects-responses)) over `window.location` if you can.
 
 ## Record Actions
 Record pages (`EditPage`, `ViewPage`, `PanelFormRecordPage`) show a single record, so their header actions are `RecordAction`s: their callbacks (and `*Fn` methods)

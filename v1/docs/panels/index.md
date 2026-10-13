@@ -34,7 +34,7 @@ The URL prefix every route of your panel is registered beneath. It defaults to `
 Both `/admin` and `admin` are accepted, a leading slash is added if you leave it off.
 
 :::warning
-Don't mount a panel at the root of your site (`Path("")` or `Path("/")`) for now: only its root page is served, every other route redirects to itself.
+A panel needs a path of its own. Mounting one at the root of your site (`Path("")` or `Path("/")`) isn't supported: only its root page is served, and every other route redirects to itself.
 :::
 
 ## Panel Items
@@ -106,7 +106,7 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 | `middleware.CSRFMiddleware` | Protects your forms & actions against cross-site request forgery. |
 | `middleware.RequireUserAccount` | Sends anyone who isn't signed in to the panel's `/login` page. Goes in `AuthMiddleware`. |
 
-`middleware.Lang`, `middleware.CORSMiddleware`, `middleware.MaxRequestBodySize` & `middleware.RemoveTrailingSlash` are also there if you need them.
+`middleware.Lang`, `middleware.CORSMiddleware`, `middleware.MaxRequestBodySize` & `middleware.RemoveTrailingSlash` are also there if you need them. If you use `Lang`, list it before `Spa` in `PanelMiddleware`, see [translations](../customization/translations.md#per-reader-language).
 
 ### Authentication
 To make users sign in, register your user model, give the panel a login page and put `RequireUserAccount` in its auth middleware:
@@ -127,8 +127,6 @@ On phones the navigation always folds into a sidebar.
 :::info Your users can switch
 Unless you `HideSidebarSwitcher()`, the header has a button that lets users flip between the left & top layouts, and their choice is remembered in their browser, over your `NavStyle`.
 :::
-
-`panel.NavSideFullyCollapsible` also exists, but currently renders the same as `NavLeft`.
 
 ## Top Bar & Header
 With left navigation, your pages get a header bar along the top. It holds the sidebar collapser, your [header actions](#header-actions), and the built-in theme (light/dark) & sidebar position switchers. You can trim it down:

@@ -200,4 +200,4 @@ From `github.com/goiridium/iridium/core/layout/navigation`:
 | `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
 | `Notification` | `*notification.Notification` (`core/notification`): a toast |
 
-The package declares a few more constants (`ActionView`, `PagePanelForm`, `TableInputFilter`, `LayoutMenu`, ...) that Iridium doesn't render anything with: they're marked deprecated, and overriding them does nothing. Action buttons, for example, render through `Button`.
+These are all the views Iridium renders with. Action buttons, for example, render through `Button`.

@@ -125,7 +125,7 @@ Submit the form below: Go only receives the `Email` (readonly *and* dehydrated) 
 <IridiumDemo id="fields-hidden" />
 
 ## Column Span
-Each form component is placed inside a tailwind grid. You're able to define how many columns your component takes up with the `ColumnSpan`, `ColumnSpanFn`, `ColumnSpanFixed`, `ColumnSpanFixedFn` & `ColumnSpanFull` methods.
+Each form component is placed inside a tailwind grid. You're able to define how many columns your component takes up with the `ColumnSpan`, `ColumnSpanFn`, `ColumnSpanFixed`, `ColumnSpanFixedFn`, `ColumnSpanFull` & `ColumnSpanFullFn` methods.
 
 Forms have a single column by default, so spans only matter once your form (or [layout](../layouts/index.md)) has more columns. See the [form](../../index.md) documentation to change its column count.
 
@@ -160,7 +160,7 @@ You can easily expand your components to take an entire grid row using `ColumnSp
 
 <<< @/sandbox/fields/common.go#column-span-full{go}
 
-`ColumnSpanFull` replaces any column span set before it, and a column span method called after it replaces it in turn. To decide per request, return the grid's full column count from `ColumnSpanFixedFn`.
+`ColumnSpanFull` replaces any column span set before it, and a column span method called after it replaces it in turn. To decide per request, use `ColumnSpanFullFn`: the field spans the full row when your callback returns `true`.
 
 ## Live
 `Live` will apply [live](../../reactivity.md#live) attributes to your field. Whenever a user changes it, the server re-runs the form: your field is validated and its [AfterStateUpdated](#afterstateupdated) method runs.

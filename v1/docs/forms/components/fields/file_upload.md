@@ -122,7 +122,7 @@ Files the user uploaded since opening the form can always be taken back. `Deleta
 
 <<< @/sandbox/morefields/file_upload.go#visibility{go}
 
-A file the user can't see is still listed by name in the uploader, and a save keeps it.
+A file the user can't see is still listed by name in the uploader, without a download link, and a save keeps it.
 
 ## Max Size Bytes
 The `MaxSizeBytes` option will specify the maximum size of each file in bytes. It defaults to 10 MB.

@@ -7,29 +7,10 @@ import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/iridiumgo/iridium/core/field"
-	"github.com/iridiumgo/iridium/core/field/layout/wizard"
 )
 
 // Examples for v1/docs/forms/components/layouts/wizard.md. Each region is
 // what the page shows, and the live example below it runs that exact code.
-
-// The alias generator doesn't emit FormWizard/WizardStep yet (they're
-// commented out in cmd/alias/templates/form.go, "Coming after V1"), so we
-// declare them here.
-// If a future `go generate` adds them to profile_iridium.go, delete these.
-
-// #region aliases
-// FormWizard is a multi-step form layout.
-func FormWizard(name string) *wizard.WizardResolvable[Profile] {
-	return wizard.NewWizardResolvable[Profile](name)
-}
-
-// WizardStep is one step inside a FormWizard.
-func WizardStep(name string) *wizard.WizardStepResolvable[Profile] {
-	return wizard.NewWizardStepResolvable[Profile](name)
-}
-
-// #endregion aliases
 
 // wizardDemo serves fields as the docs example <slug>.
 func wizardDemo(slug string, fields ...field.IFormFieldResolvable[Profile]) {
@@ -214,25 +195,19 @@ func init() {
 			Schema(
 				WizardStep("contact").
 					Label("Contact").
+					SchemaColumnsFixed(2). // a step lays its fields out in a grid
 					Schema(
-						FormGrid("contact-grid").
-							SchemaColumnsFixed(2).
-							Schema(
-								FormInput("Email"),
-								FormInput("Phone"),
-								FormInput("Website").ColumnSpanFull(),
-							),
+						FormInput("Email"),
+						FormInput("Phone"),
+						FormInput("Website").ColumnSpanFull(),
 					),
 				WizardStep("address").
 					Label("Address").
+					SchemaColumnsFixed(3).
 					Schema(
-						FormGrid("address-grid").
-							SchemaColumnsFixed(3).
-							Schema(
-								FormInput("City"),
-								FormInput("Province"),
-								FormInput("PostalCode"),
-							),
+						FormInput("City"),
+						FormInput("Province"),
+						FormInput("PostalCode"),
 					),
 			)
 		// #endregion columns

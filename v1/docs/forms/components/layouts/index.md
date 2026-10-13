@@ -62,7 +62,7 @@ You can set a fixed number of columns that your layout will take up within whate
 
 <IridiumDemo id="layouts-columns-fixed" />
 
-*`ColumnsFixed` and `ColumnsFixedFn` still work, as deprecated names for `ColumnSpanFixed` and `ColumnSpanFixedFn`, the same methods fields have.*
+*`ColumnSpanFixed` and `ColumnSpanFixedFn` are the same methods fields have.*
 
 ## ColumnSpan
 You can allow your layout to dynamically change the number of columns it takes up within what schema it resides as so:
@@ -83,6 +83,8 @@ You can set your layout to take up an entire row of its surrounding schema as so
 <<< @/sandbox/layouts/layouts.go#column-span-full{go}
 
 <IridiumDemo id="layouts-column-span-full" />
+
+`ColumnSpanFullFn` decides it per request: the layout spans the full row when your callback returns `true`.
 
 ## Hidden
 `Hidden` will hide your layout, and everything inside it, from the form.

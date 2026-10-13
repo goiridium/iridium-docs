@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.8
-Everything here is written and checked against **v0.1.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.1.0-alpha.9
+Everything here is written and checked against **v0.1.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.8
+   go get github.com/goiridium/iridium@v0.1.0-alpha.9
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,27 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.1.0-alpha.9
+_October 13, 2026_
+
+The last of the docs rewrite's open questions, decided.
+
+<Badge type="danger" text="Breaking" />
+
+* A [custom field](../forms/components/fields/custom.md) whose component sends nothing under its name keeps its stored value, instead of the form being refused. `ClearWhenOmitted()` empties it instead.
+* A [colour field](../forms/components/fields/color.md) can be empty: it shows no colour and posts nothing, and a clear button empties a picked colour.
+* A [wizard](../forms/components/layouts/wizard.md#grid-columns) step lays its fields out in a grid, like a tab: set `SchemaColumns` on the step, and `ColumnSpan` on its fields.
+* Removed, since nothing is deprecated before a public release: `NavSideFullyCollapsible`, the pages' `Breadcrumbs`/`BreadcrumbsFn`, the view names nothing rendered, the duplicate resolver names (use `FormPanelPageResolver`, `FormResolverLive` and `FormResolverAction`), the layouts' `ColumnsFixed` (use `ColumnSpanFixed`), the chart concrete's `Options`, and the translations of rules Iridium doesn't have.
+
+**New**
+* [LiveOnBlur](../forms/reactivity.md#liveonblur): a field you type into sends its change when the user leaves it.
+* `ColumnSpanFullFn` on [fields](../forms/components/fields/index.md#columnspanfull) and [layouts](../forms/components/layouts/index.md#columnspanfull).
+* [NotRegex](../forms/validation.md#not-regex) and `NotRegexFn`.
+* The generated aliases include `FormWizard` and `WizardStep`.
+
+**Documented**
+* `middleware.Lang` goes before `middleware.Spa` in `PanelMiddleware`, see [translations](../customization/translations.md#per-reader-language).
 
 ### v0.1.0-alpha.8
 _October 12, 2026_

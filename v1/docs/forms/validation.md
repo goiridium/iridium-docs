@@ -12,6 +12,10 @@ like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `
 
 <<< @/sandbox/validation/validation.go#direct{go}
 
+:::info Looking for RequiredIf, Confirmed or UUID?
+Rules like `RequiredIf`, `RequiredWith`, `Confirmed` and `UUID` aren't coming. Their jobs are covered by `RequiredFn` (and the other `Fn` variants), `Regex`/`NotRegex`, [Same](#same), or a [custom rule](#custom-rules).
+:::
+
 ### Rules List
 All form elements also contain a `Rules` method, that allows you to directly list different rules for greater control:
 
@@ -144,7 +148,7 @@ Ensures that:
 It also shows the red asterisk next to the field's label. `FormInput("Name").Required()`
 
 ### Required If
-There's no `RequiredIf` or `RequiredWith` rule. Use `RequiredFn` and read the other field with `Get` instead. Make the
+There's no `RequiredIf` or `RequiredWith` rule, and there won't be. Use `RequiredFn` and read the other field with `Get` instead. Make the
 other field `Live()` if you'd like the asterisk to follow along as the user types.
 
 <<< @/sandbox/validation/validation.go#required-fn{go}
@@ -350,7 +354,7 @@ On `FormRange`, `Step` sets the slider's step instead, which applies the rule [i
 ## Strings
 
 Format/style checks skip empty values. They live on `FormInput`, `FormTextArea` and `FormSelect`. `FormColorPicker` only has the ones that can tell
-colours apart: `In`, `NotIn`, `Regex` and the starts/ends with rules.
+colours apart: `In`, `NotIn`, `Regex`, `NotRegex` and the starts/ends with rules.
 
 <<< @/sandbox/validation/validation.go#strings{go}
 
@@ -382,6 +386,10 @@ No value may be in the forbidden set: `NotIn("admin", "root")`
 Must match the provided regular expression: `Regex("^[A-Z]{3}-\\d{3}$")`. The pattern isn't anchored for you, so
 add `^` and `$` when the whole value has to match. On `FormInput`, `Pattern` sets the HTML `pattern` attribute and
 applies an anchored `Regex` for you.
+
+### Not Regex
+Must *not* match the provided regular expression: `NotRegex("^XXX-")`. Like `Regex`, the pattern isn't anchored for you.
+`NotRegexFn` decides per request: it returns the pattern, and whether to run the rule at all.
 
 ### URL
 Must be an absolute URL with a host. Only `http` and `https` are allowed, unless you pass your own schemes to

@@ -8,7 +8,9 @@ Tabs allow you to specify multiple pages which users can switch between to view 
 :::info
 Tabs will submit all content on all pages when posting your form to the backend. 
 
-Iridium currently preloads all content on each tab, and uses Alpine.js to switch tabs client side. HTMX/Server-side powered tabs will come after `V1`
+Iridium currently preloads all content on each tab, and uses Alpine.js to switch tabs client side. HTMX/Server-side powered tabs will come after `V1`.
+
+Tabs don't remember the active tab across reloads: a reload opens the [default tab](#default-tab) again.
 :::
 
 ### Common Methods

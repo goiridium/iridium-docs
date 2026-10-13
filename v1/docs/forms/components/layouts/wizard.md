@@ -11,17 +11,8 @@ Like [tabs](./tabs.md), every step is rendered up front and Alpine.js switches b
 never talks to the server.
 :::
 
-:::warning No alias yet
-The alias generator doesn't emit `FormWizard`/`WizardStep` yet (they're commented out as "coming after V1"). Until it does, add these two helpers
-next to your generated aliases, swapping `Profile` for your model:
-
-<<< @/sandbox/layouts/wizard.go#aliases{go}
-
-The rest of this page uses them.
-:::
-
 ### Common Methods
-For a list of common layout component methods, see [here](./index.md). Note that [columns](#grid-columns) work differently inside a wizard.
+For a list of common layout component methods, see [here](./index.md). Columns are set on each step, see [grid columns](#grid-columns).
 
 ## Steps
 You create the steps of your wizard using the `WizardStep` component inside your `FormWizard` schema method.
@@ -140,10 +131,8 @@ it isn't submitted with the form.
 <IridiumDemo id="wizard-disabled" :min-height="300" />
 
 ## Grid Columns
-Unlike other layouts, a wizard and its steps don't lay their content out on a grid: fields are simply stacked. `SchemaColumns` and `SchemaColumnsFixed`
-on a `FormWizard` or `WizardStep` have no effect, and neither does a `ColumnSpan` on a field placed directly in a step.
-
-To use columns inside a step, wrap its fields in a [FormGrid](./grid.md):
+Each step lays its fields out in a grid, as a [tab](./tabs.md) does: give the step `SchemaColumns` (or `SchemaColumnsFixed`), and its fields a `ColumnSpan`.
+A wizard's own `SchemaColumns` don't reach its steps, so set them on each step:
 
 <<< @/sandbox/layouts/wizard.go#columns{go}
 

@@ -26,7 +26,7 @@ Two sides of that work together:
 <IridiumDemo id="grid-columns" />
 
 :::info Field and layout method names
-Fields and layouts both set a fixed span with `ColumnSpanFixed`, which takes the number of columns (layouts still accept the older `ColumnsFixed`). See [fields](../fields/index.md#column-span) and [layouts](./index.md#columnspanfixed).
+Fields and layouts both set a fixed span with `ColumnSpanFixed`, which takes the number of columns. See [fields](../fields/index.md#column-span) and [layouts](./index.md#columnspanfixed).
 :::
 
 ## Defaults

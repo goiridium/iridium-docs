@@ -179,4 +179,6 @@ fixed `FEID` if you want those URLs to stay valid.
 You can also link into a table with plain keys: `?filter[Status]=active`. A filter with several values takes a JSON array:
 `?filter[Status]=["active","pending"]`. A key naming a filter your table doesn't have is ignored.
 
+A filter the user clears gets its default back after a reload, or from a shared link: an empty filter isn't kept in the URL.
+
 To remember a user's filters between visits, see the table's `Persist` method.

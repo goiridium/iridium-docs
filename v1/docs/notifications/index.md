@@ -79,7 +79,7 @@ and so does `Position(...)` with one of the `notification` package's positions:
 
 *Each button sends one of the first six.*
 
-To move every toast that doesn't pick its own position (say, because top right toasts cover your pages' header actions), set [NotificationPosition](../getting-started/global_config.md#notification-position) in your config. It also moves the toasts the browser shows by itself (request errors, a lost connection, ...).
+Toasts sit at the top right by default, over your pages' header actions. To move every toast that doesn't pick its own position, set [NotificationPosition](../getting-started/global_config.md#notification-position) in your config. It also moves the toasts the browser shows by itself (request errors, a lost connection, ...).
 
 <<< @/sandbox/notifications/notifications.go#config{go}
 

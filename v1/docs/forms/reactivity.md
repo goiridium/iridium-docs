@@ -58,6 +58,15 @@ Override it per field with `DebounceMs` (or `DebounceMsFn`). `0` sends a request
 
 <IridiumDemo id="reactivity-debounce" />
 
+### LiveOnBlur
+`LiveOnBlur()` makes a field live, but a field you type into sends its change once, when the user leaves it, instead of while they type. Switches, selects, pickers, etc. send each change as it's made either way.
+
+<<< @/sandbox/reactivity/live.go#live-on-blur{go}
+
+<IridiumDemo id="reactivity-live-on-blur" />
+
+`LiveOnBlurFn` is its callback version.
+
 ### LiveFn
 Like most field options, `Live` has a callback version. `LiveFn` is re-evaluated on each render, so a field can become live (or stop being live) as the form changes.
 
@@ -71,7 +80,7 @@ A field that is `Disabled` or `ReadOnly` (or made so by `DisabledFn`/`ReadOnlyFn
 Using Iridium's [attributes](../advanced/attributes.md) you can customize the triggers for your live requests by passing a different "hx-trigger" value to overwrite the default.
 
 For example, some users may type particularly slowly into a `FormInput` field and cause unwanted requests to the server.
-You could therefore, change the live trigger from a debounce to a lose-focus event: `"blur"` fires whenever the user leaves the field, while `"change"` only fires when they leave it after changing it.
+[LiveOnBlur](#liveonblur) covers the usual fix, but with attributes you can pick any trigger: `"blur"` fires whenever the user leaves the field, while `"change"` only fires when they leave it after changing it.
 
 <<< @/sandbox/reactivity/reactivity.go#live-trigger{go}
 
