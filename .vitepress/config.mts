@@ -126,6 +126,7 @@ export default defineConfig({
                         ]
                     },
                     { text: 'Reactivity', link: '/v1/docs/forms/reactivity' },
+                    { text: 'Field Types', link: '/v1/docs/forms/field_types' },
                     { text: 'Relationships', link: '/v1/docs/forms/relationships' },
                     { text: 'Validation', link: '/v1/docs/forms/validation' },
                     { text: 'SSE', link: "/v1/docs/forms/sse" }

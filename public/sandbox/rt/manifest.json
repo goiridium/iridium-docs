@@ -1,5 +1,5 @@
 {
-  "wasm": "iridium.a9e1466fbe.wasm.gz",
+  "wasm": "iridium.65aae71a66.wasm.gz",
   "iridium": "v0.1.0-alpha.8",
   "examples": [
     "badge-intro",
@@ -276,10 +276,7 @@
     "time-whitelist-dates",
     "time-icons",
     "time-custom-config",
-    "reactivity-ctx-set",
     "reactivity-ctx-set-arr",
-    "reactivity-ctx-get",
-    "reactivity-ctx-get-arr",
     "reactivity-ctx-data",
     "reactivity-debounce",
     "reactivity-live-fn",

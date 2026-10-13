@@ -4,6 +4,22 @@ Working log for the section-by-section documentation pass. Each session picks up
 verifies every snippet against the real Iridium source, and records what changed and what's still open.
 (Kept in `.claude/` so VitePress doesn't publish it.)
 
+## Reactivity rewrite + Field Types page (2026-10-12, August's request)
+
+* forms/reactivity.md: 514 → 317 lines. Order is now Live (what a live request does: validate, AfterStateUpdated,
+  re-render; debounce, LiveFn, custom triggers; the attributes in a details block) → AfterStateUpdated (validation,
+  errors) → Reading & changing other fields (typed Get/GetRaw/Set, in other callbacks, then one table for the raw
+  field-context methods, plus SetArr/FormValues/Record) → Pathing → Chains → Client side. August's prose is kept
+  where it was right; the duplicate FieldContext Set/Get/GetArr examples were dropped (sandbox demos
+  reactivity-ctx-set/-get/-get-arr removed). Anchors that other pages link to are kept (#live, #custom-live-triggers,
+  #afterstateupdated, #set, #pathing, #chains).
+* New forms/field_types.md (sidebar: Forms → Field Types, after Reactivity): []string storage, each field's type and
+  how to change it (Float() is float32, NullableInteger/NullableFloat are pointers), where the type shows up, "call
+  type methods first" (verified with a live request at alpha.8), blank values (nullable types or
+  AfterStateUpdatedArr), multiple values (a file upload stays string: DOCS_ISSUES N12), typed Get/Set targets, and a
+  raw-values table. New compiled snippets in sandbox/reactivity/types.go.
+* Fixed while writing: the typed `Get` on an empty field returns the zero value with no error (only `ctx.Get` errors).
+
 ## alpha.7 / alpha.8 update (2026-10-12)
 
 August fixed the DOCS_ISSUES list in v0.1.0-alpha.7 (119 commits; AUDIT.md records each fix as "Docs rewrite <id>").

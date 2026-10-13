@@ -181,7 +181,7 @@ It's typed: the state it receives (and returns) has the field's type, e.g. a `st
 
 <<< @/sandbox/fields/common.go#after-state-updated{go}
 
-`AfterStateUpdatedArr` does the same without any type conversion: you get the raw `[]string` values the form holds. See [State Types](../../reactivity.md#state-types) for more.
+`AfterStateUpdatedArr` does the same without any type conversion: you get the raw `[]string` values the form holds. See [Field Types](../../field_types.md#raw-values) for more.
 
 <<< @/sandbox/fields/common.go#after-state-updated-arr{go}
 

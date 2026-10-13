@@ -10,25 +10,6 @@ import (
 // Examples for the FieldContext section of v1/docs/forms/reactivity.md.
 
 func init() {
-	demo("reactivity-ctx-set",
-		// #region ctx-set
-		// Will run `AfterStateUpdated` if a user changes the `Name`
-		FormInput("Name").
-			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-				// get the first & last names
-				names := strings.Split(state, " ")
-				// set the "FirstName" field to the first name
-				ctx.Set("FirstName", names[0])
-				return state, nil
-			}),
-
-		// The value of `FirstName` is updated via
-		// the `ctx.Set` function inside name's AfterStateUpdated callback
-		FormInput("FirstName").
-			Label("First Name"),
-		// #endregion ctx-set
-	)
 
 	demo("reactivity-ctx-set-arr",
 		// #region ctx-set-arr
@@ -51,46 +32,6 @@ func init() {
 				"civic": "Civic", "accord": "Accord", "corolla": "Corolla", "camry": "Camry",
 			}),
 		// #endregion ctx-set-arr
-	)
-
-	demo("reactivity-ctx-get",
-		// #region ctx-get
-		FormSwitch("UpperCase").
-			Label("Upper case all content?"),
-
-		FormTextArea("Content").
-			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-				if upper, _ := ctx.Get("UpperCase"); upper == "true" {
-					return strings.ToUpper(state), nil
-				}
-				return state, nil
-			}),
-		// #endregion ctx-get
-	)
-
-	demo("reactivity-ctx-get-arr",
-		// #region ctx-get-arr
-		// This form field could have many values
-		FormSelect("Jobs").
-			Multiple().
-			OptionsUnordered(map[string]string{
-				"plumbing": "Plumbing", "roofing": "Roofing", "wiring": "Wiring",
-			}),
-
-		// We'll always make the first line of content be a list of the jobs selected.
-		FormTextArea("Content").
-			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-				jobs, _ := ctx.GetArr("Jobs")
-
-				header := "Write up on the following jobs: "
-				if len(jobs) > 0 && !strings.HasPrefix(state, header) {
-					state = header + strings.Join(jobs, ", ") + "\n" + state
-				}
-				return state, nil
-			}),
-		// #endregion ctx-get-arr
 	)
 
 	demo("reactivity-ctx-data",
