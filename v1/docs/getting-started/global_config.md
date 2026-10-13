@@ -163,7 +163,9 @@ Whether Iridium emits its own logs.
 
 **Field:** `InternalLogLevel` · **Default:** `"debug"`
 
-The verbosity of Iridium's internal logger: `debug`, `info`, `warn`, or `error`. You'll likely want `info` or higher in production.
+The verbosity of Iridium's internal logger: `debug`, `info`, `warn` (or `warning`), or `error`, in any case. You'll likely want `info` or higher in production. Any other name logs every level, with a warning at startup.
+
+The level applies to a logger of your own installed with `logger.SetLogger` too: it only gets messages at or above it.
 
 ---
 
@@ -176,7 +178,7 @@ Controls whether Iridium panics when one of its internal invariants is violated,
 * When `true`, Iridium panics so you catch the mistake before shipping
 * When `false`, Iridium logs the error instead
 
-Iridium turns this off automatically unless `AppEnv` is a development value.
+Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewIridiumApp` runs, asserts are off too, so one hit while your app is being built (a theme or asset registered before it, say) is logged rather than panicking in production.
 
 ## Interface
 
@@ -184,7 +186,7 @@ Iridium turns this off automatically unless `AppEnv` is a development value.
 
 **Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
 
-The default content width of Iridium's pages.
+The default content width of Iridium's pages. A page takes it when it's built, so build your pages after `NewIridiumApp(cfg)`, or give a page its own [content size](../pages/index.md#content-size).
 
 ---
 
@@ -216,7 +218,7 @@ Warns users before they leave a form with unsaved changes. Individual forms can 
 
 **Field:** `InputDebounceMs` · **Default:** `500`
 
-How long (in milliseconds) Iridium waits after a user stops typing before refreshing from the server. Applies to live form fields, table search, remote select search, and table text filters. `0` disables debouncing. Individual fields, filters, and tables can override it.
+How long (in milliseconds) Iridium waits after a user stops typing before refreshing from the server. Applies to live form fields, table search, remote select search, and table text filters. `0` disables debouncing. Individual fields, filters, and tables can override it. It's read when they render, so it applies to fields and tables built before `NewIridiumApp(cfg)` too.
 
 ---
 
@@ -364,12 +366,7 @@ A hard limit on the total size (including files) of multipart forms Iridium will
 
 **Fields:** `RootFileStoragePath` · **Default:** `"./storage/files"`, `RootFileTempStoragePath` · **Default:** `"./storage/tmp"`
 
-Where Iridium's default file uploader stores uploaded and temporary files. Ignored when you provide a custom [file driver](../drivers/files/local.md).
-
-:::warning
-A file upload field reads these paths when it's built, not when it's used. Build your forms after `NewIridiumApp(cfg)`
-(or pass the field a configured [local driver](../drivers/files/local.md)), or the field keeps the default paths.
-:::
+Where Iridium's default file uploader stores uploaded and temporary files. Ignored when you provide a custom [file driver](../drivers/files/local.md). A file upload field reads them when it's used, so it doesn't matter whether you build your forms before or after `NewIridiumApp(cfg)`.
 
 ## Other Fields
 

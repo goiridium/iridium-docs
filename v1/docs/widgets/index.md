@@ -3,7 +3,7 @@ Widgets are the blocks you put above or below a page's content: a row of key num
 
 Iridium ships with four kinds of widgets:
 1. [Stats widgets](stats.md): a row of key numbers.
-2. [Chart widgets](charts.md): area, line & bar charts.
+2. [Chart widgets](charts.md): area, line, bar, pie & donut charts.
 3. [Table widgets](table.md): any table definition, with its search, filters & actions.
 4. [Form widgets](#form-widgets): any form definition.
 
@@ -32,7 +32,7 @@ A widget object belongs to one page: its routes are nested under that page's rou
 ## Layout
 By default, widgets are stacked, each taking the page's full width.
 
-`HeaderColumns` (and `FooterColumns`) turns the widget area into a grid, with a number of columns per breakpoint (`xs`, `sm`, `md`, `lg`, `xl`; `2xl` is accepted but has no effect yet). A breakpoint you leave out takes the value of the one below it, starting from `1`, so `map[string]int{"md": 2}` is one column on phones and two from `md` up. `HeaderColumnsFixed(n)` & `FooterColumnsFixed(n)` use the same count at every size.
+`HeaderColumns` (and `FooterColumns`) turns the widget area into a grid, with a number of columns per breakpoint (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`). A breakpoint you leave out takes the value of the one below it, starting from `1`, so `map[string]int{"md": 2}` is one column on phones and two from `md` up. `HeaderColumnsFixed(n)` & `FooterColumnsFixed(n)` use the same count at every size.
 
 In a grid, each widget takes one column unless you say otherwise:
 

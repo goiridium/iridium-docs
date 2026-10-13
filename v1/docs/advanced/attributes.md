@@ -22,7 +22,7 @@ Hardcoded attributes you write yourself are fine. To get data into a script, pas
 | Component | Method | Where they go |
 |---|---|---|
 | [Form fields](../forms/components/fields/index.md#attributes) | `Attributes` / `AttributesFn` | The field's `<input/>` (or `<select/>`, `<textarea/>`, ...) |
-| [Layouts](../forms/components/layouts/index.md) | `Attributes` / `AttributesFn` | The tabs, repeater and wizard containers, and a tab's button. Grid, card, fieldset and wizard step accept them but don't render them yet (D12) |
+| [Layouts](../forms/components/layouts/index.md) | `Attributes` / `AttributesFn` | The layout's element: a grid, card, fieldset, the tabs, repeater and wizard containers, a wizard step, and a tab's button |
 | [Actions](../actions/index.md#attributes-client-side) | `Attributes` / `AttributesFn` | The action's `<button/>` |
 | [Tables](../tables/index.md) | `Attributes` / `AttributesFn`, `RowAttributes` / `RowAttributesFn`, `InfiniteRowAttributes` / `InfiniteRowAttributesFn` | The table's root element, each `<tr>`, and the row that loads the next page |
 | [Columns](../tables/columns/index.md) | `CellAttributes` / `CellAttributesFn`, `ComponentAttributes` / `ComponentAttributesFn` | Each cell's `<td>`, and the element inside it (the text, badge, icon or image) |
@@ -51,13 +51,15 @@ renders
 ## Your attributes and Iridium's
 Iridium puts its own attributes on the same tags. When both of you set the same one, which wins depends on how Iridium sets it:
 
-* **Written in Iridium's template** (`class`, `id`, `name`, `x-data`, ...): the tag ends up with the attribute twice, and browsers keep the first one, Iridium's. Yours is ignored.
-* **Built by Iridium from your options**: on form fields, yours win. That's how you [change a live field's trigger](../forms/reactivity.md#custom-live-triggers) with `hx-trigger`. On a column's `<td>` yours win as well (don't replace `data-col-key`: the table uses it to hide and reorder columns). On actions, Iridium's win, so an action's `hx-post` can't be replaced.
+* **`class`**: yours is added to Iridium's own classes.
+* **`x-data` on Iridium's Alpine components** (the table, cards, repeaters, tab containers, tabs and their buttons, wizards): yours is dropped, with an assert (a panic in development), because it would replace Iridium's component. Put your `x-data` on an element inside or around it.
+* **Other attributes written in Iridium's template** (`id`, `name`, ...): the tag ends up with the attribute twice, and browsers keep the first one, Iridium's. Yours is ignored.
+* **Built by Iridium from your options**: on form fields, yours win. That's how you [change a live field's trigger](../forms/reactivity.md#custom-live-triggers) with `hx-trigger`. On a column's `<td>` yours win as well (don't replace `data-col-key`: the table uses it to hide and reorder columns). On actions yours win too, including the attributes that run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so replacing one changes what the button does.
 
 When in doubt, render your component and inspect it in your browser's developer tools.
 
 ### Styling
-For styling, use `style`, or a `class` on an element Iridium doesn't give one: a cell's `<td>` (`CellAttributes`) or an icon. Most other tags (inputs, buttons, table rows, a text column's content, ...) already have a class, so your `class` is ignored there (see T11).
+For styling, use `style`, or a `class`: it's added to the classes Iridium gives the element. Only classes in a stylesheet do anything, and Iridium's only has the ones its own views use (like `font-mono` and `uppercase` below), unless you [compile your own Tailwind CSS](../customization/assets.md#compiling-your-own-tailwind-css).
 
 <<< @/sandbox/advanced/attributes.go#styling{go}
 

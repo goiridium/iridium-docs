@@ -44,11 +44,11 @@ Make sure after creating or changing your templ component, you run `templ genera
 :::
 
 ### Registering your new component
-Somewhere in your <Tooltip text="initialization logic" tip="This is just your main file or wherever you start Iridium from. See 'Where to register' in the introduction."/>, register a view for the concrete input under the same name, so your function runs instead of ours:
+Somewhere in your <Tooltip text="initialization logic" tip="This is just your main file or wherever you start Iridium from. See 'Where to register' in the introduction."/>, override the view for the concrete input under the same name, so your function runs instead of ours:
 
 <<< @/sandbox/advanced/views.go#override-input{go}
 
-The override applies to every text input in your app, so it only adds the counter to inputs that ask for it with a `data-counter` [attribute](../attributes.md), and renders Iridium's view for all the others:
+`bootstrap.ViewFor` returns the view your override replaces, Iridium's here, so yours can render it. The override applies to every text input in your app, so it only adds the counter to inputs that ask for it with a `data-counter` [attribute](../attributes.md), and renders Iridium's view for all the others:
 
 <<< @/sandbox/advanced/views.go#counted-field{go}
 
@@ -57,7 +57,7 @@ The override applies to every text input in your app, so it only adds the counte
 *The Name input below it is untouched.*
 
 ### The key has to match
-A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*components.InputConcrete` here, a pointer). `RegisterNamedView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
+A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*components.InputConcrete` here, a pointer). `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
 
 ### Finishing Up
 That's basically all you need to override Iridium's input.
@@ -69,7 +69,7 @@ The views of tables, columns, tab filters and table widgets take your model in t
 
 <<< @/sandbox/advanced/views.templ#text-cell{templ}
 
-Register it after Iridium has registered that model's views, e.g. from `main` (see [where to register](./index.md#where-to-register)).
+An override wins whenever you make it, before or after Iridium registers that model's views (see [where to register](./index.md#where-to-register)).
 
 :::warning Keep what the scripts rely on
 Tables, forms and selects are driven by Iridium's JavaScript, which finds its elements by their attributes (`data-col-key` on a cell, `name` on an input, ...). When you replace a view, keep those, ideally by rendering the attributes the concrete gives you, like the `<td>` above. Rendering Iridium's own view inside yours (like the counter) is the safest.
@@ -200,4 +200,4 @@ From `github.com/goiridium/iridium/core/layout/navigation`:
 | `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
 | `Notification` | `*notification.Notification` (`core/notification`): a toast |
 
-The package declares a few more constants (`ActionView`, `PagePanelForm`, `TableInputFilter`, `LayoutMenu`, ...) that Iridium doesn't render anything with today: registering a view under them does nothing. Action buttons, for example, render through `Button`.
+The package declares a few more constants (`ActionView`, `PagePanelForm`, `TableInputFilter`, `LayoutMenu`, ...) that Iridium doesn't render anything with: they're marked deprecated, and overriding them does nothing. Action buttons, for example, render through `Button`.

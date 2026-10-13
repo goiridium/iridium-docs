@@ -17,7 +17,7 @@ A [form page](../../pages/index.md#standalone-pages) is a good fit:
 <<< @/sandbox/auth/login.go#login-page{go}
 
 * `SkipAuth()` lets users who aren't signed in reach it. Without it, `RequireUserAccount` would redirect the login page to itself.
-* `SkipPanel()` keeps the panel's sidebar and top bar away. Together, they also skip your panel's `PanelMiddleware` (like `Spa`).
+* Standalone pages render without the panel's sidebar and top bar. Your panel's `PanelMiddleware` still runs (`Spa` leaves the page as it is), unless you also call `SkipPanel()`.
 * `View` wraps the form in your own document.
 
 ## Signing in
@@ -36,11 +36,11 @@ Every call takes at least half a second, whatever the outcome, so its timing rev
 Once signed in, send the user on with `ctx.HardRedirect("/")`: a full page load of your panel's home page (the path is relative to the panel).
 
 ## The view
-Standalone pages don't come with the panel's notification stream, so a toast sent from your form wouldn't show. Connect it yourself with Alpine's `global_sse` component, pointing `data-sse-route` at your panel's `/ir/sse` route:
+`View` returns the whole document:
 
 <<< @/sandbox/auth/views.templ#login-templ{templ}
 
-`root.Root()` (from `github.com/goiridium/iridium/view/root`) adds Iridium's `<html>`, `<head>`, scripts and styles around your content.
+`root.Root()` (from `github.com/goiridium/iridium/view/root`) adds Iridium's `<html>`, `<head>`, scripts and styles around your content. `root.StandaloneShell()` gives your page what the panel gives its own pages: the notification stream, so the form's toasts show, and the `#content` element a form reloads after a submit. Leave it out and your toasts won't show.
 
 ## Login Throttling
 Outside development, `LoginUser` counts failed sign-ins in memory and refuses further ones once a limit is reached, with `ErrTooManyAttempts`. It refuses before checking any password, the same way for accounts that exist and ones that don't.

@@ -32,7 +32,7 @@ Iridium's text follows the language you pick (the select's placeholder, the subm
 :::
 
 :::info Reloading after the switch
-The action above reloads the page the reader is on with `HardRedirectRaw` and the `HX-Current-Url` header. `ctx.HardReload()` would be the obvious choice, but from an action it currently reloads the action's own URL instead of the page.
+`ctx.HardReload()` reloads the whole page the reader is on (from an action, the page it was clicked on), so the navigation and the strings Iridium's scripts use come back in the new language too.
 :::
 
 ### From the user's account
@@ -57,7 +57,7 @@ Extra arguments fill in the message: `%d`/`%s` style messages go through `fmt.Sp
 
 <<< @/sandbox/customization/translations.go#t-format{go}
 
-A key missing from the reader's locale falls back to `AppLocale`'s; if that doesn't have it either, `T` returns the key itself. Without a context (`i18n.T("key")`), `T` uses the app's default language.
+A key missing from the reader's locale falls back to the translator's fallback locale (English, unless you [install your own catalogue](#adding-or-changing-text) with another); if that doesn't have it either, `T` returns the key itself. Without a context (`i18n.T("key")`), `T` uses the app's default language, `AppLocale`.
 
 ## Adding or changing text
 Iridium's messages live in `github.com/goiridium/iridium/i18n/translations`, one map per language (`translations.En`, `translations.Fr`, ...). To add your own keys, change ours, or add a language, build a catalogue from them and install it with `i18n.SetTranslator` during start up:
@@ -66,8 +66,8 @@ Iridium's messages live in `github.com/goiridium/iridium/i18n/translations`, one
 
 * Your catalogue **replaces** Iridium's: its locales are the only ones that exist. Start from our maps, as above, so Iridium's own text stays translated.
 * Copy a map before changing it (`maps.Clone`): ours are shared.
-* When your app initializes, Iridium keeps your catalogue but sets the default (and fallback) language to `AppLocale`.
+* `NewTranslator(locale, fallback, catalog)`: `locale` is the default language, and `fallback` the one a missing key falls back to. When your app initializes, Iridium keeps your catalogue and its fallback, and sets the default language to `AppLocale`.
 
 Iridium's keys are grouped by prefix: `validation.*` (rule messages), `errors.*` (error pages & responses), `fields.*`, and `ui.*` (everything else on screen). `ui.*` keys are also sent to the browser for Iridium's scripts, so a change to one shows up there too.
 
-To add a new language, add a map under its code (e.g. `"it"`). Translate every key: one you skip shows in your `AppLocale` instead, or as the bare key when `AppLocale` doesn't have it either.
+To add a new language, add a map under its code (e.g. `"it"`). Translate every key: one you skip shows in your fallback language instead, or as the bare key when that doesn't have it either.

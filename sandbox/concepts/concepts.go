@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/iridiumgo/iridium/core/collections"
 	"github.com/iridiumgo/iridium/core/context/ctxTable"
 	"github.com/iridiumgo/iridium/core/driver/slicedriver"
 	"github.com/iridiumgo/iridium/core/enum"
@@ -74,6 +75,22 @@ func aliases() {
 	// without them
 	components.NewInputResolvable[fields.Account, string]("Email")
 	// #endregion aliases
+}
+
+func pairs() {
+	// #region pair
+	// without the alias
+	FormSelect("Plan").Options([]collections.Pair[string, string]{
+		{Key: "free", Value: "Free"},
+		{Key: "pro", Value: "Pro"},
+	})
+
+	// with it
+	FormSelect("Plan").Options([]Pair{
+		{Key: "free", Value: "Free"},
+		{Key: "pro", Value: "Pro"},
+	})
+	// #endregion pair
 }
 
 func names() {
@@ -147,6 +164,7 @@ func contexts() {
 var (
 	_ = NewAdminPanel
 	_ = aliases
+	_ = pairs
 	_ = names
 	_ = drivers
 	_ = contexts

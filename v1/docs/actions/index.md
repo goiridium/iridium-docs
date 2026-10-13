@@ -22,13 +22,18 @@ Page header actions are created with the `Action` function your [generated alias
 
 Table pages (`PanelTablePage`, `ListPage`) and form pages (`PanelFormPage`, `CreatePage`) take `Action`s. Record pages (`EditPage`, `ViewPage`) take [record actions](#record-actions) instead, and custom pages (`PanelCustomPage`) take actions built with `page.NewHeaderActionResolvable[any](name)` (from `github.com/goiridium/iridium/core/page`).
 
+A page's `HeaderActions` accept any action, so another kind (a table's `HeaderAction`, say) compiles there too. It can't render with the page's context though:
+in development rendering the page panics with an error naming both contexts, and in production the action is left out (and logged).
+
 ## Callback
 `Callback` is the function that runs on the server when a user clicks your button. Iridium registers a route for it and builds the
 context your callback receives. For page header actions that's a `*ctxPanel.PanelPage`, with the request (`ctx.Request`, `ctx.User()`, `ctx.Param(...)`, ...) and the response writer.
 
 Every callback returns an `error`. Returning one stops the action: the error is logged on the server, and the user gets a generic *Something went wrong* error toast. The underlying error is never shown to them.
 
-An action without a callback (or [modal form](#modal-forms)) is just a button, see [client side](#attributes-client-side).
+Calling `Callback` again replaces the function, so you can build a base action and give each copy its own callback.
+
+An action without a callback (or [modal form](#modal-forms)) is just a button, see [client side](#attributes-client-side). An action with a [URL](#links) is a link.
 
 ### Notifications
 Let your users know what happened by sending a [notification](../notifications/index.md) from your callback:
@@ -43,13 +48,25 @@ The context has helpers to tell the browser what to do once your callback is don
 * `ctx.HXRedirect("/tasks")`: go to a page of your panel (the path is relative to the panel), swapping only the page's content.
 * `ctx.HXRedirectRaw(url)`: the same, with the full path.
 * `ctx.HardRedirect("/tasks")` / `ctx.HardRedirectRaw(url)`: a full page load, also for links to other sites.
-* `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page.
+* `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page. Both reload the page the action was clicked on.
 * `ctx.AppendHXTrigger("refresh-table", nil)`: redraw the tables on the page.
 * `ctx.RefreshNavigation()`: re-render the sidebar.
 
 <<< @/sandbox/actions/index.go#respond{go}
 
 <IridiumDemo id="actions-respond" />
+
+## Links
+Give an action a `URL` and it becomes a link: it renders as an `<a href>` and goes to that address when clicked, instead of running a callback or opening a modal form.
+`URLFn` works the address out per request (per row, for a [row action](../tables/actions/row_actions.md#links)), and `OpenInNewTab()` opens it in a new tab.
+
+<<< @/sandbox/actions/index.go#links{go}
+
+<IridiumDemo id="actions-links" />
+
+* The URL is used as given, so build links into your panel from `ctx.GetPanelPath()` (or a page's `URL` method). A `javascript:` URL is refused.
+* Links take the same styles, sizes, icons and tooltips as buttons.
+* `Hidden`, `HiddenFn` and `Can` hide a link like a button, and a disabled link has no address.
 
 ## Label, Icon & Tooltip
 An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix icon, and `Tooltip` shows some help text on hover.
@@ -61,7 +78,7 @@ An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix
 Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxPanel.PanelPage) string { ... })`.
 
 ## Style
-Actions come in six styles: `Primary` (the default), `Secondary`, `Outline`, `Ghost`, `Link` and `Destructive`.
+Actions come in six styles: `Primary` (the default), `Secondary`, `Outline`, `Ghost`, `Link` and `Destructive`. `Link` only makes the button look like a link: it still runs its callback. To go to an address, see [links](#links).
 
 <<< @/sandbox/actions/index.go#styles{go}
 
@@ -159,7 +176,7 @@ Use [Alpine.js](https://alpinejs.dev/) attributes to interact with other compone
 
 See [client side notifications](../notifications/index.md#client-side) for everything the `notify` event takes.
 
-Iridium's own attributes win if the same name is set twice. Prefer server side redirects (see [above](#redirects-responses)) over `window.location` if you can.
+Your attributes win if the same name is set twice, even over the ones Iridium uses to run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so don't replace those by accident. Prefer server side redirects (see [above](#redirects-responses)) over `window.location` if you can.
 
 ## Record Actions
 Record pages (`EditPage`, `ViewPage`, `PanelFormRecordPage`) show a single record, so their header actions are `RecordAction`s: their callbacks (and `*Fn` methods)

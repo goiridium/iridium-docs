@@ -29,13 +29,9 @@ Stats are usually computed from your data. Use `DescriptionFn`, and the numbers 
 
 <IridiumDemo id="widgets-stats-dynamic" :min-height="560" />
 
-The table under the stats is a [table widget](table.md) whose row action loads the page again, so the stats are resolved again:
+The table under the stats is a [table widget](table.md) whose row action re-renders the page with `ctx.Reload()`, so the stats are resolved again and count to their new values:
 
 <<< @/sandbox/widgets/stats.go#reload{go}
-
-:::warning Refreshing stats
-Stats don't update when the page is re-rendered in place with `ctx.Reload()`: the new value reaches the page, but the counter keeps showing the old one. Load the page again instead (`ctx.HardRedirect` to the page's panel-relative path, as above), or reload the browser. [Charts](charts.md) and [custom widgets](custom.md) do follow `ctx.Reload()`.
-:::
 
 ## Missing something?
 Stats are simple for now: there's no trend arrow, sparkline, colour or link per stat. If you need one, build a [custom widget](custom.md), or [override the stats view](../advanced/overriding/component_views.md) (`views.StatWidget`).

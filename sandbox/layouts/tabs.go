@@ -54,6 +54,17 @@ func init() {
 		// #endregion aside
 	demo("tabs-aside", aside)
 
+	label :=
+		// #region label
+		FormTabs("settings").
+			Label("Settings").
+			Schema(
+				FormTab("location").Title("Location").Schema(FormInput("City")),
+				FormTab("preferences").Title("Preferences").Schema(FormSwitch("DarkMode")),
+			)
+		// #endregion label
+	demo("tabs-label", label)
+
 	tabIcons :=
 		// #region icons
 		FormTabs("settings").

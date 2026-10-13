@@ -6,7 +6,9 @@ It works like a map, but remembers the order its keys were first added in.
 ## Building one
 <<< @/sandbox/customization/ordered_map.go#build{go}
 
-`Set` adds a key at the end, or updates the value of a key that's already there without moving it. `NewOrderedMapFromPairs` takes a slice of pairs instead, and `NewOrderedMapWithCapacity(n)` pre-sizes an empty one.
+`Set` adds a key at the end, or updates the value of a key that's already there without moving it. `NewOrderedMapFromVPairs` takes the pairs as arguments, as above, `NewOrderedMapFromPairs` a slice of them, and `NewOrderedMapWithCapacity(n)` pre-sizes an empty one.
+
+The [generated aliases](../../getting-started/code_gen.md#pair) give you `Pair` as shorthand for `collections.Pair[string, string]`, so in a package with aliases you can write `Pair{Key: "red", Value: "Red"}`.
 
 ## Reading it
 <<< @/sandbox/customization/ordered_map.go#read{go}

@@ -152,9 +152,10 @@ func init() {
 		SelectFilter("Status").
 			Options(statuses).
 			Multiple().
-			DefaultValueArr([]string{"active", "pending"})
+			DefaultValueArr([]string{"active", "pending"}).
+			AboveTable()
 		// #endregion default-value-arr
-	_ = defaultValueArr
+	show("filters-default-value-arr", nil, defaultValueArr)
 
 	defaultValueFn :=
 		// #region default-value-fn

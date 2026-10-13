@@ -14,11 +14,9 @@ import (
 
 // #region login-page
 func LoginPage() page.IPage {
-	// Served at <panel>/login. SkipAuth lets signed out users reach it,
-	// SkipPanel leaves out the sidebar and top bar.
+	// Served at <panel>/login. SkipAuth lets signed out users reach it.
 	return FormPage("login", loginForm()).
 		SkipAuth().
-		SkipPanel().
 		View(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
 			return loginLayout(f.Component()), nil
 		})

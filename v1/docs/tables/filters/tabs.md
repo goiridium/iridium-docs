@@ -2,13 +2,9 @@
 A tab filter shows a row of tabs. Clicking a tab filters your table by that tab's key, and clicking it again clears the filter.
 
 ### Common Methods
-For a list of common filter methods, see [here](./index.md). Tab filters support `Label`, `Hidden`/`HiddenFn`,
-`HideFromActiveFilters` and the [positions](./index.md#position), but not `Disabled`, `Attributes` or the default value
-methods: they have [DefaultTab](#default-tab) instead.
-
-:::info
-A tab filter renders just its tabs: its `Label`, `Description` and `Tooltip` aren't shown.
-:::
+For a list of common filter methods, see [here](./index.md). Tab filters support `Label`, `Description`, `Tooltip`, `Inline`,
+`Disabled`, `Hidden`, `Attributes` (each with an `Fn` twin, except `Description`, `Tooltip` and `Inline`), `HideFromActiveFilters`
+and the [positions](./index.md#position), but not the default value methods: they have [DefaultTab](#default-tab) instead.
 
 ## Getting Started
 You can create a tab filter as so. Tabs usually sit above the table:
@@ -20,6 +16,27 @@ You can create a tab filter as so. Tabs usually sit above the table:
 The key of each tab is the value the filter sends to your driver, which by default matches the field of the same name
 (see [How a filter matches](./index.md#how-a-filter-matches)). The value is the tab's label, which the *Active filters* bar shows too.
 Tabs with an empty key are skipped.
+
+:::info
+The examples on this page build their tabs from `[]collections.Pair[string, string]` (from `github.com/goiridium/iridium/core/collections`). With your
+[generated aliases](../../getting-started/code_gen.md#pair), `Pair` is shorthand for it, so `[]Pair{...}` works too.
+:::
+
+## Label & Description
+A tab filter shows a label above its tabs once you set one with `Label` (without it, the filter's name only labels its chip).
+`Description` and `Tooltip` work like on [other filters](./index.md#label):
+
+<<< @/sandbox/filters/tabs.go#label{go}
+
+<IridiumDemo id="filter-tabs-label" :min-height="320" />
+
+## Disabled
+`Disabled` shows the tabs, but keeps your users from changing them: the filter is locked to its [DefaultTab](#default-tab)
+(see [Disabled](./index.md#disabled)):
+
+<<< @/sandbox/filters/tabs.go#disabled{go}
+
+<IridiumDemo id="filter-tabs-disabled" :min-height="300" />
 
 ## Default Tab
 `DefaultTab` selects a tab when the table is first shown:
@@ -72,6 +89,11 @@ If you already have an [ordered map](./select.md#options), hand it over with `Ta
 <<< @/sandbox/filters/tabs.go#shortcuts{go}
 
 <IridiumDemo id="filter-tabs-shortcuts" :min-height="300" />
+
+## Attributes
+`Attributes` puts [attributes](../../advanced/attributes.md) on the tab strip as a whole (`AttributesFn` decides per request):
+
+<<< @/sandbox/filters/tabs.go#strip-attributes{go}
 
 ## Tabs Attributes
 `TabsAttributes` puts [attributes](../../advanced/attributes.md) on single tab buttons, by key (`TabsAttributesFn` decides per request):

@@ -2,6 +2,7 @@ package advanced
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 
@@ -14,13 +15,6 @@ import (
 	"github.com/iridiumgo/iridium/core/form"
 	"github.com/iridiumgo/iridium/core/panel"
 	"github.com/iridiumgo/iridium/network/middleware"
-	fieldViews "github.com/iridiumgo/iridium/view/core/field/components"
-
-	// Iridium registers its default views in this package's init. Importing
-	// it makes that run first, so the overrides below replace the defaults
-	// instead of being replaced by them. An app gets the same order by
-	// registering from main.
-	_ "github.com/iridiumgo/iridium/core/iridium"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -68,9 +62,17 @@ func init() {
 
 // #region override-input
 func overrideInputView() {
-	bootstrap.RegisterNamedView(views.FormInput,
+	bootstrap.OverrideView(views.FormInput,
 		func(u *components.InputConcrete) (templ.Component, error) {
-			original := fieldViews.NewInput(u).Component()
+			// The view this override replaces: Iridium's.
+			iridiums, ok := bootstrap.ViewFor[*components.InputConcrete](views.FormInput)
+			if !ok {
+				return nil, errors.New("no input view registered")
+			}
+			original, err := iridiums(u)
+			if err != nil {
+				return nil, err
+			}
 			if _, ok := u.GetAttributes()["data-counter"]; !ok {
 				return original, nil // every other input keeps Iridium's view
 			}
@@ -85,10 +87,7 @@ const helpdeskPanel = "helpdesk"
 
 // #region hook
 func registerBanner() {
-	// Keep whatever is registered now, so this adds to the hook.
-	previous := bootstrap.MustResolveStaticView(hooks.MainTop)
-
-	bootstrap.RegisterStaticView(hooks.MainTop, templ.ComponentFunc(
+	bootstrap.OverrideStaticView(hooks.MainTop, templ.ComponentFunc(
 		func(ctx context.Context, w io.Writer) error {
 			// Only on the helpdesk panel: hooks render on every panel.
 			if p, ok := ctx.Value(ctxkeys.Panel).(*panel.Panel); ok && p.GetID() == helpdeskPanel {
@@ -96,7 +95,11 @@ func registerBanner() {
 					return err
 				}
 			}
-			return previous.Render(ctx, w)
+			// Then whatever is registered under the hook (empty, by default).
+			if previous, ok := bootstrap.StaticViewFor(hooks.MainTop); ok {
+				return previous.Render(ctx, w)
+			}
+			return nil
 		},
 	))
 }
@@ -105,14 +108,16 @@ func registerBanner() {
 
 // #region not-found
 func registerNotFound() {
-	previous := bootstrap.MustResolveStaticView(views.ErrorNotFoundView)
-
-	bootstrap.RegisterStaticView(views.ErrorNotFoundView, templ.ComponentFunc(
+	bootstrap.OverrideStaticView(views.ErrorNotFoundView, templ.ComponentFunc(
 		func(ctx context.Context, w io.Writer) error {
 			if p, ok := ctx.Value(ctxkeys.Panel).(*panel.Panel); ok && p.GetID() == helpdeskPanel {
 				return notFound().Render(ctx, w)
 			}
-			return previous.Render(ctx, w)
+			// Every other panel keeps Iridium's page.
+			if iridiums, ok := bootstrap.StaticViewFor(views.ErrorNotFoundView); ok {
+				return iridiums.Render(ctx, w)
+			}
+			return nil
 		},
 	))
 }

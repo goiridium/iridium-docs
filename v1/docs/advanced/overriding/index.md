@@ -60,17 +60,17 @@ If you're looking to do some overriding, you're almost certainly interested in t
 Each of those steps is a function stored in the bootstrap registry, so each is overridable:
 
 1. A **context factory** builds a context from the request, for a *resolvable* variant (`bootstrap.RegisterContextFactory`).
-2. A **resolver** turns the resolvable into a *concrete* variant, using that context (`bootstrap.RegisterContextResolver`).
-3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`).
+2. A **resolver** turns the resolvable into a *concrete* variant, using that context (Iridium registers its own with `bootstrap.RegisterContextResolver`, you override one with `bootstrap.OverrideResolver`).
+3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`, overridden with `bootstrap.OverrideView`).
 
 Every entry is keyed by a name **and** the Go types of its function:
 
-| Registration | Key |
-|---|---|
-| `RegisterContextFactory[T, C]` | name, resolvable type `T`, context type `C` |
-| `RegisterContextResolver[T, M, C]` | name, resolvable type `T`, context type `C` (it returns concrete `M`) |
-| `RegisterNamedView[M]` | name, concrete type `M` |
-| `RegisterStaticView` | name only |
+| Registration | Override | Key |
+|---|---|---|
+| `RegisterContextFactory[T, C]` | | name, resolvable type `T`, context type `C` |
+| `RegisterContextResolver[T, M, C]` | `OverrideResolver[T, M, C]` | name, resolvable type `T`, context type `C` (it returns concrete `M`) |
+| `RegisterNamedView[M]` | `OverrideView[M]` | name, concrete type `M` |
+| `RegisterStaticView` | `OverrideStaticView` | name only |
 
 The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*components.InputResolvable[User, string]` and the one for `*components.InputResolvable[Post, string]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
 
@@ -94,23 +94,22 @@ The `Must*` versions (`MustResolveConcreteWithContext`, `MustResolveTypedView`, 
 
 ## What you can override
 
-| What | Registered with | Read more |
+| What | Overridden with | Read more |
 |---|---|---|
-| The view a concrete component renders with | `bootstrap.RegisterNamedView` | [Component views](./component_views.md) |
+| The view a concrete component renders with | `bootstrap.OverrideView` | [Component views](./component_views.md) |
 | The form a single form page renders in | `PanelFormPage.View` | [Component views](./component_views.md#a-single-form-page) |
-| Hooks (empty slots in the layout), error pages, theme & sidebar switchers | `bootstrap.RegisterStaticView` | [Static views](./static_views.md) |
-| How a resolvable becomes a concrete, and the context it gets | `bootstrap.RegisterContextResolver`, `bootstrap.RegisterContextFactory` | [Resolvers](./resolvers.md) |
+| Hooks (empty slots in the layout), error pages, theme & sidebar switchers | `bootstrap.OverrideStaticView` | [Static views](./static_views.md) |
+| How a resolvable becomes a concrete, and the context it gets | `bootstrap.OverrideResolver`, `bootstrap.RegisterContextFactory` | [Resolvers](./resolvers.md) |
 
 ## Where to register
-The registry is global: an override applies to every panel in your app, and the last registration under a key wins. So register your overrides once, at startup, **after Iridium has registered its own**:
+The registry is global: an override applies to every panel in your app. Register your overrides once, at startup: from `main`, or an `init` in one of your packages.
 
-* Iridium registers its default views in an `init` function of `github.com/goiridium/iridium/core/iridium`, which your `main` package imports. Anything you register from `main` (before you serve) runs after it.
-  An `init` in one of your own packages may run *before* Iridium's, unless that package imports `core/iridium` itself, and Iridium's default would then replace your override.
-* The views of tables, columns, tab filters and table widgets are registered per model, when the model is: in your generated alias file's `init` (`batch.RegisterUserType[T]()`), or when you build a table page.
-* Resolvers are registered the first time a component of that type is built (the input resolvers for model `T` when you first call `FormInput` for `T`), see [resolvers](./resolvers.md#when-to-register). Each type registers once per process.
+Overrides are kept apart from Iridium's own registrations, and checked first, so an override wins whenever you make it. That matters because Iridium registers some of its own lazily: the views of tables and columns when their model is registered, a field type's resolver the first time a field of that type is built. A plain `Register...` call is a registration like Iridium's, and the last one under a key wins: one made too early is silently replaced.
+
+`bootstrap.ViewFor`, `StaticViewFor` and `ResolverFor` return the view or resolver an override replaces (Iridium's, or whatever was registered under the key), so your override can wrap it. Call them inside your override, when it runs: some are only registered once they're first needed. An override of the same key made later replaces yours.
 
 :::tip Only some components
-An override replaces the view for every component of that type. To change just some of them, check something on the concrete (like an attribute you set) or in the request's context (like the panel), and fall back to Iridium's own view for the rest. Both [component views](./component_views.md) and [static views](./static_views.md) show how.
+An override replaces the view for every component of that type. To change just some of them, check something on the concrete (like an attribute you set) or in the request's context (like the panel), and hand the rest to the view you replaced. Both [component views](./component_views.md) and [static views](./static_views.md) show how.
 :::
 
 ## Optional advanced reading

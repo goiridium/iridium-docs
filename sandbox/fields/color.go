@@ -33,6 +33,14 @@ func init() {
 		// #endregion in
 	demo("color-in", palette)
 
+	readOnly :=
+		// #region read-only
+		FormColorPicker("Color").
+			DefaultValue("#2563eb").
+			ReadOnly()
+		// #endregion read-only
+	demo("color-read-only", readOnly)
+
 	demo("color-live",
 		// #region live
 		FormColorPicker("Color").

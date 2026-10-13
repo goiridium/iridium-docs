@@ -1,0 +1,88 @@
+package auth
+
+import (
+	"net/http"
+	"sync"
+
+	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
+	"github.com/iridiumgo/iridium/bootstrap/auth/policy"
+	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/iridiumgo/iridium/core/notification"
+	"github.com/iridiumgo/iridium/core/page/panel"
+	corepanel "github.com/iridiumgo/iridium/core/panel"
+	"github.com/iridiumgo/iridium/network/middleware"
+)
+
+// The live example of v1/docs/authentication/permissions/: the gates and the
+// policy above, checked for whoever signs in.
+
+func init() {
+	policy.RegisterTypedPolicy[Account](accountPolicy)
+	defineGates()
+	mount("auth-permissions", "login", NewPermissionsPanel)
+}
+
+var (
+	teamAccounts = []Account{
+		{ID: 1, Name: "Ada Lovelace", Email: "demo@example.com", Plan: "pro"},
+		{ID: 2, Name: "Grace Hopper", Email: "viewer@example.com", Plan: "free"},
+		{ID: 3, Name: "Alan Turing", Email: "alan@example.com", Plan: "free"},
+	}
+	teamAccountsMu     sync.RWMutex
+	teamAccountsDriver = slicedriver.NewSliceDriver(&teamAccounts, &teamAccountsMu)
+)
+
+// #region permissions-panel
+func NewPermissionsPanel(mux *http.ServeMux) *corepanel.Panel {
+	return corepanel.NewPanel(mux).
+		ID("admin").
+		Path("admin").
+		PanelItems(accountsPage(), reportsPage()).
+		StandalonePages(LoginPage()).
+		UserMenu(userMenu()).
+		PanelMiddleware(middleware.Spa, middleware.ErrorPages).
+		AuthMiddleware(middleware.RequireUserAccount)
+}
+
+// #endregion permissions-panel
+
+// #region accounts-page
+func accountsPage() *panel.PanelTablePage[Account] {
+	return PanelTablePage("Accounts", Table(teamAccountsDriver).
+		Columns(
+			TextColumn("Name"),
+			TextColumn("Email"),
+			// Editable where gate.Can(ctx, "update", account) allows it:
+			// accountPolicy's "update".
+			SelectColumn("Plan").
+				Options([]Pair{{Key: "free", Value: "Free"}, {Key: "pro", Value: "Pro"}}).
+				UpdateUsing(func(state string, ctx *ctxTable.InlineEdit[Account]) error {
+					ctx.Model.Plan = state
+					_, err := ctx.Driver.Update(ctx.Request.Context(), ctx.Model)
+					return err
+				}),
+		).
+		RowActions(
+			RowAction("delete").
+				Icon(icons.Trash).
+				Destructive().
+				RequiresConfirmation().
+				// Hidden from users accountPolicy's "delete" refuses.
+				Can(func(ctx *ctxTable.TableRowAction[Account]) bool {
+					return gate.Can(ctx, "delete", ctx.Model)
+				}).
+				Callback(func(ctx *ctxTable.TableRowAction[Account]) error {
+					if err := teamAccountsDriver.Delete(ctx.Request.Context(), ctx.Model); err != nil {
+						return err
+					}
+					notification.New("Account deleted").Success().Send(ctx)
+					return nil
+				}),
+		)).
+		Route("/"). // the panel's home page
+		NavigationIcon(icons.Users)
+}
+
+// #endregion accounts-page

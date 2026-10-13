@@ -2,6 +2,7 @@ package advanced
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/a-h/templ"
@@ -10,7 +11,9 @@ import (
 	"github.com/iridiumgo/iridium/bootstrap/views"
 	"github.com/iridiumgo/iridium/bootstrap/views/defaults/hooks"
 	ircontext "github.com/iridiumgo/iridium/core/context"
+	"github.com/iridiumgo/iridium/core/context/ctxForm"
 	"github.com/iridiumgo/iridium/core/context/ctxPanel"
+	fieldComponents "github.com/iridiumgo/iridium/core/field/components"
 	"github.com/iridiumgo/iridium/core/page/panel"
 	"github.com/iridiumgo/iridium/core/table/column/components"
 
@@ -39,7 +42,7 @@ func overrideFormPageContext() {
 func overrideTextColumnView() {
 	// #region column-view
 	// Only the text columns of Account tables.
-	bootstrap.RegisterNamedView(views.TextColumn,
+	bootstrap.OverrideView(views.TextColumn,
 		func(u *components.TextColumnInstance[fields.Account]) (templ.Component, error) {
 			return textCell(u), nil
 		},
@@ -47,10 +50,43 @@ func overrideTextColumnView() {
 	// #endregion column-view
 }
 
+// helpTexts are the descriptions overrideInputResolver adds.
+var helpTexts = map[string]string{
+	"Email": "We'll never share it.",
+}
+
+// overrideInputResolver is shown in resolvers.md.
+func overrideInputResolver() {
+	// #region wrap-resolver
+	// Account's inputs get a description from helpTexts, when they have none.
+	bootstrap.OverrideResolver(resolvers.InputResolver,
+		func(ctx *ctxForm.Field[fields.Account], v *fieldComponents.InputResolvable[fields.Account, string]) (*fieldComponents.InputConcrete, error) {
+			// The resolver this override replaces: Iridium's.
+			iridiums, ok := bootstrap.ResolverFor[
+				*fieldComponents.InputResolvable[fields.Account, string],
+				*fieldComponents.InputConcrete,
+				*ctxForm.Field[fields.Account],
+			](resolvers.InputResolver)
+			if !ok {
+				return nil, errors.New("no input resolver registered")
+			}
+			concrete, err := iridiums(ctx, v)
+			if err != nil {
+				return nil, err
+			}
+			if help, ok := helpTexts[concrete.GetLabel()]; ok && concrete.GetDescription() == "" {
+				concrete.Description(help)
+			}
+			return concrete, nil
+		},
+	)
+	// #endregion wrap-resolver
+}
+
 // registerGlobalBanner is shown in static_views.md.
 func registerGlobalBanner() {
 	// #region hook-simple
-	bootstrap.RegisterStaticView(hooks.RootTop, banner("Redundancy mode: changes may take a while to show."))
+	bootstrap.OverrideStaticView(hooks.RootTop, banner("Redundancy mode: changes may take a while to show."))
 	// #endregion hook-simple
 }
 
@@ -58,4 +94,5 @@ var (
 	_ = registerGlobalBanner
 	_ = overrideFormPageContext
 	_ = overrideTextColumnView
+	_ = overrideInputResolver
 )

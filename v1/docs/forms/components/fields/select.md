@@ -32,6 +32,8 @@ Bulk insert ordered map:
 ## Options
 To set an ordered list of options, pass a slice of `Pair`s to `Options`. The key of each pair is the value submitted with your form, the value is the label your users see.
 
+*`Pair` comes from your [generated aliases](../../../getting-started/code_gen.md): it's shorthand for `collections.Pair[string, string]` (`github.com/goiridium/iridium/core/collections`), so without the aliases you'd write `[]collections.Pair[string, string]{...}`.*
+
 ::: code-group
 <<< @/sandbox/fields/select.go#options-pairs{go} [static]
 <<< @/sandbox/fields/select.go#options-fn{go} [callback]
@@ -106,8 +108,8 @@ The `Max` method allows you to specify the maximum number of options a user can 
 
 ### Setting up Multiple
 Keep in mind, your targeted struct field should be `[]string` to properly deserialize your multiple options properly.
-`Multiple()` also switches the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`. `MultipleFn` can't, as it's only decided per request,
-so with `MultipleFn` use the untyped variants such as [AfterStateUpdatedArr](./index.md#afterstateupdated).
+`Multiple()` and `MultipleFn` also switch the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`, so set those after them.
+With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element, and the struct field stays a `[]string`.
 
 A multiple select requires at least one selection by default (*implicit rule*). Use [Nullable](#nullable) or `Min(0)` to allow none.
 
@@ -131,8 +133,8 @@ Searchable allows you to search your dropdown by providing an input box in your 
 * If you've provided `Options` instead, your search box will perform a client side search using Alpine.Js
 
 ## Scrollable
-Scrollable enables your select options popover to be a scrollable area, rather than showing all your options on the screen.
-This is highly recommended if your options will be longer than a handful.
+Scrollable caps the height of your select options popover and makes it a scrollable area, rather than showing all your options on the screen.
+This is the default, and highly recommended if your options will be longer than a handful.
 
 ::: code-group
 <<< @/sandbox/fields/select.go#scrollable{go} [static]
@@ -140,6 +142,12 @@ This is highly recommended if your options will be longer than a handful.
 :::
 
 <IridiumDemo id="select-scrollable" :min-height="380" />
+
+`NoScroll` turns it off, so the popover grows to fit every option:
+
+<<< @/sandbox/fields/select.go#no-scroll{go}
+
+<IridiumDemo id="select-no-scroll" :min-height="380" />
 
 ## Nullable
 Nullable will allow users to deselect options once they've been selected.

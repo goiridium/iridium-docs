@@ -34,15 +34,11 @@ If your data is naturally a `[]*T` (your model has pointer-receiver methods, or 
 `nil` entries are skipped. Note the driver stores the very pointers you pass to `Create`, `Update` and `Upsert`, so don't keep changing a model after saving it, or you'll change the stored record without the lock. Reads (`FindByID`, `Query`) hand back copies.
 
 ## IDs
-The driver reads and writes your model's `ID` field (see [IDs](index.md#ids)). When it's created, it scans your slice for the largest numeric ID, and `Create` gives records without an ID (`0` or `""`) the next one. `Create` refuses an ID that already exists.
-
-:::warning
-The next ID is only worked out once, when the driver is created. If you append records to the slice yourself afterwards, give them IDs the driver won't hand out, or create them through the driver instead.
-:::
+The driver reads and writes your model's `ID` field (see [IDs](index.md#ids)). `Create` (and `Upsert`) give records without an ID (`0` or `""`) the next one after the largest numeric ID in your slice, so records you append to the slice yourself (under the lock) never have their ID handed out again. `Create` refuses an ID that already exists.
 
 ## Querying
 Out of the box the driver handles everything a table asks of it:
-* **Filters** keep the records whose field equals one of the values the user picked, compared in the field's type: text exactly, numbers by value, booleans in their `strconv.ParseBool` forms (what a switch filter sends), and a `driver.Valuer` such as `sql.NullString` by the value it stores. A filter on a name that isn't an exported field of your model, or on a time field (a time filter sends the date picker's text), is an error: register a custom filter for those.
+* **Filters** keep the records whose field equals one of the values the user picked, compared in the field's type: text exactly, numbers by value, booleans in their `strconv.ParseBool` forms (what a switch filter sends), and a `driver.Valuer` such as `sql.NullString` by the value it stores. A filter on a name that isn't an exported field of your model, or on a time field (a time filter sends the date picker's text), is an error: register a custom filter for those. A table given the driver with `Driver` checks this for each of its filters when your app starts (see [How a filter matches](../../tables/filters/index.md#how-a-filter-matches)).
 * **Search** keeps the records where any searchable column contains the search text, ignoring case.
 * **Sorting** compares values in their type, so `2` sorts before `10`. Text that holds numbers sorts as numbers too. Records that tie are ordered by ID, so pages don't shuffle between requests.
 * **Nested fields** work with dots, like `Author.FirstName` for a struct field (or a pointer to one) inside your model. A `nil` pointer along the way counts as empty.

@@ -45,6 +45,20 @@ func init() {
 		HeaderColumns(map[string]int{"md": 3}).
 		HeaderWidgets(area, line, bar))
 
+	pie :=
+		// #region pie
+		chart.NewChartWidgetResolvable[*ctxWidget.Widget]("genres").
+			Label("Books per genre").
+			ChartType("donut"). // or "pie"
+			ChartData(map[string]any{
+				// One value per category: the categories label the slices.
+				"categories": []string{"Sci-fi", "Fantasy", "Mystery", "Non-fiction"},
+				"series":     []map[string]any{{"name": "Books", "data": []int{12, 9, 7, 4}}},
+				"height":     320,
+			})
+		// #endregion pie
+	examples.Add("widgets-charts-pie", bookList("widgets-charts-pie", "Books").HeaderWidgets(pie))
+
 	examples.Add("widgets-charts-dynamic", demoPage("widgets-charts-dynamic", "Stock").
 		HeaderWidgets(inStockChart()).
 		FooterWidgets(stockTable()))

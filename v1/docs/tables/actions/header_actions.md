@@ -35,12 +35,17 @@ A header action without a callback is just a button, and can drive the table fro
 
 <IridiumDemo id="header-actions-client" />
 
-## Table Context
+## Table State
 The `ctx` of a header action is a `*ctxTable.Table[T]`. Use it for the request (`ctx.Request`, `ctx.User()`, ...), to redirect, to
 send notifications, or to refresh the table with `ctx.RefreshTable()`.
 
-:::warning No table state
-Unlike row and bulk actions, a header action's button doesn't send the table's current state along. `ctx.TableRequest`
-is empty (no search, filters or sort, page `1`) and `ctx.TableFEID` is unset, whatever your users have done to the table.
-If your action needs that state, read it on the client (see [Client Side](#client-side)) or use a [bulk action](./bulk_actions.md) instead.
-:::
+Like row and bulk actions, a header action's button sends the table's current state along: `ctx.TableRequest` holds the search, filters,
+sort and page your user is looking at, and `ctx.TableFEID` the table's front-end id. So an export can honour the user's search and filters:
+
+<<< @/sandbox/tableactions/header_actions.go#state{go}
+
+<IridiumDemo id="header-actions-state" />
+
+*Search for a name or pick a status, then click **Export**.*
+
+`TableRequest` comes from your user's request, like everything else they send: scope the rows they may see in your driver, as you do for the table itself.

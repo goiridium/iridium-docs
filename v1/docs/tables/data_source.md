@@ -37,7 +37,7 @@ Here, the Office tab decides which list of employees the table shows:
 first visit it sees a filter's default as if your user had picked it. Otherwise the filter values you read in `DriverFn` are raw: they're whatever the
 request sent, and haven't been checked against your filter's options yet.
 
-Returning an error renders a generic error message in place of the table (your error's text isn't shown to the user), and the rest of the page still renders.
+Returning an error renders an error message in place of the table, and the rest of the page still renders. Your error's text is only shown in development (`AppEnv` set to `development`): your users get a generic message.
 
 :::info
 Your [row](./actions/row_actions.md), [bulk](./actions/bulk_actions.md) and [header](./actions/header_actions.md) actions read and write through the same driver. It's resolved when the action runs, so it doesn't matter

@@ -193,11 +193,15 @@ func init() {
 
 	demo("validation-dates",
 		// #region dates
-		// Anything in 2026. A date picker's value is midnight UTC
-		// of the picked day, so its bounds are too.
+		// From today, and within the next 30 days. On a date picker
+		// the bounds are compared as dates, so today itself is fine.
 		FormTime("Appointment").
-			DateAfterOrEqual(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)).
-			DateBefore(time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)),
+			DateAfterOrEqualFn(func(ctx FieldContext) (time.Time, bool) {
+				return time.Now(), true
+			}).
+			DateBeforeFn(func(ctx FieldContext) (time.Time, bool) {
+				return time.Now().AddDate(0, 0, 30), true
+			}),
 		// #endregion dates
 	)
 

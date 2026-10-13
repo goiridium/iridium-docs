@@ -8,7 +8,7 @@ live, so go ahead and try to break them.
 Some form elements have specific rules directly attached to them, which can be called directly.
 
 Some rules are [General](#general) and are shared by all form components, while others are more specific. String rules
-like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `FormSelect`, `FormColorPicker`):
+like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `FormSelect`):
 
 <<< @/sandbox/validation/validation.go#direct{go}
 
@@ -103,7 +103,7 @@ Here's what each field adds on its own:
 | `FormInput().Email()` | `Email` |
 | `FormInput().URL()` | `URL` (http and https only) |
 | `FormInput().Pattern(p)` | `Regex`, matched against the whole value like the browser does |
-| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default) |
+| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default). On an integer model field, `Number()` also adds `Integer`, with a step of 1 unless you set `NumericStep` |
 | `FormInput().Integer()` | The same as `Number()`, plus `Integer` with a step of 1 |
 | `FormTextArea` | `Single`, plus `MinLength` / `MaxLength` when you set them |
 | `FormSelect` | `In` (the options' keys), `NotIn` (any `DisabledOptions`), `Single` |
@@ -126,10 +126,7 @@ Your rules and custom rules will still be applied, but all *implicit* rules will
 
 <<< @/sandbox/validation/snippets.go#no-implicit{go}
 
-:::warning
-`Email()`, `Number()`, `Integer()`, `Float()` and `Pattern()` add their rule the moment you call them. Call
-`NoImplicitRules()` before them, or their rule stays on the field.
-:::
+It works wherever you call it in the chain, before or after the methods that add implicit rules.
 
 ## General
 General rules are rules which are shared by all form components and are directly accessible on (nearly) them all.
@@ -263,10 +260,9 @@ Every value must be one of: no, off, 0, false (case-insensitive). An empty value
 There's no `DeclinedIf`. Use `DeclinedFn`, which runs `Declined` only when your function returns `true`.
 
 ## Dates
-Date rules are intended to be used with the `FormTime` component. They compare the field's value as your model receives it
-(see [time](./components/fields/time.md#getting-started)): a picker with `ShowTime` holds an instant in the field's time zone, while a date
-picker holds midnight UTC of the picked day. Give a date picker's rules bounds at midnight UTC, like the example below, or use `MinDate` and
-`MaxDate`, which compare dates for you.
+Date rules are intended to be used with the `FormTime` component. They compare their bound the way the field holds its values
+(see [time](./components/fields/time.md#getting-started)), like `MinDate` and `MaxDate` do: a date picker compares dates, so
+`DateAfterOrEqual(time.Now())` accepts today, a time only picker compares clocks, and a picker with `ShowTime` compares instants in the field's time zone.
 
 <<< @/sandbox/validation/validation.go#dates{go}
 
@@ -298,7 +294,7 @@ The date must exactly match the provided time: `DateEquals(t)`
 These have no method on `FormTime`, but you can add them through [Rules](#rules-list):
 - `rules.DateTime()`: values must parse as a date and time. `FormTime` applies it implicitly.
 - `rules.Date()`: values must parse as `2006-01-02`. Handy on a `FormInput` with a `date` type.
-- `rules.Time()`: values must parse as `15:04:05`.
+- `rules.Time()`: values must be a time of day: `15:04`, `15:04:05`, or the value a time only `FormTime` posts. A value with a date fails.
 - `rules.TimeInDates(dates)`: the date must be one of the provided days. `WhitelistDates` applies it implicitly.
 
 ## Numbers
@@ -353,7 +349,8 @@ On `FormRange`, `Step` sets the slider's step instead, which applies the rule [i
 
 ## Strings
 
-Format/style checks skip empty values. They live on `FormInput`, `FormTextArea`, `FormSelect` and `FormColorPicker`.
+Format/style checks skip empty values. They live on `FormInput`, `FormTextArea` and `FormSelect`. `FormColorPicker` only has the ones that can tell
+colours apart: `In`, `NotIn`, `Regex` and the starts/ends with rules.
 
 <<< @/sandbox/validation/validation.go#strings{go}
 

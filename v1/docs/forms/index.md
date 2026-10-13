@@ -57,6 +57,9 @@ To bind a component name to a struct's field, their names must be exact matches,
 
 *Fill in all three and submit: Go only receives `Name`.*
 
+Iridium doesn't warn you about a name that doesn't bind: it's treated as an [orphaned](#orphaned-names) name, so double-check the
+spelling when a value never reaches your model.
+
 ### Slice/Array Binding
 If you have a fixed size amount of form components that you want to autobind to a slice/array contained within a struct, you can do that with Iridium's slice/array bindings.
 
@@ -72,9 +75,8 @@ Using slice bindings lets Iridium automatically insert the appropriate values in
 <IridiumDemo id="forms-slice-binding" />
 
 :::info Slice length
-The slice is built from the submitted values, so it's only as long as its last *set* element. Switch on only the first service and you'll receive `[true]`,
-not `[true false false]`. Elements keep their positions, though: switch on only the second and you'll receive `[false true]`. Use a fixed size
-array when you always want every element.
+The slice gets one element per position your form declares, so it's as long as its highest index. Switch on only the second service and you'll
+receive `[false true false]`: a position without a value holds the zero value.
 :::
 
 A fixed size array will also work:
@@ -456,10 +458,14 @@ not for your logs. Return its result to stop right away:
 A `Halt` from [BeforeAction](#beforeaction), [Action](#action) or [AfterAction](#afteraction) answers like a failed validation (a `422`):
 nothing after it runs, no [success notification](#success-notification) is sent and the page stays where it is.
 
-:::warning
-A `Halt` from a [live](./reactivity.md#live) hook (such as [AfterStateUpdated](./reactivity.md#afterstateupdated)) currently answers with a
-generic error instead: your message is shown, followed by a generic error notification, and the form isn't re-rendered.
-:::
+A `Halt` from a [live](./reactivity.md#live) hook (such as [AfterStateUpdated](./reactivity.md#afterstateupdated)) works the same way: the form
+is re-rendered with the user's change in place, and your message is the only notification.
+
+<<< @/sandbox/forms/index.go#halt-live{go}
+
+<IridiumDemo id="forms-halt-live" />
+
+*Type an email and pause: the lookup fails, and what you typed stays put.*
 
 Use `Halt` for problems the user can't fix by editing the form (a failed network call, a broken invariant). For a problem with one field's value, fail that
 field's [rules](./validation.md) instead, so the user sees it next to the field.

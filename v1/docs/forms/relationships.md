@@ -16,8 +16,9 @@ The examples on this page use these GORM models:
 
 :::info How relationships are loaded
 When a form loads its record through a driver, it asks the driver to load every relationship its fields name. The relationship is the part of the
-field's name before the first `.`, without any index: `Car.Make` loads `Car`, and `Appointments[0].Name` loads `Appointments`.
-The [GORM driver](../drivers/data/gorm.md) preloads them for you.
+field's name before the first `.`, without any index: `Car.Make` loads `Car`, and `Appointments[0].Name` loads `Appointments`. A
+[repeater](#one-to-many) loads the relationship its rows come from.
+The [GORM driver](../drivers/data/gorm.md) preloads them for you, skipping any name that isn't a relationship (an embedded struct, say).
 
 The live examples below have no database, so they load their `Person` with [FillModel](./index.md#fillmodel) instead.
 :::
@@ -51,9 +52,15 @@ Index into a has-many relationship to reach one of its records:
 
 <IridiumDemo id="relationships-has-many" />
 
-These fields always show the same, fixed set of records. If the number of related records varies, use a [repeater](./components/layouts/repeater.md) over the relationship instead.
-A repeater's own name doesn't ask for the relationship to be loaded (its fields are named `Name`, not `Appointments[0].Name`), so set
-[`Relationship`](#naming-the-relationship-yourself) on one of its fields, or preload it in your driver.
+These fields always show the same, fixed set of records. If the number of related records varies, use a [repeater](./components/layouts/repeater.md) over the relationship instead:
+
+<<< @/sandbox/forms/relations/relations.go#repeater{go}
+
+<IridiumDemo id="relationships-repeater" :min-height="300" />
+
+A repeater asks for the relationship named by its own name (`Appointments`), and for its fields' relationships beneath it: a `Doctor.Name` field inside it
+loads `Appointments.Doctor`. If its rows come from a relationship with another name, set it on the repeater with
+`Relationship(field.Relationship{Name: "..."})`.
 
 ## Many-to-Many
 Many-to-many relationships are read the same way:
@@ -73,7 +80,8 @@ records keep their IDs and any fields your form doesn't show.
 
 What happens next is up to the driver. With the GORM driver, `ctx.Save()`:
 * **creates** related records along with a new record (GORM's default association handling), but
-* **does not update** related records when editing. Changing `Car.Make` on an edit form saves the person, not their car.
+* **does not update** related records when editing. Changing `Car.Make` on an edit form saves the person, not their car. The model `Save` returns (and
+  `ctx.Record()` after it) is reloaded without its relationships, so don't read related records from it.
 
 To save changes to related records, write them yourself in your form's [Action](./index.md#action), e.g. with GORM's
 `db.Session(&gorm.Session{FullSaveAssociations: true}).Save(person)` or `db.Model(person).Association("Languages").Replace(...)`.

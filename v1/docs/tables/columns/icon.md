@@ -28,7 +28,7 @@ To vary your icon's colour, size or stroke, change the icon you return. Methods 
 
 <<< @/sandbox/columns/icon.go#styled{go}
 
-[ComponentAttributes](./index.md#component-attributes) also apply to the icon's `<svg>`, which is handy for styling every icon in the column at once. Note that they replace any attributes the icon already had:
+[ComponentAttributes](./index.md#component-attributes) also apply to the icon's `<svg>`, which is handy for styling every icon in the column at once. They're added over the icon's own attributes, and a `class` is added to the icon's own class:
 
 <<< @/sandbox/columns/icon.go#component-attributes{go}
 

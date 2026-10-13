@@ -27,6 +27,8 @@ You can specify your radio options via:
 
 The key of each pair is the value submitted with your form, the value is the label your users see.
 
+*`Pair` comes from your [generated aliases](../../../getting-started/code_gen.md): it's shorthand for `collections.Pair[string, string]` (`github.com/goiridium/iridium/core/collections`), so without the aliases you'd write `[]collections.Pair[string, string]{...}`.*
+
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
 ## Options Unordered
@@ -71,8 +73,6 @@ You can 'group' radio options, by placing them inside their own cards. This is a
 
 <IridiumDemo id="radio-multiple" />
 
-:::warning MultipleFn and typed callbacks
-`Multiple()` also switches the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`. `MultipleFn` can't,
-since it's only decided per request, so those callbacks keep seeing a single `string` (the first selected value). With `MultipleFn`,
-use the untyped variants such as [AfterStateUpdatedArr](./index.md#afterstateupdated).
-:::
+`Multiple()` and `MultipleFn` also switch the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`, so set those
+after them. With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element,
+and the struct field stays a `[]string`.

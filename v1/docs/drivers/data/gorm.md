@@ -68,9 +68,15 @@ DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
 
 Tables use `ctxDriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).
 
-:::warning
-Don't `Joins` in a global query for now: listing records then fails with an `ambiguous column name: id` error, because the driver's tie-breaking `ORDER BY id` doesn't name its table. Use `Preload`, or subqueries as in [Relationships](#relationships).
-:::
+A global query can also `Joins` a relationship, to narrow the records by it in SQL:
+```go
+adaOrders := gormdriver.Get[models.Order]().
+	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+		return q.Joins("Customer").Where("Customer.name = ?", "Ada")
+	})
+```
+
+The driver names its own columns with your model's table (`orders.status`, `ORDER BY orders.id`), so they don't clash with the joined table's, and a joined relationship isn't preloaded a second time.
 
 ## Filters, search and sorting
 Out of the box, the driver turns a table's request into SQL:
@@ -79,6 +85,8 @@ Out of the box, the driver turns a table's request into SQL:
 * **Sorting** orders by the column, then by primary key, so records that tie don't jump between pages.
 
 A filter on a time field, or on a field through a relation (`Customer.Name`), is refused with an error, as is a search or sort through a relation: register your own for those.
+A table given the driver with `Driver` (not `DriverFn`) checks its filters when it starts: such a filter stops your app in development, and is logged in production.
+A filter naming a column your model doesn't have can't be caught then (only your database knows its columns), so it fails when a user applies it.
 
 `WithFilter`, `WithSearch` and `WithSort` replace the default for one name. Each is handed the query to extend:
 ```go
@@ -103,6 +111,15 @@ See [Filters](../../tables/filters/index.md) and [Columns](../../tables/columns/
 
 ## Relationships
 The driver `Preload`s the relationships your table uses: a column named `Customer.Name` loads each order's `Customer`. Forms do the same when loading a record (`FindByID` preloads the relationships of the form's fields).
+
+A column that reads a relationship without naming it in its key, like a custom column showing the whole customer, names it with `Relationship`:
+```go
+CustomColumn("Customer").
+	Relationship("Customer"). // preloads each order's Customer
+	ComponentFn(func(ctx TableCellContext) templ.Component {
+		return templ.Raw(templ.EscapeString(ctx.Model.Customer.Name + " <" + ctx.Model.Customer.Email + ">"))
+	})
+```
 
 A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads:
 ```go

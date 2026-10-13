@@ -1,6 +1,8 @@
 package tableactions
 
 import (
+	"net/url"
+
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	blockconfig "github.com/iridiumgo/iridium/core/blocks/config"
 	"github.com/iridiumgo/iridium/core/context/ctxForm"
@@ -79,6 +81,7 @@ func init() {
 				MenuAction("Delete").
 					GroupName("Danger zone").
 					Icon(icons.Trash2).
+					Destructive(). // coloured as a danger
 					RequiresConfirmation().
 					ConfirmationTitle("Delete invoice?").
 					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
@@ -114,6 +117,25 @@ func init() {
 			)
 		// #endregion modal
 	demo("grouped-row-actions-modal", invoices().GroupedActions(modal))
+
+	links :=
+		// #region links
+		GroupedActions().
+			MenuActions(
+				MenuAction("Email").
+					Icon(icons.Mail).
+					URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+						return "mailto:" + ctx.Model.Email
+					}),
+				MenuAction("Search the web").
+					Icon(icons.ExternalLink).
+					URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+						return "https://duckduckgo.com/?q=" + url.QueryEscape(ctx.Model.Name)
+					}).
+					OpenInNewTab(),
+			)
+		// #endregion links
+	demo("grouped-row-actions-links", invoices().GroupedActions(links))
 
 	trigger :=
 		// #region trigger

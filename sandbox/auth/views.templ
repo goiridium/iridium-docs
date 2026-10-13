@@ -1,29 +1,20 @@
 package auth
 
-import (
-	"encoding/json"
-
-	"github.com/iridiumgo/iridium/core/context/helper"
-	"github.com/iridiumgo/iridium/network/routes"
-	"github.com/iridiumgo/iridium/view/root"
-)
+import "github.com/iridiumgo/iridium/view/root"
 
 // #region login-templ
 // loginLayout is the whole document of the login page. root.Root adds
-// Iridium's <html>, <head>, scripts and styles. global_sse connects the page
-// to the panel's notification stream, so the form's toasts show.
+// Iridium's <html>, <head>, scripts and styles. root.StandaloneShell connects
+// the page to the panel's notification stream, so the form's toasts show.
 templ loginLayout(form templ.Component) {
 	@root.Root() {
-		{{ sseRoute, _ := json.Marshal(helper.GetPanelPath(ctx) + routes.SSERoute) }}
-		<main
-			x-data="global_sse"
-			data-sse-route={ string(sseRoute) }
-			style="max-width: 24rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem;"
-		>
-			<h1 style="font-size: 1.5rem; font-weight: 600;">Sign in to Acme</h1>
-			<p>Try <strong>demo@example.com</strong> with the password <strong>password</strong>.</p>
-			@form
-		</main>
+		@root.StandaloneShell() {
+			<main style="max-width: 24rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem;">
+				<h1 style="font-size: 1.5rem; font-weight: 600;">Sign in to Acme</h1>
+				<p>Try <strong>demo@example.com</strong> with the password <strong>password</strong>.</p>
+				@form
+			</main>
+		}
 	}
 }
 

@@ -7,10 +7,6 @@ If you need a set of permissions for a particular model that map to traditional 
 please see [policies](policies.md) instead.
 :::
 
-:::warning No live examples here
-Gate checks go through Iridium's policy lookup, which uses reflection that makes a WebAssembly build of the docs far bigger. So the examples on this page are compiled, but don't run in your browser. Your server app is affected too: see [binary size](policies.md#binary-size).
-:::
-
 All of this lives in `github.com/goiridium/iridium/bootstrap/auth/gate`.
 
 ## Creating a gate
@@ -23,8 +19,8 @@ To create a gate, call `DefineGate` with a name and a callback. The callback ret
 
 Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics in development, and replaces the first gate otherwise.
 
-:::warning A panicking gate fails the request
-A gate's callback isn't recovered: an `args[0]` without arguments, or a failed cast without `, ok`, panics the request.
+:::info A panicking gate fails the check
+If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails, and `Inspect`'s message says the gate panicked. Check your arguments anyway: a panic is still a bug in your gate.
 :::
 
 ### Gates without arguments
@@ -71,6 +67,10 @@ A page's [`CanAccess`](../../pages/index.md#access):
 
 <<< @/sandbox/auth/gates.go#page{go}
 
+That's the **Reports** page of this example: sign in as **demo@example.com** to open it, or as **viewer@example.com** to find it greyed out (the password is **password** for both).
+
+<IridiumDemo id="p/auth-permissions/login" :min-height="520" />
+
 An action's [`Can`](../../actions/index.md#authorization), which also hides the button from users who can't use it:
 
 <<< @/sandbox/actions/index.go#can{go}
@@ -97,5 +97,5 @@ A typed gate without an argument:
 <<< @/sandbox/auth/gates.go#simple-typed{go}
 
 :::warning Types are checked when the gate runs
-Go can't check, at compile time, that a gate is called with the types it was defined with. A mismatch (an argument of another type, no argument, another context) panics in development, so you catch it before you ship, and fails the check otherwise. See [special notes](special_notes.md#type-safety-is-not-guaranteed).
+Go can't check, at compile time, that a gate is called with the types it was defined with. A mismatch (an argument of another type, no argument, another context) fails the check. In development `Inspect`'s message names the mismatch, otherwise it's logged as an error. See [special notes](special_notes.md#type-safety-is-not-guaranteed).
 :::

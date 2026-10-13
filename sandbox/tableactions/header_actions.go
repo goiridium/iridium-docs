@@ -7,6 +7,7 @@ import (
 	"github.com/iridiumgo/iridium/core/collections"
 	"github.com/iridiumgo/iridium/core/context/ctxForm"
 	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/iridiumgo/iridium/core/driver"
 	"github.com/iridiumgo/iridium/core/notification"
 )
 
@@ -103,4 +104,49 @@ func init() {
 			})
 		// #endregion shortcut
 	demo("header-actions-shortcut", invoices().HeaderActions(shortcut))
+
+	export :=
+		// #region state
+		HeaderAction("Export").
+			Icon(icons.Download).
+			Outline().
+			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+				// The table as your user sees it: search, filters, sort & page.
+				state := ctx.TableRequest
+
+				query := driver.Query{
+					Search: driver.Search{Value: state.Search, Fields: []string{"Name"}},
+					Limit:  10_000,
+				}
+				for _, f := range state.Filters {
+					query.Filters = append(query.Filters, driver.Filter{Name: f.Name, Values: f.Values})
+				}
+				page, err := getDriver().Query(ctx.Request.Context(), query)
+				if err != nil {
+					return err
+				}
+
+				// ... write page.Models to a CSV
+				status, _ := state.FilterValue("Status")
+				notification.New(fmt.Sprintf("Exported %d invoices", page.Total)).
+					Description(fmt.Sprintf("Search: %q, status: %q.", state.Search, status)).
+					Success().
+					Send(ctx)
+				return nil
+			})
+		// #endregion state
+	demo("header-actions-state", Table(getDriver()).
+		Columns(
+			TextColumn("Name").Searchable(),
+			BadgeColumn("Status"),
+			TextColumn("Amount"),
+		).
+		Filters(
+			SelectFilter("Status").Options([]collections.Pair[string, string]{
+				{Key: "active", Value: "Active"},
+				{Key: "pending", Value: "Pending"},
+				{Key: "archived", Value: "Archived"},
+			}),
+		).
+		HeaderActions(export))
 }

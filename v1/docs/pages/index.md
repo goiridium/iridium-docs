@@ -31,7 +31,7 @@ Here's a table page with a title, a description, a header action and a header wi
 <IridiumDemo id="p/pages-header/shelf" :min-height="520" />
 
 * `Title` & `Description` (and `TitleFn` & `DescriptionFn`) sit at the top of the page. The title is also the browser tab's title.
-* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name, driver)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)).
+* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)). An action of the wrong kind (a table's row action, say) compiles here, but is left out of the page, with an error in your log (a panic in development).
 * `HeaderComponents` renders templ components of your own after the header actions.
 
 ### Widgets
@@ -61,7 +61,7 @@ To nest pages under a parent entry without giving that parent a page, or to add 
 *Billing's tab has a shortcut: press <kbd>Alt</kbd>+<kbd>B</kbd>.*
 
 Each page's tab is configured separately from its sidebar entry:
-* `PageTabLabel`, `PageTabIcon` & `PageTabOrder`: the tab's label (the page's name by default), icon, and position. Like sidebar entries, tabs without an order get a stable but arbitrary one.
+* `PageTabLabel`, `PageTabIcon` & `PageTabOrder`: the tab's label (the page's name by default), icon, and position. Like sidebar entries, tabs are in registration order, and those without an order count as `1000`.
 * `PageTabHidden` hides the page's tab while leaving it in the sidebar, `NavigationHidden` does the opposite. `PageTabVisible` shows it again.
 * `PageTabShortcut("Alt+B")` opens the tab from the keyboard, `HidePageTabShortcut` keeps the shortcut but hides its hint.
 
@@ -79,7 +79,7 @@ Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a ne
 
 `CanAccess` also guards everything registered beneath the page (its sub-pages, actions, widgets, ...). The page stays in the sidebar, greyed out and not clickable, for users it refuses: hide it with `NavigationHiddenFn` if you'd rather they didn't see it. Each call adds a check, a request must pass all of them.
 
-On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it.
+On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it. A [standalone](#standalone-pages) `TablePage`'s callback gets a plain `*context.Context`.
 
 ## Middleware & Routes
 * `Middleware(...)` replaces the page's own middleware, `AppendMiddleware(...)` adds to it. It runs after the panel's middleware, on the page and everything beneath it.
@@ -90,7 +90,7 @@ On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), s
 Standalone pages are part of your panel (they share its path & middleware), but they aren't wrapped inside your navigation or header, and don't offer header widgets or header actions. They're essentially a bare page.
 Register them with your panel's `StandalonePages`. They don't show up in the navigation.
 
-The generated `FormPage(name, form)` alias builds one around a form, and its `View` lets you wrap the form in a layout of your own:
+The generated `FormPage(name, form)` alias builds one around a form, and `TablePage(name, table)` around a table. Their `View` lets you wrap the content in a layout of your own:
 
 <<< @/sandbox/pages/pages.go#standalone{go}
 
@@ -98,14 +98,15 @@ The generated `FormPage(name, form)` alias builds one around a form, and its `Vi
 
 <IridiumDemo id="p/pages-standalone/contact" :min-height="420" />
 
-:::warning Panel middleware
-Standalone pages still run through your panel's `PanelMiddleware`. If it includes `middleware.Spa`, as panels usually do, it wraps them in the panel's navigation. Call `SkipAuth().SkipPanel()` to keep them bare.
-:::
+*Send a request: the toast shows, and the form reloads, empty.*
 
-There's no panel around a standalone page, so a few things that rely on it don't work there:
-* [notifications](../notifications/index.md) aren't shown,
-* `ctx.HXRedirect` and `ctx.Reload` swap the panel's content area, which isn't there. Use `ctx.HardRedirect(url)` to move on to another page.
-* Forms reload their page after a successful submit by default, which fails the same way. Redirect from your form's `Action` (as above), or call `DisableReloadAfterSubmit()` on the form.
+`root.StandaloneShell()` (from `github.com/goiridium/iridium/view/root`) gives your view what the panel gives its pages: the panel's notification stream, so toasts show, and the `#content` element that `ctx.Reload` and a form's reload after a submit replace. Without a `View`, a standalone page renders in Iridium's default document, which has both. Here's the table page:
+
+<IridiumDemo id="p/pages-standalone/catalogue" :min-height="420" />
+
+Standalone pages run through your panel's `PanelMiddleware` like any other page; `middleware.Spa` leaves them as they are. `SkipAuth()` lets visitors who aren't signed in see them. With `SkipPanel()` as well, they skip the `PanelMiddleware` too.
+
+There's no panel around a standalone page, so `ctx.HXRedirect` loads its URL in full there, like `ctx.HardRedirect`.
 
 ### Login Page
 Iridium's login page is a standalone page. Register it with the panel's authentication middleware:
@@ -122,10 +123,4 @@ The app has a hook for them:
 
 <<< @/sandbox/pages/pages.go#external{go}
 
-:::danger
-`RegisterExternalPages` currently doesn't serve the pages: they're stored, but their routes are never registered. Until that's fixed, register the page's routes on your mux yourself, before `Initialize` or `Serve`:
-
-<<< @/sandbox/pages/pages.go#external-mux{go}
-:::
-
-`wrapper` is `github.com/goiridium/iridium/network/wrapper`. An external page doesn't run any panel middleware, so add your own (`Middleware(...)` on the page) for CSRF protection and the like.
+`RegisterExternalPages` registers each page's routes on your mux, at its slug, when your app initializes. An external page doesn't run any panel middleware, so add your own (`Middleware(...)` on the page) for CSRF protection and the like. It's standalone, like the pages above, but with no panel there's no notification stream: toasts don't show on it.

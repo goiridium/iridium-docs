@@ -49,7 +49,6 @@ func emailInput() templ.Component {
 		Placeholder("ada@example.com").
 		PrefixIcon(icons.Mail).
 		Required()
-	input.DataPathStr = "email" // the name it posts under (see below)
 	return input.Component()
 }
 
@@ -63,14 +62,12 @@ func topicSelect() templ.Component {
 		Label("Topic").
 		Options(topics).
 		DefaultValue("releases")
-	sel.DataPathStr = "topic"
 	return sel.Component()
 }
 
 func weeklySwitch() templ.Component {
 	weekly := components.NewSwitchConcrete("weekly").
 		Label("Weekly digest")
-	weekly.DataPathStr = "weekly"
 	return weekly.Component()
 }
 

@@ -29,8 +29,10 @@ Out of the box, both built-in drivers match the **field of the same name**, exac
 
 That's why `SelectFilter("Status")` and `SwitchFilter("Active")` above needed no extra code.
 
-The default match refuses (the table renders an error instead of its rows) a filter whose name isn't a field of your model, and a filter on a time field
-(a [time filter](./time.md) sends the picker's text, which can't be compared to a `time.Time`).
+The default match refuses a filter whose name isn't a field of your model, and a filter on a time field
+(a [time filter](./time.md) sends the picker's text, which can't be compared to a `time.Time`). A table given its driver with `Driver` (rather than
+`DriverFn`) checks each of its filters when your app starts: one its driver can't apply stops the app in development, and is logged in production.
+Otherwise the table renders an error instead of its rows once the filter is used (in development, the error says why).
 
 ### Custom queries
 For anything else (a partial or case-insensitive match, a date range, a filter that doesn't map to one field), register
@@ -162,10 +164,7 @@ until the page is loaded again.
 
 <<< @/sandbox/filters/index.go#default-value-arr{go}
 
-:::warning
-For now, a table's first render only applies the **first** of these values (`active` above). All of them apply only to a
-[disabled](#disabled) filter, which is locked to them.
-:::
+<IridiumDemo id="filters-default-value-arr" :min-height="360" />
 
 ## Callbacks
 Most filter methods have an `Fn` twin (`LabelFn`, `DisabledFn`, `HiddenFn`, `OptionsFn`, ...) taking a callback that is run on each

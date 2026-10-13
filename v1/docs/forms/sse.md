@@ -28,6 +28,9 @@ Your background job then calls `UpdateByFEID` whenever there's something new to 
 
 <<< @/sandbox/forms/report/sse.go#job{go}
 
+The job holds on to the form's context, so when it's done it can still tell the user with a [notification](../notifications/index.md):
+`Send(ctx)` works after the request that started the job has ended.
+
 <IridiumDemo id="sse-live-log" :min-height="320" />
 
 *Give the report a name and hit "Run report".*

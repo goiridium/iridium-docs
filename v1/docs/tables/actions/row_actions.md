@@ -18,11 +18,13 @@ The callback receives a `*ctxTable.TableRowAction[T]` context. The most useful f
 * `Model`: a pointer to the row's record, loaded through your table's driver before your callback runs. If the record can't be found (deleted in the meantime, say), the request fails with a 404 and your callback isn't called.
 * `TableRequest`: the table's state when the button was clicked (search, filters, sort, page, ...).
 * `Request` / `Writer`: the underlying `*http.Request` and `http.ResponseWriter`.
+* `RowIndex`: the row's position among the rows on screen, starting at `0`.
 
 Changing `ctx.Model` doesn't save anything by itself. Save it through your driver (or your database), then call `ctx.RefreshTable()` so the table re-renders with the new data.
 
 :::info Row index
-`ctx.RowIndex` is only filled in while the table renders (so it's available in callbacks like `LabelFn` or `HiddenFn`). Inside an action's `Callback` it is always `0`.
+In a `Callback`, `RowIndex` is the index the browser posted along with the click, so treat it as a hint about where the row sits on screen (it's `0` if it's missing or malformed).
+Identify the record with `ctx.Model`, never with the index.
 :::
 
 ## Notifications
@@ -54,13 +56,19 @@ and it loads the clicked row, so the form edits that record. Saving the form clo
 See [forms](../../forms/index.md) for everything a form can do.
 
 ## Links
-Row actions are always buttons, there's no URL option. To send your users somewhere, either redirect from the callback
-with `ctx.HXRedirect("/some/panel/page")` (or `ctx.HardRedirectRaw(url)` for another site), or skip the server
-entirely and open the link in the browser with an Alpine `@click` attribute:
+To send your users somewhere, give the action a `URL` (or `URLFn`, which receives the row) instead of a callback. The action renders as an
+`<a href>` and goes straight there, without a round trip to your server, and `OpenInNewTab()` opens it in a new tab:
 
 <<< @/sandbox/tableactions/row_actions.go#link{go}
 
 <IridiumDemo id="row-actions-link" />
+
+* The URL is used as is. To link to a page of your panel, start from the panel's path (`ctx.GetPanelPath() + "/invoices"`) or use a page's `URL` method.
+* A `javascript:` URL is refused, and a disabled link has no address.
+* `Hidden`, `HiddenFn` and `Can` hide a link like they hide a button.
+* `Link()` on its own only styles the button like a link: it still runs its callback.
+
+To decide where to go on the server instead, redirect from the callback with `ctx.HXRedirect("/some/panel/page")` (or `ctx.HardRedirectRaw(url)` for another site).
 
 :::tip Client side actions
 An action without a `Callback` (or `ModalForm`) never talks to the server: it's just a button carrying your [attributes](../../actions/index.md#attributes-client-side).

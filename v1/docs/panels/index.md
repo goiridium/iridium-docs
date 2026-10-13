@@ -53,9 +53,7 @@ Don't mount a panel at the root of your site (`Path("")` or `Path("/")`) for now
 
 `PanelItems` appends, so you can call it more than once.
 
-:::warning Navigation order
-Items aren't shown in the order you register them. Each entry has a `NavigationOrder`, and ones you don't set get a stable number between 1000 and 1999 picked from their name, which looks random. Give your entries a `NavigationOrder` (0 - 999 sits above the defaults) when the order matters.
-:::
+Items are shown in the order you register them. To move one, give it a `NavigationOrder`: entries without one count as `1000`, so a lower number moves it up, a higher one down. Entries with the same order keep their registration order.
 
 The same resource can be registered across multiple panels. Each time it is registered, its routes are registered for that panel, meaning a resource registered on an `admin` & a `staff` panel will have two sets of routes (`/admin/customers/...` & `/staff/customers/...`), each behind that panel's middleware. See [multiple panels](#multiple-panels).
 
@@ -69,11 +67,9 @@ Groups are shown in the order they first appear, unless you pin them with `NavGr
 <IridiumDemo id="p/panels-groups/customers/list" :min-height="520" />
 
 ## Standalone Pages
-`StandalonePages` registers pages that share your panel's path & middleware, but are meant to render *without* the panel around them (no navigation, no header). That's what you want for a login page, or a public landing page.
+`StandalonePages` registers pages that share your panel's path & middleware, but render *without* the panel around them (no navigation, no header). That's what you want for a login page, or a public landing page.
 
-:::warning
-Standalone pages still run through your panel's `PanelMiddleware`, and `middleware.Spa` wraps them in the panel's navigation. Call `SkipPanel()` (and `SkipAuth()` for public pages) on a standalone page to keep it bare. See [standalone pages](../pages/index.md#standalone-pages) for what does and doesn't work on them.
-:::
+They run through your panel's middleware like any other page (`middleware.Spa` leaves them as they are). Call `SkipAuth()` on a public one, like a login page. See [standalone pages](../pages/index.md#standalone-pages).
 
 ```go
 StandalonePages(example.UserLoginPage()) // served at /admin/login
@@ -156,7 +152,7 @@ With top navigation, these controls sit at the right of the top bar instead.
 
 <IridiumDemo id="p/panels-header-actions" :min-height="520" />
 
-`HeaderActions` replaces the panel's header actions each time it's called.
+An action's name is also its route (`<panel>/header-actions/new-customer`), so keep names unique within the panel. `HeaderActions` replaces the panel's header actions each time it's called.
 
 ### Branding
 The top left of your navigation shows your app's icon, name & description, taken from your [config](../getting-started/global_config.md) (`AppIcon`, `AppName` & `AppDescription`). Clicking it goes to your panel's root. Each panel can override them:
@@ -170,9 +166,7 @@ The top left of your navigation shows your app's icon, name & description, taken
 * `NavTopCallback` runs an action on the server instead of following a link (like the example).
 * `NavTopAttributes` adds HTML attributes, and `NavTopHidden()` removes the whole block.
 
-:::warning
-The defaults are read from your config when `panel.NewPanel` runs. Build your panels after `iridium.NewIridiumApp(cfg)` (as in the `RegisterPanels(...)` example above), or they'll show Iridium's default name.
-:::
+The defaults are read from your config each time the panel renders, so it doesn't matter whether you build your panels before or after `iridium.NewIridiumApp(cfg)`.
 
 ## User Menu
 Your panel can have a menu for the signed in user, at the bottom of the sidebar (or the right of the top bar). See [user menu](menu.md).

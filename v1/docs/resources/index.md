@@ -71,7 +71,7 @@ The generated pages don't link to each other on their own, that's up to you. A r
 * A page's `URL(r, ...)` method builds the URL to that page, taking any route values (like `{id}`) from the current request. Pass `routes.Set("id", 7)` (from `github.com/goiridium/iridium/core/routes`) to override one.
 * `ctx.HXRedirect(url)` sends the browser there.
 * `TitleFn` on a record page receives a `*ctxPanel.PanelPageRecord[T]`, with the loaded record in `ctx.Model`.
-* `RecordAction` is the header action for record pages: its callback gets the same record context. It needs a driver to load the record, pass one in (or use its `DriverFn`).
+* `RecordAction` is the header action for record pages: its callback gets the same record context. It loads the record through the page's form driver, unless you pass it a driver of its own (`RecordAction(name, driver)`, or its `Driver`/`DriverFn`).
 
 A form with an `Action` of its own replaces the generated save action, so the create page above saves the record itself, then returns to the list.
 
@@ -97,8 +97,8 @@ Each has an `Fn` variant, resolved every time the sidebar is rendered, which rec
 
 There's no navigation badge yet: `NavigationLabelFn` above puts a count in the label instead.
 
-:::warning Navigation order
-Without a `NavigationOrder`, an entry gets a stable but arbitrary position (a number between 1000 and 1999 picked from its name), not the order you registered it in. Give entries an order between 0 & 999 when it matters. This applies to the pages beneath a resource too. See [panels](../panels/index.md#panel-items) for ordering the groups themselves.
+:::info Navigation order
+Entries are shown in the order you register them, the pages beneath a resource too. `NavigationOrder` moves one: entries without one count as `1000`, lower numbers come first. See [panels](../panels/index.md#navigation-groups-ordering) for ordering the groups themselves.
 :::
 
 ### Slug

@@ -1,6 +1,8 @@
 package notifications
 
 import (
+	"time"
+
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/iridiumgo/iridium/config"
 	"github.com/iridiumgo/iridium/core/action/actions"
@@ -91,6 +93,22 @@ func init() {
 		// #endregion timeout
 	}
 	demo("notifications-timeout", sendEach(timed)...)
+
+	background :=
+		// #region background
+		HeaderAction("Generate report").
+			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+				go func() {
+					time.Sleep(3 * time.Second) // ... the slow part
+					notification.New("Your report is ready").Success().Send(ctx)
+				}()
+				notification.New("Generating your report").
+					Description("We'll let you know when it's done.").
+					Send(ctx)
+				return nil
+			})
+		// #endregion background
+	demo("notifications-background", background)
 
 	// #region actions
 	archive := HeaderAction("Archive").

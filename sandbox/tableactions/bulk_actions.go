@@ -30,7 +30,7 @@ func init() {
 								return err
 							}
 						}
-						ctx.AppendHXTrigger("refresh-table", nil) // re-render the rows
+						ctx.RefreshTable() // re-render the rows
 						return nil
 					}),
 			)
@@ -57,7 +57,7 @@ func init() {
 					Description(fmt.Sprintf("%d invoices were deleted.", len(ctx.Models))).
 					Danger().
 					Send(ctx)
-				ctx.AppendHXTrigger("refresh-table", nil)
+				ctx.RefreshTable()
 				return nil
 			})
 		// #endregion delete

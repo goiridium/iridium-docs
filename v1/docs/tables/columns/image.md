@@ -7,7 +7,7 @@ You can create an image column as so:
 
 <IridiumDemo id="image-column-intro" />
 
-Images are shown as small (2rem) squares.
+Images are shown as small (2rem) squares, cropped to fill them (`object-fit: cover`) rather than stretched.
 
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).
@@ -48,7 +48,7 @@ To change the image's size (or anything else about the `<img>` tag), use [Compon
 
 <<< @/sandbox/columns/image.go#size{go}
 
-The `max-width: none` matters: image columns are narrow, and images never grow wider than their cell otherwise.
+The image keeps the size you give it, even in a narrow column. A `class` you pass is added to the image's own.
 
 <IridiumDemo id="image-column-size" />
 

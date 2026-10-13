@@ -48,16 +48,14 @@ func (u *User) GetByIdentifier(identifier string) (user.IUser, error) {
 }
 ```
 
-:::warning Not found is an error
-When there's no such user, return an error. `GetByIdentifier` returning a `nil` `*User` with no error makes sign-in panic.
-:::
+When there's no such user, return an error. A `nil` user with no error is taken as an unknown account too.
 
 ### Registering your user type
 Register your type when your app starts, so Iridium can recreate your users and hand them back to you:
 
 <<< @/sandbox/auth/user.go#register{go}
 
-There's one user type per application. Forget to register it and signing in panics.
+There's one user type per application. Forget to register it and every sign-in fails with `user.ErrNoUserType`.
 
 ### Passwords
 Store a bcrypt hash, never the password. `HashPassword` (from `github.com/goiridium/iridium/core/context`) makes one, at cost 12:
@@ -73,7 +71,7 @@ The quickest start is Iridium's example login page:
 
 <<< @/sandbox/auth/panel.go#default-login{go}
 
-It signs users in with `ctx.LoginUser`, shows a toast when that fails, and redirects to your panel's home page when it works. Its email field re-renders the form as you type, which [currently wipes the password field](#known-issues), so we'd recommend [your own login page](login_page.md) instead. It isn't much code, and it's what the demo above uses.
+It signs users in with `ctx.LoginUser`, shows a toast when that fails, and redirects to your panel's home page when it works. It has no link to reset a password, and its look is Iridium's: for your own branding (and links), build [your own login page](login_page.md). It isn't much code, and it's what the demo above uses.
 
 ## Securing your panel
 Put `middleware.RequireUserAccount` in your panel's `AuthMiddleware`:
@@ -120,6 +118,3 @@ When a user signs in, Iridium writes the session cookie: signed with `AppKey`, e
 
 The cookie is `HttpOnly`, `SameSite=Strict` and `Secure`, unless [`AppEnv`](../../getting-started/global_config.md#environment) is a development value. Leave `AppEnv` unset in production. For local work, set it to `"development"`: Safari won't keep a `Secure` cookie from `http://localhost`, so you couldn't sign in. See [cookie options](../../getting-started/global_config.md#cookie-options) to change them.
 
-## Known issues
-* Iridium's example login page (`example.UserLoginPage()`) re-renders its form half a second after you stop typing your email, and the re-render empties the password field. Users who move on to their password quickly lose what they typed. [Your own login page](login_page.md) doesn't have the problem.
-* The example login page's "Reset your password" link always points to `/admin/reset-password`, whatever your panel's path, and Iridium has no such page.

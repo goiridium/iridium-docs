@@ -88,7 +88,7 @@ func init() {
 }
 
 // restockTable lists the books with a row action that flips a book in or out
-// of stock, then loads the page again so the stats above follow.
+// of stock, then re-renders the page so the stats above follow.
 func restockTable() *widgetTable.TableWidgetResolvable[pages.Book] {
 	// #region reload
 	return TableWidget("books", Table(booksDriver).
@@ -110,9 +110,8 @@ func restockTable() *widgetTable.TableWidgetResolvable[pages.Book] {
 					if _, err := booksDriver.Update(ctx.Request.Context(), ctx.Model); err != nil {
 						return err
 					}
-					// Load the page again (its panel-relative path), so the
-					// stats are resolved again.
-					ctx.HardRedirect("/widgets-stats-dynamic")
+					// Re-render the page, so the stats are resolved again.
+					ctx.Reload()
 					return nil
 				}),
 		))

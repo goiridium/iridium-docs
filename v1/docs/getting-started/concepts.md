@@ -23,7 +23,7 @@ Everything in Iridium is generic over your model, which gets verbose fast. We ge
 
 <<< @/sandbox/concepts/concepts.go#aliases{go}
 
-Both lines build the exact same field. These docs use the aliases everywhere (`Form`, `Table`, `FormInput`, `FieldContext`, ...).
+Both lines build the exact same field. These docs use the aliases everywhere (`Form`, `Table`, `FormInput`, `FieldContext`, ...), along with [`Pair`](./code_gen.md#pair), the short name for an option's key and label.
 
 Since those names are fixed, you can only generate aliases for **one model per package**. Give each resource its own package. See [code generation](./code_gen.md).
 
@@ -69,8 +69,8 @@ Every callback gets a context: the current request, plus whatever it's working o
 | Column (`LabelFn`, `SortableFn`, ...) | `*ctxDriver.Column` | `TableRequest` (search, sorting, filters, page) |
 | Cell (`StateFn`, `CellTooltipFn`, ...) | `TableCellContext` (`*ctxDriver.TableCell[T]`) | `Model` (the row), `Value` |
 | Row action | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |
-| Bulk action | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows) |
-| Table header action | `*ctxTable.Table[T]` | `TableRequest`, `RefreshTable()` |
+| Bulk action | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `RefreshTable()` |
+| Table header action | `*ctxTable.Table[T]` | `TableRequest` (the table as your user sees it: search, filters, sort, page), `RefreshTable()` |
 | Page (`TitleFn`, `NavigationLabelFn`, ...) and page header actions | `*ctxPanel.PanelPage` | the request |
 | Record page header action | `*ctxPanel.PanelPageRecord[T]` | `Model` (the page's record) |
 | Panel header action | `*ctxAction.Action` | the request |

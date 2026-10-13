@@ -102,7 +102,27 @@ The `Capture` method is (generally) a mobile specific option that allows users t
 <<< @/sandbox/morefields/file_upload.go#capture-fn{go} [callback]
 :::
 
+With `Capture` the browser picks the camera. To pick it yourself, use `CaptureMode` (or `CaptureModeFn`) with `config.UserCapture` (the camera facing
+the user) or `config.EnvironmentCapture` (the one facing away), from `github.com/goiridium/iridium/core/field/components/config`:
+
+<<< @/sandbox/morefields/file_upload.go#capture-mode{go}
+
 `NoCapture()` and `NoCaptureFn(...)` turn it back off.
+
+## Deletable
+By default users can remove (or replace) the files a record already has. Return `false` from `DeletableFn` to keep them: the uploader then offers
+no remove or replace button for stored files, and the server refuses a save that drops one.
+
+<<< @/sandbox/morefields/file_upload.go#deletable-fn{go}
+
+Files the user uploaded since opening the form can always be taken back. `Deletable()` is the default.
+
+## Visibility
+`Visibility` decides, per file, whether the current user may open or download a stored file. The server answers `403` for a file it turns down.
+
+<<< @/sandbox/morefields/file_upload.go#visibility{go}
+
+A file the user can't see is still listed by name in the uploader, and a save keeps it.
 
 ## Max Size Bytes
 The `MaxSizeBytes` option will specify the maximum size of each file in bytes. It defaults to 10 MB.

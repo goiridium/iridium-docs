@@ -125,6 +125,39 @@ func init() {
 
 	{
 		f :=
+			// #region label
+			TabFilter("Status").
+				Tabs(statuses).
+				Label("Ticket status").
+				Description("Only show tickets in this state").
+				Tooltip("Click the selected tab again to clear it").
+				AboveTable()
+			// #endregion label
+		show("filter-tabs-label", nil, f)
+	}
+
+	{
+		f :=
+			// #region disabled
+			TabFilter("Status").
+				Tabs(statuses).
+				DefaultTab("active").
+				Disabled().
+				AboveTable()
+			// #endregion disabled
+		show("filter-tabs-disabled", nil, f)
+	}
+
+	strip :=
+		// #region strip-attributes
+		TabFilter("Status").
+			Tabs(statuses).
+			Attributes(map[string]any{"data-testid": "status-tabs"}) // on the tab strip
+		// #endregion strip-attributes
+	_ = strip
+
+	{
+		f :=
 			// #region attributes
 			TabFilter("Status").
 				Tabs(statuses).

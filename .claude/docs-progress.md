@@ -4,6 +4,29 @@ Working log for the section-by-section documentation pass. Each session picks up
 verifies every snippet against the real Iridium source, and records what changed and what's still open.
 (Kept in `.claude/` so VitePress doesn't publish it.)
 
+## alpha.7 / alpha.8 update (2026-10-12)
+
+August fixed the DOCS_ISSUES list in v0.1.0-alpha.7 (119 commits; AUDIT.md records each fix as "Docs rewrite <id>").
+The sandbox now builds against **v0.1.0-alpha.8** (alpha.8 = one change: an action's Attributes win over the ones that
+run it). Six agents (brief `.claude/docs-agent-brief-r5.md`) removed fixed-bug caveats, restored held-back examples, and
+documented the new APIs:
+* **Restored or now live:** the SelectColumn example (D1 fixed: +0.5 MB instead of +63 MB), a live gates/policies example
+  (`p/auth-permissions/login`), and live Halt, repeater relationship, Set refusal, DefaultValueArr, tab filter
+  label/disabled, Clearable(false), wizard label/attributes, color read-only, tabs label, and repeater collapsible examples.
+* **New APIs documented:** action `URL`/`URLFn`/`OpenInNewTab` (the deferred "link method" now exists), column
+  `Relationship(name)`, `FormRepeater.Relationship`, select `NoScroll`, `driver.Filter.Range()`, `IFilterChecker`,
+  `bootstrap.OverrideView`/`OverrideStaticView`/`OverrideResolver` + `ViewFor`/`StaticViewFor`/`ResolverFor`,
+  `policy.For[T]().Ability(...)`, `root.StandaloneShell()`, `ctx.RefreshTable()` on bulk actions, file upload
+  `CaptureMode`, `Deletable`, `Visibility`.
+* **versions.md:** alpha.7 and alpha.8 entries; the docs now match alpha.8.
+* **Still open** (kept as accurate notes in the docs): see the "Status at v0.1.0-alpha.8" section at the top of
+  DOCS_ISSUES.md. 18 open (several INPUT) and 11 new (N1–N11). The most visible is N1: chart colours collapse to one
+  (the docs show a CSS workaround; the `widgets-charts-pie` example is registered but not embedded until it's fixed).
+* **Compile throttling:** agents compile through `scratchpad/gobuild.sh` (one Go command at a time, nice, GOMAXPROCS=2,
+  -p=2). See memory `throttle-parallel-compiles`; the rules are in the r5 brief.
+* **Idea from the tables agent:** run the sandbox's render test with development settings (asserts panic), so a broken
+  example fails `go test`. Do it in tests only: a development-mode panic in the WASM build would kill every example.
+
 ## Where things stand (2026-10-12)
 
 Every page has had a full pass against `v0.1.0-alpha.6`: 403 live examples, 13.3 MB gzipped WASM. Nothing is committed.
@@ -27,6 +50,13 @@ Next: August's review, then the answers to the open questions, then re-checks as
 * The resolution pipeline page was merged into advanced/overriding/index.md. `deployment/desktop.md` is excluded from the
   build (`srcExclude` in the VitePress config) until there's a desktop guide.
 
+## Docs conventions (from August)
+
+* **`Pair` is a generated alias:** `type Pair = collections.Pair[string, string]` (`cmd/alias/templates/general.go`), meant to
+  cut code bloat. Snippets use `[]Pair{...}`. Say so where options are first introduced (select, radio, select/tab
+  filters, SelectColumn, ordered maps), linking to code_gen.md#pair, which lists it with a before/after.
+* Keep August's voice: fix what's wrong, don't restyle correct prose (see memory `keep-author-voice`).
+
 ## Coverage check (added 2026-10-12, after the wizard was missed)
 
 Agents were scoped from the existing docs pages, so features with no page never got assigned: the Wizard layout and the
@@ -47,8 +77,7 @@ widgets (section in widgets/index.md).
 
 ## How each section is verified
 
-* **Source of truth:** the Iridium version the sandbox builds against (since 2026-10-11: `v0.1.0-alpha.6`, main
-  `1ae47d81e`), not the local `../iridium` checkout (which is older). Find it with:
+* **Source of truth:** the Iridium version the sandbox builds against (since 2026-10-12: `v0.1.0-alpha.8`), not the local `../iridium` checkout (which is older). Find it with:
   `cd sandbox && GOFLAGS=-mod=mod go list -m -f '{{.Dir}}' github.com/iridiumgo/iridium`
   (2026-10-11: `v0.1.0-alpha.3.0.20261003122558-a227f6a3185e`).
 * **Compile the snippets.** Build a throwaway module in the scratchpad that uses the code exactly as the
@@ -408,15 +437,15 @@ Bugs are Q1–Q26 in DOCS_ISSUES. Questions:
   Configuration" to sit directly under Panels? (Waiting on the pages agent's take on pages/dashboard.md.)
 
 ### From the Tables pass
-* **Deferred (August, 2026-10-11): SelectColumn.** Revisit in the docs later. For now its section in
+* **DONE in alpha.7 (live example restored after the D1 fix). Was deferred: SelectColumn.** Revisit in the docs later. For now its section in
   columns/index.md has compiled code and no live example, because a served `SelectColumn` reaches
   `policy.CallPolicyMethod` (`reflect.MethodByName`) and more than doubles the WASM (see the size budget,
   DOCS_ISSUES D1). When D1 is fixed upstream: restore the live example (move `selectColumnExamples` back into
   `init`, re-add `<IridiumDemo id="columns-select" :min-height="300" />` plus a "Try changing a status" line),
   check the size, and decide whether it gets its own `columns/select.md` page.
-* **Deferred (August, 2026-10-11): a chainable `URL`/`Link` method on actions.** `ButtonObj.HTMLLink()` exists
+* **DONE in alpha.7: action `URL`/`URLFn`/`OpenInNewTab` (was deferred: a chainable `URL`/`Link` method on actions).** `ButtonObj.HTMLLink()` exists
   but isn't exposed on `ActionResolvable`; the docs show links via `@click`/`HXRedirect`. Discuss later.
-* **Decided (August, 2026-10-11): header actions on tables will receive the table's search/filter state.** It's
+* **DONE in alpha.7 (header_actions.md has a Table State section). Decided: header actions on tables receive the table's search/filter state.** It's
   an Iridium change (DOCS_ISSUES D16, decision recorded there). header_actions.md describes the current
   behaviour (no state); update it once D16 lands.
 * Filter type pages use `.AboveTable()` in examples so the filter is visible. Keep that, or use the default popover?

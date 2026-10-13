@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/iridiumgo/iridium/core/context/ctxRules"
+	fieldConfig "github.com/iridiumgo/iridium/core/field/components/config"
 	"github.com/iridiumgo/iridium/core/files"
 	"github.com/iridiumgo/iridium/core/rules"
 )
@@ -139,6 +140,29 @@ func fileUploadCallbacks() {
 		})
 	// #endregion path-fn
 
+	// #region capture-mode
+	FormFileUpload("Photos").
+		Accept([]string{"image/*"}).
+		CaptureMode(fieldConfig.EnvironmentCapture) // the camera facing away
+	// #endregion capture-mode
+
+	// #region deletable-fn
+	FormFileUpload("Attachment").
+		// Once the booking is saved, its attachment stays
+		DeletableFn(func(ctx FieldContext) bool {
+			model, err := ctx.GetModel()
+			return err != nil || model.ID == 0
+		})
+	// #endregion deletable-fn
+
+	// #region visibility
+	FormFileUpload("Attachment").
+		Visibility(func(ctx FieldContext, fileUID string) bool {
+			// e.g. only the people who may see this booking's files
+			return canSeeFiles(ctx)
+		})
+	// #endregion visibility
+
 	// #region multiple-fn
 	FormFileUpload("Photos").
 		MultipleFn(func(ctx FieldContext) bool {
@@ -266,3 +290,5 @@ func fileUploadCallbacks() {
 		)
 	// #endregion built-in-file-rules
 }
+
+func canSeeFiles(ctx FieldContext) bool { return true }

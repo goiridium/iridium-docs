@@ -22,8 +22,8 @@ func ada(ctx *ctxForm.FormSubmit[Person]) (*Person, error) {
 		Car:     Car{Make: "Volvo"},
 		Company: Company{Name: "Analytical Engines Ltd"},
 		Appointments: []Appointment{
-			{Name: "Dentist"},
-			{Name: "Haircut"},
+			{Name: "Dentist", At: "Tue 10:00"},
+			{Name: "Haircut", At: "Fri 15:30"},
 		},
 		Languages: []Language{{Name: "English"}, {Name: "French"}},
 	}, nil
@@ -60,6 +60,18 @@ func init() {
 		FormInput("Appointments[1].Name").
 			Label("The one after"),
 		// #endregion has-many
+	)
+
+	demo("relationships-repeater",
+		// #region repeater
+		// One row per appointment. The repeater's name asks the
+		// driver to load Appointments with the person
+		FormRepeater("Appointments").
+			Schema(
+				FormInput("Name"),
+				FormInput("At"),
+			),
+		// #endregion repeater
 	)
 
 	demo("relationships-many-to-many",

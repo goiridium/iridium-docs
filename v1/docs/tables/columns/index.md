@@ -19,7 +19,8 @@ The name you give a column is the name of the struct field it displays. Iridium 
 A column doesn't have to match a field though: give it any name and fill it in with `StateFn`, or with the column's own callbacks (`IconFn`, `PathFn`, `ComponentFn`...).
 
 :::warning Column names are unique
-Column names must be unique within a table. If two columns share a name, only the last one is kept (in the first one's position).
+Column names must be unique within a table. Two columns of the same name in one `Columns` call stop your app in development (and are logged in production).
+A later `Columns` call replaces the column of the same name instead.
 :::
 
 Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxDriver.Column` (the current request), cell level callbacks receive a `TableCellContext` with the row's `Model` and its `Value`.
@@ -156,6 +157,7 @@ The `CellAttributes` method allows you to provide a list of attributes on each c
 
 ## Component Attributes
 `ComponentAttributes` targets the column's component inside the cell instead: the text's `<span>`, the badge, the icon's `<svg>`, the `<img>`, or the custom column's wrapper.
+A `class` you give is added to the component's own classes rather than replacing them.
 
 <<< @/sandbox/columns/index.go#component-attributes{go}
 
@@ -167,10 +169,20 @@ Both have callback versions: `CellAttributesFn` and `ComponentAttributesFn`.
 Every column has the methods above, with a few exceptions: `ClickToCopy` and `MaxTextWidth` aren't available on [custom columns](./custom.md), and `Numeric` is only on [text columns](./text.md#numeric).
 :::
 
+## Relationship
+A column named with a dot (`Customer.Name`) shows a field of a related record, and the [GORM driver](../../drivers/data/gorm.md#relationships) loads that relationship (`Customer`) with the rows.
+A column that reads a relationship some other way, like a [custom column](./custom.md) building its cell from the whole `Customer`, names it with `Relationship("Customer")` so it's loaded too.
+
 ## Select Column
 `SelectColumn` renders a [select](../../forms/components/fields/select.md) in each cell, so your users can change a value right from the table. When they pick an option, Iridium validates it with the same rules as a form select, checks they're allowed to edit the row, and hands the value to your `UpdateUsing` callback to save it.
 
 <<< @/sandbox/columns/index.go#select{go}
+
+<IridiumDemo id="columns-select" :min-height="300" />
+
+Try changing a status: it's saved through the table's driver, so it's still there after you page away and back.
+
+`Pair` comes from your [generated aliases](../../getting-started/code_gen.md#pair), as shorthand for `collections.Pair[string, string]` (from `github.com/goiridium/iridium/core/collections`). Without the aliases, you'd write `[]collections.Pair[string, string]{...}`.
 
 A few things to know:
 * `UpdateUsing` is required: without it the selects render disabled. It receives the chosen value and a context holding the row's `Model`, your `Driver`, and the request.

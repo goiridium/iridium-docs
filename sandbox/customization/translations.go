@@ -56,7 +56,7 @@ func languageAction(label, locale string) *actions.ActionResolvable[*ctxAction.A
 				SameSite: http.SameSiteLaxMode,
 			})
 			// Reload the whole page the reader is on, in the new language.
-			ctx.HardRedirectRaw(ctx.GetRequest().Header.Get("HX-Current-Url"))
+			ctx.HardReload()
 			return nil
 		})
 }

@@ -2,8 +2,10 @@
 Static views are plain `templ.Component`s registered under a name. Unlike [component views](./component_views.md) they have no resolvable or concrete variant behind them: you're just swapping one component for another.
 
 ```go
-bootstrap.RegisterStaticView(name string, component templ.Component)
+bootstrap.OverrideStaticView(name string, component templ.Component)
 ```
+
+`bootstrap.StaticViewFor(name)` returns the component your override replaces (Iridium's, or one registered with `RegisterStaticView`), so you can render it too.
 
 There are two kinds: **hooks**, empty slots Iridium leaves in its layout for you to fill, and a few of Iridium's own components, like the error pages.
 
@@ -32,13 +34,9 @@ The hook names are constants in `github.com/goiridium/iridium/bootstrap/views/de
 | `ContentTop`, `ContentBottom` | Above and below the page content, inside its padding |
 | `PersistedNotificationPanelHeaderActions`, `PersistedNotificationPanelContentBefore`, `PersistedNotificationPanelContentAfter` | In the [persisted notifications](../../panels/index.md#persisted-notifications) slide-over |
 
-:::warning ContentTop & ContentBottom
-These two sit inside the element that [`middleware.Spa`](../../panels/index.md)'s navigation replaces, and the navigation's response doesn't include them. They show on a page you load directly, but disappear as soon as you navigate to another page from the sidebar. Use `ContentWideTop`/`ContentWideBottom` (or `MainTop`) for anything that should stay.
-:::
-
 ### Only on some pages
 A hook renders on every page of every panel. Your component renders with the request's context, though, so it can decide for itself.
-Here the banner only shows on the `helpdesk` panel. It also keeps the component that was registered before it, so if a plugin (or another part of your app) already uses the hook, both show:
+Here the banner only shows on the `helpdesk` panel. It also renders what's registered under the hook (with `StaticViewFor`), so if a plugin registered something there, both show:
 
 <<< @/sandbox/advanced/views.go#hook{go}
 
@@ -47,7 +45,7 @@ Here the banner only shows on the `helpdesk` panel. It also keeps the component 
 The context holds the panel (`ctxkeys.Panel`), and everything else your middleware put there.
 
 ## Iridium's static views
-Iridium registers a few of its own components as static views, under the constants in `github.com/goiridium/iridium/bootstrap/views`. Register your own under the same name to replace them.
+Iridium registers a few of its own components as static views, under the constants in `github.com/goiridium/iridium/bootstrap/views`. Override them by name to replace them.
 
 | Const | What it is |
 |---|---|

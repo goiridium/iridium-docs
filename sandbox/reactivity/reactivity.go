@@ -137,6 +137,25 @@ func init() {
 		// #endregion set-array
 	)
 
+	demo("reactivity-set-refused",
+		// #region set-refused
+		FormInput("Age").
+			Integer(),
+
+		// Orphaned: copies whatever is typed into Age
+		FormInput("TypedAge").
+			Live().
+			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+				// "abc" can't go in an Integer() input: Set returns
+				// an error and leaves Age as it was
+				if err := Set(ctx, "Age", state); err != nil {
+					ctx.Fail("Age only takes whole numbers")
+				}
+				return state, nil
+			}),
+		// #endregion set-refused
+	)
+
 	// #region get
 	honorifics := map[string]string{
 		"mr": "Mr", "mrs": "Mrs", "trh": "The Right Honourable",

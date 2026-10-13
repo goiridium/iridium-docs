@@ -29,6 +29,9 @@ To list your options in a particular order, pass a slice of `Pair`s to `Options`
 simple `map[string]string` as well.
 :::
 
+The examples on this page spell the pairs out as `collections.Pair[string, string]` (from `github.com/goiridium/iridium/core/collections`). With your
+[generated aliases](../../getting-started/code_gen.md#pair), `Pair` is shorthand for it, so `[]Pair{...}` works too.
+
 To build the options on each request (from your data, the current user, ...), use `OptionsFn`:
 
 <<< @/sandbox/filters/select.go#options-fn{go}
@@ -83,8 +86,8 @@ You can place an icon before (`PrefixIcon`) and after (`PostfixIcon`) your selec
 <IridiumDemo id="filter-select-icons" :min-height="320" />
 
 ## Scrollable & NoScroll
-The dropdown always becomes a scrollable area once its options are taller than 300px.
-`Scrollable()` and `NoScroll()` still exist, but currently change nothing:
+By default, the dropdown becomes a scrollable area once its options are taller than 300px.
+`NoScroll()` turns that off, so the dropdown grows to fit every option, and `Scrollable()` turns it back on:
 
 ::: code-group
 <<< @/sandbox/filters/select.go#scrollable{go} [Scrollable]

@@ -154,8 +154,12 @@ func FormTab(name string) *tabs.TabResolvable[Profile] {
 // Set accepts the current Fn's context, a path, and a typed value.
 // Use Set to set the value of another form field by providing its path.
 // Example: Set[int](ctx, "other_integer_field", 24)
+// The value is written as the target writes its values (a time in the target's
+// zone). Set returns an error, and changes nothing, when the target can't hold
+// the value ("abc" for an Integer() input). It runs the target's
+// AfterStateUpdated but not its rules: they run when the form is validated.
 func Set[T types.Value](ctx *ctxForm.Field[Profile], path string, values T) error {
-	return ctx.SetArr(path, types.ToStringArr[T](values))
+	return ctxForm.SetTyped(ctx, path, values)
 }
 
 // Get reads a typed value from the form's data tree at the given path.
@@ -220,8 +224,8 @@ func ImageColumn(name string) *tableComponents.ImageColumnResolvable[Profile] {
 	return tableComponents.NewImageColumnResolvable[Profile](name)
 }
 
-// BadgeColumn will render a new icon column in your table.
-// BadgeColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
+// IconColumn will render a new icon column in your table.
+// IconColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
 // We do not pull data from your associated struct here.
 func IconColumn(name string) *tableComponents.IconColumnResolvable[Profile] {
 	return tableComponents.NewIconColumnResolvable[Profile](name)
@@ -264,8 +268,9 @@ func MenuAction(name string) *actions.MenuActionResolvable[*ctxTable.TableRowAct
 	return actions.NewMenuActionResolvable[*ctxTable.TableRowAction[Profile], Profile](name)
 }
 
-// HeaderAction is an action placed within the table header.
-// It will receive the current table's state in it's action callback.
+// HeaderAction is an action placed within the table header. Its callback
+// receives the table's current state: search, filters, sort, page and the
+// table's front-end id (ctx.TableRequest, ctx.TableFEID).
 func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[Profile], *ctxTable.Table[Profile], Profile] {
 	return action.NewHeaderActionResolvable[Profile](name)
 }
@@ -308,9 +313,9 @@ func SelectFilter(name string) *filter.SelectFilterResolvable[Profile] {
 type ProfileResource = resource.IResource[Profile]
 
 // Resource constructs the top-level admin section for Profile.
-// Chain .Driver(...), .Pages(...), and .Navigation*(...) to wire up the
-// data source, the pages users navigate (List/Create/Edit/View), and the
-// sidebar entry.  See core/resource/resource.go for the full setter list.
+// Chain .Pages(...) and .Navigation*(...) to wire up the pages users navigate
+// (List/Create/Edit/View) and the sidebar entry; each page's table or form
+// takes the driver. See core/resource/resource.go for the full setter list.
 func Resource(name string) *resource.BaseResource[Profile] {
 	return resource.NewResource[Profile](name)
 }
@@ -349,34 +354,19 @@ func ViewPage(f *form.FormDefinitionResolvable[Profile]) *panel.PanelFormRecordP
 		Description("View Profile details.")
 }
 
-// CreatePage is a preconfigured "Create" page for a new record. Without an
-// Action on f, its own copy of f saves the record.
+// CreatePage is a preconfigured "Create" page for a new record, on its own
+// copy of f. A form saves its record unless you give it another Action.
 func CreatePage(f *form.FormDefinitionResolvable[Profile]) *panel.PanelFormPage[Profile] {
-	f = f.Copy()
-	if f.FormHooksArr.Action == nil {
-		f.Action(func(ctx *ctxForm.FormSubmit[Profile]) error {
-			_, err := ctx.Save()
-			return err
-		})
-	}
-	return PanelFormPage("Create", f).
+	return PanelFormPage("Create", f.Copy()).
 		Title("Create Profile").
 		Operation(enum.FormOperationCreate.String()).
 		Description("Define a new Profile.")
-
 }
 
-// EditPage is a preconfigured "Edit" page for a single record. Without an
-// Action on f, its own copy of f saves the record.
+// EditPage is a preconfigured "Edit" page for a single record, on its own
+// copy of f. A form saves its record unless you give it another Action.
 func EditPage(f *form.FormDefinitionResolvable[Profile]) *panel.PanelFormRecordPage[Profile] {
-	f = f.Copy()
-	if f.FormHooksArr.Action == nil {
-		f.Action(func(ctx *ctxForm.FormSubmit[Profile]) error {
-			_, err := ctx.Save()
-			return err
-		})
-	}
-	return PanelFormRecordPage("Edit", f).
+	return PanelFormRecordPage("Edit", f.Copy()).
 		Title("Edit Profile").
 		PageTabHidden().
 		Operation(enum.FormOperationEdit.String()).
@@ -448,7 +438,7 @@ func TableWidget(slug string, t *table.TableDefinition[Profile]) *widgetTable.Ta
 	return widgetTable.NewTableWidgetResolvable(slug, t)
 }
 
-// StatWidget creates a new basic staticitics widget. You can provide a list of Stats via the Stats
+// StatWidget creates a new basic statistics widget. You can provide a list of Stats via the Stats
 // method.
 func StatWidget(slug string) *stats.StatsWidgetResolvable {
 	return stats.NewStatsWidgetResolvable(slug)

@@ -73,7 +73,7 @@ func init() {
 		// #region size
 		ImageColumn("Image").
 			ComponentAttributes(templ.Attributes{
-				"style": "width: 3rem; height: 3rem; max-width: none; border-radius: 0.5rem",
+				"style": "width: 3rem; height: 3rem; border-radius: 0.5rem",
 			})
 		// #endregion size
 	demo("image-column-size", Table(getDriver()).Columns(size, TextColumn("Name")))

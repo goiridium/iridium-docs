@@ -316,6 +316,22 @@ func init() {
 	// #endregion shortcut
 	demo("actions-shortcut", refresh, ping)
 
+	// #region links
+	docs := Action("Alpine.js docs").
+		Icon(icons.ExternalLink).
+		Outline().
+		URL("https://alpinejs.dev").
+		OpenInNewTab()
+
+	gallery := Action("See the styles").
+		Ghost().
+		URLFn(func(ctx *ctxPanel.PanelPage) string {
+			// The URL is used as is: start a link into your panel from its path.
+			return ctx.GetPanelPath() + "/actions-styles"
+		})
+	// #endregion links
+	demo("actions-links", docs, gallery)
+
 	client :=
 		// #region client
 		Action("Say hello").

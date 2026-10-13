@@ -92,11 +92,19 @@ And here's a small read-only driver that answers it by hand, for a fixed list of
 
 A few things worth copying from it:
 * **Skip filters without values.** A filter the user hasn't set can still arrive, with no values.
-* **Refuse what you can't do.** An error for a filter you don't know beats silently showing every record. The table shows the error in its place.
+* **Refuse what you can't do.** An error for a filter you don't know beats silently showing every record. The table shows an error in its place (with your error's text in development).
 * **Break ties.** Finish your ordering with something unique (the ID), or records that sort equal can jump between pages.
 * **Clamp the window.** Treat a negative `Offset` as 0 and a `Limit` under 1 as 1, like the built-in drivers.
 
 Your driver only has to understand the filters, searchable columns and sortable columns your tables actually use.
+
+To catch a filter your driver can't apply before a user does, also implement `driver.IFilterChecker`:
+```go
+type IFilterChecker interface {
+	CheckFilter(name string) error
+}
+```
+A table given your driver with `Driver` (not `DriverFn`) calls `CheckFilter` for each of its filters when your app starts, and an error stops the app in development (it's logged in production). Both built-in drivers implement it.
 
 ## Testing your driver
 Iridium ships the behavioural suite its own drivers pass, in `core/driver/drivertest`. It creates, finds, updates, upserts and deletes records, and checks paging, search, sorting and the default filters against the same expectations as the slice and GORM drivers. Run it from a test:

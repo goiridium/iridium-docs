@@ -80,5 +80,6 @@ You can turn on the browser's [spellchecking](https://developer.mozilla.org/en-U
 <IridiumDemo id="text-area-spell-check" />
 
 :::info
-`SpellCheck` adds the `spellcheck` attribute. Leaving it off (or returning `false`) doesn't add `spellcheck="false"`, it leaves the choice to the browser, and most browsers check text areas by default.
+`SpellCheck` renders `spellcheck="true"`, and a `SpellCheckFn` returning `false` renders `spellcheck="false"`, turning it off. Leaving both off leaves the choice
+to the browser, and most browsers check text areas by default.
 :::

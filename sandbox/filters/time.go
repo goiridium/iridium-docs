@@ -2,7 +2,6 @@ package filters
 
 import (
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
@@ -31,10 +30,10 @@ func init() {
 	// #region range
 	inRange := getDriver().
 		WithFilter("CreatedAt", func(t *Ticket, f driver.Filter) bool {
-			// A range arrives as "2006-01-02 to 2006-01-09".
-			from, to, found := strings.Cut(f.Get(), " to ")
-			if !found {
-				to = from // a single day, e.g. from a link
+			// The range's two days, each written as 2006-01-02.
+			from, to, ok := f.Range()
+			if !ok {
+				return false
 			}
 			day := t.CreatedAt.Format(time.DateOnly)
 			return day >= from && day <= to

@@ -39,9 +39,7 @@ The `ComponentFn` method allows you to customize what templ component gets rende
 
 Try typing a name: the `Name` field is [live](../../reactivity.md), so the greeting re-renders as you go.
 
-:::danger Don't Get your own field
-Read **other** fields with `Get` / `GetRaw` as usual, but never your custom field's own path from inside its own `ComponentFn`. That resolves the field again, which calls your callback again, forever, and crashes your app with a stack overflow. Read your own value from `ctx.FormValues()` instead, as in the next example.
-:::
+Your callback can read its own field too: `ctx.GetRaw("Plan")` from inside `Plan`'s own `ComponentFn` gives the field's current value, as in the next example.
 
 ## Posting a Value
 By default, form posts will collect all the `<input/>` tags nested inside themselves and send them whenever a user performs a request back to the server.

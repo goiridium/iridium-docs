@@ -8,6 +8,7 @@ import (
 
 	"github.com/iridiumgo/iridium/core/context/ctxForm"
 	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/iridiumgo/iridium/core/notification"
 	"github.com/iridiumgo/iridium/core/page/panel"
 	"github.com/iridiumgo/iridium/network/sse"
 
@@ -40,7 +41,7 @@ func init() {
 				if err != nil {
 					return err
 				}
-				go runReport(report.Name) // Don't block the request
+				go runReport(ctx, report.Name) // Don't block the request
 				return nil
 			})
 		// #endregion form
@@ -50,7 +51,7 @@ func init() {
 // #region job
 // runReport is a long running job. Each time it logs a line,
 // it tells every open "weekly-report" form to refresh itself.
-func runReport(name string) {
+func runReport(ctx *ctxForm.FormSubmit[Report], name string) {
 	startLog("Generating " + name + "...")
 	for week := 1; week <= 4; week++ {
 		time.Sleep(time.Second) // the hard work
@@ -59,6 +60,10 @@ func runReport(name string) {
 	}
 	appendLog("Finished!")
 	sse.GlobalBroker.UpdateByFEID("weekly-report")
+
+	// The request is long gone, but its context still reaches
+	// the user who started the job
+	notification.New(name + " is ready").Success().Send(ctx)
 }
 
 // #endregion job

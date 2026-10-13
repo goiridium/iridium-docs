@@ -45,9 +45,8 @@ func init() {
 		// #region templ-field
 		FormCustom("Plan").
 			ComponentFn(func(ctx FieldContext) templ.Component {
-				// This field's own value. Get/GetRaw would resolve this field
-				// again, from inside its own callback.
-				selected := ctx.FormValues().Get("Plan")
+				// This field's own current value
+				selected, _ := ctx.GetRaw("Plan")
 				if selected == "" {
 					selected = "Starter" // always post a value, see below
 				}

@@ -19,14 +19,14 @@ you carve out a section of your form with a different number of columns than the
 
 Two sides of that work together:
 * **The layout** decides how many columns its schema is split into, with [SchemaColumnsFixed](./index.md#schemacolumnsfixed) or [SchemaColumns](./index.md#schemacolumns).
-* **Each child** (a field or another layout) decides how many of those columns it spans, with `ColumnSpanFixed`/`ColumnsFixed`, `ColumnSpan` and `ColumnSpanFull`.
+* **Each child** (a field or another layout) decides how many of those columns it spans, with `ColumnSpanFixed`, `ColumnSpan` and `ColumnSpanFull`.
 
 <<< @/sandbox/layouts/grid.go#columns{go}
 
 <IridiumDemo id="grid-columns" />
 
-:::info Field vs. layout method names
-Fields set a fixed span with `ColumnSpanFixed`, layouts with `ColumnsFixed`. Both take the number of columns. See [fields](../fields/index.md#column-span) and [layouts](./index.md#fixed-columns).
+:::info Field and layout method names
+Fields and layouts both set a fixed span with `ColumnSpanFixed`, which takes the number of columns (layouts still accept the older `ColumnsFixed`). See [fields](../fields/index.md#column-span) and [layouts](./index.md#columnspanfixed).
 :::
 
 ## Defaults
@@ -49,11 +49,11 @@ The breakpoints are tailwind's:
 | `md` | 768px |
 | `lg` | 1024px |
 | `xl` | 1280px |
+| `2xl` | 1536px |
 
 A few things to know about the map:
 * **Values carry upwards.** A breakpoint you leave out uses the value of the closest smaller one, so `{"xs": 1, "lg": 4}` is 1 column up to `lg` and 4 from there. If you leave out `xs`, the base is 1.
 * **Columns go from 1 to 12.** Iridium ships the CSS for `grid-cols-1` to `grid-cols-12` and `col-span-1` to `col-span-12` at each breakpoint above, nothing larger.
-* **Skip `2xl`.** It's accepted, but no CSS is shipped for it, so a `2xl` value that differs from `xl` has no effect.
 
 ## Spans are clamped
 A child can never be wider than the layout it's in. A span larger than the layout's columns is cut down to fit (and anything below 1 becomes 1), at every breakpoint:

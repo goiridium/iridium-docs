@@ -19,20 +19,37 @@ Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](ind
 |-----|------|-|
 | `categories` | `[]string` | The x-axis labels. |
 | `series` | `[]map[string]any` | The series, each with a `name` and its `data` (`[]int`, `[]float64`, ...), one value per category. |
-| `height` | `int` | The chart's height in pixels. Defaults to `280`. |
+| `height` | a number | The chart's height in pixels (an `int`, a `float64` or a numeric string). Defaults to `280`. |
 | `description` | `string` | A line under the title. |
 
-Other keys are ignored: the rest of the chart's options (colours, grid, tooltips, animations, dark mode) are set by Iridium so charts match your [theme](../customization/themes.md). Charts are drawn in your theme's `--chart-1` colour.
+Other keys are ignored: the rest of the chart's options (colours, grid, tooltips, animations, dark mode) are set by Iridium so charts match your [theme](../customization/themes.md). Each series (or slice) takes the next of your theme's chart colours, `--chart-1` to `--chart-5`.
 
 ## Chart types
-`ChartType` sets the chart's [ApexCharts type](https://apexcharts.com/docs/options/chart/type/). It defaults to `area`. `area`, `line` & `bar` are the ones Iridium's options are made for:
+`ChartType` sets the chart's [ApexCharts type](https://apexcharts.com/docs/options/chart/type/). It defaults to `area`. Iridium's options are made for `area`, `line` & `bar`, and for [pie & donut charts](#pie-donut-charts). Here are the first three:
 
 <<< @/sandbox/widgets/charts.go#types{go}
 
 <IridiumDemo id="widgets-charts-types" :min-height="620" />
 
-:::warning
-Stick to one series per chart for now: every series is drawn in the same colour, so several series can't be told apart. Types whose data isn't shaped like `categories` & `series` (`pie`, `donut`, `heatmap`, ...) don't render properly.
+Give `series` several entries to draw several series on one chart.
+
+### Pie & donut charts
+`pie` and `donut` charts take the same data, with one value per category: the categories label the slices, and the chart gets a legend and a percentage on each slice.
+
+<<< @/sandbox/widgets/charts.go#pie{go}
+
+:::warning Chart colours
+In v0.1.0-alpha.8 every series and slice is still drawn in `--chart-1`: the charts read the colours from `--color-chart-1` to `--color-chart-5`, and Iridium's stylesheet only ships the first.
+Until that's fixed, add the others to your own [CSS](../customization/assets.md#css), and each series gets its own colour:
+
+```css
+:root {
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+}
+```
 :::
 
 ## Dynamic charts

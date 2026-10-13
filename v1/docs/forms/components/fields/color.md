@@ -30,7 +30,7 @@ Without a default, a new form's picker starts at black. Give it a [DefaultValue]
 
 <IridiumDemo id="color-default-value" />
 
-Write defaults as lower case `#rrggbb`. The browser converts anything else (`#FF8800`, `red`) to that format before submitting, but the hex text beside the picker shows exactly what you wrote until the user picks a colour.
+The picker shows a value the way the browser keeps it: `#FF8800` and `#f80` both show (and submit) as `#ff8800`. Anything that isn't a hex colour, like `red`, shows black, so stick to `#rrggbb` or `#rgb`.
 
 ## Restricting the Palette
 The picker has no swatches or presets: users can pick any colour. To only accept some, use the `In` rule with lower case values, since that's what the browser sends:
@@ -44,6 +44,8 @@ The picker has no swatches or presets: users can pick any colour. To only accept
 
 Pick anything other than the four colours and submit: the server rejects it. If users should only ever choose from a short list, a [Radio](./radio.md) or [Select](./select.md) keyed by hex values is friendlier.
 
+`In`, `NotIn`, `Regex` and the starts/ends with rules are the string rules a colour picker offers. The ones that can't tell two colours apart, like `Alpha`, `Uppercase` or `ExactLength`, aren't available on it.
+
 ## Live
 A [Live](./index.md#live) colour picker sends its request when the user commits a colour (the input's `change` event, usually when the picker closes), not while they drag around the palette, so [DebounceMs](./index.md#debouncems) has no effect on it.
 
@@ -53,9 +55,6 @@ Here `Color` [Sets](../../reactivity.md#set) `Accent` to its opposite colour:
 
 <IridiumDemo id="color-live" />
 
-:::warning
-After a live update, the hex text beside each picker can show the colour from before the update; the swatch, and what's submitted, are right.
-:::
 
 ## Alpha & Colour Spaces
 Some browsers support the [`alpha` and `colorspace`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color) attributes, which let users pick a transparent colour or one outside sRGB. Iridium doesn't have methods for them, but you can add them with [Attributes](./index.md#attributes).
@@ -66,7 +65,13 @@ The browser then sends a CSS colour (like `color(display-p3 1 0.5 0 / 0.8)`) ins
 Browsers without support ignore both attributes and keep sending `#rrggbb`.
 
 ## Read Only
-Browsers don't support the `readonly` attribute on colour inputs, so a [ReadOnly](./index.md#readonly) picker can still be opened and changed. The server still ignores its value (unless it's also [Dehydrated](./index.md#dehydrated)). To lock the picker visibly, use [Disabled](./index.md#disabled).
+A [ReadOnly](./index.md#readonly) picker shows its colour but doesn't open, by mouse or keyboard:
+
+<<< @/sandbox/fields/color.go#read-only{go}
+
+<IridiumDemo id="color-read-only" />
+
+Like any read-only field, its value isn't written to your model unless it's also [Dehydrated](./index.md#dehydrated).
 
 ## Showing Colours in Tables
 To show a saved colour in a table, give it to a [badge column's `CustomColorFn`](../../../tables/columns/badge.md#custom-color), or colour whole rows with [RowBackgroundColorFn](../../../tables/index.md#row-styling).

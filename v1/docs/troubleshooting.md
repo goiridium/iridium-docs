@@ -32,7 +32,6 @@ pattern "POST /accounts/actions/table/actions/{id}/ping" (registered at ...)
 
 That's Go's `http.ServeMux` refusing to register the same route twice. Iridium builds routes from names, so this means two things got the same name in the same place:
 * Two actions with the same name on one table or page. The last part of the pattern (`ping`) is the action's name. See [actions routing](actions/index.md#routing).
-* `Callback` called twice on one action. Each call registers another route, so give each action one `Callback`.
 * Two pages or resources with the same name (or slug) in one panel, or two panels on the same [path](panels/index.md#path).
 
 Rename one of them.
@@ -63,16 +62,13 @@ These panic whatever your `AppEnv`, as your app is built. Iridium's [internal as
 ## Config
 
 ### A config change has no effect
-Iridium takes your config when you create your app with `iridium.NewIridiumApp(cfg)`, and some parts of it are copied even earlier, when you build things:
-* [`InputDebounceMs`](getting-started/global_config.md#input-debounce) is read when a field is built,
-* your app's name, description & icon when `panel.NewPanel` runs ([branding](panels/index.md#branding)),
-* the [file storage paths](getting-started/global_config.md#file-storage-paths) when a file upload field is built.
+Iridium takes your config when you create your app with `iridium.NewIridiumApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding) and your [file storage paths](getting-started/global_config.md#file-storage-paths). A few things aren't:
+* Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks run in `NewIridiumApp`, so changing those afterwards does nothing.
+* A page copies [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size) when it's built: a page built before `NewIridiumApp` keeps the default width. Give it a [`ContentSize`](pages/index.md#content-size) of its own, or build it later.
 
-Something built before `NewIridiumApp` (in a package-level `var`, or an `init`) keeps Iridium's defaults. So set up your config, create your app, and only then build your panels:
+So set up your config, create your app, and then build your panels:
 
 <<< @/sandbox/troubleshooting/troubleshooting.go#order{go}
-
-Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks run in `NewIridiumApp` too, so changing those afterwards does nothing.
 
 ## Pages & panels
 
@@ -93,12 +89,6 @@ Your panel is mounted at the root of your site (`Path("")` or `Path("/")`). That
 ### Buttons and forms do nothing
 If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersMiddleware` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
 
-### An external page answers with a 404
-`RegisterExternalPages` stores your pages but doesn't register their routes yet. Register them on your mux yourself, see [External pages](pages/index.md#external-pages).
-
-### The sidebar is in a strange order
-Entries without a `NavigationOrder` get a stable, but arbitrary, position picked from their name, not the order you registered them in. Give them a `NavigationOrder` (0 - 999 sits above the defaults). See [Panel items](panels/index.md#panel-items).
-
 ### "We encountered an error rendering this component."
 A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. The log says why, in a `failed:` line:
 
@@ -117,8 +107,8 @@ Read the **first** one. The `can not resolve named view ... with a nil payload` 
 See [When something fails](advanced/overriding/index.md#when-something-fails).
 
 ### My view (or resolver) override isn't used
-Overrides are keyed by name **and** Go types, and the last registration wins:
-* Registered from an `init` in a package that doesn't import `core/iridium`? Iridium's defaults can run after it and replace yours. Register from `main`, before you serve.
+Overrides are keyed by name **and** Go types:
+* Registered with `RegisterNamedView`, `RegisterStaticView` or `RegisterContextResolver`? Those are registrations, and the last one wins: Iridium registers its own as it starts (and some lazily, when the first field of a type is built), so it can replace yours. Use `bootstrap.OverrideView`, `OverrideStaticView` or `OverrideResolver`: an override wins whenever you make it.
 * Registered for a slightly different type (another concrete, another context)? That's a separate entry that nothing looks up. Registering a non-pointer type panics with `Iridium Bootstrap Error: ... requires a POINTER`.
 
 See [Where to register](advanced/overriding/index.md#where-to-register).
@@ -164,8 +154,8 @@ Reloading the page starts the form over with a fresh token. The other two messag
 * **Disabled, hidden and read-only fields are never written to your model.** A read-only field is, once it's also [Dehydrated](forms/components/fields/index.md#dehydrated). See [Disabled](forms/components/fields/index.md#disabled).
 * **With GORM**, `Update` only saves the record's own table, not related records. See [Saving related records](drivers/data/gorm.md#saving-related-records).
 
-### `fatal error: stack overflow`
-A callback is reading its own field's value without validating it, for example a [custom field](forms/components/fields/custom.md#component-callback) calling `GetRaw` on itself from its `ComponentFn`. That resolves the field again, which runs your callback again, forever, and takes your whole server down. Only read **other** fields from a field's own callbacks.
+### A field I added doesn't show
+Is there another field with the same name at the same level (two `FormInput("Name")` in one schema, say)? The last one replaces the first, with no error, so only one of them renders. Give each field its own name.
 
 ### "Invalid CSRF token"
 A `POST` came without the token `middleware.CSRFMiddleware` expects, and got a 403:
@@ -178,7 +168,7 @@ See [CSRF](security.md#csrf).
 ## Tables
 
 ### `table "..." rendered rows with duplicate IDs`
-Two of your rows have the same ID, so selecting, acting on and refreshing rows mixes them up. Make your IDs unique. With the slice driver, this happens when you append records to the slice yourself after creating the driver, see [Slice IDs](drivers/data/slice.md#ids).
+Two of your rows have the same ID, so selecting, acting on and refreshing rows mixes them up. Make your IDs unique. With the slice driver, check the records you put in the slice yourself (your seed data, or an `append`): the driver hands new records an ID past all of them, but it doesn't change yours. See [Slice IDs](drivers/data/slice.md#ids).
 
 ### An action runs against another page's table
 ```text
@@ -190,16 +180,18 @@ A table or form definition (and its actions) shared between two pages posts to t
 ### A text filter finds nothing
 Without a query of your own, a text filter only matches the **exact** text. Register a "contains" query on your driver, see [Partial matches](tables/filters/text.md#partial-matches).
 
-### `ambiguous column name: id`
-A `Joins` in a GORM driver's global query. Use `Preload` for now, see [Global queries](drivers/data/gorm.md#global-queries).
+### `slicedriver: filter "..." names no exported field of ...`
+Or `... is on a time field, which the default filter can't compare`. A table checks its filters against its driver when its routes are registered, so this stops your app in development (and is logged in production). The filter's name isn't a field the driver can filter on by itself: name an exported field, or give the driver a query of its own with `WithFilter`. See [Custom filters](drivers/data/slice.md#custom-filters).
+
+The GORM driver can't see your database at that point, so it only reports time fields, relation paths and names that aren't safe in a query.
 
 ## Notifications
 
 ### Toasts don't show
 Toasts reach the browser over your panel's [SSE stream](panels/index.md#sse), so a toast only shows on a page that's listening when it's sent:
 * **The tab was hidden.** Iridium closes the stream while a tab is hidden, and toasts sent meanwhile are lost.
-* **It's a standalone page.** [Standalone pages](pages/index.md#standalone-pages) don't open the stream. If you give one a `View` of your own, wrap its content in an element with `x-data="global_sse"` and `data-sse-route="/admin/ir/sse"` (your panel's path), like Iridium's login page does.
-* **You called `Send` after the request ended**, from a goroutine say. The user gets a *Something went wrong* toast instead, and your log says `notification render failed: context canceled`. Use [SendTo](notifications/index.md#sending-to-other-users) for work that finishes later.
+* **It's a page with a `View` of its own.** A [standalone page](pages/index.md#standalone-pages)'s default view listens on its panel's stream. A `View` of yours has to wrap its content in `root.StandaloneShell`, inside `root.Root`, to do the same.
+* **It's an [external page](pages/index.md#external-pages).** It sits outside every panel, so there's no stream to send to.
 * **You run several instances** without sticky sessions. A toast goes to the streams of the instance that sent it. See [Behind a reverse proxy](deployment/index.md#behind-a-reverse-proxy).
 
 See [How notifications reach the browser](notifications/index.md#how-notifications-reach-the-browser).
@@ -227,7 +219,6 @@ You generated aliases for two models in one package. The generated names are fix
 Run `go generate ./...` again: the aliases are generated against the Iridium version you had at the time. See [Running your code gen](getting-started/code_gen.md#running-your-code-gen).
 
 ### My binary is huge
-Two things make Iridium apps big:
-* **Generics.** Every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Other considerations](getting-started/index.md#other-considerations). Strip your builds with `go build -ldflags="-s -w"`.
-* **Policy checks.** Iridium calls policy methods by name through reflection, which stops Go's linker from dropping unused methods, and can add tens of megabytes. Anything that can reach a gate check (`gate.Can` & co, or a select column's default authorization) brings it in.
-  Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. See [Binary size](authentication/permissions/policies.md#binary-size).
+Mostly **generics**: every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Other considerations](getting-started/index.md#other-considerations). Strip your builds with `go build -ldflags="-s -w"`, and reuse a model where you can rather than declaring a near-copy.
+
+If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself no longer does.

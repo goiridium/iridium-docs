@@ -24,17 +24,15 @@ The picker shows the filter's current value, whether your user picked it, it cam
 Allow your users to select a single date with `Single()`. **This is the default setting.**
 
 ## Range
-Allow your users to select a range of dates with `Range()`. Once both days are picked, the filter sends them as one value,
-`2006-01-02 to 2006-01-09`:
+Allow your users to select a range of dates with `Range()`. Once both days are picked, the filter sends them as its two values.
+Read them with the filter's `Range()`, which returns the first and last day (the same day twice for a range of one day, as a link may give):
 
 <<< @/sandbox/filters/time.go#range{go}
 
 <IridiumDemo id="filter-time-range" :min-height="420" />
 
-:::warning Translated separators
-The ` to ` between the two days comes from the picker's translations. For a user browsing your app in another language
-(German, French, ...), flatpickr writes its own word there (` bis `, ` au `, ...), so split on what your app's languages use.
-:::
+`Range()` reports `false` when the filter holds no days. It also reads the older `2006-01-02 to 2006-01-09` form, so links made before
+ranges were sent as two values keep working.
 
 ## Multiple
 Allow your users to select multiple dates with `Multiple()`. Each picked date is one of the filter's values:

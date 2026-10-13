@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.6
-Everything here is written and checked against **v0.1.0-alpha.6**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.1.0-alpha.8
+Everything here is written and checked against **v0.1.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.6
+   go get github.com/goiridium/iridium@v0.1.0-alpha.8
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,61 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.1.0-alpha.8
+_October 12, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* An action's [attributes](../actions/index.md#attributes-client-side) now win over the ones Iridium sets to run it (`hx-post`, `hx-swap`, a link's `href` and `target`), the same way a field's already did. If you set one of those on an action by accident, it now changes what the button does.
+
+### v0.1.0-alpha.7
+_October 12, 2026_
+
+Fixes from rewriting these docs: we tried every example on these pages, and we fixed nearly everything that didn't do what it said.
+
+<Badge type="danger" text="Breaking" />
+
+* Resources have no `Driver` or `DriverFn` any more (nothing read them, and a `DriverFn` that scoped rows scoped nothing). Delete them; each page's [table](../tables/data_source.md) and [form](../forms/index.md) takes the driver. `make:resource` no longer writes one.
+* [Policies](../authentication/permissions/policies.md) are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
+* A select or radio group's `MultipleFn` gives the field a `[]string` value, as `Multiple()` does, so typed callbacks set after it take `[]string`.
+* `Set`, `SetArr` and the generated `Set[T]` return an error, and change nothing, for a value the field can't hold. Handle the error, and regenerate your [aliases](./code_gen.md).
+* `TableDefinition.DefaultFilters()` returns `map[string]any`: a multiple filter's defaults are a `[]string`.
+* A [range time filter](../tables/filters/time.md#range) sends its two dates as two values. In your own `WithFilter`, read them with `filter.Range()` instead of splitting the text.
+* Tab filters render in the field wrapper (label, description, tooltip) and get `Disabled` and `Attributes`; a custom tab filter view implements the new methods.
+* `NewColumn` makes a column that isn't sortable until you say so, and columns lose `WidthStr`/`GetWidth`, which nothing read.
+* A `class` in `Attributes(...)` now joins the element's own classes instead of being ignored, so check the look of anything you gave a class. An `x-data` in the attributes of a table, card, repeater, tab container or wizard is dropped (and asserts).
+* The sidebar and page tabs follow the order you register things in. An entry without a `NavigationOrder` sits at 1000, and entries of the same order keep their registration order instead of sorting by name. See [Panel items](../panels/index.md#panel-items).
+* Time-only values are clocks on 0000-01-01 in UTC. Read them with `t.Clock()`.
+* Fields on a slice's positions (`Tags[0]`, `Tags[1]`, ...) save one element per position, so switches left off save `false` instead of shortening the slice.
+* A toast with `TimeoutMs(0)` stays until it's dismissed.
+* Every widget's slug starts with `/`, so chart and stats widgets sit beneath their page's route.
+* The `ContentTop` and `ContentBottom` hooks render around each page instead of in the shell, so they survive navigation. A custom page view renders them itself.
+* Colour fields lose the string rules that can't tell colours apart (`Alpha`, `Uppercase`, `ExactLength`, ...).
+* Smaller ones: a tab container's `Label` is shown, and its tab ids are plain and unique; a standalone `TablePage` is a whole document; `FileUploadResolvable.FilePondDriver` is nil until used (call `GetFilePondDriver()`); a logger installed with `SetLogger` only gets the levels `InternalLogLevel` allows; a translator's fallback locale is kept.
+
+**Behaviour changes**
+
+* [Standalone pages](../pages/index.md#standalone-pages) get their panel's notification stream and a `#content`, so toasts, `ctx.Reload` and the reload after a save work there. `RegisterExternalPages` serves its pages again.
+* The theme is set before the page paints, and follows your user's system (light or dark) until they pick one.
+* `InputDebounceMs`, your app's name, description and icon, and the file storage paths are read when they're used, so they apply to things you built before `NewIridiumApp` too. Before `NewIridiumApp` runs, internal asserts are off.
+* A table's filters are checked against its driver when the table registers: a filter the driver can't apply stops your app in development.
+* A table's header actions receive its current search, filters, sort and page; row actions get their `RowIndex`; bulk actions can `RefreshTable()`.
+* A filter's `DefaultValueArr` applies every value, not just the first.
+* `ctx.Halt` from a live field re-renders the form instead of answering an error; `HardReload` from an action reloads the page it was clicked on.
+* A toast sent after its request ended (from a goroutine) still renders.
+* Calling `Callback` twice on an action replaces the first instead of panicking.
+* A field callback reading its own raw value gets its current value instead of crashing the server.
+
+**New**
+
+* Actions can be links: `URL`, `URLFn` and `OpenInNewTab`. See [Links](../actions/index.md#links).
+* `bootstrap.OverrideView`, `OverrideStaticView` and `OverrideResolver` win whenever you call them, and `ViewFor`, `StaticViewFor` and `ResolverFor` hand you the view you replaced, to wrap it. See [overriding](../advanced/overriding/index.md).
+* Columns get `Relationship(name)`; layouts get `ColumnSpanFixed`; uploads get `CaptureMode`; text filters take `Clearable(false)`; form selects and select columns take `NoScroll()`.
+* A colour field shows and compares its colour as the browser keeps it (`#rrggbb`, lower case), and a read-only one doesn't open its picker.
+* Wizards: Enter moves to the next step instead of submitting, markers reopen steps, disabled steps are skipped, and the last step has one Submit, labelled like the form's.
+* Row action tooltips open above the table's sticky header.
+* Many smaller fixes: upload `Deletable` and `Visibility`, `NoImplicitRules`, number inputs on integer fields, date rules and pickers with times, repeater cards that collapse, multi-series charts, and more.
 
 ### v0.1.0-alpha.6
 _October 11, 2026_

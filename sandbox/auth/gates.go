@@ -11,9 +11,8 @@ import (
 	"github.com/iridiumgo/iridium/core/page/panel"
 )
 
-// Examples for v1/docs/authentication/permissions/gates.md. None of this runs
-// in the docs: a gate check reaches policy dispatch through reflection, which
-// makes the WebAssembly build far bigger (see the page's size note).
+// Examples for v1/docs/authentication/permissions/gates.md. The gates are
+// defined for the live example (permissions.go), which checks view-reports.
 
 func defineGates() {
 	// #region define
@@ -80,7 +79,8 @@ func reportsPage() *panel.CustomPanelPage {
 		NavigationIcon(icons.ChartBar).
 		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
 			return gate.Can(ctx, "view-reports")
-		})
+		}).
+		Content(card("Reports", "Only users who pass the view-reports gate get here."))
 }
 
 // #endregion page

@@ -46,8 +46,8 @@ Here we've set up this `FormInput` to always upper case whatever text is written
 When a user changes a `Live` field, its `AfterStateUpdated` method will *never* run if the value they entered does not pass that field's rules/validation hooks. Iridium skips the
 callback and shows the user the validation error instead.
 
-This check is about what the *user* sent. A value you pass to [Set](#set) comes from your own code, so it isn't validated before the target field's `AfterStateUpdated` runs
-along a [chain](#chains). If you need a value you can trust from another field, read it with [Get](#get), which always validates.
+This check is about what the *user* sent. A value you pass to [Set](#set) comes from your own code, so the target field's rules don't run before its `AfterStateUpdated` does
+along a [chain](#chains) (though `Set` does refuse a value the field [can't hold](#target-types)). If you need a value you can trust from another field, read it with [Get](#get), which always validates.
 
 :::details More on this...
 Why do this?
@@ -76,7 +76,8 @@ Hence this is why we always validate at the boundary before passing you a value.
 "Request error" notification.
 
 To tell the user their input isn't acceptable, call `ctx.Fail` instead. The message shows under the field, just like a failing [rule](./validation.md), and
-the form keeps working.
+the form keeps working. For a problem that isn't about the field's value (a lookup that failed, say), return [ctx.Halt](./index.md#halt): the form is re-rendered
+with the user's input in place, and your message shows as a notification.
 
 <<< @/sandbox/reactivity/live.go#fail{go}
 
@@ -150,7 +151,8 @@ Set accepts 4 pieces of information:
 * The value you want to set it to.
 * A generic type. (Optional via inference)
 
-It returns an `error` if the [chain](#chains) it starts runs into a problem, like a cycle. A path that doesn't lead to a field is treated as a typo, see [Pathing](#pathing).
+It returns an `error`, and changes nothing, if the target can't hold the value (see [Target Types](#target-types)), or if the [chain](#chains) it starts runs into a problem, like a cycle.
+A path that doesn't lead to a field is treated as a typo, see [Pathing](#pathing).
 
 ### Basic Set Example
 Here is a basic example of setting the value of a `FormInput` based on the value of another field.
@@ -185,9 +187,17 @@ Without more advanced code generation (that may come in the future), Iridium can
 Please keep this in mind when mutating the underlying type of a targeted field. If a `FormInput` is marked as `Integer`, or `Float`,
 you should update `Set` calls targeting it to correctly match its type, and so on for other fields.
 
-`Set` won't catch a mismatch for you. The value is stored as-is, and you'll find out later: a `Get[int]` on that field fails to parse it, or, for a number input that's been
-handed `"abc"`, the browser can't display it and sends the field back blank.
+`Set` does catch a mismatch when it runs, though: a value the target can't hold (`"abc"` for an `Integer()` input, a value its model field would refuse, a time a
+time field can't read) makes `Set` return an error and leaves the target as it was. A typed value is written the way the target writes its values, so a `time.Time` lands in the target's time zone.
 :::
+
+Since `Set` can refuse a value, check its error when the value comes from the user:
+
+<<< @/sandbox/reactivity/reactivity.go#set-refused{go}
+
+<IridiumDemo id="reactivity-set-refused" />
+
+*Type `abc`, then `42`, into TypedAge.*
 
 ## Get
 The `Get` method allows you to retrieve the value of another form field. `Get` is a generated method that is received from [type generation](../getting-started/code_gen.md).
@@ -211,6 +221,8 @@ Here is a basic example of retrieving the value of a `FormInput` based on the va
 
 To retrieve the raw value of a field without running any validation, use `GetRaw`. It has an identical signature to `Get`. Just make sure you're careful to validate the raw value if you intend to use it 
 for anything sensitive, and you don't trust your users.
+
+A field's callbacks can read the field's own value this way too (say, in its `LabelFn`): they get the value it holds right now.
 
 <<< @/sandbox/reactivity/reactivity.go#get-raw{go}
 
@@ -376,10 +388,8 @@ Override it per field with `DebounceMs` (or `DebounceMsFn`). `0` sends a request
 
 `DebounceMs` only affects `FormInput` and `FormTextArea`. Other fields accept it, but they send their live request as soon as they change.
 
-:::info When the global setting applies
-A field reads `InputDebounceMs` when you create it, e.g. when `FormInput("Name")` runs. Forms you build after creating your app with `iridium.NewIridiumApp(cfg)`
-pick up your setting. A form built earlier (say, in a package-level `var` or an `init` function) keeps the `500`ms default, so give its fields `DebounceMs` directly.
-:::
+A field without a `DebounceMs` of its own reads `InputDebounceMs` each time it renders, so the setting applies wherever you build your forms (a package-level `var` or
+an `init` function included).
 
 ### LiveFn
 Like most field options, `Live` has a callback version. `LiveFn` is re-evaluated on each render, so a field can become live (or stop being live) as the form changes.

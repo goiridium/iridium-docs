@@ -66,7 +66,7 @@ The choice is kept in the browser's `localStorage` (`iridium-theme`), and Iridiu
 ## Dark mode
 Each theme provides two sets of values: `:root` for light mode and `.dark` for dark mode. Iridium toggles the `dark` class on `<html>`, so every theme above (switchable ones included) keeps working in both.
 
-Panels come with a light/dark switcher in their top bar. The reader's choice is saved in `localStorage` (`theme`), and light is the default. You can remove the switcher:
+Panels come with a light/dark switcher in their top bar. Until the reader picks a mode with it, pages follow their system's light or dark setting (`prefers-color-scheme`), changes included. The reader's choice is saved in `localStorage` (`theme`), and wins from then on. You can remove the switcher:
 
 <<< @/sandbox/customization/themes.go#hide-switcher{go}
 

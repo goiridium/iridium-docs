@@ -62,8 +62,8 @@ func init() {
 		// #region styling
 		FormInput("Name").
 			Attributes(templ.Attributes{
-				"class": "my-input", // ignored: the <input> already has a class
-				"style": "border-color: #6366f1; text-transform: uppercase",
+				"class": "font-mono uppercase", // joins the <input>'s own class
+				"style": "border-color: #6366f1",
 			})
 		// #endregion styling
 	demo("attributes-styling", styling)

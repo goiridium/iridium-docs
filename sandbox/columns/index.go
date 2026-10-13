@@ -207,6 +207,8 @@ func init() {
 		// #endregion component-attributes
 	demo("columns-attributes", Table(getDriver()).Columns(TextColumn("Name"), cellAttributes, componentAttributes))
 
+	selectColumnExamples()
+
 }
 
 // customSortDriver sorts statuses by workflow order instead of alphabetically.
@@ -242,11 +244,7 @@ func customSearchDriver() driver.IDriver[Product] {
 	return d
 }
 
-// selectColumnExamples compiles the SelectColumn snippets without serving them.
-// SelectColumn's default authorization looks policy methods up by name
-// (reflect MethodByName), which stops the Go linker from dropping unused
-// methods anywhere in the binary and more than doubles the docs' WASM. Keeping
-// these out of init keeps that code out of the build.
+// selectColumnExamples serves the SelectColumn example (called from init).
 func selectColumnExamples() {
 	selectColumn :=
 		// #region select
@@ -266,7 +264,7 @@ func selectColumnExamples() {
 				return err
 			})
 		// #endregion select
-	_ = Table(getDriver()).Columns(TextColumn("Name"), selectColumn, BadgeColumn("Category"))
+	demo("columns-select", Table(getDriver()).Columns(TextColumn("Name"), selectColumn, BadgeColumn("Category")))
 
 	{
 		// #region select-field

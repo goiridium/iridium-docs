@@ -88,7 +88,7 @@ func NewLinkedBookResource() BookResource {
 			return "Edit " + ctx.Model.Title
 		})
 	view.HeaderActions(
-		RecordAction("Edit", booksDriver).
+		RecordAction("Edit").
 			Icon(icons.Pencil).
 			Callback(func(ctx *ctxPanel.PanelPageRecord[Book]) error {
 				// {id} comes from the current request: on /books/7/view

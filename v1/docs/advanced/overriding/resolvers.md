@@ -28,31 +28,36 @@ Both live in `github.com/goiridium/iridium/bootstrap`, and are keyed by a resolv
 
 ```go
 // resolvable T + context C -> concrete M
-func RegisterContextResolver[T any, M any, C context.CustomContext](name string, fn func(ctx C, v T) (M, error))
+func OverrideResolver[T any, M any, C context.CustomContext](name string, fn func(ctx C, v T) (M, error))
 
 // request -> context C, for resolvable T
 func RegisterContextFactory[T any, C context.CustomContext](name string, factory func(w http.ResponseWriter, r *http.Request, v T) (C, error))
 ```
+
+(`RegisterContextResolver`, with the same signature as `OverrideResolver`, is how Iridium registers its own resolvers. See [when to register](#when-to-register).)
 
 `T`, `M` and `C` must be pointers or interfaces (registering panics otherwise), and the types must match Iridium's exactly: a function for other types is stored under a different key and never used.
 
 Context factories only exist where a request starts: pages, forms (one per form route), tables, widgets and actions (actions use `RegisterActionContextFactory`). A form's fields don't get a factory of their own: they share the context the form built.
 
 ## Example
-Here's a context factory for the form pages (`PanelFormPage`) of one model, that does what Iridium's does, and puts a value on the request:
+Here's a resolver override for the text inputs of one model. It runs Iridium's resolver, which it gets from `bootstrap.ResolverFor`, and adds a description to inputs that have none:
+
+<<< @/sandbox/advanced/resolvers.go#wrap-resolver{go}
+
+Building on Iridium's resolver keeps everything it does (validation, live attributes, ...): read the resolver you're replacing before you write one from scratch.
+
+And here's a context factory for the form pages (`PanelFormPage`) of one model, that does what Iridium's does, and puts a value on the request:
 
 <<< @/sandbox/advanced/resolvers.go#context-factory{go}
 
 Two things to note. Only the page's first render goes through it: the form's own routes (live updates, submits) build their contexts with their own factories. And a value on the request is usually a job for a middleware, which every route of your panel goes through.
 
 ## When to register
-Iridium registers a component's resolvers the **first time a component of that type is built** (for example, the first `FormInput` of model `T` registers the input resolver for `*components.InputResolvable[T, string]`), and that registration replaces whatever was there.
-So register your override after the components it targets have been built: e.g. from `main`, after building your panels.
-Iridium logs a warning (`overwriting resolver`) whenever a resolver (not a context factory) is replaced, so with [logging](../../getting-started/global_config.md#internal-log-level) at `warn` or lower you can spot Iridium replacing yours.
+Iridium registers a component's resolvers and context factories the **first time a component of that type is built** (for example, the first `FormInput` of model `T` registers the input resolver for `*components.InputResolvable[T, string]`, and the first `PanelFormPage` of `T` its context factory), and that registration replaces whatever was there.
 
-:::warning You can't wrap ours
-There's no way to look up the function currently registered, so your resolver can't call Iridium's and adjust its result: it has to build the whole concrete itself. Read the resolver you're replacing first, they do a lot (validation, live attributes, ...).
-:::
+* `OverrideResolver` doesn't care: overrides are checked first, so yours wins whenever you register it, before or after Iridium's.
+* Context factories have no override: register yours after the components it targets have been built, e.g. from `main`, after building your panels.
 
 ## Getting Started
 To begin exploring resolvers, fork our repository and visit our list of resolver names in `bootstrap/resolvers/resolvers.go`.

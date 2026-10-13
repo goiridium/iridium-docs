@@ -62,11 +62,13 @@ Both have a callback variant:
 Users move through the wizard with the Back and Next buttons at the bottom. Back is hidden on the first step, and on the last step Next
 is replaced by the wizard's Submit button.
 
-By default the step markers at the top only show progress (current, completed, upcoming): clicking them does nothing, not even for steps
-the user has already visited.
+The step markers at the top show progress (current, completed, upcoming). By default they only reopen steps the user has already reached,
+so users can go back to fix something but can't leap ahead. Markers work with the mouse and the keyboard (Enter or Space).
+
+Pressing Enter in a field before the last step moves on to the next step, instead of submitting a half-filled form.
 
 ### Skippable
-`Skippable` makes every step marker clickable, so users can jump straight to any step, forwards or backwards:
+`Skippable` makes every step marker open its step, so users can jump straight to any step, forwards or backwards:
 
 ::: code-group
 <<< @/sandbox/layouts/wizard.go#skippable{go} [static]
@@ -74,10 +76,6 @@ the user has already visited.
 :::
 
 <IridiumDemo id="wizard-skippable" :min-height="300" />
-
-:::info
-The markers are mouse only for now: they can be focused with Tab, but Enter and Space don't activate them.
-:::
 
 ### Button Labels
 You can change the text of the Back, Next and Submit buttons, say for translations or friendlier wording. They default to "Back", "Next" and "Submit".
@@ -89,19 +87,17 @@ You can change the text of the Back, Next and Submit buttons, say for translatio
 
 <IridiumDemo id="wizard-button-labels" :min-height="300" />
 
-The wizard's Submit button doesn't pick up the form's own [submit label](../../index.md#submitlabel-submittooltip), so set `SubmitLabel` on the wizard when you want something other than "Submit".
+Without a `SubmitLabel` of its own, the wizard's Submit button takes the form's [submit label](../../index.md#submitlabel-submittooltip):
+
+<<< @/sandbox/layouts/wizard.go#form-submit-label{go}
+
+<IridiumDemo id="wizard-form-submit-label" :min-height="300" />
 
 ## Submitting
-The wizard brings its own Submit button, shown on the last step. It's meant to replace the form's footer, but currently the form's own
-footer (and its Submit button) still shows under the wizard. Until that's fixed, hide it with the form's [HideFooter](../../index.md#hidefooter),
-as every example on this page does:
+The wizard brings its own Submit button, shown on the last step, and hides the form's own footer, so there's only ever one Submit.
 
-<<< @/sandbox/layouts/wizard.go#hide-footer{go}
-
-:::warning
-* Pressing Enter in a text field submits the whole form from **any** step, not just the last one, just as it would in any other form.
-* The wizard's Submit button is always rendered, even when the form or wizard is [disabled](./index.md#disabled) or the form is a view page.
-:::
+The Submit button isn't rendered where the form wouldn't show one (a [disabled](../../index.md#disabled) form, or a record's view page), or when the
+wizard itself is [disabled](./index.md#disabled). Users can still walk through every step to read it.
 
 ## Validation
 There's no validation per step: Next always moves on, even when the current step has errors. The whole form is validated when it's submitted,
@@ -133,8 +129,8 @@ See [pathing](../../reactivity.md#pathing).
 :::
 
 ## Step - Disabled
-A disabled step is still part of the wizard and can be visited, but every field on it is disabled, so it can't be edited and isn't submitted with the form.
-The step's marker looks the same as any other.
+A disabled step keeps its marker, greyed out, but Back, Next and the markers pass over it: users can't open it. Every field on it is disabled, so
+it isn't submitted with the form.
 
 ::: code-group
 <<< @/sandbox/layouts/wizard.go#disabled{go} [static]
@@ -153,7 +149,7 @@ To use columns inside a step, wrap its fields in a [FormGrid](./grid.md):
 
 <IridiumDemo id="wizard-columns" :min-height="370" />
 
-The wizard itself is placed in its surrounding schema like any other layout, so `ColumnSpan`, `ColumnsFixed` and `ColumnSpanFull` on the
+The wizard itself is placed in its surrounding schema like any other layout, so `ColumnSpan`, `ColumnSpanFixed` and `ColumnSpanFull` on the
 `FormWizard` work as usual.
 
 ## Reactivity Notes
@@ -170,5 +166,10 @@ To reach into or out of your wizard steps, you first enter the `FormWizard` comp
 A live update re-renders the form but keeps the user on the step they were on.
 
 ## Attributes
-`Attributes` on a `FormWizard` are placed on the wizard's outer container. On a `WizardStep` they're currently ignored, see the
-[warning in common methods](./index.md#attributes).
+`Attributes` on a `FormWizard` are placed on the wizard's outer container, and on a `WizardStep` on that step's content:
+
+<<< @/sandbox/layouts/wizard.go#attributes{go}
+
+<IridiumDemo id="wizard-attributes" :min-height="300" />
+
+See [attributes](./index.md#attributes) for how a `class` is merged.

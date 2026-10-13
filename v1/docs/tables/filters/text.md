@@ -15,7 +15,7 @@ You can create a text filter as so:
 
 <IridiumDemo id="filter-text-intro" :min-height="300" />
 
-The table refreshes as you type (see [Debounce](#debounce)), and the input has a clear (X) button.
+The table refreshes as you type (see [Debounce](#debounce)), and the input has a clear (X) button (see [Clearable](#clearable)).
 
 :::warning Exact matches
 Without a query of your own, a text filter only matches the **exact** text: type `Ada Lovelace` above, not `Ada`.
@@ -92,6 +92,13 @@ You can change it per filter with `DebounceMs`:
 <<< @/sandbox/filters/text.go#debounce{go}
 
 <IridiumDemo id="filter-text-debounce" :min-height="300" />
+
+## Clearable
+A text filter has a clear (X) button by default. `Clearable(false)` removes it (`Clearable()` puts it back):
+
+<<< @/sandbox/filters/text.go#clearable{go}
+
+<IridiumDemo id="filter-text-clearable" :min-height="300" />
 
 ## Autocomplete
 Text filters ask the browser not to autocomplete them. You can turn your browser's autocomplete back on as so:

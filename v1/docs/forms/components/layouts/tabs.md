@@ -28,11 +28,11 @@ A `FormTabs` schema only accepts `FormTab`s. Passing anything else (say a `FormI
 If you need dynamic control over which tabs show, use [Hidden](#tab-hidden) or [Disabled](#tab-disabled) on the tabs themselves.
 
 ## Label
-`FormTabs` accepts a `Label`/`LabelFn`, and unlike other layouts it defaults to no label rather than its name.
+`FormTabs` accepts a `Label`/`LabelFn`, shown as a title above the tab strip. Unlike other layouts it defaults to no label rather than its name.
 
-:::warning
-The label isn't displayed by the current tab view, so setting it has no visible effect for now.
-:::
+<<< @/sandbox/layouts/tabs.go#label{go}
+
+<IridiumDemo id="tabs-label" :min-height="220" />
 
 ## Aside
 You can position your tabs to the left of your tab's content as so:
@@ -128,10 +128,6 @@ Tabs are shown in the order you pass them to `Schema`, and the first one is open
 You can specify the tab to open first using the `DefaultTab` method, by the tab's name.
 
 **If it can't find your tab by its name, or that tab is hidden or disabled, the first available tab is chosen**
-
-:::tip
-Names are matched after they're turned into HTML ids, where anything other than letters, numbers, `-` and `_` becomes `_`. Stick to those characters in tab names you pass to `DefaultTab`.
-:::
 
 ::: code-group
 <<< @/sandbox/layouts/tabs.go#default-tab{go} [static]

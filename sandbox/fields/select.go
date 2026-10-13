@@ -89,6 +89,14 @@ func init() {
 		// #endregion scrollable
 	demo("select-scrollable", scrollable)
 
+	noScroll :=
+		// #region no-scroll
+		FormSelect("Country").
+			Options(countries).
+			NoScroll() // the dropdown grows to fit every option
+		// #endregion no-scroll
+	demo("select-no-scroll", noScroll)
+
 	nullable :=
 		// #region nullable
 		FormSelect("City").
@@ -217,8 +225,15 @@ func selectCallbacks() {
 
 	// #region multiple-fn
 	FormSelect("Cities").
+		Options([]Pair{
+			{Key: "toronto", Value: "Toronto"},
+			{Key: "calgary", Value: "Calgary"},
+		}).
 		MultipleFn(func(ctx FieldContext) bool {
 			return true
+		}).
+		AfterStateUpdated(func(state []string, ctx FieldContext) ([]string, error) {
+			return state, nil // every selection, as with Multiple()
 		})
 	// #endregion multiple-fn
 

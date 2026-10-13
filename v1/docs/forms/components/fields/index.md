@@ -230,7 +230,8 @@ Fields also have `NoImplicitRules` to [turn off implicit rules](../../validation
 ## Attributes
 *Please see our [attributes](../../../advanced/attributes.md) section for additional details.*
 
-Apply any number of attributes to your `<input/>` tag using the `Attributes` or `AttributesFn` method on your component.
+Apply any number of attributes to your `<input/>` tag using the `Attributes` or `AttributesFn` method on your component. A `class` you pass joins
+the input's own classes instead of replacing them.
 
 ### Example
 Here I am making the input log the word `hello` whenever it is clicked using [Alpine.js](https://alpinejs.dev/).

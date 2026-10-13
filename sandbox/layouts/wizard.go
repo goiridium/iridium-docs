@@ -3,6 +3,7 @@ package layouts
 import (
 	"strings"
 
+	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/iridiumgo/iridium/core/field"
@@ -13,7 +14,8 @@ import (
 // what the page shows, and the live example below it runs that exact code.
 
 // The alias generator doesn't emit FormWizard/WizardStep yet (they're
-// commented out in cmd/alias/templates/form.go), so we declare them here.
+// commented out in cmd/alias/templates/form.go, "Coming after V1"), so we
+// declare them here.
 // If a future `go generate` adds them to profile_iridium.go, delete these.
 
 // #region aliases
@@ -29,16 +31,9 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Profile] {
 
 // #endregion aliases
 
-// wizardDemo serves fields as the docs example <slug>, on a form without its
-// own footer: see the "Submitting" section of the page for why.
+// wizardDemo serves fields as the docs example <slug>.
 func wizardDemo(slug string, fields ...field.IFormFieldResolvable[Profile]) {
-	demoForm(slug,
-		// #region hide-footer
-		Form().
-			HideFooter(). // the wizard brings its own Submit button
-			Schema(fields...),
-		// #endregion hide-footer
-	)
+	demo(slug, fields...)
 }
 
 func init() {
@@ -127,6 +122,24 @@ func init() {
 		// #endregion button-labels
 	wizardDemo("wizard-button-labels", buttonLabels)
 
+	demoForm("wizard-form-submit-label",
+		// #region form-submit-label
+		Form().
+			SubmitLabel("Create account"). // the wizard's Submit uses it too
+			Schema(
+				FormWizard("signup").
+					Schema(
+						WizardStep("account").
+							Label("Account").
+							Schema(FormInput("Name")),
+						WizardStep("contact").
+							Label("Contact").
+							Schema(FormInput("Email")),
+					),
+			),
+		// #endregion form-submit-label
+	)
+
 	validation :=
 		// #region validation
 		FormWizard("signup").
@@ -186,8 +199,11 @@ func init() {
 					Schema(FormInput("Name")),
 				WizardStep("company").
 					Label("Company").
-					Disabled(). // still a step, but its fields are disabled
+					Disabled(). // its marker stays, but Next and Back pass over it
 					Schema(FormInput("Company")),
+				WizardStep("confirm").
+					Label("Confirm").
+					Schema(FormSwitch("Newsletter")),
 			)
 		// #endregion disabled
 	wizardDemo("wizard-disabled", disabled)
@@ -221,6 +237,24 @@ func init() {
 			)
 		// #endregion columns
 	wizardDemo("wizard-columns", columns)
+
+	attributes :=
+		// #region attributes
+		FormWizard("signup").
+			Attributes(templ.Attributes{"data-flow": "signup"}). // on the wizard's container
+			Schema(
+				WizardStep("account").
+					Label("Account").
+					Attributes(templ.Attributes{ // on the step's content
+						"style": "outline: 2px dashed var(--color-primary-500); outline-offset: 4px;",
+					}).
+					Schema(FormInput("Name")),
+				WizardStep("contact").
+					Label("Contact").
+					Schema(FormInput("Email")),
+			)
+		// #endregion attributes
+	wizardDemo("wizard-attributes", attributes)
 
 	wizardDemo("wizard-reactivity",
 		// #region reactivity

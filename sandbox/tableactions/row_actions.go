@@ -2,6 +2,7 @@ package tableactions
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/iridiumgo/iridium-icons/icon"
@@ -106,12 +107,10 @@ func init() {
 		RowAction("Wikipedia").
 			Icon(icons.ExternalLink).
 			Link().
-			AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) map[string]any {
-				page := "https://en.wikipedia.org/wiki/" + strings.ReplaceAll(ctx.Model.Name, " ", "_")
-				return map[string]any{
-					"@click": fmt.Sprintf("window.open(%q, '_blank')", page),
-				}
-			})
+			URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+				return "https://en.wikipedia.org/wiki/" + url.PathEscape(strings.ReplaceAll(ctx.Model.Name, " ", "_"))
+			}).
+			OpenInNewTab()
 		// #endregion link
 	demo("row-actions-link", invoices().RowActions(link))
 

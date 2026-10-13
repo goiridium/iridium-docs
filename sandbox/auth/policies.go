@@ -9,78 +9,106 @@ import (
 	"github.com/iridiumgo/iridium/core/context/ctxTable"
 )
 
-// Examples for v1/docs/authentication/permissions/policies.md. Compiled only:
-// policies are called through reflection (see the page's size note).
+// Examples for v1/docs/authentication/permissions/policies.md.
 
 // #region policy
-// AccountPolicy decides what users may do with accounts.
-type AccountPolicy struct{}
-
-// Create gets the (empty) account Can was called with: every argument given
-// to Can is passed on, the one that picked the policy included.
-func (AccountPolicy) Create(ctx context.CustomContext, _ *Account) bool {
-	u, ok := user.As[*User](ctx)
-	return ok && u.Role == "admin"
-}
-
-// Update lets admins edit any account, and everyone else their own.
-func (AccountPolicy) Update(ctx context.CustomContext, account *Account) bool {
-	u, ok := user.As[*User](ctx)
-	return ok && (u.Role == "admin" || u.Email == account.Email)
-}
-
-// Delete says why it refused.
-func (AccountPolicy) Delete(ctx context.CustomContext, account *Account) auth.Response {
-	if u, ok := user.As[*User](ctx); ok && u.Role == "admin" {
-		return auth.Allow()
-	}
-	return auth.Deny("Only admins can delete accounts", "not-admin")
-}
-
-// ChangePlan is an ability of your own: call it as "changePlan".
-func (AccountPolicy) ChangePlan(ctx context.CustomContext, account *Account) bool {
-	u, ok := user.As[*User](ctx)
-	return ok && u.Role == "admin"
-}
+// accountPolicy decides what users may do with accounts: one check per
+// ability. A check gets the account Can was called with as *Account.
+var accountPolicy = policy.For[Account]().
+	// Admins create accounts. A create check is usually given an empty record.
+	Ability("create", func(ctx context.CustomContext, _ *Account) bool {
+		u, ok := user.As[*User](ctx)
+		return ok && u.Role == "admin"
+	}).
+	// Admins edit any account, everyone else their own.
+	Ability("update", func(ctx context.CustomContext, account *Account) bool {
+		u, ok := user.As[*User](ctx)
+		return ok && account != nil && (u.Role == "admin" || u.Email == account.Email)
+	}).
+	// AbilityResponse says why it refused.
+	AbilityResponse("delete", func(ctx context.CustomContext, account *Account, _ ...any) auth.Response {
+		if u, ok := user.As[*User](ctx); ok && u.Role == "admin" {
+			return auth.Allow()
+		}
+		return auth.Deny("Only admins can delete accounts", "not-admin")
+	}).
+	// An ability of your own: any name works, matched exactly.
+	Ability("changePlan", func(ctx context.CustomContext, _ *Account) bool {
+		u, ok := user.As[*User](ctx)
+		return ok && u.Role == "admin"
+	})
 
 // #endregion policy
 
-// #region before
-// Before runs ahead of every ability. Return a value to decide, or nil to
-// carry on to the ability's method.
-func (AccountPolicy) Before(ctx context.CustomContext, ability string) *bool {
-	if u, ok := user.As[*User](ctx); ok && u.Email == "owner@example.com" {
-		allowed := true
-		return &allowed
-	}
-	return nil
+func policyHooks() *policy.ModelPolicy[Account] {
+	// #region hooks
+	return policy.For[Account]().
+		// BeforeFn runs ahead of every ability. Return a value to decide, or nil
+		// to carry on to the ability's check.
+		BeforeFn(func(ctx context.CustomContext, ability string) *bool {
+			if u, ok := user.As[*User](ctx); ok && u.Email == "owner@example.com" {
+				allowed := true
+				return &allowed
+			}
+			return nil
+		}).
+		// AfterFn runs only for abilities the policy has no check for (result
+		// is always false). Return true to allow one anyway.
+		AfterFn(func(ctx context.CustomContext, ability string, result bool) bool {
+			_, signedIn := ctx.User()
+			return signedIn && ability == "view"
+		})
+	// #endregion hooks
 }
 
-// #endregion before
+// #region authorize
+// UserPolicy implements policy.Policy itself, with a switch on the ability.
+type UserPolicy struct{}
+
+func (UserPolicy) Authorize(ctx context.CustomContext, ability string, args ...any) (auth.Response, bool) {
+	var target *User
+	if len(args) > 0 {
+		target, _ = args[0].(*User) // the record Can was given
+	}
+	u, signedIn := user.As[*User](ctx)
+	switch ability {
+	case "update":
+		if signedIn && target != nil && (u.Role == "admin" || u.ID == target.ID) {
+			return auth.Allow(), true
+		}
+		return auth.Deny("You can only edit your own profile"), true
+	case "delete":
+		if signedIn && u.Role == "admin" {
+			return auth.Allow(), true
+		}
+		return auth.Deny("Only admins can delete users"), true
+	}
+	return auth.Response{}, false // no check for this ability
+}
+
+// #endregion authorize
 
 func registerPolicies() {
 	// #region register
-	policy.RegisterPolicy(&Account{}, AccountPolicy{})
+	policy.RegisterPolicy(&Account{}, accountPolicy)
 	// #endregion register
 
 	// #region register-typed
-	policy.RegisterTypedPolicy[Account](AccountPolicy{})
+	policy.RegisterTypedPolicy[Account](accountPolicy)
 	// #endregion register-typed
 
 	// #region register-many
 	policy.RegisterPolicies(map[any]policy.Policy{
-		&Account{}: AccountPolicy{},
+		&Account{}: accountPolicy,
 		&User{}:    UserPolicy{},
 	})
 	// #endregion register-many
 }
 
-type UserPolicy struct{}
-
 func callPolicies(ctx context.CustomContext, account *Account) {
 	// #region call
-	gate.Can(ctx, "create", &Account{}) // AccountPolicy.Create(ctx, &Account{})
-	gate.Can(ctx, "update", account)    // AccountPolicy.Update(ctx, account)
+	gate.Can(ctx, "create", &Account{}) // accountPolicy's "create" check
+	gate.Can(ctx, "update", account)    // accountPolicy's "update" check
 
 	response := gate.Inspect(ctx, "delete", account)
 	_ = response.Message // "Only admins can delete accounts"
@@ -91,12 +119,12 @@ func callPolicies(ctx context.CustomContext, account *Account) {
 	gate.DefineGate("archive", func(ctx context.CustomContext, args ...any) bool {
 		return true
 	})
-	gate.Can(ctx, "archive", account) // false: AccountPolicy has no Archive method
+	gate.Can(ctx, "archive", account) // false: accountPolicy has no "archive" check
 	gate.Can(ctx, "archive")          // true: no argument, so no policy
 	// #endregion collision
 
 	// #region direct
-	AccountPolicy{}.Update(ctx, account) // plain Go: no reflection, no registry
+	policy.Check(accountPolicy, "update", ctx, account) // no registry, no Before/After
 	// #endregion direct
 }
 
@@ -114,7 +142,12 @@ func accountTableParts() {
 		Options([]Pair{{Key: "free", Value: "Free"}, {Key: "pro", Value: "Pro"}}).
 		// Without this, the column asks gate.Can(ctx, "update", ctx.Model).
 		AuthorizeUsing(func(ctx *ctxTable.InlineEdit[Account]) bool {
-			return gate.Can(ctx, "changePlan", ctx.Model) // AccountPolicy.ChangePlan
+			return gate.Can(ctx, "changePlan", ctx.Model) // accountPolicy's "changePlan"
+		}).
+		UpdateUsing(func(state string, ctx *ctxTable.InlineEdit[Account]) error {
+			ctx.Model.Plan = state
+			_, err := ctx.Driver.Update(ctx.Request.Context(), ctx.Model)
+			return err
 		})
 	// #endregion select-column
 	_, _ = deleteAction, planColumn

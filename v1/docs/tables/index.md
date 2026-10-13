@@ -201,7 +201,7 @@ Polling asks the server for your table every few seconds whether anything change
 :::
 
 ## Empty State
-When there are no rows to show (an empty table, or a search or filter that matched nothing), the table says so. Change the message with `EmptyMessage` (or `EmptyMessageFn`):
+When there are no rows to show (an empty table, or a search or filter that matched nothing), the table says so ("No records found", translated into your user's language). Change the message with `EmptyMessage` (or `EmptyMessageFn`):
 
 <<< @/sandbox/tables/index.go#empty{go}
 
@@ -272,6 +272,8 @@ Try it on the [Click](#click) example above.
 For anything else, `Attributes` adds [attributes](../advanced/attributes.md) to the table itself, and `RowAttributes` / `RowAttributesFn` to each row:
 
 <<< @/sandbox/tables/index.go#attributes{go}
+
+The table is an Alpine component of Iridium's, so an `x-data` in its `Attributes` is dropped (and stops your app in development): put yours on an element inside or around it, such as a [view hook](#view-hooks).
 
 ## View Hooks
 View hooks drop your own [templ](https://templ.guide) components into set places around your table: its title bar, toolbar, header actions, content and footer.

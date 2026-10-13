@@ -71,7 +71,7 @@ func init() {
 			Schema(
 				FormCard("contact").
 					Label("Contact").
-					ColumnsFixed(2). // the card takes up 2 of them
+					ColumnSpanFixed(2). // the card takes up 2 of them
 					Schema(
 						FormInput("Email"),
 					),
@@ -179,14 +179,14 @@ func init() {
 
 	attributes :=
 		// #region attributes
-		FormTabs("profile").
+		FormCard("contact").
+			Label("Contact").
 			Attributes(templ.Attributes{
-				"data-section": "profile",
+				"data-section": "contact",
 				"style":        "outline: 2px dashed var(--color-primary-500); outline-offset: 4px;",
 			}).
 			Schema(
-				FormTab("contact").Title("Contact").Schema(FormInput("Email")),
-				FormTab("company").Title("Company").Schema(FormInput("Company")),
+				FormInput("Email"),
 			)
 		// #endregion attributes
 	demo("layouts-attributes", attributes)
@@ -214,7 +214,7 @@ func layoutCallbacks() {
 
 	// #region columns-fixed-fn
 	FormCard("contact").
-		ColumnsFixedFn(func(ctx FieldContext) int {
+		ColumnSpanFixedFn(func(ctx FieldContext) int {
 			return 2
 		})
 	// #endregion columns-fixed-fn
@@ -250,10 +250,10 @@ func layoutCallbacks() {
 	// #endregion disabled-fn
 
 	// #region attributes-fn
-	FormTabs("profile").
+	FormCard("contact").
 		AttributesFn(func(ctx FieldContext) templ.Attributes {
 			return templ.Attributes{
-				"data-section": "profile",
+				"data-section": "contact",
 			}
 		})
 	// #endregion attributes-fn

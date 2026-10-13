@@ -126,6 +126,17 @@ func init() {
 		// #endregion fixed
 	)
 
+	demo("repeater-collapsible",
+		// #region collapsible
+		FormRepeater("Appointments").
+			Collapsible(). // a toggle on each card folds it
+			Schema(
+				FormInput("Name"),
+				FormInput("At").Label("When"),
+			),
+		// #endregion collapsible
+	)
+
 	demo("repeater-disabled",
 		// #region disabled
 		FormRepeater("Appointments").
@@ -212,12 +223,10 @@ func withDriver(personDriver driver.IDriver[relations.Person]) *PersonForm {
 		// #region gorm
 		Schema(
 			FormInput("Name"),
+			// Loads the person's Appointments with the record
 			FormRepeater("Appointments").
 				Schema(
-					FormInput("Name").
-						// The GORM driver doesn't preload a repeater's
-						// relationship yet: ask for it from any field inside.
-						Relationship(field.Relationship{Name: "Appointments"}),
+					FormInput("Name"),
 					FormInput("At"),
 				),
 		).

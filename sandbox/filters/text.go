@@ -100,6 +100,16 @@ func init() {
 		show("filter-text-debounce", tickets, f) // the partial-match driver above
 	}
 
+	{
+		f :=
+			// #region clearable
+			TextFilter("Name").
+				Clearable(false). // no clear (X) button
+				AboveTable()
+			// #endregion clearable
+		show("filter-text-clearable", tickets, f) // the partial-match driver above
+	}
+
 	autocomplete :=
 		// #region autocomplete
 		TextFilter("Email").

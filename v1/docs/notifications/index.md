@@ -33,12 +33,18 @@ So a toast only shows on a page that's listening when it's sent:
 
 * Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast sent to a hidden tab is lost; it's not replayed.
 * A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
-* [Standalone pages](../pages/index.md#standalone-pages) don't open the stream, so they get no toasts.
+* [Standalone pages](../pages/index.md#standalone-pages) of a panel open it too, unless a custom `View` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they get no toasts.
 
-:::warning Send while handling the request
-`Send(ctx)` renders the toast with the request's context, which is cancelled once your callback returns. Called later (from a goroutine you started, say), your
-user gets a *Something went wrong* toast instead of yours. For work that finishes after the request, use [SendTo](#sending-to-other-users).
-:::
+`Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast still goes to the user who made the request
+(signed in or not), on the pages they have open when it's sent:
+
+<<< @/sandbox/notifications/notifications.go#background{go}
+
+<IridiumDemo id="notifications-background" />
+
+*Click, then wait a few seconds.*
+
+For work your users didn't start (a nightly job, say), use [SendTo](#sending-to-other-users). It needs signed-in users: there's no way to reach an anonymous visitor from work started without their request.
 
 ## Type
 Notifications come in four types: `Success()`, `Danger()`, `Warning()` and `Info()` (the default). Each comes with its own colour and icon. `Type(notification.Success)` does the same with a value.
@@ -73,7 +79,7 @@ and so does `Position(...)` with one of the `notification` package's positions:
 
 *Each button sends one of the first six.*
 
-To move every toast that doesn't pick its own position, set [NotificationPosition](../getting-started/global_config.md#notification-position) in your config. It also moves the toasts the browser shows by itself (request errors, a lost connection, ...).
+To move every toast that doesn't pick its own position (say, because top right toasts cover your pages' header actions), set [NotificationPosition](../getting-started/global_config.md#notification-position) in your config. It also moves the toasts the browser shows by itself (request errors, a lost connection, ...).
 
 <<< @/sandbox/notifications/notifications.go#config{go}
 
@@ -84,17 +90,13 @@ All toasts share one stack. A toast with a different position moves the toasts a
 ## Timeout & Dismissing
 A toast goes away after 5 seconds, and hovering the stack pauses that timer. Your users can close one early with its close button, by shift-clicking it, or by swiping it away on a touch screen.
 
-* `TimeoutMs(ms)` changes how long it stays. `0` (or not setting it) means the 5 second default, so use `MustBeDismissed` for a toast that should stay.
+* `TimeoutMs(ms)` changes how long it stays. `0` (or less) keeps it on screen until it's closed, like `MustBeDismissed`.
 * `MustBeDismissed()` keeps it on screen until it's closed.
-* `NotDismissable()` takes the ways to close it away, so it goes when its time is up.
+* `NotDismissable()` takes the ways to close it away, so it goes when its time is up. A toast that stays until it's closed always keeps its close button, even with `NotDismissable()`.
 
 <<< @/sandbox/notifications/notifications.go#timeout{go}
 
 <IridiumDemo id="notifications-timeout" />
-
-:::warning
-Don't combine `MustBeDismissed()` with `NotDismissable()`: your users would have no way to get rid of the toast until they reload the page.
-:::
 
 ## Action Buttons
 A toast can carry buttons that run code on your server, like an *Undo* after archiving something. Create the action once, when your app starts, with `notification.NewAction`
@@ -144,7 +146,7 @@ The event's `detail` takes:
 | `message`         |                             | The title.                                                                                                      |
 | `description`     |                             | The line under the title.                                                                                       |
 | `type`            | `'default'` (no icon)       | `'success'`, `'info'`, `'warning'`, or `'danger'` (or `'error'`).                                               |
-| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`; `0` closes it straight away.            |
+| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`, and `0` closes it straight away (unlike the server's `TimeoutMs(0)`).            |
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
 | `position`        | your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |

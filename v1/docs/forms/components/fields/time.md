@@ -91,11 +91,11 @@ Hiding your calendar allows you to create a simple *Time Only* selector. You don
 <IridiumDemo id="time-hide-calendar" :min-height="200" />
 
 :::tip
-Iridium will still set a date for your time: January 1st, year 0, in the field's [timezone](#timezone). Year 0 rather than Go's zero date (year 1) keeps midnight
+Iridium will still set a date for your time: January 1st, year 0, in UTC, whatever the field's [timezone](#timezone). Year 0 rather than Go's zero date (year 1) keeps midnight
 distinct from an empty value.
 
 A time only value is a wall clock: Iridium keeps the hour and minute exactly as your user picked them, and never converts it between timezones. Use only its clock
-(`t.Clock()`) in your own code. Year 0 predates timezones as we know them, so converting it (e.g. with `.UTC()`) will shift your clock by an odd amount.
+(`t.Clock()`) in your own code, and build a time you compare it with in UTC too (`time.Date(0, 1, 1, 9, 0, 0, 0, time.UTC)`).
 :::
 
 ## Timezone
@@ -220,10 +220,7 @@ The bounds are compared the way the field holds its values: a date picker compar
 A bound like `time.Now()` above is computed once, when your form is built. Use `MinDateFn` and `MaxDateFn` for bounds that move with each request, like "today"
 in a long-running server.
 
-:::warning Bounds on date & time pickers
-The calendar only greys out whole days. With `ShowTime`, your user can still pick an earlier time on the `MinDate` day (or a later one on the `MaxDate` day),
-which then fails validation.
-:::
+With `ShowTime`, the picker also limits the times on the bound's day: `MinDate(time.Now())` offers today from the current minute on.
 
 ## Whitelist Dates
 You can restrict your calendar to a set of allowed dates as so:

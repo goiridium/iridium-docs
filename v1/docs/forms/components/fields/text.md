@@ -36,9 +36,8 @@ You're also able to set the type to any string of your choosing, statically or v
 
 Each of these also sets the type your typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive: an `int` for `Number` and `Integer`, a `float32` for `Float`.
 
-:::warning
-`Number` keeps the default `0.01` [step](#numeric-steps), so users can type `1.5`. Into an `int` struct field that fails validation (*Please enter a valid value*), and its typed callbacks expect an `int` too. Prefer `Integer` or `Float`, which say what they accept.
-:::
+On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). On a float field it keeps
+its decimals, though its typed callbacks still take an `int`, so prefer `Float` there.
 
 If an empty input should stay `nil` rather than `0`, use the nullable variants, which hand your callbacks a `*int` / `*float32`:
 
@@ -47,7 +46,7 @@ If an empty input should stay `nil` rather than `0`, use the nullable variants, 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ### Numeric Steps
-When a form input is a number, you are able to customize the [numeric step](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step). It defaults to `0.01` (`1` for `Integer`).
+When a form input is a number, you are able to customize the [numeric step](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step). It defaults to `0.01` (`1` for `Integer`, and for a number input on an integer struct field).
 
 ::: code-group
 <<< @/sandbox/fields/text.go#step{go} [static]

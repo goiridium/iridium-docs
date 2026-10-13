@@ -49,10 +49,10 @@ You can allow your layout's columns to dynamically change with the view port as 
 
 <IridiumDemo id="layouts-schema-columns" />
 
-These breakpoints are based off [tailwind's grid breakpoints](https://tailwindcss.com/docs/grid-template-columns): `xs`, `sm`, `md`, `lg` & `xl`, with 1 to 12 columns.
+These breakpoints are based off [tailwind's grid breakpoints](https://tailwindcss.com/docs/grid-template-columns): `xs`, `sm`, `md`, `lg`, `xl` & `2xl`, with 1 to 12 columns.
 See [grid](./grid.md#responsive-columns) for how the map is filled in.
 
-## Fixed Columns
+## ColumnSpanFixed
 You can set a fixed number of columns that your layout will take up within whatever schema it resides as so:
 
 ::: code-group
@@ -61,6 +61,8 @@ You can set a fixed number of columns that your layout will take up within whate
 :::
 
 <IridiumDemo id="layouts-columns-fixed" />
+
+*`ColumnsFixed` and `ColumnsFixedFn` still work, as deprecated names for `ColumnSpanFixed` and `ColumnSpanFixedFn`, the same methods fields have.*
 
 ## ColumnSpan
 You can allow your layout to dynamically change the number of columns it takes up within what schema it resides as so:
@@ -117,7 +119,7 @@ Here the address card only shows once the switch is on (the switch is [live](../
 <IridiumDemo id="layouts-disabled" />
 
 ## Attributes
-You can apply any number of arbitrary attributes to your layout's main container as so:
+You can apply any number of arbitrary attributes to your layout's main container as so (a `FormTab`'s go on its tab button, a `WizardStep`'s on its content):
 
 ::: code-group
 <<< @/sandbox/layouts/layouts.go#attributes{go} [static]
@@ -126,9 +128,7 @@ You can apply any number of arbitrary attributes to your layout's main container
 
 <IridiumDemo id="layouts-attributes" />
 
-:::warning
-Every layout accepts `Attributes`, but today only `FormTabs` renders them (on its outer container). On a `FormTab` they're placed on that tab's button.
-`FormGrid`, `FormCard` and `FormFieldSet` currently ignore them.
-:::
+A `class` you pass joins the layout's own classes instead of replacing them. An `x-data` is dropped (Iridium's own Alpine components live there), so
+put your Alpine component on an element inside or around the layout.
 
 Learn more about [attributes](../../../advanced/attributes.md).

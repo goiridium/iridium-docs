@@ -16,8 +16,8 @@ components.NewTextAreaResolvable[models.User, string]("Bio").
     Live().
     AfterStateUpdated(
         func(state string, ctx *ctxForm.Field[models.User]) (string, error) {
-            ctx.Set("Name", state)
-            return state, nil
+            err := ctx.Set("Name", state)
+            return state, err
         },
     )
 ```
@@ -29,8 +29,8 @@ FormTextArea("Bio").
     Live().
     AfterStateUpdated(
         func(state string, ctx FieldContext) (string, error) {
-            ctx.Set("Name", state)
-            return state, nil
+            err := ctx.Set("Name", state)
+            return state, err
         },
     )
 ```
@@ -92,6 +92,13 @@ func GetUserForm() *UserForm {
 ```
 
 Because the generated names are fixed (`Form`, `Table`, `FieldContext`, ...), generate aliases for only one model per package. Give each resource its own package, as in our [suggested project structure](./best_practices.md#project-structure).
+
+#### Pair
+Options for selects, radios and filters are key/value pairs, `collections.Pair[string, string]`. The generator gives you `Pair` as a shorthand for it, to cut down on the noise:
+
+<<< @/sandbox/concepts/concepts.go#pair{go}
+
+Both build the same options: the `Key` is what's stored, the `Value` what your user sees.
 
 ## FAQ
 

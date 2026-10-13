@@ -311,6 +311,25 @@ func init() {
 		// #endregion halt
 	serve("forms-halt", halt)
 
+	haltLive :=
+		// #region halt-live
+		Form().
+			Schema(
+				FormInput("Email").
+					Live().
+					AfterStateUpdated(func(email string, ctx FieldContext) (string, error) {
+						if err := lookUpCustomer(email); err != nil {
+							// The form comes back with what the user typed,
+							// and the message shows as a notification
+							return email, ctx.Halt("We couldn't look you up right now, please try again.")
+						}
+						return email, nil
+					}),
+				FormInput("Customer"),
+			)
+		// #endregion halt-live
+	serve("forms-halt-live", haltLive)
+
 	afterAction :=
 		// #region after-action
 		Form().
@@ -372,6 +391,9 @@ func init() {
 
 // chargeCard stands in for a payment provider that is down.
 func chargeCard() error { return errors.New("connection refused") }
+
+// lookUpCustomer stands in for a CRM that is down.
+func lookUpCustomer(string) error { return errors.New("connection refused") }
 
 // The snippets below need a database or a router, so they're compiled but
 // never served.

@@ -14,9 +14,9 @@ The examples on this page share a small helper that saves a new status and refre
 ## Menu Actions
 A `MenuAction` gets the same context as a [row action](./row_actions.md#callback) (`*ctxTable.TableRowAction[T]`, with the row's `Model`), and
 supports the same methods: `Callback`, `Can`, `Label`, `Icon`, `Tooltip`, `Shortcut`, `Hidden`/`Disabled`, `RequiresConfirmation`,
-`Attributes`, `ModalForm` and the `Modal*` methods, all with their `*Fn` variants.
+`Attributes`, `ModalForm` and the `Modal*` methods, `URL` and `OpenInNewTab`, all with their `*Fn` variants.
 
-Style and size methods (`Destructive()`, `Small()`, ...) exist on menu actions too, but menu items are all rendered alike, so they have no visible effect.
+`Destructive()` colours a menu item as a danger, as the *Delete* item below shows. The other styles look like a plain menu item, and a menu item has one size, so `Small()`, `Large()`, ... change nothing in a menu.
 
 ## Groups
 Give menu actions a `GroupName` to split the menu into sections, and call `ShowGroupNames()` to print each group's name above it.
@@ -36,6 +36,14 @@ Menu actions open [modal forms](./row_actions.md#modal-forms) just like row acti
 <<< @/sandbox/tableactions/grouped_actions.go#modal{go}
 
 <IridiumDemo id="grouped-row-actions-modal" :min-height="380" />
+
+## Links
+A menu action with a `URL` (or `URLFn`, which receives the row) is a link: clicking it goes to that address, without running a callback.
+`OpenInNewTab()` opens it in a new tab. See [row actions](./row_actions.md#links) for the details.
+
+<<< @/sandbox/tableactions/grouped_actions.go#links{go}
+
+<IridiumDemo id="grouped-row-actions-links" :min-height="260" />
 
 ## Trigger
 The button that opens the menu can be changed with `TriggerLabel`, `TriggerIcon`, `TriggerStyle`, `TriggerSize` and `TriggerDisabled`

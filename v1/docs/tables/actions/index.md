@@ -14,18 +14,19 @@ Each kind of action hands its callback a context with what it needs to know:
 
 | Action | Constructor | Callback context | What's on it |
 |---|---|---|---|
-| Row | `RowAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `TableRequest` |
-| Grouped row | `MenuAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `TableRequest` |
+| Row | `RowAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
+| Grouped row | `MenuAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
 | Bulk | `BulkAction(name)` | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `TableRequest` |
-| Header | `HeaderAction(name)` | `*ctxTable.Table[T]` | the request (see [header actions](./header_actions.md#table-context)) |
+| Header | `HeaderAction(name)` | `*ctxTable.Table[T]` | `TableRequest`, `TableFEID` (see [header actions](./header_actions.md#table-state)) |
+
+`TableRequest` is the table's state when the button was clicked: its search, filters, sort and page.
 
 Every callback returns an `error`. Returning one stops the action and answers the request with an internal server error.
 
 You don't need to give table actions a driver: the table hands its own driver to every action you pass it, and row and bulk actions use it to load their rows before your callback runs.
 
 :::tip Refreshing the table
-Actions don't re-render your table on their own. After changing your data, call `ctx.RefreshTable()` (row, grouped row and header actions) or
-`ctx.AppendHXTrigger("refresh-table", nil)` (bulk actions) so your users see the change. Saving a [modal form](./row_actions.md#modal-forms) refreshes the table for you.
+Actions don't re-render your table on their own. After changing your data, call `ctx.RefreshTable()` so your users see the change. Saving a [modal form](./row_actions.md#modal-forms) refreshes the table for you.
 :::
 
 ## Common Methods

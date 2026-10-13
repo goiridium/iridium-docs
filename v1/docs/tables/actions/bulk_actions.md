@@ -21,7 +21,7 @@ A bulk action's callback receives a `*ctxTable.TableBulkAction[T]` context:
 * `TableRequest`: the table's state when the button was clicked (search, filters, sort, page, ...).
 * `Request` / `Writer`: the underlying `*http.Request` and `http.ResponseWriter`.
 
-`HasModels()` and `GetModels()` are small helpers over `Models`.
+`HasModels()` and `GetModels()` are small helpers over `Models`, and `RefreshTable()` re-renders the table.
 
 A few things are handled for you before your callback runs:
 * A request without any selected rows is refused (400), so your callback always has at least one model.
@@ -29,7 +29,7 @@ A few things are handled for you before your callback runs:
 * A selection bigger than the `BulkActionMaxSelection` [config](../../getting-started/global_config.md#bulk-action-max-selection) value (1000 by default) is refused (400).
 
 After a successful bulk action the table clears its selection. It doesn't re-render its rows though: if you changed your data,
-add the `refresh-table` trigger to the response as in the example above.
+call `ctx.RefreshTable()` as in the example above.
 
 ## Confirmation & Notifications
 Use `RequiresConfirmation` for anything destructive, and send a [notification](../../notifications/index.md) to tell your users how it went:

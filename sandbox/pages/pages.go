@@ -19,7 +19,6 @@ import (
 	"github.com/iridiumgo/iridium/core/page/panel/IPanel"
 	corepanel "github.com/iridiumgo/iridium/core/panel"
 	"github.com/iridiumgo/iridium/network/middleware"
-	"github.com/iridiumgo/iridium/network/wrapper"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -79,13 +78,11 @@ func NewSettingsPage() *panel.CustomPanelPage {
 		SubPages(
 			panel.NewCustomPanelPage("Billing", "billing").
 				Title("Billing").
-				NavigationOrder(1).
 				PageTabIcon(icons.CreditCard).
 				PageTabShortcut("Alt+B").
 				Content(note("Plans and invoices.")),
 			panel.NewCustomPanelPage("Danger zone", "danger").
 				Title("Danger zone").
-				NavigationOrder(2).
 				PageTabHidden(). // in the sidebar, not in the tabs
 				Content(note("Close the shop.")),
 		)
@@ -101,17 +98,20 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 		).
 		Action(func(ctx *ctxForm.FormSubmit[Book]) error {
 			// ... note down the request
-			ctx.HardRedirect("/shelf") // a full page load, out to the panel
-			return nil
+			notification.New("Thanks! We'll look for it.").Success().Send(ctx)
+			return nil // the form reloads, empty again
 		})).
 		View(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
 			return contactLayout(f.Component()), nil
 		}).
-		SkipAuth(). // anyone may open it, signed in or not
-		SkipPanel() // and it skips PanelMiddleware (middleware.Spa would wrap it in the panel)
+		SkipAuth() // anyone may open it, signed in or not
+
+	// A table on its own page, in Iridium's default document.
+	catalogue := TablePage("catalogue", GetBookTable(booksDriver)).
+		SkipAuth()
 
 	return corepanel.NewPanel(mux).
-		StandalonePages(contact).
+		StandalonePages(contact, catalogue).
 		PanelItems(NewShelfPage())
 }
 
@@ -142,13 +142,9 @@ func AccessExample() *panel.CustomPanelPage {
 }
 
 // ExternalPages is shown in the docs only.
-func ExternalPages(mux *http.ServeMux, app *iridium.IridiumApp) {
+func ExternalPages(app *iridium.IridiumApp) {
 	feedback := FormPage("/feedback", Form().Schema(FormInput("Title")))
 	// #region external
-	app.RegisterExternalPages(feedback)
+	app.RegisterExternalPages(feedback) // served at /feedback
 	// #endregion external
-
-	// #region external-mux
-	feedback.RegisterRoutes(wrapper.NewGeneralMux(mux)) // served at /feedback
-	// #endregion external-mux
 }

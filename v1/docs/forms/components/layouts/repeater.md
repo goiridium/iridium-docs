@@ -84,11 +84,13 @@ A record that already has more elements than `MaxCount` still shows all of them 
 `FixedCountFn` decides per request.
 
 ## Collapsible
-`Collapsible` (and `CollapsibleFn`) is meant to let users fold each card down to its header.
+`Collapsible` (and `CollapsibleFn`) adds a toggle to every card's toolbar, which folds the card down to its toolbar:
 
-:::warning
-It doesn't do anything yet: no toggle is rendered, so the cards always stay open.
-:::
+<<< @/sandbox/misc/repeater/repeater.go#collapsible{go}
+
+<IridiumDemo id="repeater-collapsible" :min-height="360" />
+
+Cards start open. Folding is client side only, and a folded card opens again when one of its fields shows a validation error.
 
 ## Disabled
 A disabled repeater disables every field inside it, and hides the add, delete, duplicate and reorder controls:
@@ -104,8 +106,9 @@ that break it, or users won't be able to save the form.
 A repeater works the same over a has-many relationship as over a plain slice. When the model comes from a database, two things need your attention with the
 [GORM driver](../../../drivers/data/gorm.md):
 
-* **Loading:** the repeater's name doesn't ask the driver to preload the relationship (see [relationships](../../relationships.md#one-to-many)), so an edit form would show no cards.
-  Set `Relationship` on any field inside the repeater.
+* **Loading:** an edit form asks the driver to preload the relationship named after the repeater (`Appointments`), along with the relationships its fields read,
+  beneath it (`Appointments.Doctor` for a `Doctor.Name` field inside). If the rows come from a relationship with another name, set it on the repeater with
+  `Relationship(field.Relationship{Name: "..."})`. A repeater over a slice that isn't a relationship (a serialized column, say) isn't preloaded.
 * **Saving:** `ctx.Save()` updates the person, not their appointments, when editing. Save the rows yourself in your form's `Action`, from `ctx.FormModel()`
   (see [saving related records](../../../drivers/data/gorm.md#saving-related-records)).
 
@@ -152,6 +155,6 @@ Two `..` reach the form around the repeater: one to leave the card, another to l
 <IridiumDemo id="repeater-path-outward" :min-height="360" />
 
 :::info Repeaters need Iridium's JavaScript
-Adding, removing and reordering cards goes through Iridium's form scripts, and so does submitting. A plain HTML form submit of a form with a repeater
-(say, before the page's scripts have started) is refused.
+Adding, removing, duplicating and reordering cards goes through Iridium's form scripts. A plain HTML form submit (say, before the page's scripts have started)
+posts the cards as they were rendered.
 :::
