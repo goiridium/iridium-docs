@@ -67,7 +67,7 @@ A page's [`CanAccess`](../../pages/index.md#access):
 
 <<< @/sandbox/auth/gates.go#page{go}
 
-That's the **Reports** page of this example: sign in as **demo@example.com** to open it, or as **viewer@example.com** to find it greyed out (the password is **password** for both).
+That's the **Reports** page of this example: sign in as **demo@example.com** to open it, or as **viewer@example.com** to find it missing from the sidebar (the password is **password** for both).
 
 <IridiumDemo id="p/auth-permissions/login" :min-height="520" />
 

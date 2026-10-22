@@ -24,7 +24,7 @@ The picker shows the filter's current value, whether your user picked it, it cam
 Allow your users to select a single date with `Single()`. **This is the default setting.**
 
 ## Range
-Allow your users to select a range of dates with `Range()`. Once both days are picked, the filter sends them as its two values.
+Allow your users to select a range of dates with `Range()`. Once both days are picked, the filter sends them as its two values. Closing the picker after only one day sends a range of that day, both values set to it.
 Read them with the filter's `Range()`, which returns the first and last day (the same day twice for a range of one day, as a link may give):
 
 <<< @/sandbox/filters/time.go#range{go}

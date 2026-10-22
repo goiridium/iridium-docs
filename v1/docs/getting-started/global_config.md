@@ -320,6 +320,8 @@ The selected records are loaded with one `IN` query holding one bind parameter p
 
 How long a signed-in session lasts. Sessions are stored entirely in cookies, so signing out doesn't revoke a copied cookie; it stays valid until this lifetime ends.
 
+The lifetime is fixed from sign-in. To keep active users signed in, see [rolling sessions](../authentication/logins/user_auth.md#rolling-sessions).
+
 ---
 
 ### Anonymous Session Lifetime
@@ -327,6 +329,20 @@ How long a signed-in session lasts. Sessions are stored entirely in cookies, so 
 **Field:** `AnonCookieMaxAge` · **Default:** 30 days
 
 How long the anonymous session cookie lasts.
+
+---
+
+### Cookie Prefix
+
+**Field:** `CookiePrefix` · **Default:** `"ir-"`
+
+Starts the name of every cookie Iridium writes: `<prefix>session`, `<prefix>csrf` and `<prefix>anon-id`. Browsers keep cookies per host name, not per port, so two Iridium apps on one host overwrite each other's cookies unless each has its own prefix:
+
+```go
+cfg.CookiePrefix = "billing-" // billing-session, billing-csrf, billing-anon-id
+```
+
+Use letters, digits, `-`, `_` and `.`; `SetIridiumConfig` refuses anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
 
 ---
 

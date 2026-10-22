@@ -5,6 +5,7 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/iridiumgo/iridium/core/context/ctxAction"
+	"github.com/iridiumgo/iridium/core/context/ctxPanel"
 	"github.com/iridiumgo/iridium/core/notification"
 	"github.com/iridiumgo/iridium/core/page/example"
 	"github.com/iridiumgo/iridium/core/panel"
@@ -169,6 +170,39 @@ func groupsPanel(mux *http.ServeMux) *panel.Panel {
 		PanelMiddleware(middleware.Spa)
 	// #endregion groups
 }
+
+// accessPanel is shown in the docs only.
+func accessPanel(mux *http.ServeMux) *panel.Panel {
+	// #region access
+	isAdmin := func(ctx *ctxPanel.PanelPage) bool {
+		u, ok := ctx.User()
+		return ok && u.GetIdentifier() == "admin@example.com"
+	}
+
+	return panel.NewPanel(mux).
+		ID("admin").
+		Path("admin").
+		PanelItems(
+			example.GetDefaultDashboard(),
+			// Every page of the resource needs isAdmin.
+			NewCustomerResource().CanAccess(isAdmin),
+			// Both pages beneath the group need isAdmin, and Billing its own check too.
+			PanelNavGroup("Settings").
+				CanAccess(isAdmin).
+				Children(
+					PanelCustomPage("Profile").Content(note("Profile", "Admins only.")),
+					PanelCustomPage("Billing").
+						CanAccess(canSeeBilling).
+						Content(note("Billing", "Admins who can see billing.")),
+				),
+		).
+		// Show denied entries greyed out, instead of leaving them out.
+		ShowDeniedNavigation().
+		PanelMiddleware(middleware.Spa)
+	// #endregion access
+}
+
+func canSeeBilling(ctx *ctxPanel.PanelPage) bool { return true }
 
 func navTopPanel(mux *http.ServeMux) *panel.Panel {
 	// #region nav-top

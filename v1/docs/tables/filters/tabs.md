@@ -23,7 +23,7 @@ The examples on this page build their tabs from `[]collections.Pair[string, stri
 :::
 
 ## Label & Description
-A tab filter shows a label above its tabs once you set one with `Label` (without it, the filter's name only labels its chip).
+A tab filter shows a label above its tabs once you set one with `Label` (without it, the filter's name only labels its chip). `Label("")` shows no label above the tabs and leaves the chip with the filter's name.
 `Description` and `Tooltip` work like on [other filters](./index.md#label):
 
 <<< @/sandbox/filters/tabs.go#label{go}

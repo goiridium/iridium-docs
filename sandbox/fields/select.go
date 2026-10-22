@@ -55,6 +55,15 @@ func init() {
 		// #endregion multiple
 	demo("select-multiple", multiple)
 
+	singleLine :=
+		// #region single-line
+		FormSelect("Cities").
+			OptionsOrderedMap(myOrderedMap).
+			Multiple().
+			SingleLine()
+		// #endregion single-line
+	demo("select-single-line", singleLine)
+
 	minimum :=
 		// #region min
 		FormSelect("Cities").

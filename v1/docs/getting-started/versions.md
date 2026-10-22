@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.9
-Everything here is written and checked against **v0.1.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.1.0-alpha.15
+Everything here is written and checked against **v0.1.0-alpha.15**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.9
+   go get github.com/goiridium/iridium@v0.1.0-alpha.15
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,62 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### Unreleased
+On `main`, coming with the next alpha.
+
+**New**
+* [`iridium prune:aliases`](./code_gen.md#pruning-unused-helpers) removes the generated helpers nothing in your module uses, so it compiles faster (a cold build of one real app went from about 143s to 55s). `go generate` brings them back.
+
+**Fixed**
+* A range [time filter or field](../tables/filters/time.md#range) closed after picking one day sends a range of that day, instead of nothing.
+* Selecting text in a modal, the confirmation dialog or the notification centre and releasing past its edge no longer closes it.
+
+### v0.1.0-alpha.15
+_October 21, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/index.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
+
+**New**
+* `CanAccess` on [navigation groups and resources](../panels/index.md#access) guards every page beneath them. The checks stack with the pages' own.
+* [`SingleLine`](../forms/components/fields/select.md#single-line) keeps a multiple select's badges on one row that scrolls sideways, on form selects and [select filters](../tables/filters/select.md#single-line).
+* [Tab filters](../tables/filters/tabs.md#label-description): `Label("")` shows no label above the tabs.
+
+**Fixed**
+* Field tooltips open above modals instead of being cut off by them, and work on touch screens.
+
+### v0.1.0-alpha.14
+_October 19, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* Iridium's cookie names come from the new [`CookiePrefix`](./global_config.md#cookie-prefix) (default `ir-`), so two apps on one host no longer sign each other out. The `ctxkeys.AuthSessionID`, `AnonSessionID`, `CSRFSession` and `FormBindingID` constants and `globals.CookieName` are gone: read the names with `cfg.SessionCookieName()`, `CSRFCookieName()` and `AnonCookieName()`. The default names are unchanged.
+
+### v0.1.0-alpha.13 and v0.1.0-alpha.12
+_October 19, 2026_
+
+* A multi-value field (a multiple select, say) inside a [repeater](../forms/components/layouts/repeater.md) row is filled with its saved values.
+
+### v0.1.0-alpha.11
+_October 14, 2026_
+
+* An untouched empty [password](../forms/components/fields/text.md#visual-password) no longer shows a validation error when another field updates live.
+
+### v0.1.0-alpha.10
+_October 14, 2026_
+
+**New**
+* [Rolling sessions](../authentication/logins/user_auth.md#rolling-sessions): the opt-in `middleware.RefreshSession` keeps active users signed in, up to `AbsoluteMax` (24 hours by default).
+* Tables move with [Page Up, Page Down, Home and End](../tables/index.md#keyboard).
+* The header checkbox explains itself with a *Select visible rows* tooltip.
+
+**Fixed**
+* The submit spinner shows for every save, from the moment it's clicked, including a wizard's Submit and a save waiting on a live update.
+* The [confirmation dialog](../actions/index.md#requires-confirmation) opens on its confirm button, so <kbd>Enter</kbd> confirms instead of cancelling.
+* Row checkboxes stay on their records after a table refresh.
+* Smaller polish: tab panels and wizard steps appear without a transition, the colour picker and the page-size select line up with the other inputs.
 
 ### v0.1.0-alpha.9
 _October 13, 2026_

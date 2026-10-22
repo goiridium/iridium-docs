@@ -92,7 +92,7 @@ Every Iridium context (pages, forms, tables, actions, ...) has `ctx.User()`, whi
 
 Behind `RequireUserAccount`, the user is loaded once per request. Elsewhere (on a `SkipAuth` page, say) `ctx.User()` reads the session itself, with the same checks.
 
-Use it to decide what users can do. Here, only admins can open the **Team** page (sign in as `viewer@example.com` above to see it greyed out):
+Use it to decide what users can do. Here, only admins can open the **Team** page (sign in as `viewer@example.com` above and it's gone from the sidebar):
 
 <<< @/sandbox/auth/panel.go#can-access{go}
 
@@ -109,7 +109,7 @@ It clears the session cookie in that browser, rotates the CSRF token, and tells 
 Sessions are only stored in the cookie. A copy of the cookie taken before signing out (from a stolen laptop, a backup, ...) keeps working until it expires.
 
 To limit that:
-* keep sessions short with [`SessionMaxAge`](../../getting-started/global_config.md#session-lifetime) (8 hours by default),
+* keep sessions short with [`SessionMaxAge`](../../getting-started/global_config.md#session-lifetime) (8 hours by default), and use [rolling sessions](#rolling-sessions) if that signs active users out too soon,
 * rotate [`AppKey`](../../getting-started/global_config.md#app-key) to sign out every user at once, after a suspected leak.
 :::
 
@@ -117,4 +117,29 @@ To limit that:
 When a user signs in, Iridium writes the session cookie: signed with `AppKey`, encrypted with `AppEncryptionKey`, holding the user's ID and when the session expires. It lasts [`SessionMaxAge`](../../getting-started/global_config.md#session-lifetime).
 
 The cookie is `HttpOnly`, `SameSite=Strict` and `Secure`, unless [`AppEnv`](../../getting-started/global_config.md#environment) is a development value. Leave `AppEnv` unset in production. For local work, set it to `"development"`: Safari won't keep a `Secure` cookie from `http://localhost`, so you couldn't sign in. See [cookie options](../../getting-started/global_config.md#cookie-options) to change them.
+
+The cookies are named `ir-session` (the session), `ir-csrf` (the CSRF token) and `ir-anon-id` (a visitor who isn't signed in). Browsers keep cookies per host name, not per port, so two Iridium apps on one host (`127.0.0.1:3000` and `127.0.0.1:4000`) overwrite each other's, and signing in to one signs you out of the other. Give each app its own [`CookiePrefix`](../../getting-started/global_config.md#cookie-prefix).
+
+### Rolling sessions
+By default a session has the fixed lifetime it was issued with: a user is signed out `SessionMaxAge` after signing in, however active they are. To keep active users signed in, add `middleware.RefreshSession` after `RequireUserAccount`:
+
+```go
+cfg.SessionMaxAge = time.Hour // how long a session lasts without activity
+
+p.AuthMiddleware(
+	middleware.RequireUserAccount,
+	middleware.RefreshSession(middleware.RefreshOptions{}),
+)
+```
+
+A request that arrives with half or less of the window left renews the cookie for another window, so an idle user is signed out after an hour and a working one isn't. Only a session `RequireUserAccount` accepted is renewed; an expired one is never revived.
+
+Rolling is a trade-off: a copied cookie that keeps being used keeps working. So `AbsoluteMax` caps the session's total lifetime, counted from signing in. Renewal stops there and the session then expires as usual.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `Window` | `SessionMaxAge` | How long a refreshed session lasts without activity |
+| `AbsoluteMax` | 24 hours | The longest a session lasts from sign-in. `middleware.NoAbsoluteMax` removes the cap; only do that where a stolen cookie is an acceptable risk |
+
+Requests that don't pass through the middleware, like an open [SSE](../../forms/sse.md) stream, don't refresh the session.
 

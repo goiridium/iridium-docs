@@ -24,6 +24,8 @@ github.com/iridiumgo/iridium v0.1.0-alpha.8 h1:inko9mnsX8TcyMNkvl+wsUhtqVf2SwsKk
 github.com/iridiumgo/iridium v0.1.0-alpha.8/go.mod h1:VS29CqpotxaRwKFq3zT3AsfGEjhJx27tWiq45gM2moI=
 github.com/iridiumgo/iridium v0.1.0-alpha.9 h1:6zaMwgUh0l3NkQyEBfvz+USkUIGlD+FXN61sS0ea/RI=
 github.com/iridiumgo/iridium v0.1.0-alpha.9/go.mod h1:VS29CqpotxaRwKFq3zT3AsfGEjhJx27tWiq45gM2moI=
+github.com/iridiumgo/iridium v0.1.0-alpha.15 h1:c8iYR78+SW0I2ZdFolQtHcJX84oiC/2CoxyYJ50pQpM=
+github.com/iridiumgo/iridium v0.1.0-alpha.15/go.mod h1:frHjfLmxey+FYBHWuPLvEk6Gql7+PpD6zVQdDAfU7xg=
 github.com/iridiumgo/iridium-icons v1.0.9 h1:Vmcmil79XPkUCNPVeroFphzcdd4h0RT22MnR3zVIB0M=
 github.com/iridiumgo/iridium-icons v1.0.9/go.mod h1:FTXD2M+3gIbsYDsh/ddWQvjEClO7B2rgB+EHwH03mFY=
 github.com/jinzhu/inflection v1.0.0 h1:K317FqzuhWc8YvSVlFMCCUb36O/S9MCKRDI7QkRKD/E=

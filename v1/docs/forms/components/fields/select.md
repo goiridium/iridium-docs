@@ -79,6 +79,13 @@ You can allow users to select multiple options using the `Multiple` method as so
 
 <IridiumDemo id="select-multiple" :min-height="300" />
 
+### Single Line
+A multiple select wraps its badges onto new lines, so picking many options makes it grow taller. `SingleLine()` keeps them on one row that scrolls sideways, at the height of a normal input, and scrolls the option just picked into view. `SingleLineFn` decides per request.
+
+<<< @/sandbox/fields/select.go#single-line{go}
+
+<IridiumDemo id="select-single-line" :min-height="300" />
+
 ## Min
 The `Min` method allows you to specify the minimum number of options a user must select.
 

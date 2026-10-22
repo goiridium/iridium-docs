@@ -66,6 +66,19 @@ Groups are shown in the order they first appear, unless you pin them with `NavGr
 
 <IridiumDemo id="p/panels-groups/customers/list" :min-height="520" />
 
+### Access
+A [page's `CanAccess`](../pages/index.md#access) guards that page. To restrict a whole section, call `CanAccess` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
+
+The checks stack like middleware: a request must pass the group's, any parent group's and the page's own. Each call adds a check.
+
+<<< @/sandbox/panels/panel.go#access{go}
+
+Users don't see what they can't open: a denied page, group or resource leaves the sidebar and the page tabs, and so does everything beneath it. `ShowDeniedNavigation()` on the panel shows denied entries greyed out and not clickable instead. A page, group or resource can call `ShowDeniedNavigation()` for itself while the panel hides the rest.
+
+:::info
+`NavigationGroup("...")` only groups entries under a heading in the sidebar, it has no `CanAccess` of its own. Use a `PanelNavGroup` to restrict a section.
+:::
+
 ## Standalone Pages
 `StandalonePages` registers pages that share your panel's path & middleware, but render *without* the panel around them (no navigation, no header). That's what you want for a login page, or a public landing page.
 

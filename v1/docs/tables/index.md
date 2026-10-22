@@ -162,7 +162,17 @@ Tables are paginated. `PerPage` sets the page sizes your users can pick from, an
 
 <IridiumDemo id="tables-pagination-simple" :min-height="300" />
 
-Both have callback aliases: `PerPageFn` and `PaginationStyleFn`. The left and right arrow keys flip between pages too.
+Both have callback aliases: `PerPageFn` and `PaginationStyleFn`.
+
+### Keyboard
+A table answers these keys while focus is inside it, or anywhere on a page that holds only one table. Text inputs, selects, open modals and keyboard shortcuts of your own on the page keep them.
+
+| Key | Paginated table | Infinite table |
+| --- | --- | --- |
+| Left arrow, Page Up | Previous page | Page Up scrolls up by the visible rows |
+| Right arrow, Page Down | Next page | Page Down scrolls down by the visible rows |
+| Home | First page | Scrolls to the first row, reloading page 1 if the loaded rows have moved past it |
+| End | Last page | Scrolls to the last row, reloading at the last page if the loaded rows haven't reached it |
 
 ## Infinite Scrolling
 You can enable infinitely scrolling tables by applying the `InfiniteScroll` method:

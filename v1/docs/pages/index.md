@@ -77,7 +77,11 @@ Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a ne
 
 <<< @/sandbox/pages/pages.go#access{go}
 
-`CanAccess` also guards everything registered beneath the page (its sub-pages, actions, widgets, ...). The page stays in the sidebar, greyed out and not clickable, for users it refuses: hide it with `NavigationHiddenFn` if you'd rather they didn't see it. Each call adds a check, a request must pass all of them.
+`CanAccess` also guards everything registered beneath the page (its sub-pages, actions, widgets, ...). Each call adds a check, a request must pass all of them.
+
+Users the page refuses don't see it: it leaves their sidebar and page tabs, along with whatever sits beneath it. Call `ShowDeniedNavigation()` on the page to show it greyed out and not clickable instead (a denied page tab becomes a disabled button), or on the [panel](../panels/index.md#access) to do that for every page.
+
+To restrict a whole section at once, put `CanAccess` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
 
 On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it. A [standalone](#standalone-pages) `TablePage`'s callback gets a plain `*context.Context`.
 

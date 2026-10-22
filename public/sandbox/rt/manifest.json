@@ -1,6 +1,6 @@
 {
-  "wasm": "iridium.a9e012d5fb.wasm.gz",
-  "iridium": "v0.1.0-alpha.9",
+  "wasm": "iridium.992708bbd9.wasm.gz",
+  "iridium": "v0.1.0-alpha.15",
   "examples": [
     "badge-intro",
     "badge-prefix-icon",
@@ -64,6 +64,7 @@
     "select-options",
     "select-options-unordered",
     "select-multiple",
+    "select-single-line",
     "select-min",
     "select-max",
     "select-searchable",
@@ -118,6 +119,7 @@
     "filter-select-searchable",
     "filter-select-nullable",
     "filter-select-multiple",
+    "filter-select-single-line",
     "filter-select-disabled-options",
     "filter-select-icons",
     "filter-switch-intro",

@@ -91,6 +91,18 @@ func init() {
 
 	{
 		f :=
+			// #region single-line
+			SelectFilter("Status").
+				Options(statuses).
+				Multiple().
+				SingleLine().
+				AboveTable()
+			// #endregion single-line
+		show("filter-select-single-line", nil, f)
+	}
+
+	{
+		f :=
 			// #region disabled-options
 			SelectFilter("Status").
 				Options(statuses).

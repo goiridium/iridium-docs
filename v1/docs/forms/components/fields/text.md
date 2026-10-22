@@ -121,6 +121,8 @@ For a list of avaliable icons, please see our [icons section](../../../customiza
 that isn't a password (a recovery code, an API key you're displaying), `VisualPassword` masks the text and adds the eye button
 without changing the type, so browsers and password managers won't treat it as a login field.
 
+A password stays in the browser across [live updates](../../reactivity.md): it's never rendered back or kept in the form's draft on the server, and is only available during the request that submits it. An empty password the user hasn't touched shows no validation error when another field updates live; once they've touched it, or when they submit the form, its rules run as usual.
+
 ::: code-group
 <<< @/sandbox/fields/text.go#visual-password{go} [static]
 <<< @/sandbox/fields/text.go#visual-password-fn{go} [callback]

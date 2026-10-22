@@ -100,6 +100,29 @@ Options for selects, radios and filters are key/value pairs, `collections.Pair[s
 
 Both build the same options: the `Key` is what's stored, the `Value` what your user sees.
 
+## Pruning unused helpers
+::: info Not in a release yet
+`prune:aliases` is on Iridium's `main` branch and ships with the next alpha after v0.1.0-alpha.15.
+:::
+
+Every helper in a generated file instantiates Iridium's generic builders for your model, and Go compiles all of them for every package, whether you call them or not. Once an app has a few dozen generated files, that's much of its build time.
+
+The CLI can remove the helpers nothing in your module uses:
+
+```sh
+go run github.com/goiridium/iridium/cmd/iridium prune:aliases ./iridium/...
+```
+
+On one real app with 41 generated files, this took a cold `go build ./...` from about 143s to 55s.
+
+A path can be a `*_iridium.go` file, the file it was generated from, a directory, or a directory followed by `/...` to include its subdirectories. Pass `--dry-run` to list what would be removed without changing anything.
+
+A helper is kept when anything in the module uses it: its own package, another package importing it (matched by the package's real name, which can differ from its path), a dot import, or another helper that's kept. The command refuses to prune while any Go file in the module fails to parse, so a half-written file can't make a used helper look unused. A pruned file starts with a comment saying so.
+
+:::warning Pruned helpers are gone
+After pruning, a helper you haven't used yet doesn't exist: your editor stops suggesting it, and using it fails with `undefined: FormSelect` (or whichever helper). Run `go generate` on that file to bring every helper back, then prune again once your code is written. Pruning suits a release build or CI better than a package you're still writing forms in.
+:::
+
 ## FAQ
 
 ### Why generics here?

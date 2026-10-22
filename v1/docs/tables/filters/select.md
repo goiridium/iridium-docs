@@ -71,6 +71,13 @@ You can enable selecting multiple values in your options as so:
 The filter then sends every picked key, and the default match keeps a record holding any one of them.
 In a [custom query](./index.md#custom-queries), read them all with `f.GetAll()`.
 
+### Single Line
+`SingleLine()` keeps the picked badges on one row that scrolls sideways, instead of wrapping them onto new lines (`SingleLineFn` decides per request):
+
+<<< @/sandbox/filters/select.go#single-line{go}
+
+<IridiumDemo id="filter-select-single-line" :min-height="320" />
+
 ## Disabled Options
 `DisabledOptions` keeps some options visible, but stops them from being picked. The keys must also be in your options:
 

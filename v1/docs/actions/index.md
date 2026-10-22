@@ -122,6 +122,8 @@ change its text (the defaults are *Please confirm* and *Are you sure you want to
 
 `RequiresConfirmationFn` decides per request whether to ask at all.
 
+The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels.
+
 ## Modal Forms
 Pass a form to `ModalForm` and clicking the action opens it in a modal instead of running a callback. The form's own `Action` runs
 when it's submitted. A successful submit closes the modal and redraws the tables on the page.
