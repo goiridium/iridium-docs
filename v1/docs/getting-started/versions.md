@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.15
-Everything here is written and checked against **v0.1.0-alpha.15**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.1.0-alpha.19
+Everything here is written and checked against **v0.1.0-alpha.19**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.15
+   go get github.com/goiridium/iridium@v0.1.0-alpha.19
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -37,11 +37,43 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
-### Unreleased
-On `main`, coming with the next alpha.
+### v0.1.0-alpha.19
+_November 3, 2026_
+
+**Fixed**
+* In the dark theme, the first chart series and stat icons take the primary colour, like they do in the light theme. Chart colours 3 and 5 changed to blue and yellow so they stand apart from it.
+* A [row tint](../tables/index.md#row-styling) or badge colour that isn't a plain hex colour (`rgb()`, `oklch()`, `color-mix()`, `var()`, ...) keeps the theme's text colour, so it stays readable in dark mode.
+* Narrow tables (a table widget, a phone) stack their title and description, the page-size select no longer sits on the paginator, and a [live table](../tables/live.md) with nothing else in its top bar shows its pause toggle in the title or footer instead of an empty bar.
+* A table widget is drawn in one card, a radio field's label lines up like every other field's, and a footer with one record says "Total: 1 record".
+
+### v0.1.0-alpha.18
+_October 28, 2026_
+
+**New**
+* [`ClickHiddenFn` and `DoubleClickHiddenFn`](../tables/index.md#click) turn a table's click or double-click off on some rows.
+* [`MaxParallelUploads`](../forms/components/fields/file_upload.md#max-parallel-uploads) sets how many files a file upload sends at once.
+
+**Fixed**
+* Files uploaded together can no longer slip past the [temporary limits](../forms/components/fields/file_upload.md#temp-max-file-count).
+* The file upload no longer shows a download icon beside each file (it didn't work).
+* Infinite tables are capped in height before they first paint, rows no longer fade in, and a large toast stack collapses smoothly.
+
+### v0.1.0-alpha.17
+_October 26, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+Most of this release is compile-time work: much less of Iridium is compiled and linked once per model, so apps with many models build faster and smaller. Apps using the builders and generated aliases shouldn't need to change, but code reaching into Iridium's internals may:
+* `table.TableInstance`, `table.TableRowInstance` and `widget/table.TableWidgetInstance` lost their type parameter. Their [view overrides](../advanced/overriding/component_views.md#tables) now apply to every model's tables; an override for one model's column or tab filter still applies to that model only.
+* A table widget for a model with no table page of its own no longer needs `batch.RegisterUserType`.
+* `panel.PanelPageResolvable` and `panel.NewPanelPage` lost their model type parameter.
+* Field builders lost their internal getters and setters (`GetName`, `GetDataPath`, `SetFormRoute`, `GetAfterStateUpdated`, ...). Read a field's name and place from `f.FieldNode()`. On a field type of your own, Iridium now only calls `FieldNode()`, `Resolve` and `Copy` (plus the state and layout interfaces it implements): a hook getter you define still compiles but is never asked, so set it with the field's builders instead.
 
 **New**
 * [`iridium prune:aliases`](./code_gen.md#pruning-unused-helpers) removes the generated helpers nothing in your module uses, so it compiles faster (a cold build of one real app went from about 143s to 55s). `go generate` brings them back.
+
+### v0.1.0-alpha.16
+_October 21, 2026_
 
 **Fixed**
 * A range [time filter or field](../tables/filters/time.md#range) closed after picking one day sends a range of that day, instead of nothing.

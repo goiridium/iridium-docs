@@ -101,10 +101,6 @@ Options for selects, radios and filters are key/value pairs, `collections.Pair[s
 Both build the same options: the `Key` is what's stored, the `Value` what your user sees.
 
 ## Pruning unused helpers
-::: info Not in a release yet
-`prune:aliases` is on Iridium's `main` branch and ships with the next alpha after v0.1.0-alpha.15.
-:::
-
 Every helper in a generated file instantiates Iridium's generic builders for your model, and Go compiles all of them for every package, whether you call them or not. Once an app has a few dozen generated files, that's much of its build time.
 
 The CLI can remove the helpers nothing in your module uses:

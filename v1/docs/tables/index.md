@@ -244,8 +244,14 @@ Providing `ClickURL` with an empty string will prevent redirects on click.
 
 `ClickModalForm` opens a modal with a form on click instead (styled with `ClickModalTitle`, `ClickModalDescription`, `ClickModalSubmitLabel`, and `ClickModalSize` or its `ClickModalSM` ... `ClickModalFull` shorthands).
 
+`ClickHiddenFn` turns the click off on the rows where it returns `true`. Those rows aren't clickable, and the server refuses a click on them:
+
+<<< @/sandbox/tables/index.go#click-hidden-fn{go}
+
+It works with `Click` and `ClickModalForm`. To switch `ClickToSelect` per request, use `ClickToSelectFn`.
+
 ### ClickToSelect & DoubleClick
-`ClickToSelect` makes a click select the row. `DoubleClick` (or `DoubleClickModalForm`, with matching `DoubleClickModal*` styling methods) adds a double-click, which can be combined with any of the above:
+`ClickToSelect` makes a click select the row. `DoubleClick` (or `DoubleClickModalForm`, with matching `DoubleClickModal*` styling methods) adds a double-click, which can be combined with any of the above (`DoubleClickHiddenFn` turns it off per row, like `ClickHiddenFn`):
 
 <<< @/sandbox/tables/index.go#click-to-select{go}
 

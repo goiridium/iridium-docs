@@ -29,5 +29,3 @@ A form field marked [`Broadcast`](../forms/components/fields/index.md#broadcast)
 
 ## A table per page
 A table widget belongs to one page, as its routes are nested under that page. To show the same table on two pages, build it twice, from a function returning the table definition for example.
-
-If the widget's model has no table page or [resource](../resources/index.md) of its own, its views are registered by the generated aliases file (`batch.RegisterUserType` in its `init`). Without the aliases, call `batch.RegisterUserType[YourModel]()` (from `github.com/goiridium/iridium/bootstrap/batch`) at startup: the error you get otherwise says so.

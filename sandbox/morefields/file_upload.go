@@ -155,6 +155,12 @@ func fileUploadCallbacks() {
 		})
 	// #endregion deletable-fn
 
+	// #region max-parallel-uploads
+	FormFileUpload("Photos").
+		Multiple().
+		MaxParallelUploads(4) // upload four files at a time instead of two
+	// #endregion max-parallel-uploads
+
 	// #region visibility
 	FormFileUpload("Attachment").
 		Visibility(func(ctx FieldContext, fileUID string) bool {

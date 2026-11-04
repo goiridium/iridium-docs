@@ -72,6 +72,13 @@ You can define if your `FileUpload` component allows multiple files as so:
 
 <IridiumDemo id="file-upload-multiple" :min-height="220" />
 
+### Max Parallel Uploads
+When several files are picked or dropped together, the browser uploads two at a time. `MaxParallelUploads` (or `MaxParallelUploadsFn`) changes that:
+
+<<< @/sandbox/morefields/file_upload.go#max-parallel-uploads{go}
+
+Uploads still stay within the field's [temporary limits](#temp-max-file-count).
+
 ## Draggable 
 The `Draggable` option will allow users to drag file(s) into your input box. The default behaviour requires users to click on the box and then select their files with their system's file manager.
 
@@ -122,7 +129,7 @@ Files the user uploaded since opening the form can always be taken back. `Deleta
 
 <<< @/sandbox/morefields/file_upload.go#visibility{go}
 
-A file the user can't see is still listed by name in the uploader, without a download link, and a save keeps it.
+A file the user can't see is still listed by name in the uploader, and a save keeps it.
 
 ## Max Size Bytes
 The `MaxSizeBytes` option will specify the maximum size of each file in bytes. It defaults to 10 MB.

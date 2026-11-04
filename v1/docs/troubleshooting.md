@@ -94,16 +94,11 @@ A piece of your page failed to render, and Iridium put this in its place so the 
 
 ```text
 [ERROR] MustResolveConcreteWithRequest failed: table requires a driver: pass one to NewTable/Table, call .Driver(...), or configure .DriverFn(...) to return a driver
-[ERROR] MustResolveTypedView failed: can not resolve named view "table::view:base" for type *table.TableInstance[...] with a nil payload
+[ERROR] MustResolveTypedView failed: can not resolve named view "table::view:base" for type *table.TableInstance with a nil payload
 ```
 
 Read the **first** one. The `can not resolve named view ... with a nil payload` that follows just means the step before it failed. The usual first lines:
 * **`table requires a driver`**: your table has no [driver](drivers/data/index.md), or its `DriverFn` returned `nil`.
-* **`no named view registered for type ... needs batch.RegisterUserType[Model]() at startup`** (or `no resolver registered for type=... Did you forget to batch register your type`): a table, column, filter or widget of a model that has no table page of its own, and no generated aliases. Register the model at startup:
-
-  <<< @/sandbox/troubleshooting/troubleshooting.go#register-type{go}
-
-  `batch` is `github.com/goiridium/iridium/bootstrap/batch`. Your generated aliases file does this for you in its `init`. See [table widgets](widgets/table.md#a-table-per-page).
 See [When something fails](advanced/overriding/index.md#when-something-fails).
 
 ### My view (or resolver) override isn't used

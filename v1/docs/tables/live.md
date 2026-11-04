@@ -47,7 +47,7 @@ When a live table refreshes:
 Tables that aren't `Live` ignore these updates.
 
 ### Pausing
-A live table shows a small dot in its toolbar. Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
+A live table shows a small dot in its toolbar (or by its title, or in its footer, when it has nothing else up there). Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
 catching up on anything they missed.
 
 ## Addressing tables

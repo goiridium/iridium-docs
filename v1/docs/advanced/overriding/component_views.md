@@ -63,13 +63,13 @@ A view is looked up by its name **and** the concrete's exact type, so your funct
 That's basically all you need to override Iridium's input.
 
 ## Table & column views
-The views of tables, columns, tab filters and table widgets take your model in their type, so they're registered once per model (when your generated alias file's `init` runs `batch.RegisterUserType[T]()`). That lets you override them for one model only:
+A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*components.TextColumnInstance[Account]`), so you can override them for one model only:
 
 <<< @/sandbox/advanced/resolvers.go#column-view{go}
 
 <<< @/sandbox/advanced/views.templ#text-cell{templ}
 
-An override wins whenever you make it, before or after Iridium registers that model's views (see [where to register](./index.md#where-to-register)).
+An override wins whenever you make it, before or after Iridium registers its own views (see [where to register](./index.md#where-to-register)).
 
 :::warning Keep what the scripts rely on
 Tables, forms and selects are driven by Iridium's JavaScript, which finds its elements by their attributes (`data-col-key` on a cell, `name` on an input, ...). When you replace a view, keep those, ideally by rendering the attributes the concrete gives you, like the `<td>` above. Rendering Iridium's own view inside yours (like the counter) is the safest.
@@ -159,14 +159,14 @@ The packages are `core/field/layout` and its `repeater`, `tabs` and `wizard` sub
 | `TableGroupedActions` | `*action.RowGroupedActionsConcrete` (`core/table/action`) |
 
 ### Tables
-Registered per model `T`:
+The table, row and footer views are shared by every model; the column and tab filter views are per model `T`:
 
 | Const | Concrete type |
 |---|---|
-| `TableViewBase` | `*table.TableInstance[T]`: the whole table |
-| `TableViewData` | `*table.TableInstance[T]`: its content, re-rendered on search, sort, filter, ... |
-| `TableViewRow` | `*table.TableInstance[T]`: just the rows, for refreshes that leave the rest alone |
-| `TableRow` | `*table.TableRowInstance[T]` |
+| `TableViewBase` | `*table.TableInstance`: the whole table |
+| `TableViewData` | `*table.TableInstance`: its content, re-rendered on search, sort, filter, ... |
+| `TableViewRow` | `*table.TableInstance`: just the rows, for refreshes that leave the rest alone |
+| `TableRow` | `*table.TableRowInstance` |
 | `TablePagination` | `*table.PaginationConcrete` |
 | `TableFooter` | `*table.TableFooterConcrete` |
 | `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*components.TextColumnInstance[T]`, ... (`core/table/column/components`) |
@@ -179,7 +179,7 @@ The other filters render through the [field blocks](#field-blocks).
 |---|---|
 | `StatWidget` | `*stats.StatsWidgetConcrete` (`core/widget/stats`) |
 | `ChartWidget` | `*chart.ChartWidgetConcrete` (`core/widget/chart`) |
-| `TableWidget` | `*table.TableWidgetInstance[T]` (`core/widget/table`, per model) |
+| `TableWidget` | `*table.TableWidgetInstance` (`core/widget/table`) |
 | `FormWidget` | `*form.FormWidgetInstance` (`core/widget/form`) |
 
 ### Navigation

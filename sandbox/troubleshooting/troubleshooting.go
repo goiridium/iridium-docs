@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/iridiumgo/iridium/bootstrap/batch"
 	"github.com/iridiumgo/iridium/config"
 	"github.com/iridiumgo/iridium/core/driver/slicedriver"
 	"github.com/iridiumgo/iridium/core/iridium"
@@ -59,13 +58,6 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 
 // #endregion panel
 
-func registerTypes() {
-	// #region register-type
-	batch.RegisterUserType[fields.Account]()
-	// #endregion register-type
-}
-
 var (
 	_ = appMain
-	_ = registerTypes
 )

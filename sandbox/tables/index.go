@@ -317,6 +317,18 @@ func clickURLExamples() {
 			return nil
 		})
 	// #endregion click-to-select
+
+	// #region click-hidden-fn
+	Table(getDriver()).
+		Click(func(ctx *ctxTable.TableRowAction[Employee]) error {
+			ctx.HXRedirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
+			return nil
+		}).
+		// Inactive employees can't be opened by a click
+		ClickHiddenFn(func(ctx *ctxTable.TableRowAction[Employee]) bool {
+			return !ctx.Model.Active
+		})
+	// #endregion click-hidden-fn
 }
 
 func driverExamples(d driver.IDriver[Employee]) {
