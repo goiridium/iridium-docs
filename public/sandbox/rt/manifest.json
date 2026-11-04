@@ -1,6 +1,6 @@
 {
-  "wasm": "iridium.c278913487.wasm.gz",
-  "iridium": "v0.1.0-alpha.19",
+  "wasm": "iridium.5c09e675b9.wasm.gz",
+  "iridium": "v0.1.0-alpha.19.0.20261104214354-c3aee2461f12",
   "examples": [
     "badge-intro",
     "badge-prefix-icon",
@@ -232,6 +232,13 @@
     "wizard-columns",
     "wizard-attributes",
     "wizard-reactivity",
+    "key-value-basic",
+    "key-value-empty",
+    "key-value-labels",
+    "key-value-reorderable",
+    "key-value-deletable",
+    "key-value-min-max",
+    "key-value-rules",
     "repeater-basic",
     "repeater-empty",
     "repeater-label",

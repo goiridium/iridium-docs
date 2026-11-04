@@ -109,6 +109,7 @@ export default defineConfig({
                                     { text: 'Color Picker', link: '/v1/docs/forms/components/fields/color' },
                                     { text: 'Text Area', link: '/v1/docs/forms/components/fields/text_area' },
                                     { text: 'File Upload', link: '/v1/docs/forms/components/fields/file_upload' },
+                                    { text: 'Key Value', link: '/v1/docs/forms/components/fields/key_value' },
                                     { text: 'Custom', link: '/v1/docs/forms/components/fields/custom' },
                                 ]
                             },

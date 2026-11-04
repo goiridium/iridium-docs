@@ -2,6 +2,7 @@
 package misc
 
 import (
-	// The repeater page's examples use a model of their own.
+	// The repeater and key-value pages use models of their own.
+	_ "github.com/goiridium/iridium-specs/sandbox/misc/keyvalue"
 	_ "github.com/goiridium/iridium-specs/sandbox/misc/repeater"
 )

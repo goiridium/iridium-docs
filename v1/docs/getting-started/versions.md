@@ -11,6 +11,8 @@ What that means for you:
 ::: tip These docs match v0.1.0-alpha.19
 Everything here is written and checked against **v0.1.0-alpha.19**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
+
+The one thing from `main` is the [key value](../forms/components/fields/key_value.md) field (see [Unreleased](#unreleased)), so the examples are built from alpha.19 plus that commit.
 :::
 
 ## Upgrading
@@ -36,6 +38,12 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### Unreleased
+On `main`, coming with the next alpha.
+
+**New**
+* A [key value](../forms/components/fields/key_value.md) field (`FormKeyValue`) edits a list of string pairs, saved into a `[]Pair` on your model.
 
 ### v0.1.0-alpha.19
 _November 3, 2026_

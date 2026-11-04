@@ -131,6 +131,14 @@ func FormRepeater(name string) *repeater.RepeaterResolvable[Employee] {
 	return repeater.NewRepeaterResolvable[Employee](name)
 }
 
+// FormKeyValue edits an ordered list of string pairs as rows of key and value
+// inputs, saved into a []Pair on the model (GORM's json serializer stores it
+// in one column). Rows can be added and deleted; .Reorderable() lets the user
+// drag them. Every row needs a key, and keys must be distinct.
+func FormKeyValue(name string) *repeater.KeyValueResolvable[Employee] {
+	return repeater.NewKeyValueResolvable[Employee](name)
+}
+
 // FormTabs is a tab strip. Pass a list of FormTab to its .Schema() method
 // to allow users to swap between different subviews of your form.
 func FormTabs(name string) *tabs.TabContainerResolvable[Employee] {

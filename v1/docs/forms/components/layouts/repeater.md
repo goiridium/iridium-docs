@@ -2,6 +2,10 @@
 A repeater is a form layout that *repeats* a set of fields, once per element of a slice on your model. Your users can add, remove, duplicate and reorder those elements,
 which makes it a good fit for one-to-many relationships or an embedded slice of structs.
 
+:::tip
+Just a list of string pairs (metadata, labels, headers)? The [key value](../fields/key_value.md) field is a ready made repeater for that.
+:::
+
 ## Getting Started
 Name the repeater after the slice it edits, and give it a `Schema`: the fields of a single element. Iridium renders one card per element, each with a copy of the schema.
 
