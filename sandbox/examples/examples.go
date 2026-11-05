@@ -11,6 +11,7 @@ import (
 
 	"github.com/iridiumgo/iridium/core"
 	"github.com/iridiumgo/iridium/core/context/ctxForm"
+	"github.com/iridiumgo/iridium/core/enum"
 	"github.com/iridiumgo/iridium/core/form"
 	"github.com/iridiumgo/iridium/core/notification"
 	"github.com/iridiumgo/iridium/core/page/panel"
@@ -40,6 +41,12 @@ func Add(slug string, p IPanel.IPanelPage) {
 // validation and, when that passes, a toast shows what Go received.
 func Form[T core.Model](slug string, f *form.FormDefinitionResolvable[T]) {
 	Add(slug, panel.NewPanelFormPage[T](slug, slug, f.Action(received[T])))
+}
+
+// View serves f as the docs example <slug> as a view page does: the form
+// has no submit button.
+func View[T core.Model](slug string, f *form.FormDefinitionResolvable[T]) {
+	Add(slug, panel.NewPanelFormPage[T](slug, slug, f).Operation(enum.FormOperationView.String()))
 }
 
 // Table serves t as the docs example <slug>.

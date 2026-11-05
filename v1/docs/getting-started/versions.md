@@ -12,7 +12,7 @@ What that means for you:
 Everything here is written and checked against **v0.1.0-alpha.19**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 
-The one thing from `main` is the [key value](../forms/components/fields/key_value.md) field (see [Unreleased](#unreleased)), so the examples are built from alpha.19 plus that commit.
+The two things from `main` are the [key value](../forms/components/fields/key_value.md) field and [display fields](../forms/components/display/index.md) (see [Unreleased](#unreleased)), so the examples are built from alpha.19 plus those commits.
 :::
 
 ## Upgrading
@@ -44,6 +44,11 @@ On `main`, coming with the next alpha.
 
 **New**
 * A [key value](../forms/components/fields/key_value.md) field (`FormKeyValue`) edits a list of string pairs, saved into a `[]Pair` on your model.
+* [Display fields](../forms/components/display/index.md) (`DisplayText`, `DisplayBadge`, `DisplayIcon`, `DisplayImage`, `DisplayColor`, `DisplayKeyValue` and `DisplayRepeater`) show a record's values in place of inputs. A view page is now a form of display fields.
+* `make:resource`'s `view.go` holds a `Details` form for display fields, where the view page used to be the edit form with every input disabled. `Form` is for the create and edit pages only.
+
+**Fixed**
+* Saving a repeater with no rows keeps the record's empty list, where it used to come back `nil` (and a JSON column stored `null` instead of `[]`).
 
 ### v0.1.0-alpha.19
 _November 3, 2026_

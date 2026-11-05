@@ -1,0 +1,146 @@
+package displayfields
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/iridiumgo/iridium/core/context/ctxForm"
+	"github.com/iridiumgo/iridium/core/field/display"
+
+	"github.com/goiridium/iridium-specs/sandbox/examples"
+)
+
+// statusName is how the status codes read.
+func statusName(value string, ctx FieldContext) string {
+	return map[string]string{"in_stock": "In stock", "low_stock": "Low stock", "sold_out": "Sold out"}[value]
+}
+
+func statusVariant(value string, ctx FieldContext) display.BadgeVariant {
+	switch value {
+	case "sold_out":
+		return display.BadgeDestructive
+	case "low_stock":
+		return display.BadgeSecondary
+	}
+	return display.BadgePrimary
+}
+
+func init() {
+	view :=
+		// #region view
+		Form().
+			Schema(
+				FormCard("Plant").
+					SchemaColumnsFixed(3).
+					Schema(
+						DisplayImage("Photo").Label("").Alt("Monstera").Size("xl").ColumnSpanFull(),
+						DisplayText("Name"),
+						DisplayText("SKU").Copyable(),
+						DisplayBadge("Status").Format(statusName).VariantFn(statusVariant),
+						DisplayText("Price").Money("CAD"),
+						DisplayText("Stock").Numeric().Suffix(" in stock"),
+						DisplayIcon("PetSafe").Label("Pet safe"),
+						DisplayBadge("Tags").Variant(display.BadgeOutline),
+						DisplayColor("PotColour").Label("Pot"),
+						DisplayText("ListedAt").Label("Listed").Date(),
+					),
+				DisplayKeyValue("Specs").Label("Specifications"),
+			)
+		// #endregion view
+	examples.View("display-view", view.FillModel(monstera))
+
+	mixed :=
+		// #region mixed
+		Form().
+			Schema(
+				DisplayBadge("Status").Format(statusName).VariantFn(statusVariant),
+				DisplayText("SKU").Inline(),
+				FormInput("Name"),
+				FormInput("Price"),
+			)
+		// #endregion mixed
+	examples.Form("display-mixed", mixed.FillModel(func(ctx *ctxForm.FormSubmit[Plant]) (*Plant, error) {
+		return &Plant{ID: 42, Name: "Monstera deliciosa", SKU: "PLT-0042", Status: "low_stock", Price: 34.5}, nil
+	}))
+
+	demo("display-related",
+		// #region related
+		// Plant.Supplier is a *Supplier; GORM loads it with the record
+		DisplayText("Supplier.Name").Label("Supplier"),
+		DisplayText("Supplier.Country").Label("Ships from"),
+		// #endregion related
+	)
+
+	demo("display-state",
+		// #region state
+		DisplayText("StockValue").
+			Label("Stock value").
+			Money("CAD").
+			State(func(ctx FieldContext) string {
+				plant, err := ctx.GetModel()
+				if err != nil {
+					return ""
+				}
+				return fmt.Sprint(plant.Price * float64(plant.Stock))
+			}),
+		DisplayBadge("Flags").
+			StateArr(func(ctx FieldContext) []string {
+				plant, err := ctx.GetModel()
+				if err != nil {
+					return nil
+				}
+				var flags []string
+				if plant.Indoor {
+					flags = append(flags, "Indoor")
+				}
+				if !plant.PetSafe {
+					flags = append(flags, "Keep away from pets")
+				}
+				return flags
+			}),
+		// #endregion state
+	)
+
+	demo("display-format",
+		// #region format
+		DisplayBadge("Status").
+			Format(func(value string, ctx FieldContext) string {
+				return strings.ReplaceAll(value, "_", " ") // "low_stock" reads "low stock"
+			}),
+		DisplayText("Light").
+			Format(func(value string, ctx FieldContext) string {
+				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value]
+			}),
+		// #endregion format
+	)
+
+	placeholder :=
+		// #region placeholder
+		Form().
+			SchemaColumnsFixed(2).
+			Schema(
+				DisplayText("Name"),
+				DisplayText("Description").Placeholder("No description yet"),
+				DisplayBadge("Tags").Placeholder("Untagged"),
+				DisplayText("Supplier.Name").Label("Supplier").Placeholder("No supplier"),
+				DisplayText("SKU"), // no placeholder: shows nothing
+			)
+		// #endregion placeholder
+	examples.View("display-placeholder", placeholder.FillModel(seedling))
+
+	demo("display-common",
+		// #region common
+		DisplayText("Height").
+			Suffix(" cm").
+			Tooltip("Measured from the top of the pot").
+			Description("Plants are measured as they ship"),
+		DisplayText("SKU").
+			Label("Stock code").
+			Inline(), // label beside the value
+		DisplayText("Indoor").
+			VisibleFn(func(ctx FieldContext) bool {
+				return false // leave out what a user may not see
+			}),
+		// #endregion common
+	)
+}

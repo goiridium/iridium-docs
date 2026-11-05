@@ -54,7 +54,7 @@ The generated pages are shortcuts for the [panel page](../pages/index.md#panel-p
 | `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, the view operation, a disabled copy of your form, `PageTabHidden()` |
 | `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, the edit operation, a save action like `CreatePage`'s, `PageTabHidden()` |
 
-Each page takes its own copy of your form, so one form can build all three form pages. They're ordinary pages too: chain any [page method](../pages/index.md#page-configuration) to change their titles, descriptions, header actions, widgets, and so on.
+Each page takes its own copy of your form, so one form can build all three form pages. For a view page that reads better than a disabled form, give `ViewPage` a form of [display fields](../forms/components/display/index.md) instead. They're ordinary pages too: chain any [page method](../pages/index.md#page-configuration) to change their titles, descriptions, header actions, widgets, and so on.
 
 The record pages fill `{id}` from the URL, and load that record through their form's driver before rendering. An `{id}` that doesn't match a record answers with a 404.
 

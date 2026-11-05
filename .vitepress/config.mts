@@ -114,6 +114,18 @@ export default defineConfig({
                                 ]
                             },
                             {
+                                text: 'Display Fields', link: '/v1/docs/forms/components/display', collapsed: false, items: [
+                                    { text: 'Introduction', link: '/v1/docs/forms/components/display/index.md' },
+                                    { text: 'Text', link: '/v1/docs/forms/components/display/text' },
+                                    { text: 'Badge', link: '/v1/docs/forms/components/display/badge' },
+                                    { text: 'Icon', link: '/v1/docs/forms/components/display/icon' },
+                                    { text: 'Image', link: '/v1/docs/forms/components/display/image' },
+                                    { text: 'Color', link: '/v1/docs/forms/components/display/color' },
+                                    { text: 'Key Value', link: '/v1/docs/forms/components/display/key_value' },
+                                    { text: 'Repeater', link: '/v1/docs/forms/components/display/repeater' },
+                                ]
+                            },
+                            {
                                 text: 'Layouts', link: '/v1/docs/forms/components/layouts', collapsed: false, items: [
                                     { text: 'Introduction', link: '/v1/docs/forms/components/layouts/index.md' },
                                     { text: 'Grid', link: '/v1/docs/forms/components/layouts/grid' },

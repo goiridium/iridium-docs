@@ -12,6 +12,7 @@ import (
 	"github.com/iridiumgo/iridium/core/driver"
 	"github.com/iridiumgo/iridium/core/enum"
 	"github.com/iridiumgo/iridium/core/field/components"
+	"github.com/iridiumgo/iridium/core/field/display"
 	"github.com/iridiumgo/iridium/core/field/layout"
 	"github.com/iridiumgo/iridium/core/field/layout/repeater"
 	"github.com/iridiumgo/iridium/core/field/layout/tabs"
@@ -102,6 +103,45 @@ func FormFileUpload(name string, drivers ...files.FilePondDriver) *components.Fi
 // FormCustom allows for a custom templ component to be rendered apart of a form.
 func FormCustom(name string) *components.CustomResolvable[Task] {
 	return components.NewCustomResolvable[Task](name)
+}
+
+// Display fields: a record's values shown in place of inputs. They sit in
+// a form's schema like fields; a view page is a form of display fields.
+
+// DisplayText shows a value as text: numbers, money, dates, links, lists.
+func DisplayText(name string) *display.TextResolvable[Task] {
+	return display.NewTextResolvable[Task](name)
+}
+
+// DisplayBadge shows each value as a badge whose style can follow the value.
+func DisplayBadge(name string) *display.BadgeResolvable[Task] {
+	return display.NewBadgeResolvable[Task](name)
+}
+
+// DisplayIcon shows each value as an icon; a bool shows as a check or a cross.
+func DisplayIcon(name string) *display.IconResolvable[Task] {
+	return display.NewIconResolvable[Task](name)
+}
+
+// DisplayImage shows each value as an image.
+func DisplayImage(name string) *display.ImageResolvable[Task] {
+	return display.NewImageResolvable[Task](name)
+}
+
+// DisplayColor shows each value as a colour swatch beside its text.
+func DisplayColor(name string) *display.ColorResolvable[Task] {
+	return display.NewColorResolvable[Task](name)
+}
+
+// DisplayKeyValue shows a []Pair field as a table of keys and values.
+func DisplayKeyValue(name string) *display.KeyValueResolvable[Task] {
+	return display.NewKeyValueResolvable[Task](name)
+}
+
+// DisplayRepeater shows each item of a slice field with the display fields
+// in its .Schema().
+func DisplayRepeater(name string) *display.RepeaterResolvable[Task] {
+	return display.NewRepeaterResolvable[Task](name)
 }
 
 // Form Layouts //

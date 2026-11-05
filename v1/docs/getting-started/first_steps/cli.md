@@ -41,6 +41,8 @@ iridium/resources/appointments_resource/
 
 The table and form start out empty. Add columns to `Table` and fields to `Form` in `resource.go` (see [tables](../../tables/index.md) and [forms](../../forms/index.md)).
 
+On Iridium's `main` branch (not in a release yet), `view.go` also holds a `Details` form, which the view page shows: add [display fields](../../forms/components/display/index.md) to it.
+
 Running `make:resource` a second time for the same resource fails rather than overwriting your edits. Pass `--force` to replace the files.
 
 :::warning

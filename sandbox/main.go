@@ -19,6 +19,7 @@ import (
 	_ "github.com/goiridium/iridium-specs/sandbox/columns"
 	_ "github.com/goiridium/iridium-specs/sandbox/concepts"
 	_ "github.com/goiridium/iridium-specs/sandbox/customization"
+	_ "github.com/goiridium/iridium-specs/sandbox/displayfields"
 	_ "github.com/goiridium/iridium-specs/sandbox/drivers"
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	_ "github.com/goiridium/iridium-specs/sandbox/fields"

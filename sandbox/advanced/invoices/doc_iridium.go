@@ -13,6 +13,7 @@ import (
 	"github.com/iridiumgo/iridium/core/driver"
 	"github.com/iridiumgo/iridium/core/enum"
 	"github.com/iridiumgo/iridium/core/field/components"
+	"github.com/iridiumgo/iridium/core/field/display"
 	"github.com/iridiumgo/iridium/core/field/layout"
 	"github.com/iridiumgo/iridium/core/field/layout/repeater"
 	"github.com/iridiumgo/iridium/core/field/layout/tabs"
@@ -103,6 +104,45 @@ func FormFileUpload(name string, drivers ...files.FilePondDriver) *components.Fi
 // FormCustom allows for a custom templ component to be rendered apart of a form.
 func FormCustom(name string) *components.CustomResolvable[tableactions.Invoice] {
 	return components.NewCustomResolvable[tableactions.Invoice](name)
+}
+
+// Display fields: a record's values shown in place of inputs. They sit in
+// a form's schema like fields; a view page is a form of display fields.
+
+// DisplayText shows a value as text: numbers, money, dates, links, lists.
+func DisplayText(name string) *display.TextResolvable[tableactions.Invoice] {
+	return display.NewTextResolvable[tableactions.Invoice](name)
+}
+
+// DisplayBadge shows each value as a badge whose style can follow the value.
+func DisplayBadge(name string) *display.BadgeResolvable[tableactions.Invoice] {
+	return display.NewBadgeResolvable[tableactions.Invoice](name)
+}
+
+// DisplayIcon shows each value as an icon; a bool shows as a check or a cross.
+func DisplayIcon(name string) *display.IconResolvable[tableactions.Invoice] {
+	return display.NewIconResolvable[tableactions.Invoice](name)
+}
+
+// DisplayImage shows each value as an image.
+func DisplayImage(name string) *display.ImageResolvable[tableactions.Invoice] {
+	return display.NewImageResolvable[tableactions.Invoice](name)
+}
+
+// DisplayColor shows each value as a colour swatch beside its text.
+func DisplayColor(name string) *display.ColorResolvable[tableactions.Invoice] {
+	return display.NewColorResolvable[tableactions.Invoice](name)
+}
+
+// DisplayKeyValue shows a []Pair field as a table of keys and values.
+func DisplayKeyValue(name string) *display.KeyValueResolvable[tableactions.Invoice] {
+	return display.NewKeyValueResolvable[tableactions.Invoice](name)
+}
+
+// DisplayRepeater shows each item of a slice field with the display fields
+// in its .Schema().
+func DisplayRepeater(name string) *display.RepeaterResolvable[tableactions.Invoice] {
+	return display.NewRepeaterResolvable[tableactions.Invoice](name)
 }
 
 // Form Layouts //

@@ -11,7 +11,10 @@ Iridium includes the following for you:
 * [Color Picker](./color.md)
 * [Text Area](./text_area.md)
 * [File Upload](./file_upload.md)
+* [Key Value](./key_value.md)
 * [Custom](./custom.md)
+
+To show a value rather than edit it, see [Display Fields](../display/index.md).
 
 # Common Functions
 Components share a set of similar functions that can be applied to any one. Almost every method has a callback variant ending in `Fn`,
