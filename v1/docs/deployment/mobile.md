@@ -38,6 +38,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"sync"
+	"time"
 
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/iridium"
@@ -47,9 +48,12 @@ import (
 )
 
 var (
-	once sync.Once
-	url  string
-	err  error
+	once    sync.Once
+	mu      sync.Mutex
+	handler http.Handler
+	ln      net.Listener
+	url     string
+	err     error
 )
 
 // Start serves the panel on 127.0.0.1 and returns its URL. Later calls
@@ -82,13 +86,44 @@ func start(dataDir string) (string, error) {
 			PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
 
+	handler = mux
 	// Port 0 picks any free port.
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return "", err
 	}
-	go http.Serve(ln, mux)
-	return "http://" + ln.Addr().String() + "/admin", nil
+	ln = l
+	go http.Serve(l, handler)
+	return "http://" + l.Addr().String() + "/admin", nil
+}
+
+// Resume is for the app to call each time it comes back to the foreground.
+// iOS can take back a suspended app's listening socket, which leaves nothing
+// answering on the port. When that happened, Resume listens on the same
+// address again, so the web view's URL and cookies still work, and reports
+// true so the app can reload the page.
+func Resume() bool {
+	mu.Lock()
+	defer mu.Unlock()
+	if ln == nil {
+		return false
+	}
+	addr := ln.Addr().String()
+	client := http.Client{Timeout: 500 * time.Millisecond}
+	if resp, err := client.Head("http://" + addr + "/"); err == nil {
+		resp.Body.Close()
+		return false // still answering
+	}
+	_ = ln.Close()
+	for range 50 {
+		if l, err := net.Listen("tcp", addr); err == nil {
+			ln = l
+			go http.Serve(l, handler)
+			return true
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return false
 }
 
 func randomKey(size int) string {
@@ -99,6 +134,8 @@ func randomKey(size int) string {
 ```
 
 `Start` opens the listener before it returns, so the web view's first request waits for Iridium instead of failing.
+
+Don't leave out `Resume`. Without it, an app that sat in the background for a while can come back to a connection error that only restarting the app fixes.
 
 The keys above are new on every launch, which signs your users out each time the app restarts. To keep sessions, generate them once and keep them in the [Keychain](https://developer.apple.com/documentation/security/keychain-services), then pass them into `Start`.
 
@@ -126,7 +163,7 @@ This compiles your whole app three times (iPhone, plus the simulator on Apple si
 ## 3. Create the iOS app
 In Xcode, create a new iOS app with the SwiftUI interface, then drag `MyApp.xcframework` into the project and add it to your app target. The framework is static, so choose **Do Not Embed**.
 
-Replace the app's Swift file with this. It calls `Start` with the app's Application Support folder, then shows the URL it returns in a `WKWebView`. `gomobile` names your Go function after its package, so `Start` in package `mobile` is `MobileStart` in Swift:
+Replace the app's Swift file with this. It calls `Start` with the app's Application Support folder, then shows the URL it returns in a `WKWebView`. Each time the app comes back to the foreground, it calls `Resume`, and reloads the page when Iridium had to listen again. `gomobile` names your Go functions after their package, so `Start` in package `mobile` is `MobileStart` in Swift:
 
 ```swift [MyApp.swift]
 import SwiftUI
@@ -141,6 +178,7 @@ struct MyAppApp: App {
 }
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var url: URL?
     @State private var failure: String?
 
@@ -155,6 +193,19 @@ struct ContentView: View {
             }
         }
         .task { start() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { resume() }
+        }
+    }
+
+    // Resume can wait a moment for the port, so it runs off the main thread.
+    private func resume() {
+        guard url != nil else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            if MobileResume() {
+                DispatchQueue.main.async { WebView.current?.reload() }
+            }
+        }
     }
 
     private func start() {
@@ -172,11 +223,14 @@ struct ContentView: View {
 
 struct WebView: UIViewRepresentable {
     let url: URL
+    // The app's one web view, for resume() to reload.
+    static weak var current: WKWebView?
 
     func makeUIView(context: Context) -> WKWebView {
         let view = WKWebView()
         view.allowsBackForwardNavigationGestures = true
         view.load(URLRequest(url: url))
+        WebView.current = view
         return view
     }
 
@@ -200,7 +254,7 @@ Pick a simulator and press Run. Your panel opens full screen.
 To run on your own iPhone, sign in with your Apple ID under Xcode's **Settings › Accounts**, choose your team under your target's **Signing & Capabilities**, and connect your phone (or pair it over Wi-Fi). With a free Apple ID, the app stops opening after 7 days until you install it again. To share it with others, use TestFlight, which needs a paid developer account.
 
 ## Things to know
-* **Your app pauses in the background.** When the user leaves your app, iOS suspends it, and Iridium with it. Open SSE streams and background goroutines (a ticker, a job queue) stop until the app comes back. That's fine for an app people use on screen, but your app can't act as a server for anything else.
+* **Your app pauses in the background.** When the user leaves your app, iOS suspends it, and Iridium with it. Open SSE streams and background goroutines (a ticker, a job queue) stop until the app comes back, and the page may briefly show a connection error as it does. That's fine for an app people use on screen, but your app can't act as a server for anything else. iOS can also take back the listening socket while your app is suspended, which is what `Resume` is for.
 * **Mobile layouts.** Your panel is the same responsive layout your users get in a phone's browser, so check your tables and forms at phone width.
 * **App size.** Everything you import ends up in your app, along with the Go runtime, so keep an eye on what you pull in.
 * **Snappier inputs.** Every request stays on the phone, so it can be worth lowering the [debounce](../getting-started/global_config.md#input-debounce) on fields like inputs.
