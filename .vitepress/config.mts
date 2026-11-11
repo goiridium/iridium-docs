@@ -278,6 +278,7 @@ export default defineConfig({
                     { text: 'Logging', link: '/v1/docs/other/logger' },
                     { text: 'Deployment', link: '/v1/docs/deployment/index.md' },
                     { text: 'WebAssembly', link: '/v1/docs/deployment/webassembly' },
+                    { text: 'Mobile Apps', link: '/v1/docs/deployment/mobile' },
                 ]
             },
             {
