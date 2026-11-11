@@ -5,9 +5,9 @@ Version:   v0.1.0-alpha.19, plus main up to 3c1c980cd (display fields)
 Commit:    3c1c980cdfa6f14df9c785cd15c946c78d307e9c (main, 2026-11-05), on top of v0.1.0-alpha.19 (9567416f380dfb5cee26bcf86f7a3f7b4b13f9b8)
 Reviewed:  2026-11-05
 
-The sandbox (sandbox/go.mod) builds the live examples against that main commit:
-    github.com/iridiumgo/iridium v0.1.0-alpha.19.0.20261105155158-3c1c980cdfa6
-Pin it back to a tag once the next alpha ships.
+The sandbox (sandbox/go.mod) builds the live examples against the alpha.23 tag,
+which is newer than the version the docs were reviewed against:
+    github.com/iridiumgo/iridium v0.1.0-alpha.23
 
 To see what's changed since, in the Iridium repo:
     git log --oneline 3c1c980cd..main
