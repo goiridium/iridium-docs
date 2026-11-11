@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
 // #region list
@@ -92,10 +92,11 @@ func TestDuplicateTitleIsRefused(t *testing.T) {
 	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
 
 	res := b.submit("/admin/books/create", url.Values{"Title": {"Dune"}, "Author": {"Someone"}})
-	// ctx.Halt answers 422 too. Its message is a toast, sent over the panel's
-	// SSE stream, so it isn't in this response: AddBook's test checks it.
-	if res.Code != http.StatusUnprocessableEntity || len(books) != 1 {
-		t.Fatalf("status %d, books %+v", res.Code, books)
+	// ctx.Halt answers 422 too, marked with X-Iridium-Halt. Its message is a
+	// toast, sent over the panel's SSE stream, so it isn't in this response:
+	// AddBook's test checks it.
+	if res.Code != http.StatusUnprocessableEntity || res.Header.Get("X-Iridium-Halt") != "true" || len(books) != 1 {
+		t.Fatalf("status %d, halt %q, books %+v", res.Code, res.Header.Get("X-Iridium-Halt"), books)
 	}
 }
 

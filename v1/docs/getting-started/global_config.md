@@ -95,9 +95,9 @@ The text shown under your app's name in the navigation header.
 
 ### App Icon
 
-**Field:** `AppIcon` · **Default:** `icons.Anvil`
+**Field:** `AppIcon` · **Default:** `config.IridiumMark`
 
-The icon used for your application. See [Icons](../customization/icons.md).
+The icon used for your application. The default is an "Ir" tile that follows light & dark mode and your theme. See [Icons](../customization/icons.md).
 
 ---
 

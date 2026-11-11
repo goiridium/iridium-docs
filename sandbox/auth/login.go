@@ -5,11 +5,11 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
-	ircontext "github.com/iridiumgo/iridium/core/context"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/form"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/page"
+	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/form"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/page"
 )
 
 // #region login-page

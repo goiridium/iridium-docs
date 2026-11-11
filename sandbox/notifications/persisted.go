@@ -5,16 +5,16 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/auth/user"
-	ircontext "github.com/iridiumgo/iridium/core/context"
-	"github.com/iridiumgo/iridium/core/context/ctxNotification"
-	"github.com/iridiumgo/iridium/core/iridium"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/notification/slicestore"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/wrapper"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/user"
+	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxNotification"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/notification/slicestore"
+	"github.com/goiridium/iridium/core/page/panel"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/wrapper"
 )
 
 // Examples for v1/docs/notifications/index.md that need signed-in users or

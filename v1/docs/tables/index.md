@@ -228,7 +228,7 @@ The `ClickURL` method allows you to define what URL to visit when a user clicks 
 <<< @/sandbox/tables/index.go#click-url-fn{go} [callback]
 :::
 
-Providing `ClickURL` with an empty string will prevent redirects on click.
+Providing `ClickURL` with an empty string will prevent redirects on click. So will a URL Iridium won't put in a link, like a `javascript:` one: only `http`, `https`, `mailto`, `tel`, `ftp` and `ftps` URLs (and relative ones) make a row clickable.
 
 ### ClickRecordPage
 `ClickRecordPage` sends a click to one of your panel's record pages, filling in the row's ID for you:
@@ -309,8 +309,8 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 
 Give a persisted table a fixed [FEID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
-Signing out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
-when the sign out is an htmx request (`hx-post`), as Iridium's own logout action is.
+Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
+when the sign in or out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.
 
 A saved state (or a link) naming a filter or a sortable column your table no longer has, say after you renamed it, is ignored.
 

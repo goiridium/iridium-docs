@@ -1,11 +1,11 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Invoice -source=tableactions/invoice.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Invoice -source=tableactions/invoice.go
 package notifications
 
 import (
 	"sync"
 
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 
 	"github.com/goiridium/iridium-specs/sandbox/tableactions"
 )

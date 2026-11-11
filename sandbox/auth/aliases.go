@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Account -source=fields/account.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Account -source=fields/account.go
 package auth
 
 import "github.com/goiridium/iridium-specs/sandbox/fields"

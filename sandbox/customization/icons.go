@@ -4,7 +4,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/panel"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -107,12 +107,12 @@ var Logo = icon.New(`<circle cx="12" cy="12" r="9" /><path d="M8 12h8M12 8v8" />
 
 func globalIcons() {
 	// #region global
-	// Every use of icons.Anvil (e.g. the default AppIcon) is now large.
-	icons.Anvil.GlobalSize(icon.SizeLG)
-	icons.Anvil.GlobalStroke("currentColor")
-	icons.Anvil.GlobalStrokeWidth("1.5")
-	icons.Anvil.GlobalClass("text-primary")
-	icons.Anvil.GlobalAttributes(templ.Attributes{"aria-hidden": "true"})
+	// Every use of icons.Trash2 (e.g. on delete buttons) is now large.
+	icons.Trash2.GlobalSize(icon.SizeLG)
+	icons.Trash2.GlobalStroke("currentColor")
+	icons.Trash2.GlobalStrokeWidth("1.5")
+	icons.Trash2.GlobalClass("text-primary")
+	icons.Trash2.GlobalAttributes(templ.Attributes{"aria-hidden": "true"})
 	// #endregion global
 }
 

@@ -5,12 +5,12 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/blocks"
-	"github.com/iridiumgo/iridium/core/blocks/config"
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/field/components"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	"github.com/iridiumgo/iridium/network/wrapper"
+	"github.com/goiridium/iridium/core/blocks"
+	"github.com/goiridium/iridium/core/blocks/config"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/field/components"
+	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/network/wrapper"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

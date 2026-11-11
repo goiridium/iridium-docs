@@ -20,7 +20,7 @@ To create a gate, call `DefineGate` with a name and a callback. The callback ret
 Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics in development, and replaces the first gate otherwise.
 
 :::info A panicking gate fails the check
-If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails, and `Inspect`'s message says the gate panicked. Check your arguments anyway: a panic is still a bug in your gate.
+If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails, `Inspect`'s message says the gate panicked, and the panic is logged as an error. Check your arguments anyway: a panic is still a bug in your gate.
 :::
 
 ### Gates without arguments

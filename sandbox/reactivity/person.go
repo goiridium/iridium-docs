@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Person
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Person
 package reactivity
 
 // Person is the model behind the reactivity examples in the docs.

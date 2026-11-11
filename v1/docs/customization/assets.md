@@ -82,7 +82,10 @@ For anything else your app needs at a fixed URL (`robots.txt`, a web app manifes
 To also link it from the `<head>` (e.g. `<link rel="manifest">`), use [`RegisterHead`](#per-request-head-tags) or the [`RootTags`](../getting-started/global_config.md#root-tags) config.
 
 :::info Caching
-Registered files are served with `Cache-Control: no-cache` while `AppEnv` is a development value, and `public, max-age=3600` otherwise. Their URLs aren't content hashed, so a deploy can take up to an hour to reach a browser with the old file cached.
+Each registered file gets a version from its content, and the URLs Iridium links (`StyleHref`, `ScriptSrc`, the `<head>` tags, the theme list) end in `?v=<hash>`. In production
+a URL with the current version is cached for a year, so a deploy reaches browsers on their next page load, and the plain path without `?v=` is cached for an hour. While `AppEnv` is a development value, nothing is cached.
+
+Link your files with `StyleHref`/`ScriptSrc` rather than writing their paths by hand, so the version is on the URL.
 :::
 
 ## Themes
@@ -128,9 +131,10 @@ Iridium is built with Tailwind 4. Point Tailwind at your templ files (and the ge
 }
 ```
 
-Build it:
+Install Tailwind's CLI and build it:
 
 ```bash
+npm install --save-dev tailwindcss @tailwindcss/cli
 npx @tailwindcss/cli -i ./assets/app.css -o ./assets/app.build.css --minify
 ```
 

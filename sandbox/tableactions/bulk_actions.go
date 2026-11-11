@@ -4,9 +4,9 @@ import (
 	"fmt"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/notification"
-	tableconfig "github.com/iridiumgo/iridium/core/table/config"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/notification"
+	tableconfig "github.com/goiridium/iridium/core/table/config"
 )
 
 // Examples for v1/docs/tables/actions/bulk_actions.md. Each region is what

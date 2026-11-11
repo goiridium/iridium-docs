@@ -79,7 +79,7 @@ The form hands your [Action](./index.md#action) the whole model, related structs
 records keep their IDs and any fields your form doesn't show.
 
 What happens next is up to the driver. With the GORM driver, `ctx.Save()`:
-* **creates** related records along with a new record (GORM's default association handling), but
+* **creates** related records along with a new record (GORM's default association handling; a driver with a [global query](../drivers/data/gorm.md#global-queries) skips them unless you call `WithAssociations()`), but
 * **does not update** related records when editing. Changing `Car.Make` on an edit form saves the person, not their car. The model `Save` returns (and
   `ctx.Record()` after it) is reloaded without its relationships, so don't read related records from it.
 

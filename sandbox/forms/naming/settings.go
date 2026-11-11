@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Settings
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Settings
 package naming
 
 // Settings is the model behind the "Naming Components" examples of

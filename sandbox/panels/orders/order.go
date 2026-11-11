@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Order
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Order
 package orders
 
 // Order is a second model, so the example panels can list more than one

@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Signup
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Signup
 package validation
 
 import "time"

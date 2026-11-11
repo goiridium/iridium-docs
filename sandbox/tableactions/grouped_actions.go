@@ -4,11 +4,11 @@ import (
 	"net/url"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	blockconfig "github.com/iridiumgo/iridium/core/blocks/config"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/notification"
-	tableconfig "github.com/iridiumgo/iridium/core/table/config"
+	blockconfig "github.com/goiridium/iridium/core/blocks/config"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/notification"
+	tableconfig "github.com/goiridium/iridium/core/table/config"
 )
 
 // Examples for v1/docs/tables/actions/grouped_row_actions.md. Each region is what the page shows, and the live example

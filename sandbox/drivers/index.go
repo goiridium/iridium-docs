@@ -5,7 +5,7 @@ import (
 	"errors"
 	"log"
 
-	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver"
 )
 
 // Examples for v1/docs/drivers/data/index.md. They compile with the rest of

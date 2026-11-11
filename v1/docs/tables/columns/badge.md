@@ -22,7 +22,7 @@ The `PrefixIcon` method allows you to specify an icon to precede the text of you
 
 <IridiumDemo id="badge-prefix-icon" />
 
-The icons come from `github.com/goiridium/iridium-icons/icon/icons`; see our [icons](../../customization/icons.md) section for more.
+The icons come from `github.com/iridiumgo/iridium-icons/icon/icons`; see our [icons](../../customization/icons.md) section for more.
 
 ## Postfix Icon
 The `PostfixIcon` method allows you to specify an icon to follow the text of your badge. Returning `nil` from the callback leaves the icon off:
@@ -37,12 +37,13 @@ The `PostfixIcon` method allows you to specify an icon to follow the text of you
 ## Variant
 The `Variant` method allows you to specify the style/colour of the badge. Without one, badges use `BadgePrimary`.
 
-There are 5 supported variants, found in `github.com/goiridium/iridium/core/table/column/components/config`:
-* BadgeDefault
+There are 8 supported variants, found in `github.com/goiridium/iridium/core/table/column/components/config`:
 * BadgePrimary
 * BadgeSecondary
 * BadgeDestructive
 * BadgeOutline
+* BadgeSuccess, BadgeWarning & BadgeInfo, in your theme's `--success`, `--warning` & `--info` colours
+* BadgeDefault, which looks the same as BadgePrimary
 
 <IridiumDemo id="badge-variants" />
 

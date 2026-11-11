@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
-	"github.com/iridiumgo/iridium/core/table"
-	"github.com/iridiumgo/iridium/core/table/filter"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/table"
+	"github.com/goiridium/iridium/core/table/filter"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

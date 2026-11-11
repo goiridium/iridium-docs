@@ -1,9 +1,9 @@
 package repeater
 
 import (
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/field"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/field"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/forms/relations"

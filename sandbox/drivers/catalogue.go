@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver"
 )
 
 // Examples for v1/docs/drivers/data/custom.md: answering driver.Query by hand.

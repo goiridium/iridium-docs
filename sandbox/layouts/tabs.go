@@ -5,7 +5,7 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/attributes/shortcuts"
+	"github.com/goiridium/iridium/core/attributes/shortcuts"
 )
 
 // Examples for v1/docs/forms/components/layouts/tabs.md. Each region is what

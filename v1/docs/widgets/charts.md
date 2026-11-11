@@ -38,19 +38,7 @@ Give `series` several entries to draw several series on one chart.
 
 <<< @/sandbox/widgets/charts.go#pie{go}
 
-:::warning Chart colours
-In v0.1.0-alpha.19 every series and slice is still drawn in `--chart-1`: the charts read the colours from `--color-chart-1` to `--color-chart-5`, and Iridium's stylesheet only ships the first.
-Until that's fixed, add the others to your own [CSS](../customization/assets.md#css), and each series gets its own colour:
-
-```css
-:root {
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-}
-```
-:::
+<IridiumDemo id="widgets-charts-pie" :min-height="620" />
 
 ## Dynamic charts
 `ChartDataFn` builds the data on every request, from your database say. `ChartTypeFn` & `LabelFn` do the same for the type and the title:

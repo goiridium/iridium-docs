@@ -1,10 +1,10 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Book -source=pages/book.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Book -source=pages/book.go
 package customization
 
 import (
 	"sync"
 
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 
 	"github.com/goiridium/iridium-specs/sandbox/pages"
 )

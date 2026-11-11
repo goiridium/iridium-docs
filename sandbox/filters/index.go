@@ -3,9 +3,9 @@ package filters
 import (
 	"strings"
 
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/context/ctxDriver"
-	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/driver"
 )
 
 // Examples for v1/docs/tables/filters/index.md. Each region is what the page

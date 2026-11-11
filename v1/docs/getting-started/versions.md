@@ -8,17 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.19
-Everything here is written and checked against **v0.1.0-alpha.19**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.1.0-alpha.25
+Everything here is written and checked against **v0.1.0-alpha.25**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
-
-The two things from `main` are the [key value](../forms/components/fields/key_value.md) field and [display fields](../forms/components/display/index.md) (see [Unreleased](#unreleased)), so the examples are built from alpha.19 plus those commits.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.19
+   go get github.com/goiridium/iridium@v0.1.0-alpha.25
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -39,16 +37,90 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
-### Unreleased
-On `main`, coming with the next alpha.
+### v0.1.0-alpha.25
+_November 11, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* Iridium's module path is now `github.com/goiridium/iridium` (it was `github.com/iridiumgo/iridium`). The icons keep their path, `github.com/iridiumgo/iridium-icons`. To move your app:
+  1. Replace `github.com/iridiumgo/iridium` with `github.com/goiridium/iridium` in your imports and `//go:generate` lines, but leave `github.com/iridiumgo/iridium-icons` as it is.
+  2. Remove the old `require` from your `go.mod`, then pull in the new path:
+     ```sh
+     go get github.com/goiridium/iridium@v0.1.0-alpha.25
+     ```
+  3. Regenerate and tidy: `go generate ./...`, `templ generate` (if you have templ files), then `go mod tidy`.
+  4. While Iridium's repository is private, add the new path to `GOPRIVATE` (see [install](./install.md)).
+
+### v0.1.0-alpha.24
+_November 11, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A [file upload](../forms/components/fields/file_upload.md) with `Multiple()` is typed `[]string`, so its typed callbacks get every file. Call `Multiple()` before setting them. See [field types](../forms/field_types.md).
+* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/index.md#access).
+* A panel at the root of your site (`Path("")` or `Path("/")`) [panics](../panels/index.md#path): give it a path of its own.
+* Two fields with the same name side by side in a form panic, where the second used to replace the first silently.
+
+**New**
+* `Deletable(false)` turns a [file upload](../forms/components/fields/file_upload.md)'s delete off.
+* [SSE](../forms/sse.md) streams are capped (`sse.MaxStreams`, `sse.MaxStreamsPerClient`), and a signed-out visitor's stream is renewed every 30 minutes.
+* A halted request's response carries an `X-Iridium-Halt: true` header, and a halted save's toast is titled "Action failed" with your message beneath. See [forms](../forms/index.md).
+* In development, saving a form logs a warning for each field whose name matches no field of your model (a typo, the wrong case, an unexported field).
+
+**Fixed**
+* Each chart series and slice takes its own colour from your theme (`--chart-1` to `--chart-5`); the CSS workaround is no longer needed.
+* A file upload's limits and `FileRules` are checked again when the form is saved.
+* A gate or policy that panics is logged as an error.
+* A headless form modal's content starts below its close button.
+
+### v0.1.0-alpha.23
+_November 10, 2026_
+
+* Iridium now needs Go 1.27.2 or newer, for that release's HTTP/2 security fixes.
+
+### v0.1.0-alpha.22
+_November 10, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A view form (`Operation("view")`) refuses submits and live updates with a 400.
+* A [select or tab filter](../tables/filters/index.md#hidden) ignores a value it doesn't offer, as if it weren't set. A filter without options still takes any value.
+* A page's [sub-pages and nested pages](../pages/index.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
+* A [repeater](../forms/components/layouts/repeater.md) or [key value](../forms/components/fields/key_value.md) maximum of `0` allows no rows. Use `repeater.NoMaxCount` for no limit.
+* A [scoped GORM driver](../drivers/data/gorm.md) (`WithGlobalQuery`) no longer saves related records on `Create` and `Upsert` unless you call `WithAssociations()`.
+* Forms, uploads and actions stop reading a request body past [`MaxMultiPartFormSizeBytes`](./global_config.md#max-multipart-form-size) with a 413, with or without `MaxRequestBodySize`. Raise it if you take larger uploads.
+* `sse.Broker.Send` is gone (it sent to everyone). Use `Broadcast`, `ForPanel(p).Broadcast` or `SendToUser`.
+* A remote-search select in a form searches through the form's route (`<form>/form/search?field=...`). Only a custom select view that builds the URL itself needs changing.
+
+**New**
+* [Platinum](../customization/themes.md) is the built-in theme (cool greys with a teal accent, replacing orange), and the default [app icon](./global_config.md#app-icon) is the "Ir" mark (`config.IridiumMark`).
+* [Badges](../tables/columns/badge.md#variant) come in `BadgeSuccess`, `BadgeWarning` and `BadgeInfo` too.
+
+**Fixed**
+* Signing in clears the table searches and filters saved in that browser, like signing out does.
+* Duplicating a repeater row copies only the fields the user can change.
+* Calling `RowActions`, `HeaderActions` (and the other action builders) again removes the replaced actions' routes too.
+* A row whose click URL is a `javascript:` URL isn't clickable, chart labels are shown as text rather than HTML, and stored files aren't kept by shared caches.
+* Plenty of security hardening from an audit; none of it should need changes to your app.
+
+### v0.1.0-alpha.21
+_November 9, 2026_
+
+* [Registered assets](../customization/assets.md#other-files) get URLs that change with their content (`?v=<hash>`), cached for a year, so a deploy reaches browsers on their next page load.
+
+### v0.1.0-alpha.20
+_November 5, 2026_
 
 **New**
 * A [key value](../forms/components/fields/key_value.md) field (`FormKeyValue`) edits a list of string pairs, saved into a `[]Pair` on your model.
 * [Display fields](../forms/components/display/index.md) (`DisplayText`, `DisplayBadge`, `DisplayIcon`, `DisplayImage`, `DisplayColor`, `DisplayKeyValue` and `DisplayRepeater`) show a record's values in place of inputs. A view page is now a form of display fields.
 * `make:resource`'s `view.go` holds a `Details` form for display fields, where the view page used to be the edit form with every input disabled. `Form` is for the create and edit pages only.
+* Each user can pick where their [toasts](../notifications/index.md#position) show (`user.NotificationPositionProvider`).
+* [Error pages](../advanced/overriding/static_views.md#error-pages) have a button back to the panel; `middleware.ErrorPagesWithHome` points it elsewhere.
 
 **Fixed**
 * Saving a repeater with no rows keeps the record's empty list, where it used to come back `nil` (and a JSON column stored `null` instead of `[]`).
+* A panel page's header actions stay on one row at the right, and the user menu centres a name without a description.
 
 ### v0.1.0-alpha.19
 _November 3, 2026_

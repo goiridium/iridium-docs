@@ -3,10 +3,10 @@ package actions
 import (
 	"sync"
 
-	"github.com/iridiumgo/iridium/core/action/actions"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
-	"github.com/iridiumgo/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/action/actions"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/page/panel"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

@@ -7,11 +7,11 @@ package main
 import (
 	"net/http"
 
-	iridiumconfig "github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/asset"
-	"github.com/iridiumgo/iridium/core/iridium"
-	"github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/middleware"
+	iridiumconfig "github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/asset"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 
 	_ "github.com/goiridium/iridium-specs/sandbox/actions"
 	_ "github.com/goiridium/iridium-specs/sandbox/advanced"

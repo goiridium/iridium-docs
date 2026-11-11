@@ -31,7 +31,7 @@ A field concrete posts under its name: `NewInputConcrete("email")` sends `email`
 | --- | --- | --- |
 | Fields | `core/field/components` | `NewInputConcrete`, `NewTextAreaConcrete`, `NewSelectConcrete`, `NewSelectNativeConcrete`, `NewRadioConcrete`, `NewSwitchConcrete`, `NewTimeConcrete`, `NewRangeConcrete`, `NewColorConcrete` |
 | Buttons | `core/blocks` | `NewButton(label)` |
-| Icons | `github.com/goiridium/iridium-icons/icon/icons` | See [Icons](./icons.md) |
+| Icons | `github.com/iridiumgo/iridium-icons/icon/icons` | See [Icons](./icons.md) |
 
 Iridium's stylesheet also gives you its component classes for your own markup: `ir-card`, `ir-btn` (with `-sm`/`-lg` sizes and `-primary`, `-secondary`, `-outline`, `-ghost`, `-destructive`, `-link` styles, e.g. `ir-btn-sm-outline`), and `ir-badge`/`ir-badge-secondary`/... . They follow your [theme](./themes.md).
 

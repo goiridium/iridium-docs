@@ -1,9 +1,9 @@
 package keyvalue
 
 import (
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/field"
-	"github.com/iridiumgo/iridium/core/rules"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/field"
+	"github.com/goiridium/iridium/core/rules"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

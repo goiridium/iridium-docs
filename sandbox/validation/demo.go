@@ -1,7 +1,7 @@
 package validation
 
 import (
-	"github.com/iridiumgo/iridium/core/field"
+	"github.com/goiridium/iridium/core/field"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

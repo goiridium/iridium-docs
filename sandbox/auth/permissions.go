@@ -5,14 +5,14 @@ import (
 	"sync"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
-	"github.com/iridiumgo/iridium/bootstrap/auth/policy"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/middleware"
+	"github.com/goiridium/iridium/bootstrap/auth/gate"
+	"github.com/goiridium/iridium/bootstrap/auth/policy"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/page/panel"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 )
 
 // The live example of v1/docs/authentication/permissions/: the gates and the

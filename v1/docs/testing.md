@@ -65,7 +65,7 @@ A form that fails validation answers `422` (with an `X-Iridium-Validation: true`
 
 <<< @/sandbox/testguide/app_test.go#invalid{go}
 
-`ctx.Halt` in an action answers `422` too, but its message is a toast sent over the panel's SSE stream, so it's not in the response. Assert on what didn't happen, and test the message with the logic itself ([below](#testing-your-logic)):
+`ctx.Halt` in an action answers `422` too, with an `X-Iridium-Halt: true` header so you can tell it from a validation failure. Its message is a toast sent over the panel's SSE stream, so it's not in the response. Assert on the header and on what didn't happen, and test the message with the logic itself ([below](#testing-your-logic)):
 
 <<< @/sandbox/testguide/app_test.go#halt{go}
 
@@ -76,7 +76,7 @@ A form that fails validation answers `422` (with an `X-Iridium-Validation: true`
 
 ### When a post comes back 400 or 403
 * **403**: the CSRF token is missing or wrong. Did the test GET a page before posting?
-* **400**: Iridium refused the submission itself: `_iridium_state` is missing or from another session, or the post has a field the form didn't render (or changed one it rendered read-only). Iridium logs which one when logging is on.
+* **400**: Iridium refused the submission itself: `_iridium_state` is missing or from another session, or the post has a field the form didn't render (or changed one it rendered read-only), or it's a submit or live update of a `view` form. Iridium logs which one when logging is on.
 
 ## Testing your logic
 Most of what's worth testing is your own code, not Iridium's. Keep it out of your callbacks, in functions that take what they need:

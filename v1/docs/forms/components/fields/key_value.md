@@ -1,10 +1,6 @@
 # Key Value
 The key value field edits a list of string pairs: metadata, labels, HTTP headers, a product's specifications. Each pair is a row with a key input and a value input, and your users can add and remove rows.
 
-::: info Not in a release yet
-The key value field is on Iridium's `main` branch and ships with the next alpha after v0.1.0-alpha.19.
-:::
-
 ## Getting Started
 The field saves into a `[]Pair` (`collections.Pair[string, string]`, see [Pair](../../../getting-started/code_gen.md#pair)) on your model, in the order the rows are shown. With GORM, the `json` serializer stores the whole slice in one column:
 
@@ -59,6 +55,7 @@ A row your user adds then stays until the form is reloaded, and needs a key befo
 
 ## Min & Max Count {#min-max-count}
 `MaxCount` caps the number of rows (100 by default): once it's reached, the add button goes away and the server refuses another row.
+`0` allows no rows; `repeater.NoMaxCount` lifts the cap.
 
 `MinCount` is the number of rows always shown, and users can't delete below it. As every row needs a key, it also means at least that many pairs: an empty row shown to make up the count refuses the save.
 

@@ -54,7 +54,7 @@ By default users can only add cards. Each of these adds a button to every card's
 
 * `Reorderable`: a drag handle, to drag the cards into a new order.
 * `Deletable`: a delete button.
-* `Duplicable`: a duplicate button, which inserts a copy of the card (and its current values) right after it.
+* `Duplicable`: a duplicate button, which inserts a copy of the card right after it. The copy takes the values the user can change; hidden, disabled and read-only fields start from their defaults.
 
 <<< @/sandbox/misc/repeater/repeater.go#actions{go}
 
@@ -69,6 +69,7 @@ Each one has a `*Fn` variant (`ReorderableFn`, `DeletableFn`, `DuplicableFn`) th
 ## Min & Max Count {#min-max-count}
 `MinCount` keeps at least that many cards on screen: the repeater fills up to it with empty cards, and the delete buttons go away once it's reached.
 `MaxCount` caps how many cards users can add (it defaults to `100`): at the cap, the add and duplicate buttons go away, and the server refuses any more.
+A maximum of `0` allows no cards at all; pass `repeater.NoMaxCount` for no limit.
 
 <<< @/sandbox/misc/repeater/repeater.go#count{go}
 

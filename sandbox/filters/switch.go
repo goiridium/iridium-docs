@@ -1,6 +1,6 @@
 package filters
 
-import "github.com/iridiumgo/iridium/core/driver"
+import "github.com/goiridium/iridium/core/driver"
 
 // Examples for v1/docs/tables/filters/switch.md.
 

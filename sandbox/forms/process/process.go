@@ -1,12 +1,12 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Process
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Process
 package process
 
 import (
 	"fmt"
 
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/page/panel"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

@@ -3,7 +3,7 @@ package displayfields
 import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/display"
 )
 
 func init() {
@@ -31,9 +31,9 @@ func init() {
 				case "sold_out":
 					return display.BadgeDestructive
 				case "low_stock":
-					return display.BadgeSecondary
+					return display.BadgeWarning
 				}
-				return display.BadgePrimary
+				return display.BadgeSuccess
 			}),
 		// #endregion badge-variant-fn
 	)

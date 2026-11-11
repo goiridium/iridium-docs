@@ -3,10 +3,10 @@ package morefields
 import (
 	"strings"
 
-	"github.com/iridiumgo/iridium/core/context/ctxRules"
-	fieldConfig "github.com/iridiumgo/iridium/core/field/components/config"
-	"github.com/iridiumgo/iridium/core/files"
-	"github.com/iridiumgo/iridium/core/rules"
+	"github.com/goiridium/iridium/core/context/ctxRules"
+	fieldConfig "github.com/goiridium/iridium/core/field/components/config"
+	"github.com/goiridium/iridium/core/files"
+	"github.com/goiridium/iridium/core/rules"
 )
 
 // Examples for v1/docs/forms/components/fields/file_upload.md. Each region is

@@ -3,8 +3,8 @@ package widgets
 import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	widgetTable "github.com/iridiumgo/iridium/core/widget/table"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	widgetTable "github.com/goiridium/iridium/core/widget/table"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"

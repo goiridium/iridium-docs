@@ -17,7 +17,7 @@ The `Icon` method allows you to specify what icon to render inside each row, lik
 
 <IridiumDemo id="icon-column-intro" />
 
-The icons come from `github.com/goiridium/iridium-icons/icon/icons`. Return `nil` from `IconFn` to leave a cell empty.
+The icons come from `github.com/iridiumgo/iridium-icons/icon/icons`. Return `nil` from `IconFn` to leave a cell empty.
 
 :::tip
 Icons don't explain themselves. Pair your icon column with a [CellTooltipFn](./index.md#tooltips) (hover the status icons above) so your users can tell what they mean.

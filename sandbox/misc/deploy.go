@@ -6,9 +6,9 @@ import (
 	"net/netip"
 	"os"
 
-	"github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/iridium"
-	"github.com/iridiumgo/iridium/core/panel"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/panel"
 )
 
 // Examples for v1/docs/deployment/index.md. A main function can't run in the

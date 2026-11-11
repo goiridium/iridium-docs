@@ -5,7 +5,7 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/display"
 )
 
 func init() {

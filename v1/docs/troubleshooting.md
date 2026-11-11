@@ -145,12 +145,12 @@ Your log has two lines about it. The `debug` one says why:
 Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form went over `FormStateLimits`) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
 
 ### A field stays empty, or its value never reaches my model
-* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields are skipped, and so is a field with a `form:"..."` struct tag of its own (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). There's no error for a name that doesn't match: the field just stays empty.
+* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields are skipped, and so is a field with a `form:"..."` struct tag of its own (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match saves without an error and the field just stays empty, but in development each save logs a warning naming the field. Check your log.
 * **Disabled, hidden and read-only fields are never written to your model.** A read-only field is, once it's also [Dehydrated](forms/components/fields/index.md#dehydrated). See [Disabled](forms/components/fields/index.md#disabled).
 * **With GORM**, `Update` only saves the record's own table, not related records. See [Saving related records](drivers/data/gorm.md#saving-related-records).
 
-### A field I added doesn't show
-Is there another field with the same name at the same level (two `FormInput("Name")` in one schema, say)? The last one replaces the first, with no error, so only one of them renders. Give each field its own name.
+### "form contains duplicate data paths"
+Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it builds the form. Give each field its own name.
 
 ### "Invalid CSRF token"
 A `POST` came without the token `middleware.CSRFMiddleware` expects, and got a 403:

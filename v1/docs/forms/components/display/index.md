@@ -1,10 +1,6 @@
 # Display Fields
 Display fields show a record's values in place of inputs: as text, badges, icons, images, colour swatches, a table of key-value pairs, or a list of related items. Use them for view pages, and anywhere in a form your users should see a value rather than change it.
 
-::: info Not in a release yet
-Display fields are on Iridium's `main` branch and ship with the next alpha after v0.1.0-alpha.19.
-:::
-
 Iridium includes the following for you:
 * [Text](./text.md)
 * [Badge](./badge.md)

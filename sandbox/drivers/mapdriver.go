@@ -10,9 +10,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/iridiumgo/iridium/core"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
 // Examples for v1/docs/drivers/data/custom.md: a driver written from scratch.

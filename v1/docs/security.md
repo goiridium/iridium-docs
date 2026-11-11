@@ -37,6 +37,8 @@ Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the h
 ### Max Payloads
 `middleware.MaxRequestBodySize` refuses request bodies over [`MaxMultiPartFormSizeBytes`](./getting-started/global_config.md#max-multipart-form-size) (32 MB by default) with a 413, including bodies that lie about their size.
 
+Iridium's own forms, uploads and actions stop at that limit with a 413 too, with or without the middleware. If your app takes larger uploads, raise `MaxMultiPartFormSizeBytes`.
+
 ### Panic Recovery
 `middleware.RecoveryMiddleware` turns a panic in a handler into a logged 500, instead of a dropped connection. Put it first.
 

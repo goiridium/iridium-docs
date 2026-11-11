@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Employee
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Employee
 package tables
 
 import "time"

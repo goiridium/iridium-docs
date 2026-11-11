@@ -1,8 +1,8 @@
 package widgets
 
 import (
-	"github.com/iridiumgo/iridium/core/context/ctxWidget"
-	"github.com/iridiumgo/iridium/core/widget/chart"
+	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/widget/chart"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

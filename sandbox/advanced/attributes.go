@@ -3,8 +3,8 @@ package advanced
 import (
 	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/enum"
-	"github.com/iridiumgo/iridium/core/field"
+	"github.com/goiridium/iridium/core/enum"
+	"github.com/goiridium/iridium/core/field"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/fields"

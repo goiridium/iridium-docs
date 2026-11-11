@@ -2,7 +2,7 @@ package fields
 
 import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/field/components/config"
+	"github.com/goiridium/iridium/core/field/components/config"
 )
 
 // Examples for v1/docs/forms/components/fields/text.md. Each region is what

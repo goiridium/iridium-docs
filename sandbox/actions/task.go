@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Task
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Task
 package actions
 
 // Task is the model behind the examples for v1/docs/actions/.

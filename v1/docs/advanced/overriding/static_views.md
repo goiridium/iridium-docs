@@ -57,6 +57,8 @@ Iridium registers a few of its own components as static views, under the constan
 ### Error pages
 The error pages are shown by the `middleware.ErrorPages` panel middleware, in place of the body of an error response. HTMX requests don't get a page: the error's message shows as a toast instead.
 
+Each error page has a button back to the root of your panel. To send it somewhere else, use `middleware.ErrorPagesWithHome("/admin/orders")` in place of `ErrorPages` (a path or a full URL). Outside a panel, that's the only way to get the button.
+
 Like hooks, an error page can check the request's context, and hand over to the page it replaces:
 
 <<< @/sandbox/advanced/views.go#not-found{go}
@@ -66,5 +68,5 @@ Like hooks, an error page can check the request's context, and hand over to the 
 <IridiumDemo id="p/overriding-hook/missing" :min-height="300" />
 
 :::tip Restyle every error page at once
-Each default error page renders the named view `views.ErrorView` with a `*page.ErrorPageData` (`github.com/goiridium/iridium/view/root/page`) holding the status code, title and description. Override that [component view](./component_views.md) to change all of them in one go.
+Each default error page renders the named view `views.ErrorView` with a `*page.ErrorPageData` (`github.com/goiridium/iridium/view/root/page`) holding the status code, title and description, and `HomeURL`, where the button leads (in a per-status view, `page.ErrorHomeURL(ctx)` gives you the same). Override that [component view](./component_views.md) to change all of them in one go.
 :::

@@ -1,7 +1,7 @@
 # Installation
 
 ## Requirements
-* [Go](https://go.dev/dl/) 1.27 or newer
+* [Go](https://go.dev/dl/) 1.27.2 or newer
 * A Go module for your application (`go mod init my-app` if you are starting from scratch)
 
 You don't need Node, npm, or a frontend build step. Iridium ships its compiled CSS and JavaScript inside the module.
@@ -12,6 +12,11 @@ You don't need Node, npm, or a frontend build step. Iridium ships its compiled C
 Add Iridium to your module:
 ```sh
 go get github.com/goiridium/iridium
+```
+
+Iridium's repository is private for now, so tell Go not to look it up in the public module proxy:
+```sh
+go env -w GOPRIVATE=github.com/goiridium/*
 ```
 
 ## Next Steps

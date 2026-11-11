@@ -9,15 +9,15 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/iridiumgo/iridium/core"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/enum"
-	"github.com/iridiumgo/iridium/core/form"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	"github.com/iridiumgo/iridium/core/page/panel/IPanel"
-	panel2 "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/core/table"
+	"github.com/goiridium/iridium/core"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/enum"
+	"github.com/goiridium/iridium/core/form"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	panel2 "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/core/table"
 )
 
 type Example struct {

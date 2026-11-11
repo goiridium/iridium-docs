@@ -30,7 +30,7 @@ Below, we define a policy for an `Account` model. <Tooltip tip="Account is a sta
 * `AbilityResponse(name, check)` takes one that returns `auth.Allow()` or `auth.Deny(message, code)` (from `github.com/goiridium/iridium/bootstrap/auth`), to say why it refused. Read it with [`gate.Inspect`](gates.md#inspect). Its check also gets any arguments given to the gate after the record.
 * Ability names are matched exactly: `"view-any"` and `"viewAny"` are two different abilities. Use the same spelling everywhere you check it.
 * The check gets the record as `*Account` whether the gate was given an `Account` or a `*Account`. Called with a `nil` `*Account`, it gets `nil`, so check for it if you allow that.
-* A record of another type, or a check that panics, fails the check.
+* A record of another type, or a check that panics, fails the check (the panic is logged as an error).
 
 ### Before & After
 `BeforeFn` runs ahead of every ability on the policy. Return a pointer to `true` or `false` to decide right away, or `nil` to carry on to the ability's check. It's handy for super-admins.

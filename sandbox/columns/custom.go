@@ -6,8 +6,8 @@ import (
 	"io"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/notification"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/notification"
 )
 
 // Examples for v1/docs/tables/columns/custom.md. Each region is what the page

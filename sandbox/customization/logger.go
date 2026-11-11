@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/logger"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/logger"
 )
 
 // Examples for v1/docs/other/logger.md. Replacing the logger is global, so

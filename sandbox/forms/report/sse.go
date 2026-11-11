@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	"github.com/iridiumgo/iridium/network/sse"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/network/sse"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/drivertest"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/drivertest"
 )
 
 // #region conformance

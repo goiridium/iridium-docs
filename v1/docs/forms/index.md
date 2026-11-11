@@ -57,8 +57,9 @@ To bind a component name to a struct's field, their names must be exact matches,
 
 *Fill in all three and submit: Go only receives `Name`.*
 
-Iridium doesn't warn you about a name that doesn't bind: it's treated as an [orphaned](#orphaned-names) name, so double-check the
-spelling when a value never reaches your model.
+A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error. In development, a save logs a warning
+for each field whose name matches no model field (the wrong case, an unexported field, a different `form` tag), so check your logs when a value
+never reaches your model. Production stays quiet.
 
 ### Slice/Array Binding
 If you have a fixed size amount of form components that you want to autobind to a slice/array contained within a struct, you can do that with Iridium's slice/array bindings.
@@ -103,6 +104,8 @@ amount of content and potentially DDOS your server (we also include request size
 ### Orphaned Names
 Form components do **not** need a matching struct field to exist. In fact, orphaned components are extremely useful for [reactive](./reactivity.md) forms and for use with
 your form's hooks.
+
+Since Iridium can't tell an orphan you meant from a typo, intentional orphans get the development warning above too. That's expected.
 
 For example orphaned components can:
 * Provide additional form data that is not directly saved to a model
@@ -258,6 +261,7 @@ That goes for Iridium's own button block too: it renders `type="button"` unless 
 
 ### HideFooter
 `HideFooter` removes the form's footer, submit button included. Handy for display-only forms. `HideFooterFn` is the callback variant.
+It only hides the button: the server still accepts a submit. For a form that must refuse saves, use `Operation("view")` (see [Other options](#other-options)).
 
 <<< @/sandbox/forms/index.go#hide-footer{go}
 
@@ -292,7 +296,7 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 <IridiumDemo id="forms-success-notification" />
 
 ## Other options
-* `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field. Iridium's generated pages already set it.
+* `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field, and the server refuses a view form's submits and live updates (a `400`). Iridium's generated pages already set it.
 * `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
 * `FEID`, `FEIDPrefix` & `WarnOnRecordChange` give the form an id the server can address, see [SSE](./sse.md).
 
@@ -447,7 +451,7 @@ After a successful `Save`, `ctx.Record()` returns it too, including in `AfterAct
 
 ### `Halt`
 Any hook (and any field callback) can stop the lifecycle with `ctx.Halt(msg)`. Iridium shows `msg` to the user as a danger notification, so write it for them,
-not for your logs. Return its result to stop right away:
+not for your logs. A halted submit's notification is titled "Action failed" with `msg` beneath it; a halt anywhere else (a live update, a fill, an upload) uses `msg` as the title. Return its result to stop right away:
 
 <<< @/sandbox/forms/index.go#halt{go}
 
@@ -456,10 +460,11 @@ not for your logs. Return its result to stop right away:
 *Submit the form: the save is refused, the form comes back with the user's input in place, and the message shows as a notification.*
 
 A `Halt` from [BeforeAction](#beforeaction), [Action](#action) or [AfterAction](#afteraction) answers like a failed validation (a `422`):
-nothing after it runs, no [success notification](#success-notification) is sent and the page stays where it is.
+nothing after it runs, no [success notification](#success-notification) is sent and the page stays where it is. The response also carries
+an `X-Iridium-Halt: true` header, so a test (or a client that isn't htmx) can tell a halt from a validation failure.
 
 A `Halt` from a [live](./reactivity.md#live) hook (such as [AfterStateUpdated](./reactivity.md#afterstateupdated)) works the same way: the form
-is re-rendered with the user's change in place, and your message is the only notification.
+is re-rendered with the user's change in place, and your message is the only notification. The response is a `200` with the same `X-Iridium-Halt: true` header.
 
 <<< @/sandbox/forms/index.go#halt-live{go}
 

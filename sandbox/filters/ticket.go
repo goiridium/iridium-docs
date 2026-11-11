@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Ticket
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Ticket
 package filters
 
 import "time"

@@ -1,12 +1,12 @@
 package auth
 
 import (
-	"github.com/iridiumgo/iridium/bootstrap/auth"
-	"github.com/iridiumgo/iridium/bootstrap/auth/gate"
-	"github.com/iridiumgo/iridium/bootstrap/auth/policy"
-	"github.com/iridiumgo/iridium/core/auth/user"
-	"github.com/iridiumgo/iridium/core/context"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/bootstrap/auth"
+	"github.com/goiridium/iridium/bootstrap/auth/gate"
+	"github.com/goiridium/iridium/bootstrap/auth/policy"
+	"github.com/goiridium/iridium/core/auth/user"
+	"github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxTable"
 )
 
 // Examples for v1/docs/authentication/permissions/policies.md.

@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Report
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Report
 package report
 
 // Report is the model behind v1/docs/forms/sse.md.

@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Planet
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Planet
 package drivers
 
 import "strconv"

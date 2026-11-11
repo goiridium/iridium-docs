@@ -7,7 +7,8 @@ export default defineConfig({
     description: "Documentation for Iridium",
     lastUpdated: true,
     // Hidden until there's a tested desktop guide (no Wails integration yet).
-    srcExclude: ['v1/docs/deployment/desktop.md'],
+    // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
+    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**'],
     // Light by default, like goiridium.dev; the toggle switches to dark.
     appearance: { initialValue: 'light' },
     markdown: {
@@ -24,7 +25,6 @@ export default defineConfig({
         logo: '/logo.svg',
         nav: [
             { text: 'Docs', link: '/v1/docs/getting-started/', activeMatch: '/v1/docs/' },
-            { text: 'Tutorials', link: '/v1/tutorials/', activeMatch: '/v1/tutorials/' },
             { text: 'Site', link: 'https://goiridium.dev' },
             { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
             { text: 'Plugins', link: "https://goiridium.dev/plugins" },
@@ -48,13 +48,6 @@ export default defineConfig({
             copyright: 'Copyright © 2025-present August Sosick',
         },
         sidebar: {
-            '/v1/tutorials' : [
-                {text: "Tutorials", link: '/v1/tutorials/index.md'},
-                {text: 'Attributes', items: [
-                    { text: 'Modals', link: '/v1/tutorials/attributes/index' },
-                ]}
-            ],
-
             '/v1/docs/' : [
             {
                 text: 'Getting Started',
@@ -284,6 +277,7 @@ export default defineConfig({
                     { text: 'Testing', link: '/v1/docs/testing' },
                     { text: 'Logging', link: '/v1/docs/other/logger' },
                     { text: 'Deployment', link: '/v1/docs/deployment/index.md' },
+                    { text: 'WebAssembly', link: '/v1/docs/deployment/webassembly' },
                 ]
             },
             {

@@ -26,7 +26,7 @@ Tell Iridium the field holds an `int` instead, with its `Integer()` method, and 
 | `FormTime` | `time.Time` | `Multiple()` or `Range()` → `[]time.Time` |
 | `FormRange` | `float64` | |
 | `FormColorPicker` | `string` | |
-| `FormFileUpload` | `string` | stays `string`, even with `Multiple()` (see [multiple values](#multiple-values)) |
+| `FormFileUpload` | `string` | `Multiple()` or `MultipleFn(...)` → `[]string` |
 
 The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: a `Float()` input on a `float64` field hands your callbacks a `float32`, and `Number()` on a `float64` field keeps its decimals when it's saved.
 
@@ -69,7 +69,7 @@ Fields that can hold more than one value switch to a slice type when you ask the
 
 <<< @/sandbox/reactivity/types.go#multiple{go}
 
-`FormFileUpload` is the exception: it stays a `string` even with `Multiple()`, so its typed callbacks only see the first file. Use `AfterStateUpdatedArr` (and `GetArr`) to work with all of them.
+A multiple `FormFileUpload` works the same way: its callbacks get a `[]string` with every stored file. As with the other fields, call `Multiple()` before you set its typed callbacks.
 
 ## Get & Set
 The generated [Get & Set](./reactivity.md#reading-changing-other-fields) take a type parameter too. Go infers it from the value you pass to `Set`, so it can be left out there, while `Get` needs it spelled out:
@@ -98,7 +98,7 @@ time field can't read) makes `Set` return an error and leaves the target as it w
 :::
 
 ## Raw values
-Every typed method has a raw version that works with the `[]string` Iridium actually stores, when you'd rather do the casting yourself (or a field's type doesn't fit, like a multiple file upload):
+Every typed method has a raw version that works with the `[]string` Iridium actually stores, when you'd rather do the casting yourself:
 
 | Typed | Raw |
 |---|---|

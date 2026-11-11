@@ -3,7 +3,7 @@ package columns
 import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/table/column/components/config"
+	"github.com/goiridium/iridium/core/table/column/components/config"
 )
 
 // Examples for v1/docs/tables/columns/badge.md. Each region is what the page
@@ -65,6 +65,9 @@ func init() {
 			BadgeColumn("BadgeSecondary").State("BadgeSecondary").Variant(config.BadgeSecondary),
 			BadgeColumn("BadgeDestructive").State("BadgeDestructive").Variant(config.BadgeDestructive),
 			BadgeColumn("BadgeOutline").State("BadgeOutline").Variant(config.BadgeOutline),
+			BadgeColumn("BadgeSuccess").State("BadgeSuccess").Variant(config.BadgeSuccess),
+			BadgeColumn("BadgeWarning").State("BadgeWarning").Variant(config.BadgeWarning),
+			BadgeColumn("BadgeInfo").State("BadgeInfo").Variant(config.BadgeInfo),
 		),
 	)
 
@@ -79,7 +82,7 @@ func init() {
 			VariantFn(func(ctx TableCellContext) config.BadgeVariant {
 				switch ctx.Model.Status {
 				case "active":
-					return config.BadgePrimary
+					return config.BadgeSuccess
 				case "draft":
 					return config.BadgeSecondary
 				}

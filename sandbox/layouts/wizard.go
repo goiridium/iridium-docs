@@ -6,7 +6,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/field"
+	"github.com/goiridium/iridium/core/field"
 )
 
 // Examples for v1/docs/forms/components/layouts/wizard.md. Each region is

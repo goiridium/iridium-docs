@@ -3,7 +3,7 @@ package drivers
 import (
 	"time"
 
-	"github.com/iridiumgo/iridium/core/files"
+	"github.com/goiridium/iridium/core/files"
 )
 
 // Examples for v1/docs/drivers/files/local.md. The local file driver writes

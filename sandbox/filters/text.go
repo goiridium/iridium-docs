@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver"
 )
 
 // Examples for v1/docs/tables/filters/text.md.

@@ -1,13 +1,16 @@
 The last Iridium version these docs were reviewed against.
 Update this whenever the docs are checked against a newer release.
 
-Version:   v0.1.0-alpha.19, plus main up to 3c1c980cd (display fields)
-Commit:    3c1c980cdfa6f14df9c785cd15c946c78d307e9c (main, 2026-11-05), on top of v0.1.0-alpha.19 (9567416f380dfb5cee26bcf86f7a3f7b4b13f9b8)
-Reviewed:  2026-11-05
+Version:   v0.1.0-alpha.25
+Commit:    0cbbb885a (2026-11-11)
+Reviewed:  2026-11-11
 
-The sandbox (sandbox/go.mod) builds the live examples against the alpha.23 tag,
-which is newer than the version the docs were reviewed against:
-    github.com/iridiumgo/iridium v0.1.0-alpha.23
+The sandbox (sandbox/go.mod) builds the live examples against the same tag:
+    github.com/goiridium/iridium v0.1.0-alpha.25
+
+Iridium's module path moved from github.com/iridiumgo/iridium to
+github.com/goiridium/iridium in alpha.25; iridium-icons stays at
+github.com/iridiumgo/iridium-icons.
 
 To see what's changed since, in the Iridium repo:
-    git log --oneline 3c1c980cd..main
+    git log --oneline v0.1.0-alpha.25..main

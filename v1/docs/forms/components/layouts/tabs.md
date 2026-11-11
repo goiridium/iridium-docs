@@ -62,7 +62,7 @@ You can specify a prefix and/or postfix icon for your tab using the `PrefixIcon`
 
 <IridiumDemo id="tabs-icons" />
 
-The icons live in `github.com/goiridium/iridium-icons/icon/icons`. For a list of available icons, please see our [icons section](../../../customization/icons.md).
+The icons live in `github.com/iridiumgo/iridium-icons/icon/icons`. For a list of available icons, please see our [icons section](../../../customization/icons.md).
 
 Both have a callback variant:
 

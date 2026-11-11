@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Account -source=fields/account.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Account -source=fields/account.go
 
 // Package advanced holds the examples for v1/docs/advanced/.
 package advanced

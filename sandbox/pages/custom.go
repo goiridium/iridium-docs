@@ -6,11 +6,11 @@ import (
 	"net/http"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	"github.com/iridiumgo/iridium/core/page/panel/IPanel"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/wrapper"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/wrapper"
 )
 
 // Examples for v1/docs/pages/custom.md. Each region is what the page shows,

@@ -1,6 +1,6 @@
 {
-  "wasm": "iridium.90dad21af4.wasm.gz",
-  "iridium": "v0.1.0-alpha.23",
+  "wasm": "iridium.2b2c5055e1.wasm.gz",
+  "iridium": "v0.1.0-alpha.25",
   "examples": [
     "badge-intro",
     "badge-prefix-icon",

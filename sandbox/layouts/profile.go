@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Profile
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Profile
 package layouts
 
 // Profile is the model behind the examples for v1/docs/forms/components/layouts/.

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iridiumgo/iridium/config"
+	"github.com/goiridium/iridium/config"
 )
 
 // #region config

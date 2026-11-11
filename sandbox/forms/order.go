@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Order
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Order
 package forms
 
 // Order is the model behind most examples of v1/docs/forms/index.md.

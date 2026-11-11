@@ -4,6 +4,8 @@ Iridium bundles all of its assets (CSS, JS, icons, ...) directly into your binar
 Your own assets (a favicon, a theme, the JS a custom component needs) can live in your binary too: embed them with `//go:embed` and [register them](../customization/assets.md), and Iridium serves them alongside its own.
 Your whole app ships as a single file.
 
+Want it to run with no server at all? Your app can also [run in the browser as WebAssembly](./webassembly.md), for demos and prototypes.
+
 ## Security warning
 It should be apparent, but if you have not secured your application using our [auth](../authentication/index.md) flows (or one of your own), your app should never be deployed to the public internet. Iridium ships with NO security
 by default: it mounts no middleware, and doesn't make anyone sign in. If you're running this inside your own secure network or locally as a tool, this is probably fine, but never deploy an unsecured application to the internet!

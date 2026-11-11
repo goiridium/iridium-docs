@@ -1,7 +1,7 @@
 package customization
 
 import (
-	"github.com/iridiumgo/iridium/core/collections"
+	"github.com/goiridium/iridium/core/collections"
 )
 
 // Examples for v1/docs/other/collections/ordered_map.md (compiled only).

@@ -83,12 +83,13 @@ Users the page refuses don't see it: it leaves their sidebar and page tabs, alon
 
 To restrict a whole section at once, put `CanAccess` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
 
-On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it. A [standalone](#standalone-pages) `TablePage`'s callback gets a plain `*context.Context`.
+On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxPanel.PanelPage`), a [standalone](#standalone-pages) `TablePage` included.
 
 ## Middleware & Routes
 * `Middleware(...)` replaces the page's own middleware, `AppendMiddleware(...)` adds to it. It runs after the panel's middleware, on the page and everything beneath it.
 * `CustomRoutes(func(mux wrapper.IMux) {...})` registers routes of your own beneath the page, behind its middleware. See [custom pages](custom.md#custom-routes).
 * `SkipAuth()` serves the page without the panel's `AuthMiddleware`, and with it, `SkipPanel()` also skips the `PanelMiddleware`. See [panel middleware](../panels/index.md#middleware).
+  These don't carry over to the page's sub-pages and nested pages: each one gets what its own `SkipAuth` & `SkipPanel` ask for. A public page's sub-pages are behind the login unless they call `SkipAuth()` too (they still run the parent's own middleware and `CanAccess`).
 
 ## Standalone Pages
 Standalone pages are part of your panel (they share its path & middleware), but they aren't wrapped inside your navigation or header, and don't offer header widgets or header actions. They're essentially a bare page.

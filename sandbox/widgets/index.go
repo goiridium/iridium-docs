@@ -4,9 +4,9 @@ import (
 	"strconv"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/context/ctxWidget"
-	widgetForm "github.com/iridiumgo/iridium/core/widget/form"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxWidget"
+	widgetForm "github.com/goiridium/iridium/core/widget/form"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"

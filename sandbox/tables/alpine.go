@@ -2,7 +2,7 @@ package tables
 
 import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/blocks/config"
+	"github.com/goiridium/iridium/core/blocks/config"
 )
 
 // Examples for v1/docs/tables/alpine.md.

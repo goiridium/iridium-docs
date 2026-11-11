@@ -5,7 +5,7 @@ import (
 
 	"github.com/a-h/templ"
 
-	"github.com/iridiumgo/iridium/core/rules"
+	"github.com/goiridium/iridium/core/rules"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

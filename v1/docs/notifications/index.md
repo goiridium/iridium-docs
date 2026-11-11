@@ -83,6 +83,16 @@ Toasts sit at the top right by default, over your pages' header actions. To move
 
 <<< @/sandbox/notifications/notifications.go#config{go}
 
+To let each user pick, have your user model implement `user.NotificationPositionProvider`. Toasts sent to that user without a position of their own show where it says, and so do the browser's own toasts on their pages. An empty position falls back to your config.
+
+```go
+func (u *User) GetNotificationPosition() enum.NotificationPosition {
+    return enum.NotificationPosition(u.ToastPosition) // e.g. notification.BottomRight
+}
+```
+
+After a user changes it, call `notification.SyncDefaultPosition(u)` to move it on the pages they already have open.
+
 :::info One stack
 All toasts share one stack. A toast with a different position moves the toasts already on screen along with it.
 :::
@@ -149,7 +159,7 @@ The event's `detail` takes:
 | `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`, and `0` closes it straight away (unlike the server's `TimeoutMs(0)`).            |
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
-| `position`        | your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
+| `position`        | the user's or your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
 | `id`              | a random id                 | Lets you close it later.                                                                                        |
 | `html`            |                             | Shown instead of `message`, `description` and the icon. It's sanitised first, so scripts and event handlers are dropped. |
 | `padHtml`         | `true`                      | `false` removes the padding around your `html`.                                                                 |

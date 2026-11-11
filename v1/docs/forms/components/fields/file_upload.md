@@ -72,6 +72,8 @@ You can define if your `FileUpload` component allows multiple files as so:
 
 <IridiumDemo id="file-upload-multiple" :min-height="220" />
 
+A multiple upload's value is a `[]string` of file IDs, and so is what its typed callbacks get. Call `Multiple()` (or `MultipleFn`) before you set them (see [Field Types](../../field_types.md#multiple-values)).
+
 ### Max Parallel Uploads
 When several files are picked or dropped together, the browser uploads two at a time. `MaxParallelUploads` (or `MaxParallelUploadsFn`) changes that:
 
@@ -117,7 +119,7 @@ the user) or `config.EnvironmentCapture` (the one facing away), from `github.com
 `NoCapture()` and `NoCaptureFn(...)` turn it back off.
 
 ## Deletable
-By default users can remove (or replace) the files a record already has. Return `false` from `DeletableFn` to keep them: the uploader then offers
+By default users can remove (or replace) the files a record already has. Call `Deletable(false)`, or return `false` from `DeletableFn`, to keep them: the uploader then offers
 no remove or replace button for stored files, and the server refuses a save that drops one.
 
 <<< @/sandbox/morefields/file_upload.go#deletable-fn{go}
@@ -133,6 +135,7 @@ A file the user can't see is still listed by name in the uploader, and a save ke
 
 ## Max Size Bytes
 The `MaxSizeBytes` option will specify the maximum size of each file in bytes. It defaults to 10 MB.
+Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default), so raise that too if you allow larger files.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#max-size{go} [static]
@@ -253,7 +256,7 @@ be spoofed.
 Content sniffing can't tell every format apart, so a few types also allow what they sniff as: text formats like `text/csv` or `application/json` allow plain text, XML formats like `image/svg+xml` allow XML, and Office documents allow zip archives (or any binary data, for the legacy formats). A file matched that way must also carry one of the type's usual extensions (`.csv`, `.json`, `.svg`, `.docx`, `.doc`, ...): `application/msword` takes `letter.doc`, but not a program named `setup.exe`. To take any file of the generic kind whatever its name, list the generic type itself (`text/plain`, `application/zip`, `application/octet-stream`).
 
 ## File Rules
-The `FileRules` option allows you to add your own validation rules for your file uploads. They run on every upload, alongside the options above, and a failing rule refuses the upload with your message.
+The `FileRules` option allows you to add your own validation rules for your file uploads. They run on every upload, alongside the options above, and a failing rule refuses the upload with your message. They run again when the form is saved, along with the size and count limits (and [StorageMaxDirSize](#storage-max-dir-size)), so a save can't get around them.
 
 <<< @/sandbox/morefields/file_upload.go#file-rules{go}
 

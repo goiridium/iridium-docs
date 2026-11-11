@@ -2,7 +2,7 @@ package tableactions
 
 import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxTable"
 )
 
 // Examples for v1/docs/tables/actions/context_menu.md. Each region is what

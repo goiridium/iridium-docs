@@ -81,13 +81,6 @@ features:
     link: /v1/docs/advanced/overriding/
 
   - icon:
-      dark: /svg/graduation-cap-light.svg
-      light: /svg/graduation-cap.svg
-    title: Tutorials
-    details: Step-by-step guides to building with Iridium.
-    link: /v1/tutorials/
-
-  - icon:
       dark: /svg/send-light.svg
       light: /svg/send.svg
     title: Deployment

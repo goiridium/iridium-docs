@@ -34,7 +34,7 @@ The URL prefix every route of your panel is registered beneath. It defaults to `
 Both `/admin` and `admin` are accepted, a leading slash is added if you leave it off.
 
 :::warning
-A panel needs a path of its own. Mounting one at the root of your site (`Path("")` or `Path("/")`) isn't supported: only its root page is served, and every other route redirects to itself.
+A panel needs a path of its own. Mounting one at the root of your site (`Path("")` or `Path("/")`) isn't supported, and `Path` panics.
 :::
 
 ## Panel Items
@@ -112,7 +112,7 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 | Middleware | What it does |
 |---|---|
 | `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to HTMX requests. Without it your pages render bare. |
-| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages. |
+| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
 | `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
 | `middleware.RecoveryMiddleware` | Turns a panic in a handler into a 500 instead of a dropped connection. |
 | `middleware.SecurityHeaders` | Sends the usual security headers (no framing from other sites, no MIME sniffing, HSTS in production, ...). With `config.CSPMode` on, use `middleware.SecurityHeadersMiddleware` in its place: it also sends the Content-Security-Policy that mode needs. |

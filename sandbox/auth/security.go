@@ -6,9 +6,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/iridiumgo/iridium/config"
-	corepanel "github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/middleware"
+	"github.com/goiridium/iridium/config"
+	corepanel "github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 )
 
 // Examples for v1/docs/security.md and the login throttling section of

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/iridiumgo/iridium/core/auth/user"
-	ircontext "github.com/iridiumgo/iridium/core/context"
+	"github.com/goiridium/iridium/core/auth/user"
+	ircontext "github.com/goiridium/iridium/core/context"
 )
 
 // Examples for v1/docs/authentication/. The live examples sign in with

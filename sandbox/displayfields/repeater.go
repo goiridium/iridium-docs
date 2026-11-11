@@ -1,7 +1,7 @@
 package displayfields
 
 import (
-	"github.com/iridiumgo/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/display"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )

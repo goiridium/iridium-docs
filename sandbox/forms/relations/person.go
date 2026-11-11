@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Person
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Person
 package relations
 
 // Person is the model behind v1/docs/forms/relationships.md and the

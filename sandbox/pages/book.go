@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Book
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Book
 package pages
 
 // Book is the model behind the examples for v1/docs/resources/ and

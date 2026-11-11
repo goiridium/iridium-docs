@@ -1,8 +1,8 @@
 package forms
 
 import (
-	"github.com/iridiumgo/iridium/core/field"
-	"github.com/iridiumgo/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/field"
+	"github.com/goiridium/iridium/core/page/panel"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 

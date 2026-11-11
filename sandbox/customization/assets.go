@@ -7,10 +7,10 @@ import (
 	"os"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/asset"
-	"github.com/iridiumgo/iridium/core/iridium"
-	"github.com/iridiumgo/iridium/i18n"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/asset"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/i18n"
 )
 
 // Examples for v1/docs/customization/assets.md. Registering an asset changes

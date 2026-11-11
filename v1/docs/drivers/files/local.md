@@ -93,6 +93,8 @@ type FilePondDriver interface {
 
 The directory arguments are a field's [path](#directories), not full paths: your driver decides where they live. The `...ForOwner` methods keep each form draft's temporary files apart (`owner` is the draft's ID); Iridium's forms use those, and the others act on the path itself. `Process` gets one file per call, and returns the UUID your other methods look it up by.
 
+When `MoveProcessed` or `MoveProcessedForOwner` finds the file already in storage (another submit of the same form stored it), return `files.ErrAlreadyStored`. Iridium then knows this save didn't store the file, and won't delete it if the save fails.
+
 ## Limitations
 * Our driver doesn't support chunked uploads, or filepond's `fetch` and `restore`.
 * Files live on one server's disk. If you run several servers, give them shared storage or use a driver for a storage service.

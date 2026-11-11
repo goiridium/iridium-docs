@@ -9,7 +9,7 @@ Name the field after the value to show. A slice shows a badge per item:
 <IridiumDemo id="display-badge-basic" :min-height="200" />
 
 ## Variant
-`Variant` sets every badge's built-in style: `display.BadgePrimary` (the default), `BadgeSecondary`, `BadgeDestructive` or `BadgeOutline`:
+`Variant` sets every badge's built-in style: `display.BadgePrimary` (the default), `BadgeSecondary`, `BadgeDestructive`, `BadgeOutline`, `BadgeSuccess`, `BadgeWarning` or `BadgeInfo`:
 
 <<< @/sandbox/displayfields/badge.go#badge-variant{go}
 

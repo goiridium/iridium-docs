@@ -51,6 +51,9 @@ openOrders := gormdriver.Get[models.Order]().
 
 A record outside the global query is invisible: `FindByID` doesn't find it, `Update` and `Upsert` refuse it with `driver.ErrNotFound`, and `Delete` leaves it alone. `Upsert` checks this in a transaction before writing, and needs your model to have a single primary key to do so. `Create` doesn't check: the global query can't fill in your new record's fields, so set them yourself.
 
+A driver with a global query also leaves related records out of `Create` and `Upsert`, since GORM would save them by their own keys, possibly outside your scope.
+Save them through their own scoped drivers, or call `WithAssociations()` when your scope covers them too.
+
 This makes it the place to scope records per user or tenant. Build the driver per request in a `DriverFn`:
 ```go
 DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
@@ -151,7 +154,7 @@ orders := gormdriver.Get[models.Order]().
 See [Relationships](../../forms/relationships.md) for forms.
 
 ## Saving
-* `Create` inserts your records, and their related records, using GORM's defaults.
+* `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`).
 * `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It then reloads the record from the database.
 * `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
 * `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
@@ -167,7 +170,7 @@ orders := gormdriver.Get[models.Order]().
 
 ### Saving related records
 :::warning Current behaviour
-`Update` saves only the record's own table. Changes to related records (a `Customer` you edited through `Customer.Name`, lines in a [repeater](../../forms/components/layouts/repeater.md)) are **not** saved, and the record `Update` hands back has its relationships emptied, because it's reloaded without them. `Create` does save related records, so this is a known inconsistency and may change.
+`Update` saves only the record's own table. Changes to related records (a `Customer` you edited through `Customer.Name`, lines in a [repeater](../../forms/components/layouts/repeater.md)) are **not** saved, and the record `Update` hands back has its relationships emptied, because it's reloaded without them. `Create` does save related records (unless the driver has a global query), so this is a known inconsistency and may change.
 :::
 
 Until then, save them yourself. One way is to wrap the driver and override `Update`:

@@ -8,7 +8,7 @@ package pages
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/iridiumgo/iridium/view/root"
+import "github.com/goiridium/iridium/view/root"
 
 // Examples for v1/docs/pages/index.md.
 

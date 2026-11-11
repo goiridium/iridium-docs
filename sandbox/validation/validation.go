@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iridiumgo/iridium/core/context/ctxRules"
-	"github.com/iridiumgo/iridium/core/rules"
+	"github.com/goiridium/iridium/core/context/ctxRules"
+	"github.com/goiridium/iridium/core/rules"
 )
 
 // Examples for v1/docs/forms/validation.md. Each region is what the page

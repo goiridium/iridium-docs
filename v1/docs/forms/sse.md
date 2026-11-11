@@ -99,3 +99,14 @@ It needs a fixed `FEID` or `FEIDPrefix`.
 Record change warnings are not a lock. A browser that misses the event (e.g. it was offline, or the tab was hidden) is never warned, though its
 form is refreshed when it reconnects.
 :::
+
+## Stream limits
+Each open tab holds one SSE stream. To keep them from piling up, Iridium caps them (set these at boot, before your app serves requests):
+
+* `sse.MaxStreams` (`10000`): streams open at once, across every panel.
+* `sse.MaxStreamsPerClient` (`32`): streams open at once for one signed-in user, or one anonymous browser. Raise it if your users keep more tabs open than that.
+* `sse.AnonymousStreamLifetime` (30 minutes): a stream without a signed-in user ends after this long, and its page opens a new one.
+
+A stream past either cap is refused with a `503`, and `0` means no limit. Every minute (`sse.RecheckInterval`), each open stream runs your panel's
+middleware again, so a user whose session expired or who lost access stops receiving events and their page reconnects (to the login page, for an expired session).
+Middleware with side effects, like counting visits, runs for these checks too.

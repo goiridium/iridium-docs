@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Product
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Product
 package columns
 
 import "time"

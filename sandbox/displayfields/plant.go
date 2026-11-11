@@ -1,10 +1,10 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Plant -source=displayfields/plant.go
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Plant -source=displayfields/plant.go
 package displayfields
 
 import (
 	"time"
 
-	"github.com/iridiumgo/iridium/core/collections"
+	"github.com/goiridium/iridium/core/collections"
 )
 
 // #region model

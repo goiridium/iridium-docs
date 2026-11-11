@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/context/ctxForm"
 )
 
 // Examples for v1/docs/forms/components/fields/select.md. Each region is what

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iridiumgo/iridium/core/files"
+	"github.com/goiridium/iridium/core/files"
 )
 
 // memoryDriver is a files.FilePondDriver that keeps uploads in memory. The

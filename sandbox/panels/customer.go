@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Customer
+//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Customer
 package panels
 
 // Customer is the model behind the resources the panels on

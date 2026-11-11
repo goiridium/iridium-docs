@@ -131,8 +131,8 @@ elsewhere on the page that broadcasts its value.
 <<< @/sandbox/filters/index.go#hidden{go}
 
 :::warning Filters are not access control
-A request can give any filter that isn't disabled any value, including one outside its options. If your users may only see some
-records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
+A select or tab filter ignores a value it doesn't offer (a disabled option included), as if it weren't set. But a request can still leave
+any filter that isn't disabled out, and a filter without options takes any value. If your users may only see some records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
 :::
 
 ## Attributes

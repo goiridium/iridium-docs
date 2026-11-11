@@ -4,8 +4,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
 // Examples for v1/docs/drivers/data/arrays.md (the slice driver). Each region

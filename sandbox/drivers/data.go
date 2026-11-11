@@ -1,7 +1,7 @@
 package drivers
 
 import (
-	"github.com/iridiumgo/iridium/core/collections"
+	"github.com/goiridium/iridium/core/collections"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
