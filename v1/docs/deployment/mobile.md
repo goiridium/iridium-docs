@@ -75,6 +75,9 @@ func start(dataDir string) (string, error) {
 	// would never come back.
 	secure := false
 	cfg.CookieSecure = &secure
+	// The page loses its live updates each time the app goes to the
+	// background, so skip the "Connection lost" toast on the way back.
+	cfg.HideConnectionNotifications = true
 
 	mux := http.NewServeMux()
 	iridium.NewIridiumApp(cfg).
@@ -254,7 +257,7 @@ Pick a simulator and press Run. Your panel opens full screen.
 To run on your own iPhone, sign in with your Apple ID under Xcode's **Settings › Accounts**, choose your team under your target's **Signing & Capabilities**, and connect your phone (or pair it over Wi-Fi). With a free Apple ID, the app stops opening after 7 days until you install it again. To share it with others, use TestFlight, which needs a paid developer account.
 
 ## Things to know
-* **Your app pauses in the background.** When the user leaves your app, iOS suspends it, and Iridium with it. Open SSE streams and background goroutines (a ticker, a job queue) stop until the app comes back, and the page may briefly show a connection error as it does. That's fine for an app people use on screen, but your app can't act as a server for anything else. iOS can also take back the listening socket while your app is suspended, which is what `Resume` is for.
+* **Your app pauses in the background.** When the user leaves your app, iOS suspends it, and Iridium with it. Open SSE streams and background goroutines (a ticker, a job queue) stop until the app comes back, then reconnect and catch up. [`HideConnectionNotifications`](../getting-started/global_config.md#hide-connection-notifications), set in the example above, keeps that from flashing a connection toast each time. That's fine for an app people use on screen, but your app can't act as a server for anything else. iOS can also take back the listening socket while your app is suspended, which is what `Resume` is for.
 * **Mobile layouts.** Your panel is the same responsive layout your users get in a phone's browser, so check your tables and forms at phone width.
 * **App size.** Everything you import ends up in your app, along with the Go runtime, so keep an eye on what you pull in.
 * **Snappier inputs.** Every request stays on the phone, so it can be worth lowering the [debounce](../getting-started/global_config.md#input-debounce) on fields like inputs.

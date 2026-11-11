@@ -206,6 +206,14 @@ Where toasts appear when they don't set a position of their own: the [notificati
 
 ---
 
+### Hide Connection Notifications
+
+**Field:** `HideConnectionNotifications` · **Default:** `false`
+
+Turns off the toasts the browser shows about the page's live updates: "Connection lost" when the [SSE](../forms/sse.md) stream drops, "Connection restored" when it comes back and "Connection failed" when it gives up. The page still reconnects and catches up the same way. Turn it on where short drops are expected, such as a [mobile app](../deployment/mobile.md), whose server pauses each time the app goes to the background.
+
+---
+
 ### Warn On Unsaved Changes
 
 **Field:** `WarnOnUnsavedChanges` · **Default:** `false`
