@@ -14,8 +14,8 @@ export default defineConfig({
         await fs.writeFile(path.join(outDir, 'index.html'), page)
         await fs.writeFile(path.join(outDir, '404.html'), page)
         await fs.copyFile(path.join(root, 'public/logo.svg'), path.join(outDir, 'favicon.svg'))
-        await fs.writeFile(path.join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
-        await fs.writeFile(path.join(outDir, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n')
+        await fs.writeFile(path.join(outDir, 'robots.txt'), 'User-agent: *\nAllow: /\n')
+        await fs.writeFile(path.join(outDir, '_headers'), '/*\n  Cache-Control: no-cache\n')
     },
     title: "Iridium Documentation",
     description: "Documentation for Iridium",
