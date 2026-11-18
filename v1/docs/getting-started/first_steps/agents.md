@@ -1,0 +1,39 @@
+# Building with agents
+Iridium is newer than the training data of today's coding agents. Left to guess, an agent writes what it knows from other stacks: hand-written HTML, CSS and JavaScript, every page in one package, and the generic constructors instead of the [generated helpers](../code_gen.md). Iridium ships a guide written for agents, so the job is making sure yours reads it.
+
+## The guide ships with Iridium
+Every release since `v0.1.0-alpha.4` has an `AGENTS.md` at the root of the module, written for an agent working in an app that uses Iridium. It's the copy for the version your `go.mod` names, so it describes the API you actually have:
+
+```sh
+IRIDIUM=$(go list -m -f '{{.Dir}}' github.com/goiridium/iridium)
+cat "$IRIDIUM/AGENTS.md"
+```
+
+It opens with a short guide (keys, panels, one resource per model, drivers, access control, validation errors, saving, testing, upgrading), walks through each part of Iridium, and ends with the mistakes to avoid. Next to it in the module are `docs/` (notes on how forms, auth, sessions, filters and assets behave), `test/e2e/server/resources` (a working app that uses nearly every feature) and `AUDIT_MIGRATION.md` (the breaking changes, for upgrades).
+
+## Point your agent at it
+Agents don't go looking in the Go module cache on their own. Tell them about the guide in the instructions file your agent loads at the start of every session: `CLAUDE.md` for Claude Code, `AGENTS.md` for the agents that read that one. To keep a single copy, write it in `AGENTS.md` and give Claude Code a `CLAUDE.md` holding just the line `@AGENTS.md`.
+
+A few lines are enough:
+
+```md
+## The interface
+Built with Iridium (github.com/goiridium/iridium). Before changing any page, read Iridium's
+guide for agents, the copy for the version in go.mod:
+    $(go list -m -f '{{.Dir}}' github.com/goiridium/iridium)/AGENTS.md
+
+- App code is Go only: no JavaScript of our own, no CSS in Go strings, no raw HTML pages.
+- One package per resource, made with `go run github.com/goiridium/iridium/cmd/iridium make:resource`.
+- Build forms and tables from the generated helpers (`go generate ./...`); never edit `*_iridium.go`.
+- Every page gets a test that loads it, as the guide's "Testing your app" shows.
+```
+
+## Keeping it on course
+* **Scaffold, don't hand-build.** Ask for the [CLI](./cli.md) and the [generated helpers](../code_gen.md), so the files come out in the shape these docs assume.
+* **Name your legacy code.** Agents copy the code around them more than any guide. If part of your app predates these conventions, say so in the instructions file (e.g. "`internal/webui` is legacy: don't copy its patterns"), or the agent will extend it in the same style.
+* **Ask before custom JavaScript.** When a feature seems to need a script of its own (a view that updates every second, a media player), have the agent look for Iridium's way first, like [table polling](../../tables/index.md#polling), [live tables](../../tables/live.md), [custom widgets](../../widgets/custom.md) or a [registered asset](../../customization/assets.md), and check with you before it writes one.
+* **Let tests catch the rest.** A test that loads every page (see [Testing](../../testing.md)) turns most mistakes into a failure the agent can see and fix.
+
+:::info Working on Iridium itself?
+An agent changing Iridium, rather than an app that uses it, follows `MAINTAINING.md` in the Iridium repository instead.
+:::

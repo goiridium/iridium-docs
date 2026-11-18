@@ -59,6 +59,7 @@ export default defineConfig({
                         text: 'First Steps', items: [
                             { text: 'CLI-based', link: '/v1/docs/getting-started/first_steps/cli' },
                             { text: 'Manual', link: '/v1/docs/getting-started/first_steps/manual' },
+                            { text: 'With Agents', link: '/v1/docs/getting-started/first_steps/agents' },
                         ]
                     },
                     { text: 'Core Concepts', link: '/v1/docs/getting-started/concepts' },
