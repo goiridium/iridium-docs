@@ -1,6 +1,14 @@
 # Building with agents
 Iridium is newer than the training data of today's coding agents. Left to guess, an agent writes what it knows from other stacks: hand-written HTML, CSS and JavaScript, every page in one package, and the generic constructors instead of the [generated helpers](../code_gen.md). Iridium ships a guide written for agents, so the job is making sure yours reads it.
 
+:::warning Rather not hand your agent our instructions?
+`AGENTS.md` is instructions from us that your agent follows as if they were yours. Read it before you let it in, as you would any file that steers your agent. If you'd rather not use it, your agent can learn Iridium from code instead:
+* **Clone the [demo](https://github.com/goiridium/iridium-demo)** next to your app and tell your agent to copy its patterns: one package per resource, generated helpers, tests that load every page.
+* **Point it at the test app inside the module.** `test/e2e/server/resources`, beside `AGENTS.md` in the module (see [below](#the-guide-ships-with-iridium) for where that is), uses nearly every feature, at exactly the version you build with.
+* **Point it at these docs** for the parts you're building, and let your own tests catch the rest (see [Keeping it on course](#keeping-it-on-course)).
+* **Take only the rules you agree with.** Copy the lines you want from `AGENTS.md` into your own instructions file, and leave the rest.
+:::
+
 ## The guide ships with Iridium
 Every release since `v0.1.0-alpha.4` has an `AGENTS.md` at the root of the module, written for an agent working in an app that uses Iridium. It's the copy for the version your `go.mod` names, so it describes the API you actually have:
 
