@@ -83,8 +83,8 @@ Your panel is missing `middleware.Spa`. It's what wraps your pages in the panel 
 
 See [middleware](panels/index.md#middleware).
 
-### Every page redirects to itself
-Your panel is mounted at the root of your site (`Path("")` or `Path("/")`). That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
+### `panel.Path("/"): a panel needs a path such as "admin"; it can't be mounted at the site root`
+You gave your panel `Path("")` or `Path("/")`, so it panics as it's built. That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
 
 ### Buttons and forms do nothing
 If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersCSP` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
@@ -137,7 +137,7 @@ Your log has two lines about it. The `debug` one says why:
 | `changed_non_editable` | A [read-only](forms/components/fields/index.md#readonly) field came back with a different value, changed by a script. |
 
 `checkpoint_authentication` means one of:
-* **The session cookie didn't come back.** In production, cookies are `Secure`, so a browser drops them over plain HTTP (browsers make an exception for `localhost`, except Safari). Serve your app over HTTPS, or set `AppEnv` to `development` for local work. See [the next section](#signing-in-sends-me-back-to-the-login-page).
+* **The session cookie didn't come back.** In production, cookies are `Secure`, so a browser drops them over plain HTTP (browsers make an exception for `localhost`, except Safari). Serve your app over HTTPS, or set `AppEnv` to `config.EnvDevelopment` for local work. See [the next section](#signing-in-sends-me-back-to-the-login-page).
 * **Your keys changed** since the form was opened: new keys at a restart, or several instances that don't share the same keys.
 * **The user signed in or out** (in another tab, say) since the form was opened.
 * **The form was left open too long:** idle (no live request or submit) for more than `FormStateTokenLifetime` (8 hours), or open for more than `FormStateDraftLifetime` (24 hours) in all.
@@ -185,7 +185,7 @@ The GORM driver can't see your database at that point, so it only reports time f
 ### Toasts don't show
 Toasts reach the browser over your panel's [SSE stream](panels/index.md#sse), so a toast only shows on a page that's listening when it's sent:
 * **The tab was hidden.** Iridium closes the stream while a tab is hidden, and toasts sent meanwhile are lost.
-* **It's a page with a `View` of its own.** A [standalone page](pages/index.md#standalone-pages)'s default view listens on its panel's stream. A `View` of yours has to wrap its content in `root.StandaloneShell`, inside `root.Root`, to do the same.
+* **It's a page with a `ViewFn` of its own.** A [standalone page](pages/index.md#standalone-pages)'s default view listens on its panel's stream. The view your `ViewFn` returns has to wrap its content in `root.StandaloneShell`, inside `root.Root`, to do the same.
 * **It's an [external page](pages/index.md#external-pages).** It sits outside every panel, so there's no stream to send to.
 * **You run several instances** without sticky sessions. A toast goes to the streams of the instance that sent it. See [Behind a reverse proxy](deployment/index.md#behind-a-reverse-proxy).
 

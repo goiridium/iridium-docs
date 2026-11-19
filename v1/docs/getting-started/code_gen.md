@@ -12,7 +12,7 @@ This produces a verbose DSL that is noisy to read, which is why Iridium bundles 
 A text area definition without the generated aliases:
 ```go
 // form.go
-fields.NewTextArea[models.User, string]("Bio").
+fields.NewTextArea[models.User]("Bio").
     Live().
     AfterStateUpdated(
         func(state string, ctx *ctxForm.Field[models.User]) (string, error) {
@@ -38,8 +38,8 @@ FormTextArea("Bio").
 // form_iridium.go (generated)
 type FieldContext = *ctxForm.Field[models.User]
 
-func FormTextArea(name string) *fields.TextAreaResolvable[models.User, string] {
-	return fields.NewTextArea[models.User, string](name)
+func FormTextArea(name string) *fields.TextAreaResolvable[models.User] {
+	return fields.NewTextArea[models.User](name)
 }
 //... More aliases.
 ```

@@ -4,7 +4,7 @@ Security for your Iridium application is important when deploying a production a
 We recommend reading through this section prior to deploying your Iridium application, and if you start writing custom components or your own plugins.
 
 ## Secure Middleware
-Iridium doesn't mount any middleware by itself: your panels get what you give them. This is the stack we recommend (the [iridium CLI](./getting-started/code_gen.md)'s admin panel starts with most of it):
+Iridium doesn't mount any middleware by itself: your panels get what you give them. This is the stack we recommend (the [iridium CLI](./getting-started/first_steps/cli.md)'s admin panel starts with most of it):
 
 <<< @/sandbox/auth/security.go#middleware{go}
 

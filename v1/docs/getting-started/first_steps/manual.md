@@ -53,7 +53,7 @@ touch iridium/resources/appointments/appointment_resource.go
 ```
 
 ## 3. Generate your type aliases
-Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`fields.NewInput[models.Appointment, string]("Name")`).
+Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`fields.NewInput[models.Appointment]("Name")`).
 A [code generator](../code_gen.md) writes short aliases for them (`FormInput("Name")`) into your resource's package.
 
 Put this at the very top of `appointment_resource.go`:

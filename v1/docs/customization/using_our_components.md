@@ -18,7 +18,7 @@ Here's a custom page with a small form built from Iridium's input, select, switc
 The setters look like the ones you use in your forms, with a few differences:
 
 * **There are no callbacks.** A concrete is already resolved, so there's `Label`, but no `LabelFn`. Compute the value in your own code before you set it.
-* **Concretes aren't kept identical to the form API.** Some methods differ (a select's `Options` takes an [ordered map](../other/collections/ordered_map.md) rather than pairs, a button uses `SetIcon`/`SetStyle`), so look at the constructor and setters of the concrete you want rather than assuming every form method exists.
+* **Concretes aren't kept identical to the form API.** Some methods differ (a button uses `SetIcon`/`SetStyle`), so look at the constructor and setters of the concrete you want rather than assuming every form method exists.
 * **Nothing is validated or saved for you.** Outside of a form, a field is just markup: `Required()` adds the browser's `required` attribute, but reading, validating and saving the posted value is up to your handler.
 
 A field concrete posts under its name: `NewInputConcrete("email")` sends `email`.
