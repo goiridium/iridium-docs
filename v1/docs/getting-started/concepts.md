@@ -66,6 +66,7 @@ Every callback gets a context: the current request, plus whatever it's working o
 | --- | --- | --- |
 | Form field (`LabelFn`, `AfterStateUpdated`, ...) | `FieldContext` (`*ctxForm.Field[T]`) | `Get`/`Set` other fields, `Operation`, `Record()` |
 | Form hook (`Action`, `BeforeAction`, `FillModel`, ...) | `*ctxForm.FormSubmit[T]` | `Model`, `Operation`, `Record()`, `State()`, `Halt(msg)` |
+| Table (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, ...) | `*ctxDriver.Table` | `TableRequest` (search, sorting, filters, page) |
 | Column (`LabelFn`, `SortableFn`, ...) | `*ctxDriver.Column` | `TableRequest` (search, sorting, filters, page) |
 | Cell (`StateFn`, `CellTooltipFn`, ...) | `TableCellContext` (`*ctxDriver.TableCell[T]`) | `Model` (the row), `Value` |
 | Row action | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |

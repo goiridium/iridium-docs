@@ -59,8 +59,8 @@ If you're looking to do some overriding, you're almost certainly interested in t
 ## The registry
 Each of those steps is a function stored in the bootstrap registry, so each is overridable:
 
-1. A **context factory** builds a context from the request, for a *resolvable* variant (`bootstrap.RegisterContextFactory`).
-2. A **resolver** turns the resolvable into a *concrete* variant, using that context (Iridium registers its own with `bootstrap.RegisterContextResolver`, you override one with `bootstrap.OverrideResolver`).
+1. A **context factory** builds a context from the request, for a *resolvable* variant (`extend.RegisterContextFactory`, from `bootstrap/extend`).
+2. A **resolver** turns the resolvable into a *concrete* variant, using that context (Iridium registers its own with `extend.RegisterContextResolver`, you override one with `bootstrap.OverrideResolver`).
 3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`, overridden with `bootstrap.OverrideView`).
 
 Every entry is keyed by a name **and** the Go types of its function:
@@ -99,7 +99,7 @@ The `Must*` versions (`MustResolveConcreteWithContext`, `MustResolveTypedView`, 
 | The view a concrete component renders with | `bootstrap.OverrideView` | [Component views](./component_views.md) |
 | The form a single form page renders in | `PanelFormPage.View` | [Component views](./component_views.md#a-single-form-page) |
 | Hooks (empty slots in the layout), error pages, theme & sidebar switchers | `bootstrap.OverrideStaticView` | [Static views](./static_views.md) |
-| How a resolvable becomes a concrete, and the context it gets | `bootstrap.OverrideResolver`, `bootstrap.RegisterContextFactory` | [Resolvers](./resolvers.md) |
+| How a resolvable becomes a concrete, and the context it gets | `bootstrap.OverrideResolver`, `extend.RegisterContextFactory` | [Resolvers](./resolvers.md) |
 
 ## Where to register
 The registry is global: an override applies to every panel in your app. Register your overrides once, at startup: from `main`, or an `init` in one of your packages.

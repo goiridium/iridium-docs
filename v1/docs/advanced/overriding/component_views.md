@@ -195,7 +195,7 @@ From `github.com/goiridium/iridium/core/layout/navigation`:
 ### Pages & others
 | Const | Concrete type |
 |---|---|
-| `PanelPage` | `*panel.PanelPageInstance` (`core/page/panel`): a page inside a panel |
+| `PanelPage` | `*pages.PanelPageInstance` (`core/page/pages`): a page inside a panel |
 | `BasePage` | `*page.BasePageInstance` (`core/page`): the content of a standalone form page |
 | `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
 | `Notification` | `*notification.Notification` (`core/notification`): a toast |

@@ -2,7 +2,7 @@
 A custom panel page is useful when your page does not fit a table, form, or resource. You provide the body as a `templ.Component`, while Iridium still provides the panel navigation, header, actions, widgets, and page tabs.
 
 ## Creating a custom page
-Build one with `panel.NewCustomPanelPage(name, slug)` from `github.com/goiridium/iridium/core/page/pages`, and hand your component to `Content`:
+Build one with `pages.NewCustomPanelPage(name, slug)` from `github.com/goiridium/iridium/core/page/pages`, and hand your component to `Content`:
 
 <<< @/sandbox/pages/custom.go#custom{go}
 
@@ -19,7 +19,7 @@ Register the page with your panel's `PanelItems`, like any [panel page](index.md
 
 <<< @/sandbox/pages/custom.go#register-custom{go}
 
-The generated `PanelCustomPage(name)` alias is a shortcut for `panel.NewCustomPanelPage(name, name)`: the slug comes from the name (`PanelCustomPage("Reports")` is served at `/reports`). Use `Route("/somewhere/else")` to serve a page elsewhere.
+The generated `PanelCustomPage(name)` alias is a shortcut for `pages.NewCustomPanelPage(name, name)`: the slug comes from the name (`PanelCustomPage("Reports")` is served at `/reports`). Use `Route("/somewhere/else")` to serve a page elsewhere.
 
 ## Page configuration
 Custom panel pages support the same shared page API as table and form panel pages: titles & descriptions, header actions, header & footer widgets, content size, navigation, page tabs, access checks and middleware. See [page configuration](index.md#page-configuration).

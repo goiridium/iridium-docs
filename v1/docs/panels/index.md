@@ -49,7 +49,7 @@ A panel needs a path of its own. Mounting one at the root of your site (`Path(""
 
 <IridiumDemo id="p/panels-items" :min-height="520" />
 
-`note(...)` stands in for a templ component of your own. `PanelCustomPage`, `PanelNavGroup` and `PanelNavLink` are aliases generated for you by [code gen](../getting-started/code_gen.md) (for `panel.NewCustomPanelPage`, `panel.NewPanelNavGroup` & `panel.NewPanelNavLink` from `github.com/goiridium/iridium/core/page/pages`).
+`note(...)` stands in for a templ component of your own. `PanelCustomPage`, `PanelNavGroup` and `PanelNavLink` are aliases generated for you by [code gen](../getting-started/code_gen.md) (for `pages.NewCustomPanelPage`, `pages.NewPanelNavGroup` & `pages.NewPanelNavLink` from `github.com/goiridium/iridium/core/page/pages`).
 
 `PanelItems` appends, so you can call it more than once.
 

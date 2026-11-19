@@ -36,4 +36,4 @@ A field concrete posts under its name: `NewInputConcrete("email")` sends `email`
 Iridium's stylesheet also gives you its component classes for your own markup: `ir-card`, `ir-btn` (with `-sm`/`-lg` sizes and `-primary`, `-secondary`, `-outline`, `-ghost`, `-destructive`, `-link` styles, e.g. `ir-btn-sm-outline`), and `ir-badge`/`ir-badge-secondary`/... . They follow your [theme](./themes.md).
 
 ## Note
-For the first iteration of Iridium, we're going a little light on the documentation for these. We recommend, in the time being, looking through the concrete types [in the source](https://github.com/goiridium/iridium/tree/main/core/field/components).
+For the first iteration of Iridium, we're going a little light on the documentation for these. We recommend, in the time being, looking through the concrete types [in the source](https://github.com/goiridium/iridium/tree/main/core/field/fields).

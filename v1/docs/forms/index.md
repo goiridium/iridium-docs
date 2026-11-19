@@ -253,7 +253,7 @@ The `Disabled` method will disable the form and all of its components, and hide 
 
 ### SubmitButtonFn
 `SubmitButtonFn` replaces the submit button with the templ component its callback returns. You own the markup, so make sure it renders a `type="submit"` control.
-That goes for Iridium's own button block too: it renders `type="button"` unless you give it a type (`SetAttributes(map[string]any{"type": "submit"})`).
+That goes for Iridium's own button block too: it renders `type="button"` unless you give it a type (`Attributes(templ.Attributes{"type": "submit"})`).
 
 <<< @/sandbox/forms/index.go#submit-button{go}
 
