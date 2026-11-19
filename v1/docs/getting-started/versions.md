@@ -1,22 +1,22 @@
 # Versions & Upgrading
 
 ## Where Iridium is
-Iridium is in **alpha**. Releases are tagged `v0.1.0-alpha.N`, and each one is a snapshot of where the code is that week.
+Iridium is in **alpha**. Releases are tagged `v0.2.0-alpha.N` (earlier ones `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of where the code is that week.
 
 What that means for you:
 * APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.1.0-alpha.25
-Everything here is written and checked against **v0.1.0-alpha.25**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.1
+Everything here is written and checked against **v0.2.0-alpha.1**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.1.0-alpha.25
+   go get github.com/goiridium/iridium@v0.2.0-alpha.1
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,109 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.1
+_November 18, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+An API clean-up: shorter package and constructor names, one way to do each thing, and typed values where strings and
+milliseconds used to be. Almost all of it shows up as compile errors. To upgrade:
+
+1. Pull in the release: `go get github.com/goiridium/iridium@v0.2.0-alpha.1`.
+2. Fix the imports below, then run `go generate ./...` so your `*_iridium.go` aliases use the new names.
+3. Work through the compile errors with the list below.
+
+**Packages**
+* `core/field/components` is `core/field/fields`, `core/table/column/components` is `core/table/column/columns`,
+  `core/table/filter` is `core/table/filters`, `core/table/action` is `core/table/tableactions`, `core/widget/table`
+  is `core/widget/tablewidget` and `core/widget/form` is `core/widget/formwidget`. Drop the aliases you gave the old
+  packages (`tableComponents`, `tableFilter`, `tableAction`, `widgetTable`, ...) and write the package's own name.
+* `core/page/panel` is `core/page/pages`, and `core/page/panel/IPanel` is part of it: `pages.NewPanelTablePage`,
+  `pages.DefaultOrder`.
+* `core/context`'s own types are in `core/context/ctxBase` (`ctxBase.CustomContext`). `ctxForm`, `ctxDriver` and the
+  other sub-packages keep their paths.
+* A local variable named `fields`, `columns`, `filters` or `pages` hides the package in its scope: rename it.
+* `bootstrap` keeps the [overrides](../advanced/overriding/index.md) (`OverrideView`, `OverrideResolver`, `ViewFor`,
+  ...) and `ResolveConcreteWithRequest`. A package that adds a component of its own imports `bootstrap/extend` for
+  `RegisterContextResolver`, `RegisterContextFactory` and the `MustResolve…` functions.
+
+**Constructors**
+* Constructors drop `Resolvable` and the package's own name: `fields.NewInput`, `actions.NewAction`, `form.New`,
+  `table.New`, `panel.New`, `resource.New`, `menu.New`, `iridium.NewApp`, `config.New`, `config.Set`,
+  `slicedriver.New` and `slicedriver.NewPtr`. Columns and filters drop their noun too: `columns.NewText`,
+  `filters.NewSelect`. The widgets are `chart.New`, `stats.New`, `tablewidget.New` and `formwidget.New`.
+* `gormdriver.Get[T]()` is `gormdriver.New[T]()`, and `NewGormDriver[T](db)` is `NewWithDB[T](db)`.
+* Row and bulk actions take their name alone (drop a `nil` second argument); give another driver with `.Driver(d)`.
+* A page outside a panel is standalone: `NewStandaloneFormPage`, `NewStandaloneTablePage` and
+  `RegisterStandalonePages` (were `NewFormPage`, `NewTablePage` and `RegisterExternalPages`).
+
+**Builders**
+* Every callback builder's name ends in `Fn`: a display field's `StateFn`, `StateArrFn`, `FormatFn` and `URLFn`, a
+  form's `SubmitButtonFn`, a page's `ViewFn`.
+* Navigation builders are `NavLabel`, `NavIcon`, `NavGroup`, `NavOrder`, `NavHidden`, ... (were `Navigation…`), page
+  tab builders `TabLabel`, `TabIcon`, `TabOrder`, ... (were `PageTab…`), and `ShowDeniedNavigation` is `NavShowDenied`.
+* The table's and form's `FEID`, `FEIDFn` and `FEIDPrefix` are `ID`, `IDFn` and `IDPrefix`.
+* Builders that took milliseconds take a `time.Duration` and drop `Ms`: `Debounce(300 * time.Millisecond)`,
+  `Timeout(5 * time.Second)`, `PollInterval(2 * time.Second)`, `SearchDebounce`, `RemoteSearchDebounce` and
+  `CollapseDuration`. Don't just delete `Ms`: a bare number is nanoseconds, and Iridium refuses it.
+* Every on/off builder takes an optional bool: `Sortable()` turns it on, `Sortable(false)` off. `HideFooter(cond)` and
+  the other `Disable…`/`Hide…` builders do too.
+* Every `Attributes` builder takes a `templ.Attributes`, and `AttributesFn` callbacks return one. The button's
+  `SetAttributes` is `Attributes`.
+* `PerPage(25, 50, 100)` takes the sizes as arguments (was a `[]uint`).
+* A table's own callbacks (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, `LoadTableStateUsing`, `OnTableRequest`, ...)
+  get a `*ctxDriver.Table`. Columns and filters keep their `*ctxDriver.Column`.
+* On panels, `Middleware`, `PanelMiddleware` and `AuthMiddleware` add to their list, as a page's `Middleware` does;
+  the `Append…` builders are gone.
+* The middleware are `middleware.Recovery`, `CSRF`, `CORS` and `SecurityHeadersCSP`.
+
+**Forms**
+* Fields take the model alone: `*fields.SelectResolvable[Order]`, not `[Order, string]`.
+* A typed builder (`DefaultValue`, `AfterStateUpdated`, `FormatStateUsing`, ...) reads the field's own type (a string,
+  a bool for a switch, a time for a time field), and its `As` twin reads the type its argument names:
+  `FormInput("Age").Integer().AfterStateUpdatedAs(func(state int, ...) (int, error))`. `Integer()`, `Multiple()` and
+  the like no longer change the field's type. A form panics as it's built on an `As` callback its field can't hold.
+* `ctx.Set("Age", 30)` takes a typed value, and `ctx.GetAs[int]("Age")` and `ctx.GetRawAs[int]("Age")` read one. The
+  generated `Set[T]`, `Get[T]` and `GetRaw[T]` helpers are gone. See [reactivity](../forms/reactivity.md).
+* `AfterStateUpdatedArr` and `FormatStateUsingArr` are gone: use the `As` builders with a `[]string`.
+* A field's `MutateStateBeforeValidate` is `MutateStateBeforeValidation`, as on forms.
+* `OptionsOrderedMap(m)` is `Options(m.Items())`, and a tab filter's `TabsOrderedMap(m)` is `Tabs(m.Items())`.
+  `collections.Option(key, label)` builds one option.
+
+**Contexts and config**
+* `AppEnv` is a `config.Env`: `config.EnvDevelopment`, `config.EnvTest` or, its zero value, `config.EnvProduction`.
+  `config.ParseEnv` reads a name such as `APP_ENV`. `InternalLogLevel` is a `config.LogLevel` (`config.LogLevelInfo`,
+  ...), and `logger.ParseLevel` is `config.ParseLogLevel`. See [configuration](./global_config.md#environment).
+* `ctx.UserAs[*User]()` reads the signed-in user as your type (was `user.As[*User](ctx)`).
+* On the contexts, `GetPanelPath()` is `PanelPath()`, `GetAnonSession()` is `AnonSession()`, `GetRouteValue(name)` is
+  `Param(name)`, and `UserPtr()` is gone (`u, ok := ctx.User()`).
+* `ctx.HXRedirect`, `HXRedirectRaw` and `AppendHXTrigger` are `ctx.Redirect`, `RedirectRaw` and `Trigger`.
+* A notification's `Persist` takes any number of users (`PersistAll` is gone), `n.Send(ctx)` and `n.SendTo(users...)`
+  replace `notification.Notify` and `NotifyTo`, and `MustBeDismissed()` and `NotDismissable()` are `Sticky()` and
+  `Dismissible(false)`.
+
+**New**
+* An action's modal text has callback twins: `ModalTitleFn`, `ModalDescriptionFn` and `ModalSubmitLabelFn`.
+
+**Fixed**
+* Tab strips stay on one row and scroll on narrow screens, and a table's top bar wraps only when it must.
+* A table keeps its height while a shorter result replaces its rows.
+* The custom select works from the keyboard, one option per arrow key.
+
+### v0.1.1-alpha.1
+_November 11, 2026_
+
+**New**
+* `HideConnectionNotifications` turns off the toasts shown while live updates reconnect. See
+  [configuration](./global_config.md#hide-connection-notifications).
+* `ServeListener` serves your app on a `net.Listener` you own until its context is done, for programs that run
+  Iridium inside something else.
+
+**Fixed**
+* The phone sidebar drawer stays open through live refreshes, and the page-size select in table footers is centred
+  from 560px.
+* Platinum's primary colour is monochrome, and link-style notification actions line up with the message.
 
 ### v0.1.0-alpha.25
 _November 11, 2026_
