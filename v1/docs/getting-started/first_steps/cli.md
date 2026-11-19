@@ -16,6 +16,8 @@ go run github.com/goiridium/iridium/cmd/iridium init
 
 `init` won't overwrite an existing `admin_panel.go`.
 
+On Iridium's `main` branch (not in a release yet), `init` also writes the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=false` to leave them out.
+
 ## 2. Create a resource
 A [resource](../../resources/index.md) is a set of pages (list, view, create, and edit) for a single model. Point the CLI at a model struct:
 
@@ -41,7 +43,7 @@ iridium/resources/appointments_resource/
 
 The table and form start out empty. Add columns to `Table` and fields to `Form` in `resource.go` (see [tables](../../tables/index.md) and [forms](../../forms/index.md)).
 
-On Iridium's `main` branch (not in a release yet), `view.go` also holds a `Details` form, which the view page shows: add [display fields](../../forms/components/display/index.md) to it.
+`view.go` also holds a `Details` form, which the view page shows: add [display fields](../../forms/components/display/index.md) to it.
 
 Running `make:resource` a second time for the same resource fails rather than overwriting your edits. Pass `--force` to replace the files.
 
@@ -63,6 +65,20 @@ The example above uses the [GORM driver](../../drivers/data/gorm.md). For an in-
 
 ## 4. Serve the panel
 The CLI doesn't touch your `main.go`. Build the app and serve the panel from there, as shown in step 9 of the [manual guide](./manual.md#_9-launch-your-application).
+
+## The agent guide
+On Iridium's `main` branch (not in a release yet), `make:agents` writes Iridium's guide for coding agents into your app:
+
+```sh
+go run github.com/goiridium/iridium/cmd/iridium make:agents
+```
+
+It writes two files at the root of your module (the directory holding `go.mod`, at or above the path you pass; the current directory by default):
+
+* `AGENTS.md`: the guide for the Iridium version your `go.mod` names, headed with that version.
+* `CLAUDE.md`: the line `@AGENTS.md`, so Claude Code reads the same guide.
+
+A file that already exists is left alone, since it may hold your own instructions. The command says so, and tells you when an existing `CLAUDE.md` doesn't import `AGENTS.md`. Pass `--force` to overwrite both, e.g. after upgrading Iridium. See [Building with agents](./agents.md).
 
 ## Next steps
 Read the [core concepts](../concepts.md) to see how the generated files fit together.
