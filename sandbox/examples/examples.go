@@ -14,21 +14,20 @@ import (
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/goiridium/iridium/core/page/panel"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 	panel2 "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/core/table"
 )
 
 type Example struct {
 	Slug string
-	Page IPanel.IPanelPage
+	Page pages.IPanelPage
 }
 
 var all []Example
 
 // Add registers p under slug. Slugs must be unique across the docs.
-func Add(slug string, p IPanel.IPanelPage) {
+func Add(slug string, p pages.IPanelPage) {
 	for _, e := range all {
 		if e.Slug == slug {
 			panic("examples: duplicate slug " + slug)
@@ -40,18 +39,18 @@ func Add(slug string, p IPanel.IPanelPage) {
 // Form serves f as the docs example <slug>. Submitting it runs Iridium's
 // validation and, when that passes, a toast shows what Go received.
 func Form[T core.Model](slug string, f *form.FormDefinitionResolvable[T]) {
-	Add(slug, panel.NewPanelFormPage[T](slug, slug, f.Action(received[T])))
+	Add(slug, pages.NewPanelFormPage[T](slug, slug, f.Action(received[T])))
 }
 
 // View serves f as the docs example <slug> as a view page does: the form
 // has no submit button.
 func View[T core.Model](slug string, f *form.FormDefinitionResolvable[T]) {
-	Add(slug, panel.NewPanelFormPage[T](slug, slug, f).Operation(enum.FormOperationView.String()))
+	Add(slug, pages.NewPanelFormPage[T](slug, slug, f).Operation(enum.FormOperationView.String()))
 }
 
 // Table serves t as the docs example <slug>.
 func Table[T core.Model](slug string, t *table.TableDefinition[T]) {
-	Add(slug, panel.NewPanelTablePage[T](slug, slug, t))
+	Add(slug, pages.NewPanelTablePage[T](slug, slug, t))
 }
 
 // PanelExample is a whole panel served for the docs, at /sandbox/p/<Slug>.
@@ -88,8 +87,8 @@ func (p PanelExample) ID() string {
 
 func All() []Example { return all }
 
-func Pages() []IPanel.IPanelItem {
-	pages := make([]IPanel.IPanelItem, len(all))
+func Pages() []pages.IPanelItem {
+	pages := make([]pages.IPanelItem, len(all))
 	for i, e := range all {
 		pages[i] = e.Page
 	}

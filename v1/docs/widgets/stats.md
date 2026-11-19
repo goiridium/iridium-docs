@@ -2,7 +2,7 @@
 Stats widgets show a row of key numbers: revenue this month, open orders, new sign ups. Each number is a card with a title, the value, an icon and a short caption.
 
 ## Creating a stats widget
-Build one with the generated `StatWidget(slug)` alias, and give it its stats with `Stats`, each built with `Stat(name)`. <Tooltip tip="Both are <a href='../getting-started/code_gen'>code gen</a> aliases for <code>stats.NewStatsWidgetResolvable</code> & <code>stats.NewStatResolvable</code>, from <code>github.com/goiridium/iridium/core/widget/stats</code>."/>
+Build one with the generated `StatWidget(slug)` alias, and give it its stats with `Stats`, each built with `Stat(name)`. <Tooltip tip="Both are <a href='../getting-started/code_gen'>code gen</a> aliases for <code>stats.New</code> & <code>stats.NewStat</code>, from <code>github.com/goiridium/iridium/core/widget/stats</code>."/>
 
 <<< @/sandbox/widgets/stats.go#basic{go}
 

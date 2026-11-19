@@ -39,7 +39,7 @@ func newsletter() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.ResolveAttributeValue(helper.GetPanelPath(ctx) + "/components-custom-page/subscribe")
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.ResolveAttributeValue(helper.PanelPath(ctx) + "/components-custom-page/subscribe")
 		if templ_7745c5c3_Err != nil {
 			return templ.Error{Err: templ_7745c5c3_Err, FileName: `customization/components.templ`, Line: 12, Col: 74}
 		}

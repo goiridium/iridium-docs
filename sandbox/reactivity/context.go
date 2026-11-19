@@ -73,7 +73,7 @@ func contextExamples() {
 				return state, err
 			}
 			if person != nil && state != person.FirstName {
-				Set(ctx, "Description", "Renamed from "+person.FirstName)
+				ctx.Set("Description", "Renamed from "+person.FirstName)
 			}
 			return state, nil
 		})

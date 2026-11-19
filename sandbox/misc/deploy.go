@@ -14,11 +14,11 @@ import (
 // Examples for v1/docs/deployment/index.md. A main function can't run in the
 // docs, so this one is compiled but never called.
 
-func newAdminPanel(mux *http.ServeMux) *panel.Panel { return panel.NewPanel(mux) }
+func newAdminPanel(mux *http.ServeMux) *panel.Panel { return panel.New(mux) }
 
 func productionMain() {
 	// #region main
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppName = "My App"
 
 	// Secrets come from the environment, never from source control.
@@ -26,7 +26,7 @@ func productionMain() {
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY") // openssl rand -base64 32
 
 	// Unset (or anything but development, dev, local or test) is production.
-	cfg.AppEnv = os.Getenv("APP_ENV")
+	cfg.AppEnv, _ = config.ParseEnv(os.Getenv("APP_ENV"))
 
 	// Listen on every interface, e.g. inside a container. Your reverse
 	// proxy terminates HTTPS and forwards plain HTTP to this port.
@@ -39,7 +39,7 @@ func productionMain() {
 	}
 
 	mux := http.NewServeMux()
-	app := iridium.NewIridiumApp(cfg).
+	app := iridium.NewApp(cfg).
 		RegisterPanels(newAdminPanel(mux))
 
 	// Serve blocks until SIGINT/SIGTERM, then drains in-flight requests.

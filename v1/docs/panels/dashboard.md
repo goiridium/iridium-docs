@@ -14,7 +14,7 @@ Iridium ships with a welcome page you can use while you get started (the [CLI](.
 To replace it, register your own page at `/`. Any panel page will do, but a [custom page](../pages/custom.md) is the usual pick. A dashboard is built like any other page:
 
 * `Route("/")` puts it at the panel's root (the page would otherwise live at `/admin/dashboard`, after its name).
-* `NavigationOrder(-1000)` keeps it at the top of the navigation, the way the default dashboard does.
+* `NavOrder(-1000)` keeps it at the top of the navigation, the way the default dashboard does.
 * `HeaderWidgets` & `FooterWidgets` add widgets above & below the page's content, and `Content` takes a templ component of your own for the middle.
 
 <<< @/sandbox/panels/dashboard.go#custom{go}
@@ -37,7 +37,7 @@ Stats built with `DescriptionFn` are computed on each request, so the numbers fo
 *Add a book under **Books**, then come back: the counts follow.*
 
 * The page's slug, `"/"`, serves it at the panel's root. With the generated `PanelCustomPage("Dashboard")` alias, chain `Route("/")` instead, as in the example above.
-* `helper.GetPanelPath(ctx)` (from `github.com/goiridium/iridium/core/context/helper`) gives your component the panel's path, for links to your other pages.
+* `helper.PanelPath(ctx)` (from `github.com/goiridium/iridium/core/context/helper`) gives your component the panel's path, for links to your other pages.
 * Any panel page can be the dashboard: a table page at `/` works just as well. See [custom pages](../pages/custom.md) for more on templ content.
 
 The dashboard is a regular page of your panel, so it runs through the panel's [middleware](index.md#middleware): with authentication on, users have to sign in to see it.

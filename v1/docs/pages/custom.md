@@ -2,7 +2,7 @@
 A custom panel page is useful when your page does not fit a table, form, or resource. You provide the body as a `templ.Component`, while Iridium still provides the panel navigation, header, actions, widgets, and page tabs.
 
 ## Creating a custom page
-Build one with `panel.NewCustomPanelPage(name, slug)` from `github.com/goiridium/iridium/core/page/panel`, and hand your component to `Content`:
+Build one with `panel.NewCustomPanelPage(name, slug)` from `github.com/goiridium/iridium/core/page/pages`, and hand your component to `Content`:
 
 <<< @/sandbox/pages/custom.go#custom{go}
 
@@ -31,7 +31,7 @@ Custom content often needs a bit of backend: a button loading something with HTM
 
 <<< @/sandbox/pages/custom.templ#pick-templ{templ}
 
-The button in the report builds the route's URL with `helper.GetPanelPath(ctx)` (from `github.com/goiridium/iridium/core/context/helper`), which returns the current panel's path, `/admin` say.
+The button in the report builds the route's URL with `helper.PanelPath(ctx)` (from `github.com/goiridium/iridium/core/context/helper`), which returns the current panel's path, `/admin` say.
 
 `mux` is a `wrapper.IMux` (`github.com/goiridium/iridium/network/wrapper`): it has the familiar `Handle` & `HandleFunc` methods, with Go's [routing patterns](https://pkg.go.dev/net/http#hdr-Patterns) (`"GET /pick"`, `"POST /items/{id}"`, ...).
 

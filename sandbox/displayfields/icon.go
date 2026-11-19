@@ -63,7 +63,7 @@ func init() {
 	demo("display-icon-rating",
 		// #region icon-rating
 		DisplayIcon("Rating").
-			StateArr(func(ctx FieldContext) []string {
+			StateArrFn(func(ctx FieldContext) []string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return nil
@@ -74,7 +74,7 @@ func init() {
 				}
 				return stars
 			}).
-			Format(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx FieldContext) string {
 				if value == "true" {
 					return "Star" // what a screen reader hears
 				}

@@ -38,7 +38,7 @@ func init() {
 				TextColumn("Name"),
 				TextColumn("Email"),
 			).
-			PerPage([]uint{5, 10, 25}).
+			PerPage(5, 10, 25).
 			HeaderActions(
 				HeaderAction("show-all").
 					Label("Show everyone").

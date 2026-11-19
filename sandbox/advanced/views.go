@@ -11,7 +11,7 @@ import (
 	"github.com/goiridium/iridium/bootstrap/views"
 	"github.com/goiridium/iridium/bootstrap/views/defaults/hooks"
 	"github.com/goiridium/iridium/core/context/ctxkeys"
-	"github.com/goiridium/iridium/core/field/components"
+	"github.com/goiridium/iridium/core/field/fields"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
@@ -40,7 +40,7 @@ func init() {
 	demo("overriding-input-view", counted, FormInput("Name"))
 
 	examples.Panel("overriding-hook", "tickets", func(mux *http.ServeMux, path string) *panel.Panel {
-		return panel.NewPanel(mux).
+		return panel.New(mux).
 			ID(helpdeskPanel).
 			Path(path).
 			PanelItems(PanelFormPage("Tickets", Form().Schema(FormInput("Name"), FormTextArea("Notes")))).
@@ -53,7 +53,7 @@ func init() {
 			FormInput("Username"),
 			FormInput("Email").Email(),
 		)).
-			View(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
+			ViewFn(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
 				return withHelp(f.Component()), nil
 			})
 		// #endregion page-view-usage
@@ -63,9 +63,9 @@ func init() {
 // #region override-input
 func overrideInputView() {
 	bootstrap.OverrideView(views.FormInput,
-		func(u *components.InputConcrete) (templ.Component, error) {
+		func(u *fields.InputConcrete) (templ.Component, error) {
 			// The view this override replaces: Iridium's.
-			iridiums, ok := bootstrap.ViewFor[*components.InputConcrete](views.FormInput)
+			iridiums, ok := bootstrap.ViewFor[*fields.InputConcrete](views.FormInput)
 			if !ok {
 				return nil, errors.New("no input view registered")
 			}

@@ -14,7 +14,7 @@ import (
 
 // #region staff
 func NewStaffPanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("staff").
 		Path("staff").
 		NavStyle(panel.NavTop).
@@ -33,7 +33,7 @@ func NewStaffPanel(mux *http.ServeMux) *panel.Panel {
 func serveTwoPanels(cfg *config.IridiumConfig) error {
 	// #region register
 	mux := http.NewServeMux()
-	return iridium.NewIridiumApp(cfg).
+	return iridium.NewApp(cfg).
 		RegisterPanels(
 			NewAdminPanel(mux), // /admin/...
 			NewStaffPanel(mux), // /staff/...

@@ -3,11 +3,12 @@ package advanced
 import (
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium/bootstrap"
+	"github.com/goiridium/iridium/bootstrap/extend"
 	"github.com/goiridium/iridium/bootstrap/resolvers"
 	"github.com/goiridium/iridium/bootstrap/views"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/enum"
-	"github.com/goiridium/iridium/core/field/components"
+	irfields "github.com/goiridium/iridium/core/field/fields"
 	fieldViews "github.com/goiridium/iridium/view/core/field/components"
 
 	"github.com/goiridium/iridium-specs/sandbox/fields"
@@ -38,7 +39,7 @@ func labels() {
 func defaultInputView() {
 	// #region default-view
 	bootstrap.RegisterNamedView(views.FormInput,
-		func(u *components.InputConcrete) (templ.Component, error) {
+		func(u *irfields.InputConcrete) (templ.Component, error) {
 			return fieldViews.NewInput(u).Component(), nil
 		},
 	)
@@ -47,13 +48,13 @@ func defaultInputView() {
 
 // #region by-hand
 // renderInput does what a form does with each of its inputs.
-func renderInput(ctx *ctxForm.Field[fields.Account], input *components.InputResolvable[fields.Account, string]) templ.Component {
+func renderInput(ctx *ctxForm.Field[fields.Account], input *irfields.InputResolvable[fields.Account]) templ.Component {
 	// 1. Resolvable to concrete, with the resolver registered under this
 	// name for these types.
-	concrete := bootstrap.MustResolveConcreteWithContext[
-		*components.InputResolvable[fields.Account, string], // resolvable
-		*components.InputConcrete,                           // concrete
-		*ctxForm.Field[fields.Account],                      // context
+	concrete := extend.MustResolveConcreteWithContext[
+		*irfields.InputResolvable[fields.Account], // resolvable
+		*irfields.InputConcrete,                   // concrete
+		*ctxForm.Field[fields.Account],            // context
 	](ctx, resolvers.InputResolver, input)
 	if concrete == nil {
 		return templ.NopComponent // the resolver failed, and logged why
@@ -62,7 +63,7 @@ func renderInput(ctx *ctxForm.Field[fields.Account], input *components.InputReso
 	// 2. Concrete to view, with the view registered under this name for
 	// *components.InputConcrete. concrete.Component() does the same, and
 	// renders nothing for a hidden field.
-	return bootstrap.MustResolveTypedView(views.FormInput, concrete)
+	return extend.MustResolveTypedView(views.FormInput, concrete)
 }
 
 // #endregion by-hand

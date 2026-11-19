@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/goiridium/iridium/core/auth/user"
-	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxBase"
 )
 
 // Examples for v1/docs/authentication/. The live examples sign in with
@@ -72,7 +72,7 @@ func init() {
 // newAccount is shown in the docs only.
 func newAccount(name, email, password string) (*User, error) {
 	// #region hash
-	hash, err := ircontext.HashPassword(password) // bcrypt, cost 12
+	hash, err := ctxBase.HashPassword(password) // bcrypt, cost 12
 	if err != nil {
 		return nil, err
 	}

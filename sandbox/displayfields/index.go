@@ -36,7 +36,7 @@ func init() {
 						DisplayImage("Photo").Label("").Alt("Monstera").Size("xl").ColumnSpanFull(),
 						DisplayText("Name"),
 						DisplayText("SKU").Copyable(),
-						DisplayBadge("Status").Format(statusName).VariantFn(statusVariant),
+						DisplayBadge("Status").FormatFn(statusName).VariantFn(statusVariant),
 						DisplayText("Price").Money("CAD"),
 						DisplayText("Stock").Numeric().Suffix(" in stock"),
 						DisplayIcon("PetSafe").Label("Pet safe"),
@@ -53,7 +53,7 @@ func init() {
 		// #region mixed
 		Form().
 			Schema(
-				DisplayBadge("Status").Format(statusName).VariantFn(statusVariant),
+				DisplayBadge("Status").FormatFn(statusName).VariantFn(statusVariant),
 				DisplayText("SKU").Inline(),
 				FormInput("Name"),
 				FormInput("Price"),
@@ -76,7 +76,7 @@ func init() {
 		DisplayText("StockValue").
 			Label("Stock value").
 			Money("CAD").
-			State(func(ctx FieldContext) string {
+			StateFn(func(ctx FieldContext) string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return ""
@@ -84,7 +84,7 @@ func init() {
 				return fmt.Sprint(plant.Price * float64(plant.Stock))
 			}),
 		DisplayBadge("Flags").
-			StateArr(func(ctx FieldContext) []string {
+			StateArrFn(func(ctx FieldContext) []string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return nil
@@ -104,11 +104,11 @@ func init() {
 	demo("display-format",
 		// #region format
 		DisplayBadge("Status").
-			Format(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx FieldContext) string {
 				return strings.ReplaceAll(value, "_", " ") // "low_stock" reads "low stock"
 			}),
 		DisplayText("Light").
-			Format(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx FieldContext) string {
 				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value]
 			}),
 		// #endregion format

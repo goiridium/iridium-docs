@@ -78,7 +78,7 @@ To build the tabs on each request, use `TabsFn`. Here the labels count the ticke
 
 <IridiumDemo id="filter-tabs-fn" :min-height="300" />
 
-If you already have an [ordered map](./select.md#options), hand it over with `TabsOrderedMap`:
+If you already have an [ordered map](./select.md#options), pass its pairs with `Items()`:
 
 <<< @/sandbox/filters/tabs.go#tabs-ordered-map{go}
 

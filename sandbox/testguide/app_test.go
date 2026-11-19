@@ -12,7 +12,7 @@ import (
 // #region list
 func TestBookList(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
+	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil)))
 
 	res := b.get("/admin/books/list")
 	if res.Code != http.StatusOK {
@@ -30,7 +30,7 @@ func TestBookList(t *testing.T) {
 // #region create
 func TestCreateBook(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
+	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil)))
 
 	res := b.submit("/admin/books/create", url.Values{
 		"Title":  {"  The Hobbit "},
@@ -40,7 +40,7 @@ func TestCreateBook(t *testing.T) {
 	if res.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", res.Code, res.Body)
 	}
-	// ctx.HXRedirect answers with HX-Location: htmx swaps the list in.
+	// ctx.Redirect answers with HX-Location: htmx swaps the list in.
 	if got := res.Header.Get("HX-Location"); !strings.Contains(got, `"path":"/admin/books/list"`) {
 		t.Errorf("HX-Location %q, want the list", got)
 	}
@@ -54,7 +54,7 @@ func TestCreateBook(t *testing.T) {
 // #region invalid
 func TestCreateBookNeedsATitle(t *testing.T) {
 	var books []Book
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
+	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil)))
 
 	res := b.submit("/admin/books/create", url.Values{"Author": {"Anonymous"}})
 	if res.Code != http.StatusUnprocessableEntity {
@@ -73,7 +73,7 @@ func TestCreateBookNeedsATitle(t *testing.T) {
 // #region live
 func TestYearInTheFuture(t *testing.T) {
 	var books []Book
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
+	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil)))
 
 	res := b.live("/admin/books/create", "Year", "3000")
 	if res.Code != http.StatusUnprocessableEntity {
@@ -89,7 +89,7 @@ func TestYearInTheFuture(t *testing.T) {
 // #region halt
 func TestDuplicateTitleIsRefused(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.NewSliceDriver(&books, nil)))
+	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil)))
 
 	res := b.submit("/admin/books/create", url.Values{"Title": {"Dune"}, "Author": {"Someone"}})
 	// ctx.Halt answers 422 too, marked with X-Iridium-Halt. Its message is a

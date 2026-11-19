@@ -17,7 +17,7 @@ Two [config](../getting-started/global_config.md#logging) fields control our log
 * `EnableInternalLogging` (default `true`) turns Iridium's logs on or off.
 * `InternalLogLevel` (default `"debug"`) is the least severe level that's printed: `debug`, `info`, `warn` (or `warning`) or `error`, in any case. Anything else means `debug`, with a warning when your app starts. You'll likely want `info` or higher in production.
 
-Both are applied when you create your app (`iridium.NewIridiumApp(cfg)`). Before that, Iridium logs errors only.
+Both are applied when you create your app (`iridium.NewApp(cfg)`). Before that, Iridium logs errors only.
 
 ## Our Logger
 Our basic logger wraps Go's `log` package, and prefixes each line with its level. You can see its source [here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go).

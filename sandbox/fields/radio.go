@@ -118,7 +118,7 @@ func radioCallbacks() {
 		MultipleFn(func(ctx FieldContext) bool {
 			return true
 		}).
-		DefaultValue([]string{"coffee", "tea"}) // a []string, as with Multiple()
+		DefaultValueAs([]string{"coffee", "tea"}) // a []string, as with Multiple()
 	// #endregion multiple-fn
 }
 

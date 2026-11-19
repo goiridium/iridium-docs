@@ -2,7 +2,7 @@
 A table widget puts a [table](../tables/index.md) on a page next to your other content: the latest orders on a dashboard, a list of related records under a form.
 
 ## Creating a table widget
-Build one with the generated `TableWidget(slug, table)` alias, passing it any table definition: <Tooltip tip="A <a href='../getting-started/code_gen'>code gen</a> alias for <code>widgetTable.NewTableWidgetResolvable(slug, table)</code>, from <code>github.com/goiridium/iridium/core/widget/table</code>."/>
+Build one with the generated `TableWidget(slug, table)` alias, passing it any table definition: <Tooltip tip="A <a href='../getting-started/code_gen'>code gen</a> alias for <code>tablewidget.New(slug, table)</code>, from <code>github.com/goiridium/iridium/core/widget/table</code>."/>
 
 <<< @/sandbox/widgets/table.go#basic{go}
 

@@ -448,7 +448,7 @@ and reuse it on any field through `Rules`:
 
 <IridiumDemo id="validation-custom" />
 
-Inside any field callback (a `ValidateFn`, a `MutateStateBeforeValidate` hook, ...) you can also call `ctx.Fail("message")`
+Inside any field callback (a `ValidateFn`, a `MutateStateBeforeValidation` hook, ...) you can also call `ctx.Fail("message")`
 to fail the field with your message without returning an error.
 
 :::warning

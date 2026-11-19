@@ -9,7 +9,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/network/sse"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -22,7 +22,7 @@ func init() {
 	live :=
 		// #region form
 		Form().
-			FEID("weekly-report"). // A fixed id, so the server can address this form
+			ID("weekly-report"). // A fixed id, so the server can address this form
 			Schema(
 				FormInput("Name").
 					Label("Report name").
@@ -45,7 +45,7 @@ func init() {
 				return nil
 			})
 		// #endregion form
-	examples.Add("sse-live-log", panel.NewPanelFormPage[Report]("sse-live-log", "sse-live-log", live))
+	examples.Add("sse-live-log", pages.NewPanelFormPage[Report]("sse-live-log", "sse-live-log", live))
 }
 
 // #region job
@@ -99,13 +99,13 @@ func snippets(reportDriver driver.IDriver[Report]) []*ReportForm {
 	prefixed :=
 		// #region prefix
 		Form().
-			FEIDPrefix("report") // rendered as "report-1a2b3c4d", "report-9f8e7d6c", ...
+			IDPrefix("report") // rendered as "report-1a2b3c4d", "report-9f8e7d6c", ...
 		// #endregion prefix
 
 	warn :=
 		// #region warn
 		Form(reportDriver).
-			FEID("report-edit"). // WarnOnRecordChange needs a fixed FEID (or FEIDPrefix)
+			ID("report-edit"). // WarnOnRecordChange needs a fixed FEID (or FEIDPrefix)
 			WarnOnRecordChange()
 		// #endregion warn
 

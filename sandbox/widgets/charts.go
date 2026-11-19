@@ -12,7 +12,7 @@ import (
 func init() {
 	sales :=
 		// #region basic
-		chart.NewChartWidgetResolvable[*ctxWidget.Widget]("sales").
+		chart.New[*ctxWidget.Widget]("sales").
 			Label("Sales").
 			ChartType("bar").
 			ChartData(map[string]any{
@@ -29,14 +29,14 @@ func init() {
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
 	visitors := []map[string]any{{"name": "Visitors", "data": []int{120, 180, 150, 220, 260, 240}}}
 
-	area := chart.NewChartWidgetResolvable[*ctxWidget.Widget]("area").
+	area := chart.New[*ctxWidget.Widget]("area").
 		Label("Area").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
-	line := chart.NewChartWidgetResolvable[*ctxWidget.Widget]("line").
+	line := chart.New[*ctxWidget.Widget]("line").
 		Label("Line").
 		ChartType("line").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
-	bar := chart.NewChartWidgetResolvable[*ctxWidget.Widget]("bar").
+	bar := chart.New[*ctxWidget.Widget]("bar").
 		Label("Bar").
 		ChartType("bar").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
@@ -47,7 +47,7 @@ func init() {
 
 	pie :=
 		// #region pie
-		chart.NewChartWidgetResolvable[*ctxWidget.Widget]("genres").
+		chart.New[*ctxWidget.Widget]("genres").
 			Label("Books per genre").
 			ChartType("donut"). // or "pie"
 			ChartData(map[string]any{
@@ -67,7 +67,7 @@ func init() {
 // inStockChart counts the books in stock per genre, on every request.
 func inStockChart() *chart.ChartWidgetResolvable[*ctxWidget.Widget] {
 	// #region dynamic
-	return chart.NewChartWidgetResolvable[*ctxWidget.Widget]("in-stock").
+	return chart.New[*ctxWidget.Widget]("in-stock").
 		Label("In stock, per genre").
 		ChartType("bar").
 		ChartDataFn(func(ctx *ctxWidget.Widget) map[string]any {

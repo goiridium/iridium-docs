@@ -22,8 +22,8 @@ func customDashboardPanel(mux *http.ServeMux) *panel.Panel {
 	// #region custom
 	dashboard := PanelCustomPage("Dashboard").
 		Route("/"). // the panel's root: /admin
-		NavigationOrder(-1000).
-		NavigationIcon(icons.LayoutDashboard).
+		NavOrder(-1000).
+		NavIcon(icons.LayoutDashboard).
 		Title("Good morning").
 		Description("Here's how the store is doing.").
 		HeaderWidgets(
@@ -56,7 +56,7 @@ func customDashboardPanel(mux *http.ServeMux) *panel.Panel {
 				Label("Newest customers"),
 		)
 	// #endregion custom
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(

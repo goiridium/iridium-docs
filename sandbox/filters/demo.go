@@ -8,7 +8,7 @@ import (
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/table"
-	"github.com/goiridium/iridium/core/table/filter"
+	"github.com/goiridium/iridium/core/table/filters"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -48,7 +48,7 @@ func seed() []Ticket {
 // driver, so the WithFilter queries one example registers never leak into
 // another example.
 func getDriver() *slicedriver.SliceDriver[Ticket] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 // demo serves t as the docs example <slug>.
@@ -73,7 +73,7 @@ func columns() []table.IColumnResolvable[Ticket] {
 
 // show serves the filters on a table of tickets over d (a plain slice driver
 // when d is nil) as the docs example <slug>.
-func show(slug string, d driver.IDriver[Ticket], filters ...filter.ITableFilterResolvable[Ticket]) {
+func show(slug string, d driver.IDriver[Ticket], filters ...filters.ITableFilterResolvable[Ticket]) {
 	if d == nil {
 		d = getDriver()
 	}

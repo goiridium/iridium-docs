@@ -33,9 +33,9 @@ func seed() []Order {
 // NewOrderResource is the Orders resource the example panels register.
 func NewOrderResource() *resource.BaseResource[Order] {
 	return Resource("Orders").
-		NavigationIcon(icons.ShoppingCart).
+		NavIcon(icons.ShoppingCart).
 		Pages(
-			ListPage(Table(slicedriver.NewSliceDriver(&rows, &rowsMu)).Columns(
+			ListPage(Table(slicedriver.New(&rows, &rowsMu)).Columns(
 				TextColumn("Number"),
 				TextColumn("Customer"),
 				BadgeColumn("Status"),

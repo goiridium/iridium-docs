@@ -9,7 +9,7 @@ templ newsletter() {
 	<form
 		class="ir-card"
 		style="padding: 1.5rem; display: grid; gap: 1rem; max-width: 28rem;"
-		hx-post={ helper.GetPanelPath(ctx) + "/components-custom-page/subscribe" }
+		hx-post={ helper.PanelPath(ctx) + "/components-custom-page/subscribe" }
 		hx-target="#newsletter-result"
 	>
 		@emailInput()

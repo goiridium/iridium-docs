@@ -41,7 +41,7 @@ To set an ordered list of options, pass a slice of `Pair`s to `Options`. The key
 
 <IridiumDemo id="select-options-pairs" :min-height="240" />
 
-If you already have an ordered map (see above), hand it over directly with `OptionsOrderedMap`:
+If you already have an ordered map (see above), pass its pairs with `Items()`:
 
 <<< @/sandbox/fields/select.go#options{go}
 

@@ -203,7 +203,7 @@ func init() {
 			Live().
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				// From the root form: into "settings", then into "profile"
-				Set(ctx, "./settings/profile/FirstName", strings.Split(state, " ")[0])
+				ctx.Set("./settings/profile/FirstName", strings.Split(state, " ")[0])
 				return state, nil
 			}),
 
@@ -221,8 +221,8 @@ func init() {
 							Live().
 							AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 								// From inside "company": up into "settings", then into "profile"
-								first, _ := Get[string](ctx, "../profile/FirstName")
-								Set(ctx, "JobTitle", first+" works at "+state)
+								first, _ := ctx.GetAs[string]("../profile/FirstName")
+								ctx.Set("JobTitle", first+" works at "+state)
 								return state, nil
 							}),
 						FormInput("JobTitle"),

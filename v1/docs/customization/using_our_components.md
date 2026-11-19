@@ -29,7 +29,7 @@ A field concrete posts under its name: `NewInputConcrete("email")` sends `email`
 ## Where to find them
 | Component | Package (under `github.com/goiridium/iridium/`) | Constructors |
 | --- | --- | --- |
-| Fields | `core/field/components` | `NewInputConcrete`, `NewTextAreaConcrete`, `NewSelectConcrete`, `NewSelectNativeConcrete`, `NewRadioConcrete`, `NewSwitchConcrete`, `NewTimeConcrete`, `NewRangeConcrete`, `NewColorConcrete` |
+| Fields | `core/field/fields` | `NewInputConcrete`, `NewTextAreaConcrete`, `NewSelectConcrete`, `NewSelectNativeConcrete`, `NewRadioConcrete`, `NewSwitchConcrete`, `NewTimeConcrete`, `NewRangeConcrete`, `NewColorConcrete` |
 | Buttons | `core/blocks` | `NewButton(label)` |
 | Icons | `github.com/iridiumgo/iridium-icons/icon/icons` | See [Icons](./icons.md) |
 

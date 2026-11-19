@@ -80,7 +80,7 @@ func productImage(name, color string) string {
 
 // getDriver returns a driver over rows.
 func getDriver() driver.IDriver[Product] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 // demo serves t as the docs example <slug>.

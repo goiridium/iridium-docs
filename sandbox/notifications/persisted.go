@@ -7,12 +7,12 @@ import (
 
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/auth/user"
-	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxBase"
 	"github.com/goiridium/iridium/core/context/ctxNotification"
 	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/notification/slicestore"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/wrapper"
 )
@@ -32,7 +32,7 @@ func SetUpInbox(mux *http.ServeMux, cfg *config.IridiumConfig, admin *corepanel.
 		func() *notification.Record { return &notification.Record{} },
 	)
 
-	iridium.NewIridiumApp(cfg).
+	iridium.NewApp(cfg).
 		PersistedNotifications(inbox).
 		RegisterPanels(admin).
 		Initialize(mux)
@@ -69,12 +69,13 @@ func OpenTaskAction() notification.IAction {
 		notification.NewAction("open-task", func(ctx *ctxNotification.Action[int]) error {
 			if ctx.Persisted {
 				// Clicked in the inbox: mark it read and close the inbox.
-				if err := notification.GetPersistedCentre().MarkRead(ctx.UserPtr().GetID(), ctx.NotificationID); err != nil {
+				u, _ := ctx.User()
+				if err := notification.GetPersistedCentre().MarkRead(u.GetID(), ctx.NotificationID); err != nil {
 					return err
 				}
 				ctx.CloseNotificationPanel()
 			}
-			ctx.HXRedirect(fmt.Sprintf("/tasks/%d/edit", ctx.Payload))
+			ctx.Redirect(fmt.Sprintf("/tasks/%d/edit", ctx.Payload))
 			return nil
 		}).Label("Open"),
 	)
@@ -83,12 +84,12 @@ func OpenTaskAction() notification.IAction {
 }
 
 // ReportsPage is shown in the docs only.
-func ReportsPage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Reports", "reports").
+func ReportsPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Reports", "reports").
 		CustomRoutes(func(mux wrapper.IMux) {
 			// #region handler
 			mux.HandleFunc("POST /refresh", func(w http.ResponseWriter, r *http.Request) {
-				ctx := ircontext.NewContext(r, w)
+				ctx := ctxBase.NewContext(r, w)
 				// ... refresh the reports
 				notification.New("Reports refreshed").Success().Send(&ctx)
 			})

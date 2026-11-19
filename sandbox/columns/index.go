@@ -215,7 +215,7 @@ func init() {
 func customSortDriver() driver.IDriver[Product] {
 	order := map[string]int{"draft": 0, "active": 1, "archived": 2}
 	// #region custom-sort
-	d := slicedriver.NewSliceDriver(&rows, &rowsMu).
+	d := slicedriver.New(&rows, &rowsMu).
 		WithSort("Status", func(a, b *Product, sort driver.Sort) bool {
 			if sort.Direction == driver.Descending {
 				return order[a.Status] > order[b.Status]
@@ -230,7 +230,7 @@ func customSortDriver() driver.IDriver[Product] {
 // and "#1001" all find SKU-1001.
 func customSearchDriver() driver.IDriver[Product] {
 	// #region custom-search
-	d := slicedriver.NewSliceDriver(&rows, &rowsMu).
+	d := slicedriver.New(&rows, &rowsMu).
 		WithSearch("SKU", func(p *Product, search driver.Search) bool {
 			digits := strings.Map(func(r rune) rune {
 				if unicode.IsDigit(r) {

@@ -26,7 +26,7 @@ templ readingReport() {
 			<button
 				type="button"
 				class="ir-btn-sm-outline"
-				hx-get={ helper.GetPanelPath(ctx) + "/reports/pick" }
+				hx-get={ helper.PanelPath(ctx) + "/reports/pick" }
 				hx-target="#staff-pick"
 			>
 				Pick a book for me
@@ -50,7 +50,7 @@ templ welcome() {
 	<div class="ir-card" style="padding: 1.5rem;">
 		<h2 style="font-weight: 600;">Welcome back</h2>
 		<p style="margin-top: 0.5rem;">
-			Head to <a href={ templ.SafeURL(helper.GetPanelPath(ctx) + "/books/list") } style="text-decoration: underline;">Books</a>
+			Head to <a href={ templ.SafeURL(helper.PanelPath(ctx) + "/books/list") } style="text-decoration: underline;">Books</a>
 			to add to the catalog.
 		</p>
 	</div>

@@ -184,12 +184,12 @@ It's typed: the state it receives (and returns) has the field's type, e.g. a `st
 
 <<< @/sandbox/fields/common.go#after-state-updated{go}
 
-`AfterStateUpdatedArr` does the same without any type conversion: you get the raw `[]string` values the form holds. See [Field Types](../../field_types.md#raw-values) for more.
+`AfterStateUpdatedAs` does the same without any type conversion: you get the raw `[]string` values the form holds. See [Field Types](../../field_types.md#raw-values) for more.
 
 <<< @/sandbox/fields/common.go#after-state-updated-arr{go}
 
-## DebounceMs
-`DebounceMs` applies a millisecond debounce for triggering [Live](#live) integration on certain fields. It defaults to the global [InputDebounceMs](../../../getting-started/global_config.md#input-debounce) setting (500ms out of the box). Fields that can be changed instantly like toggles, selects, etc. do not have debounced applied.
+## Debounce
+`Debounce` takes a `time.Duration`: the debounce for triggering [Live](#live) integration on certain fields. It defaults to the global [InputDebounceMs](../../../getting-started/global_config.md#input-debounce) setting (500ms out of the box). Fields that can be changed instantly like toggles, selects, etc. do not have debounced applied.
 
 <<< @/sandbox/fields/common.go#debounce{go}
 
@@ -252,8 +252,8 @@ Here I am making the input log the word `hello` whenever it is clicked using [Al
 
 *This applies during the [form's lifecycle](../../index.md#form-lifecycle-hooks)*
 
-## MutateStateBeforeValidate
-`MutateStateBeforeValidate` allows you to change the state of the component just before it is validated against its [rules](#rules). The changed value is what gets validated, and what's saved.
+## MutateStateBeforeValidation
+`MutateStateBeforeValidation` allows you to change the state of the component just before it is validated against its [rules](#rules). The changed value is what gets validated, and what's saved.
 
 <<< @/sandbox/fields/common.go#mutate-state-before-validate{go}
 

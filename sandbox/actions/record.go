@@ -15,7 +15,7 @@ import (
 
 func init() {
 	examples.Panel("actions-record", "2/edit", func(mux *http.ServeMux, path string) *panel.Panel {
-		return panel.NewPanel(mux).
+		return panel.New(mux).
 			ID("actions-record").
 			Path(path).
 			PanelMiddleware(middleware.Spa).

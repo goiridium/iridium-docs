@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
-	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxBase"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/notification"
@@ -15,9 +15,9 @@ import (
 // #region login-page
 func LoginPage() page.IPage {
 	// Served at <panel>/login. SkipAuth lets signed out users reach it.
-	return FormPage("login", loginForm()).
+	return StandaloneFormPage("login", loginForm()).
 		SkipAuth().
-		View(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
+		ViewFn(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
 			return loginLayout(f.Component()), nil
 		})
 }
@@ -40,10 +40,10 @@ func loginForm() *AccountForm {
 			}
 			_, err = ctx.LoginUser(login.Email, login.Password)
 			switch {
-			case errors.Is(err, ircontext.ErrInvalidCredentials):
+			case errors.Is(err, ctxBase.ErrInvalidCredentials):
 				notification.New("Wrong email or password").Danger().Send(ctx)
 				return nil
-			case errors.Is(err, ircontext.ErrTooManyAttempts):
+			case errors.Is(err, ctxBase.ErrTooManyAttempts):
 				notification.New("Too many attempts").
 					Description("Wait a few minutes, then try again.").
 					Danger().

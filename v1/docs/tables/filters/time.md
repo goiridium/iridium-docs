@@ -43,7 +43,7 @@ Allow your users to select multiple dates with `Multiple()`. Each picked date is
 
 ## Mode
 You can use one of our configuration constants (`config.ModeSingle`, `config.ModeRange`, `config.ModeMultiple`, from
-`github.com/goiridium/iridium/core/field/components/config`) to set the mode as well:
+`github.com/goiridium/iridium/core/field/fields/config`) to set the mode as well:
 
 <<< @/sandbox/filters/time.go#mode{go}
 

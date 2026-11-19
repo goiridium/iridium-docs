@@ -137,7 +137,7 @@ func init() {
 		FormCard("address").
 			Label("Address").
 			HiddenFn(func(ctx FieldContext) bool {
-				show, err := Get[bool](ctx, "ShowAddress")
+				show, err := ctx.GetAs[bool]("ShowAddress")
 				return err != nil || !show
 			}).
 			Schema(
@@ -155,7 +155,7 @@ func init() {
 		FormCard("address").
 			Label("Address").
 			VisibleFn(func(ctx FieldContext) bool {
-				show, _ := Get[bool](ctx, "ShowAddress")
+				show, _ := ctx.GetAs[bool]("ShowAddress")
 				return show
 			}).
 			Schema(

@@ -1,6 +1,7 @@
 package fields
 
 import (
+	"time"
 	"slices"
 	"strings"
 
@@ -36,7 +37,7 @@ func init() {
 	options :=
 		// #region options
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap) // <- see above for creating one
+			Options(myOrderedMap.Items()) // <- see above for creating one
 		// #endregion options
 	demo("select-options", options)
 
@@ -50,7 +51,7 @@ func init() {
 	multiple :=
 		// #region multiple
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple()
 		// #endregion multiple
 	demo("select-multiple", multiple)
@@ -58,7 +59,7 @@ func init() {
 	singleLine :=
 		// #region single-line
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			SingleLine()
 		// #endregion single-line
@@ -67,7 +68,7 @@ func init() {
 	minimum :=
 		// #region min
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			Min(2)
 		// #endregion min
@@ -76,7 +77,7 @@ func init() {
 	maximum :=
 		// #region max
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			Max(2)
 		// #endregion max
@@ -85,7 +86,7 @@ func init() {
 	searchable :=
 		// #region searchable
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Searchable()
 		// #endregion searchable
 	demo("select-searchable", searchable)
@@ -109,7 +110,7 @@ func init() {
 	nullable :=
 		// #region nullable
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Nullable()
 		// #endregion nullable
 	demo("select-nullable", nullable)
@@ -117,7 +118,7 @@ func init() {
 	placeholder :=
 		// #region placeholder
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Placeholder("Please make your selection!")
 		// #endregion placeholder
 	demo("select-placeholder", placeholder)
@@ -125,7 +126,7 @@ func init() {
 	noResults :=
 		// #region no-results
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Searchable().
 			NoResults("Hey! No results were found. Sorry!")
 		// #endregion no-results
@@ -158,7 +159,7 @@ func init() {
 	disabledOptions :=
 		// #region disabled-options
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			DisabledOptions([]string{"montreal"})
 		// #endregion disabled-options
 	demo("select-disabled-options", disabledOptions)
@@ -166,7 +167,7 @@ func init() {
 	betweenExample :=
 		// #region array-count-between
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			ArrayCountBetween(2, 3)
 		// #endregion array-count-between
@@ -175,7 +176,7 @@ func init() {
 	selectIcons :=
 		// #region icons
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			PrefixIcon(icons.MapPin)
 		// #endregion icons
 	demo("select-icons", selectIcons)
@@ -183,7 +184,7 @@ func init() {
 	native :=
 		// #region native
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Native()
 		// #endregion native
 	demo("select-native", native)
@@ -241,7 +242,7 @@ func selectCallbacks() {
 		MultipleFn(func(ctx FieldContext) bool {
 			return true
 		}).
-		AfterStateUpdated(func(state []string, ctx FieldContext) ([]string, error) {
+		AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
 			return state, nil // every selection, as with Multiple()
 		})
 	// #endregion multiple-fn
@@ -334,13 +335,13 @@ func selectCallbacks() {
 
 	// #region remote-search-debounce
 	FormSelect("City").
-		RemoteSearchDebounceMs(1000)
+		RemoteSearchDebounce(1000 * time.Millisecond)
 	// #endregion remote-search-debounce
 
 	// #region remote-search-debounce-fn
 	FormSelect("City").
-		RemoteSearchDebounceMsFn(func(ctx FieldContext) uint {
-			return 235
+		RemoteSearchDebounceFn(func(ctx FieldContext) time.Duration {
+			return 235 * time.Millisecond
 		})
 	// #endregion remote-search-debounce-fn
 }

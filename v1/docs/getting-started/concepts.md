@@ -71,12 +71,12 @@ Every callback gets a context: the current request, plus whatever it's working o
 | Row action | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |
 | Bulk action | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `RefreshTable()` |
 | Table header action | `*ctxTable.Table[T]` | `TableRequest` (the table as your user sees it: search, filters, sort, page), `RefreshTable()` |
-| Page (`TitleFn`, `NavigationLabelFn`, ...) and page header actions | `*ctxPanel.PanelPage` | the request |
+| Page (`TitleFn`, `NavLabelFn`, ...) and page header actions | `*ctxPanel.PanelPage` | the request |
 | Record page header action | `*ctxPanel.PanelPageRecord[T]` | `Model` (the page's record) |
 | Panel header action | `*ctxAction.Action` | the request |
 | Widget (`LabelFn`, ...) | `*ctxWidget.Widget` | the request |
 
-All of them carry the request: `Request`, `Writer`, `User()`, `Param(name)`, plus helpers like `HXRedirect` and `Reload`.
+All of them carry the request: `Request`, `Writer`, `User()`, `Param(name)`, plus helpers like `Redirect` and `Reload`.
 
 <<< @/sandbox/concepts/concepts.go#contexts{go}
 

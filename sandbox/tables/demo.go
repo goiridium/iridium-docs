@@ -41,7 +41,7 @@ func seed() []Employee {
 
 // getDriver returns a driver over rows.
 func getDriver() driver.IDriver[Employee] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 // demo serves t as the docs example <slug>.

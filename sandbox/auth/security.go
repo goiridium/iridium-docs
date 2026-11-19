@@ -17,14 +17,14 @@ import (
 
 func securePanel(mux *http.ServeMux) *corepanel.Panel {
 	// #region middleware
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		// Every route of the panel, the login page included.
 		Middleware(
-			middleware.RecoveryMiddleware, // a panic becomes a 500, not a dropped connection
+			middleware.Recovery, // a panic becomes a 500, not a dropped connection
 			middleware.SecurityHeaders,    // no framing by other sites, no sniffing, HSTS, ...
-			middleware.CSRFMiddleware,     // POST, PUT, ... must carry the page's token
+			middleware.CSRF,     // POST, PUT, ... must carry the page's token
 			middleware.MaxRequestBodySize, // refuses bodies over MaxMultiPartFormSizeBytes
 		).
 		PanelMiddleware(
@@ -38,7 +38,7 @@ func securePanel(mux *http.ServeMux) *corepanel.Panel {
 
 func secureConfig() *config.IridiumConfig {
 	// #region keys
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppKey = os.Getenv("APP_KEY")                      // signs cookies: openssl rand -base64 64
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY") // encrypts them: openssl rand -base64 32
 	cfg.SessionMaxAge = 2 * time.Hour                      // a session (and any copy of it) ends after 2 hours
@@ -46,7 +46,7 @@ func secureConfig() *config.IridiumConfig {
 
 	// #region csp
 	cfg.CSPMode = true
-	// ...and on each panel, middleware.SecurityHeadersMiddleware in place of
+	// ...and on each panel, middleware.SecurityHeadersCSP in place of
 	// middleware.SecurityHeaders: it sends the policy and the page's nonce.
 	// #endregion csp
 	return cfg
@@ -54,7 +54,7 @@ func secureConfig() *config.IridiumConfig {
 
 func throttleConfig() *config.IridiumConfig {
 	// #region throttle
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.LoginThrottle = config.LoginThrottle{
 		MaxFailures:              10, // per email and client address
 		MaxFailuresPerIdentifier: -1, // a negative limit is off

@@ -7,8 +7,7 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/driver"
-	"github.com/goiridium/iridium/core/page/panel"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/wrapper"
 )
@@ -17,17 +16,17 @@ import (
 // and the live example below it runs that exact code.
 
 func init() {
-	demoPanel("pages-custom", "reports", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewReportsPage(), NewLinkedBookResource()}
+	demoPanel("pages-custom", "reports", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewReportsPage(), NewLinkedBookResource()}
 	})
 }
 
 // #region custom
-func NewReportsPage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Reports", "reports").
+func NewReportsPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Reports", "reports").
 		Title("Reports").
 		Description("What's on the shelves right now.").
-		NavigationIcon(icons.ChartBar).
+		NavIcon(icons.ChartBar).
 		Content(readingReport()).
 		// Served at <panel>/reports/pick, behind the page's middleware.
 		CustomRoutes(func(mux wrapper.IMux) {
@@ -47,7 +46,7 @@ func NewReportsPage() *panel.CustomPanelPage {
 // RegisterReports is shown in the docs only.
 func RegisterReports(mux *http.ServeMux) *corepanel.Panel {
 	// #region register-custom
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(NewReportsPage()) // served at /admin/reports

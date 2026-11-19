@@ -52,7 +52,7 @@ Every built-in widget has these:
 The `Fn` variants receive a `*ctxWidget.Widget` (from `github.com/goiridium/iridium/core/context/ctxWidget`), which carries the request (`ctx.Request`), the response writer, and the usual context helpers.
 
 ## Form widgets
-A form widget puts a [form](../forms/index.md) on a page next to your other content: a quick-add form above a table, a settings form on a dashboard. Build it with `widgetForm.NewFormWidgetResolvable(slug, form)` from `github.com/goiridium/iridium/core/widget/form` (there's no generated alias yet):
+A form widget puts a [form](../forms/index.md) on a page next to your other content: a quick-add form above a table, a settings form on a dashboard. Build it with `formwidget.New(slug, form)` from `github.com/goiridium/iridium/core/widget/formwidget` (there's no generated alias yet):
 
 <<< @/sandbox/widgets/index.go#form{go}
 

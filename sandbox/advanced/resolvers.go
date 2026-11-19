@@ -7,15 +7,16 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium/bootstrap"
+	"github.com/goiridium/iridium/bootstrap/extend"
 	"github.com/goiridium/iridium/bootstrap/resolvers"
 	"github.com/goiridium/iridium/bootstrap/views"
 	"github.com/goiridium/iridium/bootstrap/views/defaults/hooks"
-	ircontext "github.com/goiridium/iridium/core/context"
+	"github.com/goiridium/iridium/core/context/ctxBase"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxPanel"
-	fieldComponents "github.com/goiridium/iridium/core/field/components"
-	"github.com/goiridium/iridium/core/page/panel"
-	"github.com/goiridium/iridium/core/table/column/components"
+	fieldComponents "github.com/goiridium/iridium/core/field/fields"
+	"github.com/goiridium/iridium/core/page/pages"
+	"github.com/goiridium/iridium/core/table/column/columns"
 
 	"github.com/goiridium/iridium-specs/sandbox/fields"
 )
@@ -28,11 +29,11 @@ type requestStartKey struct{}
 // overrideFormPageContext is shown in resolvers.md.
 func overrideFormPageContext() {
 	// #region context-factory
-	bootstrap.RegisterContextFactory(resolvers.FormPanelPageResolver,
-		func(w http.ResponseWriter, r *http.Request, v *panel.PanelFormPage[fields.Account]) (*ctxPanel.PanelPage, error) {
+	extend.RegisterContextFactory(resolvers.FormPanelPageResolver,
+		func(w http.ResponseWriter, r *http.Request, v *pages.PanelFormPage[fields.Account]) (*ctxPanel.PanelPage, error) {
 			// What Iridium's own factory does, plus a value on the request.
 			r = r.WithContext(context.WithValue(r.Context(), requestStartKey{}, "page"))
-			return &ctxPanel.PanelPage{Context: ircontext.NewContext(r, w)}, nil
+			return &ctxPanel.PanelPage{Context: ctxBase.NewContext(r, w)}, nil
 		},
 	)
 	// #endregion context-factory
@@ -43,7 +44,7 @@ func overrideTextColumnView() {
 	// #region column-view
 	// Only the text columns of Account tables.
 	bootstrap.OverrideView(views.TextColumn,
-		func(u *components.TextColumnInstance[fields.Account]) (templ.Component, error) {
+		func(u *columns.TextColumnInstance[fields.Account]) (templ.Component, error) {
 			return textCell(u), nil
 		},
 	)
@@ -60,10 +61,10 @@ func overrideInputResolver() {
 	// #region wrap-resolver
 	// Account's inputs get a description from helpTexts, when they have none.
 	bootstrap.OverrideResolver(resolvers.InputResolver,
-		func(ctx *ctxForm.Field[fields.Account], v *fieldComponents.InputResolvable[fields.Account, string]) (*fieldComponents.InputConcrete, error) {
+		func(ctx *ctxForm.Field[fields.Account], v *fieldComponents.InputResolvable[fields.Account]) (*fieldComponents.InputConcrete, error) {
 			// The resolver this override replaces: Iridium's.
 			iridiums, ok := bootstrap.ResolverFor[
-				*fieldComponents.InputResolvable[fields.Account, string],
+				*fieldComponents.InputResolvable[fields.Account],
 				*fieldComponents.InputConcrete,
 				*ctxForm.Field[fields.Account],
 			](resolvers.InputResolver)

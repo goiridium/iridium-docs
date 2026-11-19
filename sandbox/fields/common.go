@@ -1,6 +1,7 @@
 package fields
 
 import (
+	"time"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -55,7 +56,7 @@ func init() {
 				{Key: "calgary", Value: "Calgary"},
 			}).
 			Multiple().
-			DefaultValue([]string{"toronto", "calgary"})
+			DefaultValueAs([]string{"toronto", "calgary"})
 		// #endregion default-value-multiple
 	demo("fields-default-value", defaultValue, defaultMultiple)
 
@@ -86,7 +87,7 @@ func init() {
 			Live(),
 		FormInput("Website").
 			VisibleFn(func(ctx FieldContext) bool {
-				active, err := Get[bool](ctx, "Active")
+				active, err := ctx.GetAs[bool]("Active")
 				return err == nil && active
 			}),
 		// #endregion visible-fn
@@ -113,7 +114,7 @@ func init() {
 			Live().
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				username := strings.ToLower(strings.ReplaceAll(state, " ", "."))
-				return state, Set(ctx, "Username", username)
+				return state, ctx.Set("Username", username)
 			}),
 		FormInput("Username"),
 		// #endregion live
@@ -146,7 +147,7 @@ func init() {
 		// #region mutate-state-before-validate
 		FormInput("Username").
 			StartsWith("joe").
-			MutateStateBeforeValidate(func(state string, ctx FieldContext) (string, error) {
+			MutateStateBeforeValidation(func(state string, ctx FieldContext) (string, error) {
 				// Lower-case before validating (and saving): "Joe" passes too.
 				return strings.ToLower(state), nil
 			})
@@ -294,7 +295,7 @@ func commonCallbacks() {
 	// #region after-state-updated-arr
 	FormSelect("Cities").
 		Multiple().
-		AfterStateUpdatedArr(func(state []string, ctx FieldContext) ([]string, error) {
+		AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
 			// the raw values, exactly as the form holds them
 			return state, nil
 		})
@@ -303,7 +304,7 @@ func commonCallbacks() {
 	// #region debounce
 	FormInput("Name").
 		Live().
-		DebounceMs(250) // Trigger Live after 250ms of no interaction
+		Debounce(250 * time.Millisecond) // Trigger Live after 250ms of no interaction
 	// #endregion debounce
 
 	// #region required-fn

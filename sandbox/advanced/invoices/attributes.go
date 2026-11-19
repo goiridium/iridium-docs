@@ -5,11 +5,11 @@ import (
 	"sync"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
+	"github.com/iridiumgo/iridium-icons/icon/icons"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/tableactions"
@@ -31,7 +31,7 @@ var (
 )
 
 func getDriver() driver.IDriver[Invoice] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 func init() {
@@ -40,8 +40,8 @@ func init() {
 		RowAction("Copy email").
 			Icon(icons.Copy).
 			// No Callback: the button never talks to the server.
-			AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) map[string]any {
-				return map[string]any{
+			AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) templ.Attributes {
+				return templ.Attributes{
 					// The row's data goes in a data-* attribute, as a value...
 					"data-email": ctx.Model.Email,
 					// ...and the script reads it from there.
@@ -67,7 +67,7 @@ func init() {
 					Icon(icons.Link).
 					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
 						// Fires the copy-to-clipboard event in the browser.
-						ctx.AppendHXTrigger("copy-to-clipboard", map[string]string{
+						ctx.Trigger("copy-to-clipboard", map[string]string{
 							"text": fmt.Sprintf("https://example.com/invoices/%d", ctx.Model.ID),
 						})
 						notification.New("Link copied").Success().Send(ctx)

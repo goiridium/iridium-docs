@@ -26,8 +26,8 @@ var (
 func anyOffice(*Employee, driver.Filter) bool { return true }
 
 var (
-	torontoDriver = slicedriver.NewSliceDriver(&toronto, &officeMu).WithFilter("Office", anyOffice)
-	berlinDriver  = slicedriver.NewSliceDriver(&berlin, &officeMu).WithFilter("Office", anyOffice)
+	torontoDriver = slicedriver.New(&toronto, &officeMu).WithFilter("Office", anyOffice)
+	berlinDriver  = slicedriver.New(&berlin, &officeMu).WithFilter("Office", anyOffice)
 )
 
 // #endregion offices
@@ -62,7 +62,7 @@ func init() {
 				TextColumn("Name").Sortable(),
 				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
 			).
-			OnTableRequest(func(ctx *ctxDriver.Column, state request.TableRequest) request.TableRequest {
+			OnTableRequest(func(ctx *ctxDriver.Table, state request.TableRequest) request.TableRequest {
 				if len(state.Sort) == 0 {
 					// Best sellers first, until the user picks a sort
 					state.Sort = []request.TableSort{{Column: "Amount", Direction: enum.SortDirectionDescending}}
@@ -82,7 +82,7 @@ func scopedExamples() {
 				return nil, errors.New("not signed in")
 			}
 			// Managers only ever see their own reports
-			return slicedriver.NewSliceDriver(&rows, &rowsMu).
+			return slicedriver.New(&rows, &rowsMu).
 				WithGlobalQuery(func(get func(i int) *Employee, n int) []int {
 					var visible []int
 					for i := 0; i < n; i++ {

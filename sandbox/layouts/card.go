@@ -1,5 +1,7 @@
 package layouts
 
+import "time"
+
 // Examples for v1/docs/forms/components/layouts/card.md. Each region is what
 // the page shows, and the live example below it runs that exact code.
 
@@ -117,7 +119,7 @@ func init() {
 		FormCard("address").
 			Label("Address").
 			Collapsible().
-			CollapseDurationMs(1500). // 500ms is the default
+			CollapseDuration(1500 * time.Millisecond). // 500ms is the default
 			Schema(
 				FormInput("Street"),
 				FormInput("City"),
@@ -220,8 +222,8 @@ func cardCallbacks() {
 	// #region collapse-duration-fn
 	FormCard("address").
 		Collapsible().
-		CollapseDurationMsFn(func(ctx FieldContext) int {
-			return 1500 // 1.5 seconds
+		CollapseDurationFn(func(ctx FieldContext) time.Duration {
+			return 1500 * time.Millisecond
 		})
 	// #endregion collapse-duration-fn
 

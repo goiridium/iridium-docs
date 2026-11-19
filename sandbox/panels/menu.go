@@ -9,7 +9,7 @@ import (
 	"github.com/goiridium/iridium/core/layout/menu"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/example"
-	pagepanel "github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -26,15 +26,15 @@ func init() {
 
 // profilePage is where the menu's Profile entry goes. It isn't in the
 // sidebar: the user menu is the way in.
-func profilePage() *pagepanel.CustomPanelPage {
+func profilePage() *pages.CustomPanelPage {
 	return PanelCustomPage("Profile").
-		NavigationHidden().
+		NavHidden().
 		Content(note("Ada Lovelace", "You got here from the user menu."))
 }
 
 func menuPanel(mux *http.ServeMux) *panel.Panel {
 	// #region basic
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		UserMenu(
@@ -46,7 +46,7 @@ func menuPanel(mux *http.ServeMux) *panel.Panel {
 						Label("Profile").
 						Icon(icons.User).
 						Callback(func(ctx *ctxPanel.PanelMenu) error {
-							ctx.HXRedirect("/profile") // relative to the panel
+							ctx.Redirect("/profile") // relative to the panel
 							return nil
 						}),
 					panel.NewMenuAction("whats-new").
@@ -84,7 +84,7 @@ func menuGroupsPanel(mux *http.ServeMux) *panel.Panel {
 				Icon(icons.User).
 				GroupName("Account").
 				Callback(func(ctx *ctxPanel.PanelMenu) error {
-					ctx.HXRedirect("/profile")
+					ctx.Redirect("/profile")
 					return nil
 				}),
 			panel.NewMenuAction("billing").
@@ -106,7 +106,7 @@ func menuGroupsPanel(mux *http.ServeMux) *panel.Panel {
 				}),
 		)
 	// #endregion groups
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		UserMenu(userMenu).
@@ -121,7 +121,7 @@ func menuGroupsPanel(mux *http.ServeMux) *panel.Panel {
 
 func menuTopPanel(mux *http.ServeMux) *panel.Panel {
 	// #region top
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		NavStyle(panel.NavTop).
@@ -135,7 +135,7 @@ func menuTopPanel(mux *http.ServeMux) *panel.Panel {
 						Label("Profile").
 						Icon(icons.User).
 						Callback(func(ctx *ctxPanel.PanelMenu) error {
-							ctx.HXRedirect("/profile")
+							ctx.Redirect("/profile")
 							return nil
 						}),
 				),

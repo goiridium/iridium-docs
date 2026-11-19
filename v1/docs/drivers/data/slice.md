@@ -27,7 +27,7 @@ Every live example on these pages uses the slice driver, since they run in your 
 :::
 
 ### Slices of pointers
-If your data is naturally a `[]*T` (your model has pointer-receiver methods, or you need records to keep their identity), use `NewPtrSliceDriver`:
+If your data is naturally a `[]*T` (your model has pointer-receiver methods, or you need records to keep their identity), use `NewPtr`:
 
 <<< @/sandbox/drivers/slice.go#ptr{go}
 

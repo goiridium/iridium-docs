@@ -11,7 +11,7 @@ func typeExamples() {
 		FormInput("Age").
 			NullableInteger().
 			Live().
-			AfterStateUpdated(func(state *int, ctx FieldContext) (*int, error) {
+			AfterStateUpdatedAs(func(state *int, ctx FieldContext) (*int, error) {
 				if state == nil {
 					return nil, nil // the user cleared the field
 				}
@@ -24,13 +24,13 @@ func typeExamples() {
 		FormSelect("Jobs").
 			Multiple(). // string -> []string
 			OptionsUnordered(map[string]string{"plumbing": "Plumbing", "roofing": "Roofing"}).
-			AfterStateUpdated(func(state []string, ctx FieldContext) ([]string, error) {
+			AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
 				return state, nil // every selected job, not just the first
 			}),
 
 		FormTime("Holidays").
 			Range(). // time.Time -> []time.Time (the start and end days)
-			AfterStateUpdated(func(state []time.Time, ctx FieldContext) ([]time.Time, error) {
+			AfterStateUpdatedAs(func(state []time.Time, ctx FieldContext) ([]time.Time, error) {
 				return state, nil
 			}),
 		// #endregion multiple

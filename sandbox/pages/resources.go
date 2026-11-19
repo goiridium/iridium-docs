@@ -9,7 +9,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxPanel"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/panel"
 )
 
@@ -19,14 +19,14 @@ import (
 func init() {
 	// The quick look on v1/docs/getting-started/index.md runs exactly the
 	// definitions and resource shown there.
-	demoPanel("intro-books", "books/list", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewBookResource()}
+	demoPanel("intro-books", "books/list", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewBookResource()}
 	})
-	demoPanel("resources-books", "books/list", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewLinkedBookResource()}
+	demoPanel("resources-books", "books/list", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewLinkedBookResource()}
 	})
-	demoPanel("resources-nav", "books/list", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{navBooks(), navOutOfStock(), navPicks()}
+	demoPanel("resources-nav", "books/list", func() []pages.IPanelItem {
+		return []pages.IPanelItem{navBooks(), navOutOfStock(), navPicks()}
 	})
 }
 
@@ -59,7 +59,7 @@ func GetBookForm(d driver.IDriver[Book]) *BookForm {
 // #region resource
 func NewBookResource() BookResource {
 	return Resource("Books").
-		NavigationIcon(icons.BookOpen).
+		NavIcon(icons.BookOpen).
 		Pages(
 			ListPage(GetBookTable(booksDriver)),
 			CreatePage(GetBookForm(booksDriver)),
@@ -73,7 +73,7 @@ func NewBookResource() BookResource {
 // registerBooks is shown in the docs; the sandbox mounts its panels itself.
 func registerBooks(mux *http.ServeMux) *panel.Panel {
 	// #region register
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(NewBookResource())
@@ -102,7 +102,7 @@ func NewLinkedBookResource() BookResource {
 				if err != nil {
 					return err
 				}
-				ctx.HXRedirect(url)
+				ctx.Redirect(url)
 				return nil
 			}),
 	)
@@ -120,7 +120,7 @@ func NewLinkedBookResource() BookResource {
 		if err != nil {
 			return err
 		}
-		ctx.HXRedirect(url)
+		ctx.Redirect(url)
 		return nil
 	}))
 
@@ -132,13 +132,13 @@ func NewLinkedBookResource() BookResource {
 				if err != nil {
 					return err
 				}
-				ctx.HXRedirect(url)
+				ctx.Redirect(url)
 				return nil
 			}),
 	)
 
 	return Resource("Books").
-		NavigationIcon(icons.BookOpen).
+		NavIcon(icons.BookOpen).
 		Pages(list, create, view, edit)
 }
 
@@ -147,12 +147,12 @@ func NewLinkedBookResource() BookResource {
 // #region nav
 func navBooks() BookResource {
 	return Resource("Books").
-		NavigationGroup("Catalog").
-		NavigationIcon(icons.BookOpen).
-		NavigationOrder(1).
-		NavigationTooltip("Every book in the shop").
+		NavGroup("Catalog").
+		NavIcon(icons.BookOpen).
+		NavOrder(1).
+		NavTooltip("Every book in the shop").
 		// Resolved each time the sidebar renders, so the count stays fresh.
-		NavigationLabelFn(func(ctx *ctxPanel.PanelPage) string {
+		NavLabelFn(func(ctx *ctxPanel.PanelPage) string {
 			page, err := booksDriver.Query(ctx.Request.Context(), driver.Query{Limit: 1})
 			if err != nil {
 				return "Books"
@@ -164,17 +164,17 @@ func navBooks() BookResource {
 
 func navOutOfStock() BookResource {
 	return Resource("Out of stock").
-		NavigationGroup("Catalog").
-		NavigationIcon(icons.Archive).
-		NavigationOrder(2).
+		NavGroup("Catalog").
+		NavIcon(icons.Archive).
+		NavOrder(2).
 		Pages(ListPage(GetBookTable(outOfStockDriver())))
 }
 
 func navPicks() BookResource {
 	return Resource("Staff picks").
 		Slug("picks"). // served at /picks/... instead of /staff-picks/...
-		NavigationGroup("Featured").
-		NavigationIcon(icons.Bookmark).
+		NavGroup("Featured").
+		NavIcon(icons.Bookmark).
 		Pages(ListPage(GetBookTable(booksDriver)))
 }
 
@@ -182,7 +182,7 @@ func navPicks() BookResource {
 
 // outOfStockDriver only sees the books that aren't in stock.
 func outOfStockDriver() driver.IDriver[Book] {
-	return slicedriver.NewSliceDriver(&books, &booksMu).
+	return slicedriver.New(&books, &booksMu).
 		WithGlobalQuery(func(get func(i int) *Book, n int) []int {
 			var keep []int
 			for i := 0; i < n; i++ {

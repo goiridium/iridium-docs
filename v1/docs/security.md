@@ -21,10 +21,10 @@ See [panel middleware](./panels/index.md#middleware) for the order the tiers run
 * `Permissions-Policy: camera=(), microphone=(), geolocation=()`,
 * `Strict-Transport-Security` in production (see [`StrictTransportSecurity`](./getting-started/global_config.md#strict-transport-security)).
 
-It sends no `Content-Security-Policy`: that's `SecurityHeadersMiddleware`'s job, see [CSP mode](#csp-mode).
+It sends no `Content-Security-Policy`: that's `SecurityHeadersCSP`'s job, see [CSP mode](#csp-mode).
 
 ### CSRF
-`middleware.CSRFMiddleware` gives each browser a random token (kept in a cookie) and refuses any `POST`, `PUT`, `PATCH` or `DELETE` that doesn't carry it in an `X-CSRF-Token` header, with a 403.
+`middleware.CSRF` gives each browser a random token (kept in a cookie) and refuses any `POST`, `PUT`, `PATCH` or `DELETE` that doesn't carry it in an `X-CSRF-Token` header, with a 403.
 Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the header to every HTMX request to your own origin, so your forms and actions are covered.
 
 * Your own `fetch` calls must send the header themselves (read the token from the meta tag). Plain HTML forms can't send headers, so post them with HTMX.
@@ -32,7 +32,7 @@ Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the h
 * The token is replaced when a user signs in and out.
 
 ### CORS
-`middleware.CORSMiddleware` allows cross-origin requests (with credentials) from the origins listed in [`AllowedOrigins`](./getting-started/global_config.md#allowed-origins), and from nowhere else. `null` is never allowed. Only add it if another site really needs to call your panel.
+`middleware.CORS` allows cross-origin requests (with credentials) from the origins listed in [`AllowedOrigins`](./getting-started/global_config.md#allowed-origins), and from nowhere else. `null` is never allowed. Only add it if another site really needs to call your panel.
 
 ### Max Payloads
 `middleware.MaxRequestBodySize` refuses request bodies over [`MaxMultiPartFormSizeBytes`](./getting-started/global_config.md#max-multipart-form-size) (32 MB by default) with a 413, including bodies that lie about their size.
@@ -40,7 +40,7 @@ Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the h
 Iridium's own forms, uploads and actions stop at that limit with a 413 too, with or without the middleware. If your app takes larger uploads, raise `MaxMultiPartFormSizeBytes`.
 
 ### Panic Recovery
-`middleware.RecoveryMiddleware` turns a panic in a handler into a logged 500, instead of a dropped connection. Put it first.
+`middleware.Recovery` turns a panic in a handler into a logged 500, instead of a dropped connection. Put it first.
 
 ### Require User Account
 `middleware.RequireUserAccount` sends anyone who isn't signed in to your panel's login page. See [authentication](./authentication/logins/user_auth.md#securing-your-panel).
@@ -58,10 +58,10 @@ If your application requires a strict Content Security Policy, or you want to re
 This will:
 - swap Alpine.js for Alpine's [CSP build](https://alpinejs.dev/advanced/csp), which doesn't evaluate expressions with `eval`,
 - load htmx's CSP extension: htmx attributes only work on elements carrying the page's nonce,
-- have `SecurityHeadersMiddleware` send a policy without `'unsafe-eval'`: scripts and styles must come from your own site or carry the page's nonce.
+- have `SecurityHeadersCSP` send a policy without `'unsafe-eval'`: scripts and styles must come from your own site or carry the page's nonce.
 
 :::warning
-CSP mode needs `middleware.SecurityHeadersMiddleware` on your panel, in place of `SecurityHeaders`: it creates each request's nonce and sends the policy. Without it, htmx refuses to run and nothing in your panel responds.
+CSP mode needs `middleware.SecurityHeadersCSP` on your panel, in place of `SecurityHeaders`: it creates each request's nonce and sends the policy. Without it, htmx refuses to run and nothing in your panel responds.
 
 Certain Alpine expressions **will no longer work**, in both the attribute system and your custom templ components: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`).
 Such behaviour must instead be registered with `Alpine.data()` in a registered script. Your own inline `<script>` and `<style>` tags need the page's nonce, and hand-written htmx elements need `csp.HTMXNonceAttrs(ctx)`.

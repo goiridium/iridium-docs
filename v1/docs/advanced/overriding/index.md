@@ -29,7 +29,7 @@ type BaseFieldResolvable[T core.Model] struct {
 `tools.Resolvable` holds either a static string, or a callback that returns one when given the field's context (`*ctxForm.Field[T]`). <Tooltip text="Why LabelStr not just Label?" tip="Simple Go limitation unfortunately. Fields & methods can't have the same name. Most users call the Label method, not interact with the field, so the shortest name was left to the method"/>
 
 :::info Are a FormInput and InputResolvable[T, Val] different?
-No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*components.InputResolvable[T, string]` for your model.
+No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*fields.InputResolvable[T, string]` for your model.
 :::
 
 ### Resolvable to concrete
@@ -72,7 +72,7 @@ Every entry is keyed by a name **and** the Go types of its function:
 | `RegisterNamedView[M]` | `OverrideView[M]` | name, concrete type `M` |
 | `RegisterStaticView` | `OverrideStaticView` | name only |
 
-The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*components.InputResolvable[User, string]` and the one for `*components.InputResolvable[Post, string]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
+The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User, string]` and the one for `*fields.InputResolvable[Post, string]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
 
 Iridium walks the steps with the matching `Resolve*` functions. A form does this for each of its inputs:
 

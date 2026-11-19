@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/goiridium/iridium/core/driver/slicedriver"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -19,7 +19,7 @@ var (
 	booksMu sync.RWMutex
 	// booksDriver is the one driver over books, shared by every example so
 	// they all see the same records (and the same next ID).
-	booksDriver = slicedriver.NewSliceDriver(&books, &booksMu)
+	booksDriver = slicedriver.New(&books, &booksMu)
 )
 
 func seed() []Book {
@@ -44,9 +44,9 @@ var genres = []Pair{
 
 // demoPanel serves items as a whole panel for the docs at /sandbox/p/<slug>,
 // opening on start. It isn't shown in the docs: the pages show PanelItems.
-func demoPanel(slug, start string, items func() []IPanel.IPanelItem) {
+func demoPanel(slug, start string, items func() []pages.IPanelItem) {
 	examples.Panel(slug, start, func(mux *http.ServeMux, path string) *panel.Panel {
-		return panel.NewPanel(mux).
+		return panel.New(mux).
 			ID(slug).
 			Path(path).
 			PanelItems(items()...).

@@ -17,7 +17,7 @@ And a form that operates over it:
 
 <IridiumDemo id="forms-intro" />
 
-`Form()` is a function created through [type generation](../getting-started/code_gen.md). It's equivalent to `form.NewForm[Order](nil)`, but it's aliased to reduce visual noise.
+`Form()` is a function created through [type generation](../getting-started/code_gen.md). It's equivalent to `form.New[Order](nil)`, but it's aliased to reduce visual noise.
 
 ## Form components
 A form's `Schema` allows you to list form components that will then be displayed. They are split into two categories:
@@ -138,7 +138,7 @@ See our [drivers](../drivers/data/index.md) section for a better understanding o
 
 ### Registering a driver
 You can register a [driver](../drivers/data/index.md) with your form by passing it directly in the `Form()` call. For a GORM-backed
-`Order` you'd get the driver with `gormdriver.Get[Order]()`:
+`Order` you'd get the driver with `gormdriver.New[Order]()`:
 
 <<< @/sandbox/forms/index.go#register-driver{go}
 
@@ -251,8 +251,8 @@ The `Disabled` method will disable the form and all of its components, and hide 
 
 <IridiumDemo id="forms-submit-label" />
 
-### SubmitButton
-`SubmitButton` replaces the submit button with any templ component you like. You own the markup, so make sure it renders a `type="submit"` control.
+### SubmitButtonFn
+`SubmitButtonFn` replaces the submit button with the templ component its callback returns. You own the markup, so make sure it renders a `type="submit"` control.
 That goes for Iridium's own button block too: it renders `type="button"` unless you give it a type (`SetAttributes(map[string]any{"type": "submit"})`).
 
 <<< @/sandbox/forms/index.go#submit-button{go}
@@ -280,7 +280,7 @@ After a successful submit, Iridium reloads the page's content so it shows the sa
 * `RerenderAfterSubmit()` sends the form back with the state your hooks left it in, which is useful for summaries or previews that are part of the form.
 * `ReloadModalParentAfterSubmit()` reloads the page hosting a modal form, rather than refreshing its table.
 
-A redirect from your hooks (e.g. `ctx.HXRedirect(...)`) always wins.
+A redirect from your hooks (e.g. `ctx.Redirect(...)`) always wins.
 
 <<< @/sandbox/forms/index.go#rerender{go}
 
@@ -298,7 +298,7 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 ## Other options
 * `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field, and the server refuses a view form's submits and live updates (a `400`). Iridium's generated pages already set it.
 * `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
-* `FEID`, `FEIDPrefix` & `WarnOnRecordChange` give the form an id the server can address, see [SSE](./sse.md).
+* `ID`, `IDPrefix` & `WarnOnRecordChange` give the form an id the server can address, see [SSE](./sse.md).
 
 <br/>
 
@@ -332,7 +332,7 @@ Different lifecycles run different hooks sequentially:
 | Lifecycle | Hooks, in order                                                                                                                                                                                                                                                                      |
 |-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Load      | [FillModel](#fillmodel) (or the driver loads the record)<br/>[FillState](#fillstate)<br/>[MutateStateBeforeFill](#mutatestatebeforefill)<br/>each field's [MutateStateBeforeFill](./components/fields/index.md#mutatestatebeforefill)<br/>[AfterFill](#afterfill) |
-| Submit    | [MutateStateBeforeValidation](#mutatestatebeforevalidation)<br/>each field's [MutateStateBeforeValidate](./components/fields/index.md#mutatestatebeforevalidate)<br/>field [rules](./validation.md)<br/>[BeforeAction](#beforeaction)<br/>[Action](#action)<br/>[AfterAction](#afteraction)<br/>[success notification](#success-notification) |
+| Submit    | [MutateStateBeforeValidation](#mutatestatebeforevalidation)<br/>each field's [MutateStateBeforeValidation](./components/fields/index.md#mutatestatebeforevalidate)<br/>field [rules](./validation.md)<br/>[BeforeAction](#beforeaction)<br/>[Action](#action)<br/>[AfterAction](#afteraction)<br/>[success notification](#success-notification) |
 | Live      | Only runs field level hooks, like [AfterStateUpdated](./reactivity.md#afterstateupdated)                                                                                                                                                                                             |
 
 

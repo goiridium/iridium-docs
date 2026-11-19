@@ -28,7 +28,7 @@ func init() {
 	demo("custom-driver-catalogue", catalogue)
 
 	examples.Panel("custom-driver", "planets/list", func(mux *http.ServeMux, path string) *panel.Panel {
-		return panel.NewPanel(mux).
+		return panel.New(mux).
 			ID("custom-driver").
 			Path(path).
 			PanelItems(planetResource()).

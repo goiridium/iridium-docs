@@ -24,7 +24,7 @@ Each has a `...Fn` version that's resolved on every request. Its context, `*ctxP
 Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Can` and even a `ModalForm`.
 
 Their `Callback` receives a `*ctxPanel.PanelMenu`. From there you can:
-* send the user somewhere: `ctx.HXRedirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
+* send the user somewhere: `ctx.Redirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
 * send a [notification](../notifications/index.md): `notification.New("...").Send(ctx)`.
 * sign them out: `ctx.LogoutUser()` clears their session and sends them to the panel's login page, as in the example above.
 

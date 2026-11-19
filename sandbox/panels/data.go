@@ -40,7 +40,7 @@ func seedCustomers() []Customer {
 }
 
 func customerDriver() driver.IDriver[Customer] {
-	return slicedriver.NewSliceDriver(&customers, &customersMu)
+	return slicedriver.New(&customers, &customersMu)
 }
 
 // NewCustomerResource is the Customers resource the example panels register.
@@ -53,7 +53,7 @@ func NewCustomerResource() *resource.BaseResource[Customer] {
 		FormSelect("Plan").Options([]Pair{{Key: "Free", Value: "Free"}, {Key: "Team", Value: "Team"}, {Key: "Enterprise", Value: "Enterprise"}}),
 	)
 	return Resource("Customers").
-		NavigationIcon(icons.Users).
+		NavIcon(icons.Users).
 		Pages(
 			ListPage(Table(customerDriver()).Columns(
 				TextColumn("Name"),

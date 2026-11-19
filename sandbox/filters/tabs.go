@@ -101,10 +101,11 @@ func init() {
 		show("filter-tabs-fn", nil, f)
 	}
 
+	statusMap := collections.NewOrderedMapFromPairs(statuses)
 	ordered :=
 		// #region tabs-ordered-map
 		TabFilter("Status").
-			TabsOrderedMap(collections.NewOrderedMapFromPairs(statuses))
+			Tabs(statusMap.Items())
 		// #endregion tabs-ordered-map
 	_ = ordered
 

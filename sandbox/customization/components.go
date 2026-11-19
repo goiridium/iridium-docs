@@ -8,8 +8,8 @@ import (
 	"github.com/goiridium/iridium/core/blocks"
 	"github.com/goiridium/iridium/core/blocks/config"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/field/components"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/field/fields"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/network/wrapper"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -22,8 +22,8 @@ func init() {
 }
 
 // #region page
-func newsletterPage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Newsletter", "components-custom-page").
+func newsletterPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Newsletter", "components-custom-page").
 		Title("Newsletter").
 		Content(newsletter()).
 		// The form in newsletter() posts here.
@@ -42,7 +42,7 @@ func newsletterPage() *panel.CustomPanelPage {
 
 // #region fields
 func emailInput() templ.Component {
-	input := components.NewInputConcrete("email").
+	input := fields.NewInputConcrete("email").
 		Email().
 		Label("Email").
 		Description("We'll never share it.").
@@ -53,12 +53,12 @@ func emailInput() templ.Component {
 }
 
 func topicSelect() templ.Component {
-	topics := collections.NewOrderedMapFromVPairs(
-		collections.Pair[string, string]{Key: "releases", Value: "Releases"},
-		collections.Pair[string, string]{Key: "tutorials", Value: "Tutorials"},
-		collections.Pair[string, string]{Key: "everything", Value: "Everything"},
-	)
-	sel := components.NewSelectConcrete("topic").
+	topics := []collections.Pair[string, string]{
+		{Key: "releases", Value: "Releases"},
+		{Key: "tutorials", Value: "Tutorials"},
+		{Key: "everything", Value: "Everything"},
+	}
+	sel := fields.NewSelectConcrete("topic").
 		Label("Topic").
 		Options(topics).
 		DefaultValue("releases")
@@ -66,7 +66,7 @@ func topicSelect() templ.Component {
 }
 
 func weeklySwitch() templ.Component {
-	weekly := components.NewSwitchConcrete("weekly").
+	weekly := fields.NewSwitchConcrete("weekly").
 		Label("Weekly digest")
 	return weekly.Component()
 }
@@ -75,7 +75,7 @@ func subscribeButton() templ.Component {
 	return blocks.NewButton("Subscribe").
 		SetIcon(icons.Send).
 		SetStyle(config.ButtonStylePrimary).
-		SetAttributes(map[string]any{"type": "submit"}).
+		Attributes(map[string]any{"type": "submit"}).
 		Component()
 }
 

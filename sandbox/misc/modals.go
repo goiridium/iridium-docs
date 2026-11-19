@@ -2,17 +2,18 @@ package misc
 
 import (
 	"fmt"
+	"github.com/a-h/templ"
 	"net/http"
 
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxTable"
-	"github.com/goiridium/iridium/core/page/panel"
+	irpages "github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 	"github.com/goiridium/iridium/network/wrapper"
+	"github.com/iridiumgo/iridium-icons/icon"
+	"github.com/iridiumgo/iridium-icons/icon/icons"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"
@@ -31,17 +32,17 @@ func init() {
 
 	// The last steps need a page of their own (for its route), so they're
 	// whole panels.
-	modalsPanel("modals-preview", func() *panel.PanelTablePage[pages.Book] {
+	modalsPanel("modals-preview", func() *irpages.PanelTablePage[pages.Book] {
 		return NewShelfPage(previewAction())
 	})
-	modalsPanel("modals-shelf", func() *panel.PanelTablePage[pages.Book] {
+	modalsPanel("modals-shelf", func() *irpages.PanelTablePage[pages.Book] {
 		return NewFullShelfPage()
 	})
 }
 
-func modalsPanel(slug string, page func() *panel.PanelTablePage[pages.Book]) {
+func modalsPanel(slug string, page func() *irpages.PanelTablePage[pages.Book]) {
 	examples.Panel(slug, "shelf", func(mux *http.ServeMux, path string) *corepanel.Panel {
-		return corepanel.NewPanel(mux).
+		return corepanel.New(mux).
 			ID(slug).
 			Path(path).
 			PanelItems(page()).
@@ -121,7 +122,7 @@ func lend(ctx *ctxTable.TableRowAction[pages.Book]) error {
 // #endregion confirm
 
 // #region preview-page
-func NewShelfPage(rowActions ...actions.IActionResolvable[pages.Book]) *panel.PanelTablePage[pages.Book] {
+func NewShelfPage(rowActions ...actions.IActionResolvable[pages.Book]) *irpages.PanelTablePage[pages.Book] {
 	return PanelTablePage("Shelf", shelfTable().RowActions(rowActions...)).
 		// Served at <panel>/shelf/preview/{id}, behind the page's middleware
 		CustomRoutes(func(mux wrapper.IMux) {
@@ -144,9 +145,9 @@ func previewAction() *BookRowAction {
 		Icon(icons.Eye).
 		Outline().
 		// No Callback: clicking only runs the attributes below
-		AttributesFn(func(ctx *ctxTable.TableRowAction[pages.Book]) map[string]any {
-			url := fmt.Sprintf("%s/shelf/preview/%d", ctx.GetPanelPath(), ctx.Model.ID)
-			return map[string]any{
+		AttributesFn(func(ctx *ctxTable.TableRowAction[pages.Book]) templ.Attributes {
+			url := fmt.Sprintf("%s/shelf/preview/%d", ctx.PanelPath(), ctx.Model.ID)
+			return templ.Attributes{
 				// Iridium's modal opens on an `open-modal` event,
 				// and loads `url` into itself
 				"@click": fmt.Sprintf("$dispatch('open-modal', { url: '%s', size: 'sm' })", url),
@@ -163,8 +164,8 @@ func lendAndShow(ctx *ctxTable.TableRowAction[pages.Book]) error {
 		return err
 	}
 	// The same event as the Preview button's, sent by the server this time
-	ctx.AppendHXTrigger("open-modal", map[string]string{
-		"url":  fmt.Sprintf("%s/shelf/preview/%d", ctx.GetPanelPath(), ctx.Model.ID),
+	ctx.Trigger("open-modal", map[string]string{
+		"url":  fmt.Sprintf("%s/shelf/preview/%d", ctx.PanelPath(), ctx.Model.ID),
 		"size": "sm",
 	})
 	return nil
@@ -173,7 +174,7 @@ func lendAndShow(ctx *ctxTable.TableRowAction[pages.Book]) error {
 // #endregion server-open
 
 // #region full
-func NewFullShelfPage() *panel.PanelTablePage[pages.Book] {
+func NewFullShelfPage() *irpages.PanelTablePage[pages.Book] {
 	return NewShelfPage(
 		previewAction(),
 		editAction(),

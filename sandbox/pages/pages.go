@@ -15,8 +15,7 @@ import (
 	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/example"
-	"github.com/goiridium/iridium/core/page/panel"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -27,11 +26,11 @@ import (
 // and the live example below it runs that exact code.
 
 func init() {
-	demoPanel("pages-header", "shelf", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewShelfPage()}
+	demoPanel("pages-header", "shelf", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewShelfPage()}
 	})
-	demoPanel("pages-tabs", "settings", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewSettingsPage()}
+	demoPanel("pages-tabs", "settings", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewSettingsPage()}
 	})
 	examples.Panel("pages-standalone", "contact", func(mux *http.ServeMux, path string) *corepanel.Panel {
 		return NewContactPanel(mux).ID("pages-standalone").Path(path).PanelMiddleware(middleware.Spa)
@@ -39,14 +38,14 @@ func init() {
 }
 
 // #region header
-func NewShelfPage() *panel.PanelTablePage[Book] {
+func NewShelfPage() *pages.PanelTablePage[Book] {
 	return PanelTablePage("Shelf", GetBookTable(booksDriver)).
 		Title("The shelf").
 		DescriptionFn(func(ctx *ctxPanel.PanelPage) string {
 			return fmt.Sprintf("%d books, %d in stock.",
 				len(allBooks(ctx.Request.Context())), inStock(ctx.Request.Context()))
 		}).
-		NavigationIcon(icons.BookOpen).
+		NavIcon(icons.BookOpen).
 		ContentSize(enum.PageSize4Xl).
 		HeaderActions(
 			Action("Order more").
@@ -69,21 +68,21 @@ func NewShelfPage() *panel.PanelTablePage[Book] {
 // #endregion header
 
 // #region tabs
-func NewSettingsPage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Settings", "settings").
+func NewSettingsPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Settings", "settings").
 		Title("Settings").
-		NavigationIcon(icons.Settings).
-		PageTabLabel("General"). // the tab's label; the sidebar still says Settings
+		NavIcon(icons.Settings).
+		TabLabel("General"). // the tab's label; the sidebar still says Settings
 		Content(note("Shop name, opening hours, ...")).
 		SubPages(
-			panel.NewCustomPanelPage("Billing", "billing").
+			pages.NewCustomPanelPage("Billing", "billing").
 				Title("Billing").
-				PageTabIcon(icons.CreditCard).
-				PageTabShortcut("Alt+B").
+				TabIcon(icons.CreditCard).
+				TabShortcut("Alt+B").
 				Content(note("Plans and invoices.")),
-			panel.NewCustomPanelPage("Danger zone", "danger").
+			pages.NewCustomPanelPage("Danger zone", "danger").
 				Title("Danger zone").
-				PageTabHidden(). // in the sidebar, not in the tabs
+				TabHidden(). // in the sidebar, not in the tabs
 				Content(note("Close the shop.")),
 		)
 }
@@ -92,7 +91,7 @@ func NewSettingsPage() *panel.CustomPanelPage {
 
 // #region standalone
 func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
-	contact := FormPage("contact", Form().
+	contact := StandaloneFormPage("contact", Form().
 		Schema(
 			FormInput("Title").Label("Which book are you after?").Required(),
 		).
@@ -101,16 +100,16 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 			notification.New("Thanks! We'll look for it.").Success().Send(ctx)
 			return nil // the form reloads, empty again
 		})).
-		View(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
+		ViewFn(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
 			return contactLayout(f.Component()), nil
 		}).
 		SkipAuth() // anyone may open it, signed in or not
 
 	// A table on its own page, in Iridium's default document.
-	catalogue := TablePage("catalogue", GetBookTable(booksDriver)).
+	catalogue := StandaloneTablePage("catalogue", GetBookTable(booksDriver)).
 		SkipAuth()
 
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		StandalonePages(contact, catalogue).
 		PanelItems(NewShelfPage())
 }
@@ -120,7 +119,7 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 // AdminPanelWithLogin is shown in the docs only: it signs users in.
 func AdminPanelWithLogin(mux *http.ServeMux) *corepanel.Panel {
 	// #region login
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		StandalonePages(example.UserLoginPage()). // served at /admin/login
@@ -130,9 +129,9 @@ func AdminPanelWithLogin(mux *http.ServeMux) *corepanel.Panel {
 }
 
 // AccessExample is shown in the docs only.
-func AccessExample() *panel.CustomPanelPage {
+func AccessExample() *pages.CustomPanelPage {
 	// #region access
-	return panel.NewCustomPanelPage("Payroll", "payroll").
+	return pages.NewCustomPanelPage("Payroll", "payroll").
 		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
 			u, ok := ctx.User()
 			return ok && strings.HasSuffix(u.GetIdentifier(), "@example.com")
@@ -143,8 +142,8 @@ func AccessExample() *panel.CustomPanelPage {
 
 // ExternalPages is shown in the docs only.
 func ExternalPages(app *iridium.IridiumApp) {
-	feedback := FormPage("/feedback", Form().Schema(FormInput("Title")))
+	feedback := StandaloneFormPage("/feedback", Form().Schema(FormInput("Title")))
 	// #region external
-	app.RegisterExternalPages(feedback) // served at /feedback
+	app.RegisterStandalonePages(feedback) // served at /feedback
 	// #endregion external
 }

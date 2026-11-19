@@ -178,7 +178,7 @@ func (d *MapDriver[T]) Query(ctx context.Context, q driver.Query) (*driver.Page[
 
 	// Filtering, searching, sorting and paging a list in memory is what the
 	// slice driver does, so hand it the rows.
-	return slicedriver.NewSliceDriver(&rows, nil).Query(ctx, q)
+	return slicedriver.New(&rows, nil).Query(ctx, q)
 }
 
 // #endregion query

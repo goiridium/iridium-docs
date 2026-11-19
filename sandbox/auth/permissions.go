@@ -10,7 +10,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 )
@@ -31,12 +31,12 @@ var (
 		{ID: 3, Name: "Alan Turing", Email: "alan@example.com", Plan: "free"},
 	}
 	teamAccountsMu     sync.RWMutex
-	teamAccountsDriver = slicedriver.NewSliceDriver(&teamAccounts, &teamAccountsMu)
+	teamAccountsDriver = slicedriver.New(&teamAccounts, &teamAccountsMu)
 )
 
 // #region permissions-panel
 func NewPermissionsPanel(mux *http.ServeMux) *corepanel.Panel {
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(accountsPage(), reportsPage()).
@@ -49,7 +49,7 @@ func NewPermissionsPanel(mux *http.ServeMux) *corepanel.Panel {
 // #endregion permissions-panel
 
 // #region accounts-page
-func accountsPage() *panel.PanelTablePage[Account] {
+func accountsPage() *pages.PanelTablePage[Account] {
 	return PanelTablePage("Accounts", Table(teamAccountsDriver).
 		Columns(
 			TextColumn("Name"),
@@ -82,7 +82,7 @@ func accountsPage() *panel.PanelTablePage[Account] {
 				}),
 		)).
 		Route("/"). // the panel's home page
-		NavigationIcon(icons.Users)
+		NavIcon(icons.Users)
 }
 
 // #endregion accounts-page

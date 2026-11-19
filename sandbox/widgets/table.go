@@ -4,7 +4,7 @@ import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxTable"
-	widgetTable "github.com/goiridium/iridium/core/widget/table"
+	"github.com/goiridium/iridium/core/widget/tablewidget"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"
@@ -30,14 +30,14 @@ func init() {
 					{Key: "non-fiction", Value: "Non-fiction"},
 				}),
 			).
-			PerPage([]uint{5, 10}))
+			PerPage(5, 10))
 		// #endregion basic
 	examples.Add("widgets-table", demoPage("widgets-table", "Bookshop").HeaderWidgets(catalogue))
 }
 
 // stockTable lists the books with a row action that flips a book in or out of
 // stock. A widget belongs to one page, so each page calls this for its own.
-func stockTable() *widgetTable.TableWidgetResolvable[pages.Book] {
+func stockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 	// #region actions
 	return TableWidget("stock", Table(booksDriver).
 		Columns(

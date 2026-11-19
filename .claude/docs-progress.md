@@ -40,7 +40,7 @@ copy) and in AUDIT.md ("Docs rewrite fixes", "Decisions recorded 2026-10-12"). T
 * New forms/field_types.md (sidebar: Forms → Field Types, after Reactivity): []string storage, each field's type and
   how to change it (Float() is float32, NullableInteger/NullableFloat are pointers), where the type shows up, "call
   type methods first" (verified with a live request at alpha.8), blank values (nullable types or
-  AfterStateUpdatedArr), multiple values (a file upload stays string: DOCS_ISSUES N12), typed Get/Set targets, and a
+  AfterStateUpdatedAs), multiple values (a file upload stays string: DOCS_ISSUES N12), typed Get/Set targets, and a
   raw-values table. New compiled snippets in sandbox/reactivity/types.go.
 * Fixed while writing: the typed `Get` on an empty field returns the zero value with no error (only `ctx.Get` errors).
 
@@ -118,7 +118,7 @@ widgets (section in widgets/index.md).
 ## How each section is verified
 
 * **Source of truth:** the Iridium version the sandbox builds against (since 2026-10-13: `v0.1.0-alpha.9`), not the local `../iridium` checkout (which is older). Find it with:
-  `cd sandbox && GOFLAGS=-mod=mod go list -m -f '{{.Dir}}' github.com/iridiumgo/iridium`
+  `cd sandbox && GOFLAGS=-mod=mod go list -m -f '{{.Dir}}' github.com/goiridium/iridium`
   (2026-10-11: `v0.1.0-alpha.3.0.20261003122558-a227f6a3185e`).
 * **Compile the snippets.** Build a throwaway module in the scratchpad that uses the code exactly as the
   page shows it, run `go generate` + `go build`, and for anything that serves pages, run it and curl the
@@ -136,7 +136,7 @@ widgets (section in widgets/index.md).
 | Panels (`panels/`, `resources/`, `pages/`) | ✅ Done (2026-10-11), awaiting review | Rewritten from source. Whole-panel examples via `examples.Panel` (served at `/sandbox/p/<slug>`): ~17. Packages `panels`, `pages`. Stubs deleted, sidebar restructured. Was: `panels/index.md` uses `middleware.SetPanel` (gone) and `RootMiddleware` (now `Middleware`/`PanelMiddleware`/`AuthMiddleware`). `resources/index.md` uses `.Resources(` (now `PanelItems`) and `-group=resource ... -driver=` (no `-driver` flag). `pages/custom.md` is empty; a draft exists in `f5dfc58` |
 | Forms | ✅ Done (2026-10-11), awaiting review | 202 live examples (was 38). See below. `layouts/repeater.md` still stale ("out of date" banner); `forms/data_source.md` untouched (not in sidebar) |
 | Tables | ✅ Done (2026-10-11), awaiting review | 114 new live examples (316 total). Packages `tables`, `columns`, `filters`, `tableactions`. Grouped actions and context menu pages written and added to the sidebar. See below |
-| Drivers | ✅ Done (2026-10-11), awaiting review | All 5 pages rewritten. `arrays.md` was renamed to `slice.md` (sidebar "Slice"). Custom `MapDriver` passes `drivertest` (88 subtests) and backs a whole-panel example; GORM blocks were run against SQLite in a scratch module (not compiled in the sandbox). Package `drivers`. Was: `drivers/data/custom.md` uses `NewArrayDriver` (now `slicedriver.NewSliceDriver(&data, &mu)`). Sidebar calls the slice driver "Arrays" |
+| Drivers | ✅ Done (2026-10-11), awaiting review | All 5 pages rewritten. `arrays.md` was renamed to `slice.md` (sidebar "Slice"). Custom `MapDriver` passes `drivertest` (88 subtests) and backs a whole-panel example; GORM blocks were run against SQLite in a scratch module (not compiled in the sandbox). Package `drivers`. Was: `drivers/data/custom.md` uses `NewArrayDriver` (now `slicedriver.New(&data, &mu)`). Sidebar calls the slice driver "Arrays" |
 | Actions | ✅ Done (2026-10-11), awaiting review | Rewritten from `core/action`. 13 examples (page header, panel top bar, record actions, modal forms, confirmation, shortcuts, styles). Package `actions` |
 | Notifications | ✅ Done (2026-10-12), awaiting review | Rewritten: options, SSE delivery, action buttons, SendTo, client-side `notify` event, inbox (compile-only). 8 examples |
 | Widgets | ✅ Done (2026-10-12), awaiting review | All 5 pages rewritten (charts = ApexCharts; table widget now in the sidebar); every widget type has a live example. Was: `charts.md`, `custom.md` are 1-line stubs; drafts for charts/stats/table exist in `f5dfc58` |
@@ -189,7 +189,7 @@ check them against the source like anything else. Sizes: `pages/custom.md` 79 li
 
 * **forms/index.md:** all hooks now take only `ctx *ctxForm.FormSubmit[T]`. Renamed `Fill`→`FillState`,
   `MutateFormData*`→`MutateState*`, `FixedColumns/Columns`→`SchemaColumns*` (default 1 column),
-  `HxRedirect`→`HXRedirect`; `DriverFn` returns `(driver, error)`. The lifecycle table was rebuilt from
+  `HxRedirect`→`Redirect`; `DriverFn` returns `(driver, error)`. The lifecycle table was rebuilt from
   `lifecycle.go`. Added a FormSubmit context table, card/submit/confirmation/reload/success-notification
   options, Halt and FEID. 27 examples.
 * **sse.md:** written from the stub. FEIDs, `sse.GlobalBroker.UpdateByFEID*`, record-change warnings, and what a
@@ -320,7 +320,7 @@ The summary below is kept for context.
 14. **`FileUpload.Deletable`/`Visibility`** are stored but never used. The capture constants are unused.
 15. **`rules.Time()` requires seconds,** but `<input type=time>` posts `15:04`.
 16. **AlphaDash's message** omits digits, though digits are allowed.
-17. **Global `InputDebounceMs`** is read when a field is constructed, so forms built before `NewIridiumApp(cfg)`
+17. **Global `InputDebounceMs`** is read when a field is constructed, so forms built before `NewApp(cfg)`
     keep 500ms.
 18. **`Set[T]` doesn't check the target field's type.** Set-chain targets run their hooks on unvalidated values.
 19. **Generated `CreatePage`/`EditPage`'s `Action == nil` check never fires,** because a default Save is always set.
@@ -370,7 +370,7 @@ Bump `sandbox/go.mod`, run `npm run sandbox`, and re-check these pages:
   built, run, and the dashboard, list, create, view, and edit pages all returned 200 with the seed data.
   Note: without a dashboard page `/admin` is a 404, so the guide adds `example.GetDefaultDashboard()`
   like the CLI does.
-* **global_config.md**: `RegisterConfig` doesn't exist (config goes to `NewIridiumApp(cfg)`). `AppEnv` was
+* **global_config.md**: `RegisterConfig` doesn't exist (config goes to `NewApp(cfg)`). `AppEnv` was
   documented inverted (unset is now *production*; only development/dev/local/test relax defaults).
   Added required keys + generation commands, defaults, and the missing fields (CSPMode, cookies, sessions,
   TrustedProxies, ReadTimeout, InputDebounceMs, AnimationMode, etc.), grouped by topic.
@@ -385,7 +385,7 @@ Bump `sandbox/go.mod`, run `npm run sandbox`, and re-check these pages:
 * **Login-page notifications work.** `login.templ` wires its own SSE (`x-data="global_sse"`). DOCS_ISSUES P19 was corrected
   to cover only standalone pages without such a View.
 * **File upload paths from user input (P15): won't fix.** Apps own their paths. The docs keep a short warning.
-* **Sidebar order (P3): default to registration order**, with `NavigationOrder` still overriding. Today it's a stable
+* **Sidebar order (P3): default to registration order**, with `NavOrder` still overriding. Today it's a stable
   name hash (1000–1999) with name tie-breaks, not alphabetical. When it lands, update the "Navigation order" warnings
   in resources/index.md and panels/index.md.
 * **`Resource.Driver`/`DriverFn` (P2): remove them from Iridium.** The docs already stopped using them (manual.md,
@@ -397,7 +397,7 @@ Bump `sandbox/go.mod`, run `npm run sandbox`, and re-check these pages:
 
 
 ### From the new pages (2026-10-12): Concepts, Testing, Troubleshooting, Versions
-* **Module path (open question 1 again):** both the alpha.1 and alpha.6 tags declare `module github.com/iridiumgo/iridium`,
+* **Module path (open question 1 again):** both the alpha.1 and alpha.6 tags declare `module github.com/goiridium/iridium`,
   but the docs (install.md, versions.md) tell people to `go get github.com/goiridium/iridium`. It won't resolve until the
   module is renamed. Also: while Iridium is private, `go get` needs `GOPRIVATE`.
 * **Release notes:** versions.md's changelog is built from tags and commits (there's no CHANGELOG.md or GitHub release
@@ -450,9 +450,9 @@ Bugs are Q1–Q26 in DOCS_ISSUES. Questions:
 
 ### From the Resources/Pages pass (2026-10-11)
 * Requests: a navigation badge API (e.g. a live count beside a resource), a resource-level `CanAccess`, and page tabs
-  shared across a resource's `Pages`. Today `PageTabHidden` on the generated View/Edit only matters when they're
+  shared across a resource's `Pages`. Today `TabHidden` on the generated View/Edit only matters when they're
   used as SubPages.
-* Should `ctx.Reload`/`HXRedirect` fall back to a full redirect when there's no `#content`, e.g. on standalone pages (P19)?
+* Should `ctx.Reload`/`Redirect` fall back to a full redirect when there's no `#content`, e.g. on standalone pages (P19)?
 * Done on my own: deleted the empty stubs `resources/{create,edit,view}_page.md`, `pages/external.md` and
   `pages/resource.md` (content now in resources/index.md and pages/index.md). Sidebar for Panels is now Introduction,
   Dashboard, User Menu, Resources, Pages (Introduction, Custom).
@@ -465,13 +465,13 @@ Bugs are Q1–Q26 in DOCS_ISSUES. Questions:
 * Should the default FileUpload resolve its storage paths per request instead of at build time (P14)?
 
 ### From the Actions pass (2026-10-11)
-* Custom pages need `page.NewHeaderActionResolvable[any](name)`; the generated `Action` alias doesn't work there.
+* Custom pages need `page.NewHeaderAction[any](name)`; the generated `Action` alias doesn't work there.
   Add an alias or helper?
 * Should toasts default to a position that doesn't cover page-header actions (DOCS_ISSUES P11)?
 
 ### From the Panels pass (2026-10-11)
 * `NavSideFullyCollapsible`: implement it, or remove it (P5)?
-* Should panels built before `NewIridiumApp(cfg)` read branding from the config lazily (P4)? The docs warn about it for now.
+* Should panels built before `NewApp(cfg)` read branding from the config lazily (P4)? The docs warn about it for now.
 * Should a panel at the site root (`Path("")`) be supported (P1)? The docs warn against it for now.
 * Sidebar: rename Panels' "Getting started" entry to "Introduction", and move User Menu and Dashboard out of "Further
   Configuration" to sit directly under Panels? (Waiting on the pages agent's take on pages/dashboard.md.)
@@ -484,14 +484,14 @@ Bugs are Q1–Q26 in DOCS_ISSUES. Questions:
   `init`, re-add `<IridiumDemo id="columns-select" :min-height="300" />` plus a "Try changing a status" line),
   check the size, and decide whether it gets its own `columns/select.md` page.
 * **DONE in alpha.7: action `URL`/`URLFn`/`OpenInNewTab` (was deferred: a chainable `URL`/`Link` method on actions).** `ButtonObj.HTMLLink()` exists
-  but isn't exposed on `ActionResolvable`; the docs show links via `@click`/`HXRedirect`. Discuss later.
+  but isn't exposed on `ActionResolvable`; the docs show links via `@click`/`Redirect`. Discuss later.
 * **DONE in alpha.7 (header_actions.md has a Table State section). Decided: header actions on tables receive the table's search/filter state.** It's
   an Iridium change (DOCS_ISSUES D16, decision recorded there). header_actions.md describes the current
   behaviour (no state); update it once D16 lands.
 * Filter type pages use `.AboveTable()` in examples so the filter is visible. Keep that, or use the default popover?
 
 ### From the Forms pass
-* Add gorm to the sandbox `go.mod`, so GORM snippets (`gormdriver.Get[T]()`, associations) compile too?
+* Add gorm to the sandbox `go.mod`, so GORM snippets (`gormdriver.New[T]()`, associations) compile too?
 * RequiredIf / AcceptedIf / DeclinedIf / Confirmed / UUID have i18n keys but no rules. Add them to Iridium, or keep
   documenting the `*Fn` workaround?
 * Should display-only custom fields need `ReadOnly()` (the docs say so now), or will bug 4 be fixed?
@@ -502,7 +502,7 @@ Bugs are Q1–Q26 in DOCS_ISSUES. Questions:
 ### From Getting Started
 
 1. **Module path.** Docs import `github.com/goiridium/iridium` (per commit `f5dfc58`), but Iridium's
-   `go.mod` on `main` still declares `module github.com/iridiumgo/iridium`. Until that changes, every
+   `go.mod` on `main` still declares `module github.com/goiridium/iridium`. Until that changes, every
    copied import fails. Either rename the module before release, or switch the docs back.
 2. **Status notice.** The intro still says "pre-alpha … we will be releasing an experimental alpha
    version soon", but `v0.1.0-alpha.*` versions exist. Update it?

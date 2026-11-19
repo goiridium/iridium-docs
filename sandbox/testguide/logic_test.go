@@ -10,7 +10,7 @@ import (
 // #region logic
 func TestAddBook(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert"}}
-	d := slicedriver.NewSliceDriver(&books, nil)
+	d := slicedriver.New(&books, nil)
 
 	saved, err := AddBook(t.Context(), d, &Book{Title: " The Hobbit ", Author: "J. R. R. Tolkien"})
 	if err != nil {

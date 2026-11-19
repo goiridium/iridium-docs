@@ -6,7 +6,7 @@ import (
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -30,7 +30,7 @@ func seed() []Task {
 
 // getDriver returns a driver over rows.
 func getDriver() driver.IDriver[Task] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 // tasks is the table every example page shows under its header actions.
@@ -46,7 +46,7 @@ func tasks() *TaskTable {
 // demo serves a "Tasks" page with the given header actions as the docs
 // example <slug>.
 func demo(slug string, headerActions ...actions.IActionResolvable[Task]) {
-	examples.Add(slug, panel.NewPanelTablePage[Task](slug, slug, tasks()).
+	examples.Add(slug, pages.NewPanelTablePage[Task](slug, slug, tasks()).
 		Title("Tasks").
 		HeaderActions(headerActions...))
 }

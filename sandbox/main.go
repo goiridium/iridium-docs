@@ -41,9 +41,9 @@ import (
 )
 
 func newHandler() http.Handler {
-	cfg := iridiumconfig.NewIridiumConfig()
+	cfg := iridiumconfig.New()
 	cfg.AppName = "Iridium"
-	cfg.InternalLogLevel = "error"
+	cfg.InternalLogLevel = iridiumconfig.LogLevelError
 	// Everything runs in the reader's browser, so these keys guard nothing.
 	// They're fixed because the browser restarts idle service workers, and a
 	// form rendered before a restart must still verify after it.
@@ -54,7 +54,7 @@ func newHandler() http.Handler {
 	asset.Register(asset.CSSURL("docs-theme", "/sandbox/rt/theme.css"))
 
 	mux := http.NewServeMux()
-	panels := []*panel.Panel{panel.NewPanel(mux).
+	panels := []*panel.Panel{panel.New(mux).
 		ID("sandbox").
 		Path("sandbox").
 		PanelItems(examples.Pages()...).
@@ -64,7 +64,7 @@ func newHandler() http.Handler {
 	for _, p := range examples.Panels() {
 		panels = append(panels, p.Build(mux, "sandbox/p/"+p.Slug))
 	}
-	iridium.NewIridiumApp(cfg).
+	iridium.NewApp(cfg).
 		RegisterPanels(panels...).
 		Initialize(mux)
 	return mux

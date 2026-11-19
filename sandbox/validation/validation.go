@@ -42,7 +42,7 @@ func init() {
 		FormInput("PostalCode").
 			AlphaNumeric().
 			ExactLengthFn(func(ctx FieldContext) (length int, run bool) {
-				country, err := Get[string](ctx, "Country")
+				country, err := ctx.GetAs[string]("Country")
 				if err != nil {
 					// Country failed its own rules and shows its own error.
 					return 0, false
@@ -69,7 +69,7 @@ func init() {
 
 		FormInput("Contact").
 			RulesFn(func(ctx FieldContext) []*rules.Rule {
-				by, _ := Get[string](ctx, "ContactBy")
+				by, _ := ctx.GetAs[string]("ContactBy")
 				if by == "phone" {
 					return []*rules.Rule{rules.Required(), rules.Digits(10)}
 				}
@@ -107,7 +107,7 @@ func init() {
 		// Only businesses need to give us a VAT number.
 		FormInput("VATNumber").
 			RequiredFn(func(ctx FieldContext) bool {
-				isBusiness, _ := Get[bool](ctx, "IsBusiness")
+				isBusiness, _ := ctx.GetAs[bool]("IsBusiness")
 				return isBusiness
 			}),
 		// #endregion required-fn
@@ -185,7 +185,7 @@ func init() {
 		// Taxed must be switched on when the Name is Joe.
 		FormSwitch("Taxed").
 			AcceptedFn(func(ctx FieldContext) bool {
-				name, _ := Get[string](ctx, "Name")
+				name, _ := ctx.GetAs[string]("Name")
 				return name == "Joe"
 			}),
 		// #endregion booleans
@@ -253,7 +253,7 @@ func init() {
 		// #region custom
 		FormInput("Coupon").
 			ValidateFn(func(ctx FieldContext) error {
-				code, err := Get[string](ctx, "Coupon")
+				code, err := ctx.GetAs[string]("Coupon")
 				if err != nil || code == "" {
 					return nil // Leave empty values to Required
 				}
@@ -285,7 +285,7 @@ func init() {
 		FormInput("MaxGuests").
 			Integer().
 			GreaterThanOrEqualFn(func(ctx FieldContext) (threshold float64, run bool) {
-				min, err := Get[int](ctx, "MinGuests")
+				min, err := ctx.GetAs[int]("MinGuests")
 				return float64(min), err == nil
 			}),
 		// #endregion cross-field

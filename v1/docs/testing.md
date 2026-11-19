@@ -25,11 +25,11 @@ The app we'll test is one book resource. Its create form tidies the book up, ref
 * `TimeZone` is pinned so time fields render the same on your machine and in CI.
 
 ## A tiny browser
-Pages are just a GET away, but forms take a little more. Iridium binds each rendered form to the visitor's session, and `CSRFMiddleware` wants its token back on every POST. So we wrap `httptest.NewServer` in a small helper that keeps cookies and the CSRF token, the way a browser and Iridium's JS do:
+Pages are just a GET away, but forms take a little more. Iridium binds each rendered form to the visitor's session, and `CSRF` wants its token back on every POST. So we wrap `httptest.NewServer` in a small helper that keeps cookies and the CSRF token, the way a browser and Iridium's JS do:
 
 <<< @/sandbox/testguide/helpers_test.go#browser{go}
 
-`CSRFMiddleware` sends the session's token in an `X-CSRF-Token` header on every response, so we pick it up there. If your panel doesn't mount `CSRFMiddleware`, the header is simply never set.
+`CSRF` sends the session's token in an `X-CSRF-Token` header on every response, so we pick it up there. If your panel doesn't mount `CSRF`, the header is simply never set.
 
 ## Testing a page
 With that, testing a page is a GET and a look at the HTML:

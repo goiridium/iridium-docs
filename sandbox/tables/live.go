@@ -21,14 +21,14 @@ var (
 
 // tickerDriver returns a driver over sales.
 func tickerDriver() driver.IDriver[Employee] {
-	return slicedriver.NewSliceDriver(&sales, &salesMu)
+	return slicedriver.New(&sales, &salesMu)
 }
 
 func init() {
 	live :=
 		// #region live
 		Table(tickerDriver()).
-			FEID("sales-feed"). // the id the server refreshes the table by
+			ID("sales-feed"). // the id the server refreshes the table by
 			Live().
 			Columns(
 				TextColumn("Name"),
@@ -62,7 +62,7 @@ func liveExamples() {
 	// #region prefix
 	// Every copy gets its own id: "sales-1a2b3c4d", "sales-5e6f7a8b", ...
 	Table(tickerDriver()).
-		FEIDPrefix("sales").
+		IDPrefix("sales").
 		Live()
 	// #endregion prefix
 
@@ -77,8 +77,8 @@ func liveExamples() {
 
 	// #region live-fn
 	Table(tickerDriver()).
-		FEID("sales-feed").
-		LiveFn(func(ctx *ctxDriver.Column) bool {
+		ID("sales-feed").
+		LiveFn(func(ctx *ctxDriver.Table) bool {
 			return ctx.TableRequest.Search == "" // not while searching
 		})
 	// #endregion live-fn

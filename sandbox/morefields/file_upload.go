@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/goiridium/iridium/core/context/ctxRules"
-	fieldConfig "github.com/goiridium/iridium/core/field/components/config"
+	fieldConfig "github.com/goiridium/iridium/core/field/fields/config"
 	"github.com/goiridium/iridium/core/files"
 	"github.com/goiridium/iridium/core/rules"
 )

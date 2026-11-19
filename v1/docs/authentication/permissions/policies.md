@@ -20,7 +20,7 @@ Here's the policy below at work. Sign in as **demo@example.com** (an admin) and 
 ## Defining a policy
 We recommend one policy per model, in a `policies` directory of your application (see [best practices](../../getting-started/best_practices.md)): an `Account` model gets an `account_policy.go` file.
 
-The quickest way to build one is `policy.For[Model]()` (from `github.com/goiridium/iridium/bootstrap/auth/policy`), with a check for each ability. Each check takes Iridium's `context.CustomContext` and the record the check was called with, as a pointer.
+The quickest way to build one is `policy.For[Model]()` (from `github.com/goiridium/iridium/bootstrap/auth/policy`), with a check for each ability. Each check takes Iridium's `ctxBase.CustomContext` and the record the check was called with, as a pointer.
 
 Below, we define a policy for an `Account` model. <Tooltip tip="Account is a stand-in for any model in your application. It's not an Iridium type, just an example."/>
 
@@ -44,7 +44,7 @@ A policy is anything that implements `policy.Policy`:
 
 ```go
 type Policy interface {
-    Authorize(ctx context.CustomContext, ability string, args ...any) (response auth.Response, defined bool)
+    Authorize(ctx ctxBase.CustomContext, ability string, args ...any) (response auth.Response, defined bool)
 }
 ```
 

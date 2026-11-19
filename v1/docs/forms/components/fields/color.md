@@ -47,7 +47,7 @@ Pick anything other than the four colours and submit: the server rejects it. If 
 `In`, `NotIn`, `Regex` and the starts/ends with rules are the string rules a colour picker offers. The ones that can't tell two colours apart, like `Alpha`, `Uppercase` or `ExactLength`, aren't available on it.
 
 ## Live
-A [Live](./index.md#live) colour picker sends its request when the user commits a colour (the input's `change` event, usually when the picker closes), not while they drag around the palette, so [DebounceMs](./index.md#debouncems) has no effect on it.
+A [Live](./index.md#live) colour picker sends its request when the user commits a colour (the input's `change` event, usually when the picker closes), not while they drag around the palette, so [Debounce](./index.md#debounce) has no effect on it.
 
 Here `Color` [Sets](../../reactivity.md#set) `Accent` to its opposite colour:
 

@@ -29,7 +29,7 @@ import (
 type PageAction = actions.ActionResolvable[*ctxPanel.PanelPage, *ctxPanel.PanelPage, Task]
 
 func adminPanel(mux *http.ServeMux, path string) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("actions-intro").
 		Path(path).
 		PanelMiddleware(middleware.Spa).
@@ -54,7 +54,7 @@ func adminPanel(mux *http.ServeMux, path string) *panel.Panel {
 }
 
 func panelWithTopBarActions(mux *http.ServeMux, path string) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("actions-topbar").
 		Path(path).
 		PanelMiddleware(middleware.Spa).
@@ -182,7 +182,7 @@ func init() {
 		Outline().
 		Callback(func(ctx *ctxPanel.PanelPage) error {
 			// A path inside the panel: the page swaps in without a full reload.
-			ctx.HXRedirect("/actions-styles")
+			ctx.Redirect("/actions-styles")
 			return nil
 		})
 
@@ -298,7 +298,7 @@ func init() {
 		Secondary().
 		Shortcut("Shift+R").
 		Callback(func(ctx *ctxPanel.PanelPage) error {
-			ctx.AppendHXTrigger("refresh-table", nil)
+			ctx.Trigger("refresh-table", nil)
 			notification.New("Refreshed").Send(ctx)
 			return nil
 		})
@@ -327,7 +327,7 @@ func init() {
 		Ghost().
 		URLFn(func(ctx *ctxPanel.PanelPage) string {
 			// The URL is used as is: start a link into your panel from its path.
-			return ctx.GetPanelPath() + "/actions-styles"
+			return ctx.PanelPath() + "/actions-styles"
 		})
 	// #endregion links
 	demo("actions-links", docs, gallery)

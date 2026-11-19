@@ -4,7 +4,7 @@ Iridium has a single global configuration for the whole application. Its values 
 
 ## Creating a config
 
-Start from the defaults with `config.NewIridiumConfig()`, change what you need, and pass the config to your app:
+Start from the defaults with `config.New()`, change what you need, and pass the config to your app:
 
 ```go
 import (
@@ -14,19 +14,19 @@ import (
     "github.com/goiridium/iridium/core/iridium"
 )
 
-cfg := config.NewIridiumConfig()
+cfg := config.New()
 cfg.AppName = "My App"
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-app := iridium.NewIridiumApp(cfg)
+app := iridium.NewApp(cfg)
 ```
 
 :::warning
-`AppKey` and `AppEncryptionKey` have no defaults. `NewIridiumApp` panics if either is missing or isn't a valid key; see [Keys](#keys).
+`AppKey` and `AppEncryptionKey` have no defaults. `NewApp` panics if either is missing or isn't a valid key; see [Keys](#keys).
 :::
 
-Configure everything before calling `NewIridiumApp`. Iridium reads its configuration as the app starts, so changes made afterwards may not apply.
+Configure everything before calling `NewApp`. Iridium reads its configuration as the app starts, so changes made afterwards may not apply.
 
 ## Keys
 
@@ -178,7 +178,7 @@ Controls whether Iridium panics when one of its internal invariants is violated,
 * When `true`, Iridium panics so you catch the mistake before shipping
 * When `false`, Iridium logs the error instead
 
-Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewIridiumApp` runs, asserts are off too, so one hit while your app is being built (a theme or asset registered before it, say) is logged rather than panicking in production.
+Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewApp` runs, asserts are off too, so one hit while your app is being built (a theme or asset registered before it, say) is logged rather than panicking in production.
 
 ## Interface
 
@@ -186,7 +186,7 @@ Iridium turns this off automatically unless `AppEnv` is a development value. Unt
 
 **Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
 
-The default content width of Iridium's pages. A page takes it when it's built, so build your pages after `NewIridiumApp(cfg)`, or give a page its own [content size](../pages/index.md#content-size).
+The default content width of Iridium's pages. A page takes it when it's built, so build your pages after `NewApp(cfg)`, or give a page its own [content size](../pages/index.md#content-size).
 
 ---
 
@@ -226,7 +226,7 @@ Warns users before they leave a form with unsaved changes. Individual forms can 
 
 **Field:** `InputDebounceMs` · **Default:** `500`
 
-How long (in milliseconds) Iridium waits after a user stops typing before refreshing from the server. Applies to live form fields, table search, remote select search, and table text filters. `0` disables debouncing. Individual fields, filters, and tables can override it. It's read when they render, so it applies to fields and tables built before `NewIridiumApp(cfg)` too.
+How long (in milliseconds) Iridium waits after a user stops typing before refreshing from the server. Applies to live form fields, table search, remote select search, and table text filters. `0` disables debouncing. Individual fields, filters, and tables can override it. It's read when they render, so it applies to fields and tables built before `NewApp(cfg)` too.
 
 ---
 
@@ -273,10 +273,10 @@ Loads Alpine.js's [CSP build](https://alpinejs.dev/advanced/csp) and htmx's CSP 
 Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`). Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
 
 :::warning
-CSP mode needs `middleware.SecurityHeadersMiddleware` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.
+CSP mode needs `middleware.SecurityHeadersCSP` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.
 :::
 
-With CSP mode off, `SecurityHeadersMiddleware` sends no `Content-Security-Policy`, only the other security headers.
+With CSP mode off, `SecurityHeadersCSP` sends no `Content-Security-Policy`, only the other security headers.
 
 ---
 
@@ -284,7 +284,7 @@ With CSP mode off, `SecurityHeadersMiddleware` sends no `Content-Security-Policy
 
 **Field:** `AllowedOrigins`
 
-The origins `middleware.CORSMiddleware` accepts cross-origin requests from.
+The origins `middleware.CORS` accepts cross-origin requests from.
 
 ---
 
@@ -350,7 +350,7 @@ Starts the name of every cookie Iridium writes: `<prefix>session`, `<prefix>csrf
 cfg.CookiePrefix = "billing-" // billing-session, billing-csrf, billing-anon-id
 ```
 
-Use letters, digits, `-`, `_` and `.`; `SetIridiumConfig` refuses anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
+Use letters, digits, `-`, `_` and `.`; `Set` refuses anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
 
 ---
 
@@ -392,7 +392,7 @@ A hard limit on the total size (including files) of multipart forms Iridium will
 
 **Fields:** `RootFileStoragePath` · **Default:** `"./storage/files"`, `RootFileTempStoragePath` · **Default:** `"./storage/tmp"`
 
-Where Iridium's default file uploader stores uploaded and temporary files. Ignored when you provide a custom [file driver](../drivers/files/local.md). A file upload field reads them when it's used, so it doesn't matter whether you build your forms before or after `NewIridiumApp(cfg)`.
+Where Iridium's default file uploader stores uploaded and temporary files. Ignored when you provide a custom [file driver](../drivers/files/local.md). A file upload field reads them when it's used, so it doesn't matter whether you build your forms before or after `NewApp(cfg)`.
 
 ## Other Fields
 
@@ -402,10 +402,10 @@ For the complete and up-to-date list, including form state key rotation, see the
 
 ### Environment Variables
 
-Iridium doesn't read environment variables itself. Read them however you like, with `os.Getenv` or a library such as [go-env](https://github.com/Netflix/go-env), and set them on your config before passing it to `NewIridiumApp`:
+Iridium doesn't read environment variables itself. Read them however you like, with `os.Getenv` or a library such as [go-env](https://github.com/Netflix/go-env), and set them on your config before passing it to `NewApp`:
 
 ```go
-cfg := config.NewIridiumConfig()
+cfg := config.New()
 cfg.AppEnv = os.Getenv("APP_ENV")
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")

@@ -21,7 +21,7 @@ var (
 		{ID: 4, Title: "The Big Sleep", Author: "Raymond Chandler", Genre: "mystery", Year: 1939, InStock: true},
 	}
 	shelfMu     sync.RWMutex
-	shelfDriver = slicedriver.NewSliceDriver(&shelf, &shelfMu)
+	shelfDriver = slicedriver.New(&shelf, &shelfMu)
 )
 
 func getDriver() driver.IDriver[pages.Book] { return shelfDriver }

@@ -19,8 +19,8 @@ import (
 
 // #region config
 func testConfig() *config.IridiumConfig {
-	cfg := config.NewIridiumConfig()
-	cfg.AppEnv = "test" // a development value: Iridium's internal asserts panic
+	cfg := config.New()
+	cfg.AppEnv = config.EnvTest // a development value: Iridium's internal asserts panic
 	cfg.EnableInternalLogging = false
 	cfg.TimeZone = time.UTC
 	// Fixed, made-up keys. They only have to be the right size.
@@ -70,7 +70,7 @@ func (b *browser) do(method, path string, body url.Values, header http.Header) r
 	if method != http.MethodGet {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.Header.Set("HX-Request", "true")
-		req.Header.Set("X-CSRF-Token", b.csrf) // CSRFMiddleware checks it
+		req.Header.Set("X-CSRF-Token", b.csrf) // CSRF checks it
 	}
 	res, err := b.client.Do(req)
 	if err != nil {
@@ -81,7 +81,7 @@ func (b *browser) do(method, path string, body url.Values, header http.Header) r
 	if err != nil {
 		b.t.Fatal(err)
 	}
-	// CSRFMiddleware sends the session's token on every response.
+	// CSRF sends the session's token on every response.
 	if token := res.Header.Get("X-CSRF-Token"); token != "" {
 		b.csrf = token
 	}

@@ -10,7 +10,7 @@ Iridium includes the following for you:
 * [Key Value](./key_value.md)
 * [Repeater](./repeater.md)
 
-They live in `core/field/display`, and the generated [aliases](../../../getting-started/code_gen.md) name them `Display...`, as form fields are `Form...`: `DisplayText("Name")` is `display.NewTextResolvable[Plant]("Name")`.
+They live in `core/field/display`, and the generated [aliases](../../../getting-started/code_gen.md) name them `Display...`, as form fields are `Form...`: `DisplayText("Name")` is `display.NewText[Plant]("Name")`.
 
 ## Getting Started
 A display field sits in a form's schema like any field. Grids, cards, fieldsets, tabs and wizards lay it out, and `ColumnSpan`, `Hidden` and `Visible` work as they do for inputs.

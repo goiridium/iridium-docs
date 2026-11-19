@@ -3,7 +3,7 @@ package columns
 import (
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/table/column/components/config"
+	"github.com/goiridium/iridium/core/table/column/columns/config"
 )
 
 // Examples for v1/docs/tables/columns/badge.md. Each region is what the page

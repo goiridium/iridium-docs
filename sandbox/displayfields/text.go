@@ -54,13 +54,13 @@ func init() {
 		// #region text-url
 		DisplayText("CareGuide").
 			Label("Care guide").
-			URL(func(value string, ctx FieldContext) string {
+			URLFn(func(value string, ctx FieldContext) string {
 				return value // the value is already an address
 			}).
 			OpenURLInNewTab(),
 		DisplayText("Supplier.Name").
 			Label("Supplier").
-			URL(func(value string, ctx FieldContext) string {
+			URLFn(func(value string, ctx FieldContext) string {
 				return "mailto:orders@example.com?subject=" + value
 			}),
 		// #endregion text-url

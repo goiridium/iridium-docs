@@ -12,7 +12,7 @@ A page takes any `widget.IWidgetResolvable` (from `github.com/goiridium/iridium/
 
 * `Resolve` runs your callbacks for the request and returns the resolved widget. `g.WidgetResolvable.Resolve(ctx)` resolves the shared parts (label, hidden, span).
 * `ResolveViaRequest` & `Component` do the same from a bare request. The page calls `ResolveViaRequest`; `Component` is for rendering the widget in your own content.
-* `RegisterRoutes` registers the widget's own routes, nested under the page's route. This one has none. A widget whose content loads or posts something (with HTMX, say) registers its handlers here, on paths under `g.GetSlug()`. `widget.NewWidgetResolvable` starts the slug with a `/` (it adds one if you leave it out), so the page puts your routes beneath its own.
+* `RegisterRoutes` registers the widget's own routes, nested under the page's route. This one has none. A widget whose content loads or posts something (with HTMX, say) registers its handlers here, on paths under `g.GetSlug()`. `widget.NewWidget` starts the slug with a `/` (it adds one if you leave it out), so the page puts your routes beneath its own.
 * The builders (`Label`, `SpanFixed`, ...) are yours to write: the built-in widgets' builders are generated onto each widget type, so they aren't inherited. Set the embedded fields with `tools.SetFieldValue` (from `github.com/goiridium/iridium/core/tools`), which takes a value or a callback.
 
 Embedding also brings `HiddenFor`, which the page uses to leave out a hidden widget and refuse its routes.

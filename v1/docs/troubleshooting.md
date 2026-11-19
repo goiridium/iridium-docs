@@ -13,7 +13,7 @@ Or one of its friends:
 * `app_key is 5 bytes; it signs every session cookie and must be at least 32 random bytes`
 * `app_encryption_key is 5 bytes; it must be exactly 32 random bytes`
 
-`NewIridiumApp` checks your keys and panics if one is missing, isn't base64, or has the wrong length. They have no defaults. Generate them once:
+`NewApp` checks your keys and panics if one is missing, isn't base64, or has the wrong length. They have no defaults. Generate them once:
 
 ```sh
 openssl rand -base64 64 # AppKey
@@ -62,9 +62,9 @@ These panic whatever your `AppEnv`, as your app is built. Iridium's [internal as
 ## Config
 
 ### A config change has no effect
-Iridium takes your config when you create your app with `iridium.NewIridiumApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding) and your [file storage paths](getting-started/global_config.md#file-storage-paths). A few things aren't:
-* Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks run in `NewIridiumApp`, so changing those afterwards does nothing.
-* A page copies [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size) when it's built: a page built before `NewIridiumApp` keeps the default width. Give it a [`ContentSize`](pages/index.md#content-size) of its own, or build it later.
+Iridium takes your config when you create your app with `iridium.NewApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding) and your [file storage paths](getting-started/global_config.md#file-storage-paths). A few things aren't:
+* Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks run in `NewApp`, so changing those afterwards does nothing.
+* A page copies [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size) when it's built: a page built before `NewApp` keeps the default width. Give it a [`ContentSize`](pages/index.md#content-size) of its own, or build it later.
 
 So set up your config, create your app, and then build your panels:
 
@@ -87,13 +87,13 @@ See [middleware](panels/index.md#middleware).
 Your panel is mounted at the root of your site (`Path("")` or `Path("/")`). That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
 
 ### Buttons and forms do nothing
-If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersMiddleware` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
+If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersCSP` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
 
 ### "We encountered an error rendering this component."
 A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. The log says why, in a `failed:` line:
 
 ```text
-[ERROR] MustResolveConcreteWithRequest failed: table requires a driver: pass one to NewTable/Table, call .Driver(...), or configure .DriverFn(...) to return a driver
+[ERROR] MustResolveConcreteWithRequest failed: table requires a driver: pass one to table.New/Table, call .Driver(...), or configure .DriverFn(...) to return a driver
 [ERROR] MustResolveTypedView failed: can not resolve named view "table::view:base" for type *table.TableInstance with a nil payload
 ```
 
@@ -153,7 +153,7 @@ Reloading the page starts the form over with a fresh token. The other two messag
 Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it builds the form. Give each field its own name.
 
 ### "Invalid CSRF token"
-A `POST` came without the token `middleware.CSRFMiddleware` expects, and got a 403:
+A `POST` came without the token `middleware.CSRF` expects, and got a 403:
 * Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to HTMX requests.
 * The CSRF cookie was dropped, for the same reasons as the session cookie above (a `Secure` cookie over plain HTTP).
 * The user signed in or out in another tab, which replaces the token. Reloading the page fixes it.

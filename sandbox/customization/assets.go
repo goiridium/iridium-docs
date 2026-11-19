@@ -37,12 +37,12 @@ func exampleMain() {
 	// #region main
 	registerAssets() // before the app starts serving
 
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
 	mux := http.NewServeMux()
-	app := iridium.NewIridiumApp(cfg).RegisterPanels( /* ... */ )
+	app := iridium.NewApp(cfg).RegisterPanels( /* ... */ )
 	app.Serve(mux)
 	// #endregion main
 }

@@ -87,7 +87,7 @@ You can place an icon before and after your text input as so:
 
 ## Debounce
 The table waits for a pause in your users' typing before it refreshes: 500ms by default (your app's global input debounce).
-You can change it per filter with `DebounceMs`:
+You can change it per filter with `Debounce`:
 
 <<< @/sandbox/filters/text.go#debounce{go}
 

@@ -19,7 +19,7 @@ You don't need to turn anything on. `panel.SSE(middleware...)` only adds middlew
 :::
 
 ## Example
-First, give your form a fixed `FEID` (front-end id) so the server can address it. Then render whatever should change from a callback that runs on
+First, give your form a fixed front-end id with `ID` so the server can address it. Then render whatever should change from a callback that runs on
 every render, here the log text-area's `FormatStateUsing`:
 
 <<< @/sandbox/forms/report/sse.go#form{go}
@@ -48,11 +48,11 @@ Several refreshes sent to the same form in a burst reach each browser once. A br
 again (or comes back online) it reconnects and refreshes the forms and tables on its page, since the events it missed are gone.
 
 ## Addressing forms
-### FEID
-`FEID("weekly-report")` sets the form's front-end id. Without one, every form gets a random id, which is fine until you want to reach it from the server.
+### ID
+`ID("weekly-report")` sets the form's front-end id. Without one, every form gets a random id, which is fine until you want to reach it from the server.
 The id is also the form's DOM id, so it must be unique on the page.
 
-### FEIDPrefix
+### IDPrefix
 When the same form can be on screen several times (or you want to refresh a group of forms at once), give it a prefix instead. Each copy gets the prefix
 plus a short random suffix:
 
@@ -62,7 +62,7 @@ and refresh them all with `UpdateByFEIDPrefix`:
 
 <<< @/sandbox/forms/report/sse.go#update-prefix{go}
 
-`FEIDFn` computes the id per request instead, for one definition rendered as several independently-scoped forms.
+`IDFn` computes the id per request instead, for one definition rendered as several independently-scoped forms.
 
 ### Panels
 `sse.GlobalBroker` (from `github.com/goiridium/iridium/network/sse`) is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them.
@@ -91,7 +91,7 @@ Editors of report `42` in an open `report-edit` form are warned with your title 
 <<< @/sandbox/forms/report/sse.go#record-deleted{go}
 
 To have forms warn each other, add `WarnOnRecordChange`: when one user saves the record, everyone else editing it in that form is warned.
-It needs a fixed `FEID` or `FEIDPrefix`.
+It needs a fixed `ID` or `IDPrefix`.
 
 <<< @/sandbox/forms/report/sse.go#warn{go}
 

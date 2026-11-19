@@ -17,7 +17,7 @@ With GORM, that looks like:
 import "github.com/goiridium/iridium/core/driver/gormdriver"
 
 // where db is your *gorm.DB
-Table(gormdriver.NewGormDriver[models.User](db))
+Table(gormdriver.NewWithDB[models.User](db))
 ```
 
 The driver does the searching, filtering, sorting and paging your users ask for, so your table only ever fetches the rows it shows.
@@ -59,7 +59,7 @@ Table().
             return nil, errors.New("not signed in")
         }
         // Managers only ever see their own reports
-        return gormdriver.NewGormDriver[Employee](db).
+        return gormdriver.NewWithDB[Employee](db).
             WithGlobalQuery(func(query *gorm.DB) *gorm.DB {
                 return query.Where("manager_id = ?", user.GetID())
             }), nil

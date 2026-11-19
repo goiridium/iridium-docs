@@ -26,7 +26,7 @@ func main() {
 	}
 	gormdriver.SetGlobalDB(db)
 
-	orders := gormdriver.Get[models.Order]()
+	orders := gormdriver.New[models.Order]()
 	// Table(orders), Form(orders), ...
 }
 ```
@@ -37,13 +37,13 @@ Each call to `Get` builds a new driver, so configuring one (with the methods bel
 
 For a database other than the global one, build the driver yourself:
 ```go
-orders := gormdriver.NewGormDriver[models.Order](reportingDB)
+orders := gormdriver.NewWithDB[models.Order](reportingDB)
 ```
 
 ## Global queries
 `WithGlobalQuery` adds conditions to everything the driver does: listing, finding, updating, upserting and deleting.
 ```go
-openOrders := gormdriver.Get[models.Order]().
+openOrders := gormdriver.New[models.Order]().
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Where("status = ?", "open")
 	})
@@ -62,7 +62,7 @@ DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
 		return nil, errors.New("not signed in")
 	}
 	teamID := u.(*models.User).TeamID
-	return gormdriver.Get[models.Order]().
+	return gormdriver.New[models.Order]().
 		WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 			return q.Where("team_id = ?", teamID)
 		}), nil
@@ -73,7 +73,7 @@ Tables use `ctxDriver.TableResolve` in their `DriverFn` instead, which also carr
 
 A global query can also `Joins` a relationship, to narrow the records by it in SQL:
 ```go
-adaOrders := gormdriver.Get[models.Order]().
+adaOrders := gormdriver.New[models.Order]().
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Joins("Customer").Where("Customer.name = ?", "Ada")
 	})
@@ -93,7 +93,7 @@ A filter naming a column your model doesn't have can't be caught then (only your
 
 `WithFilter`, `WithSearch` and `WithSort` replace the default for one name. Each is handed the query to extend:
 ```go
-orders := gormdriver.Get[models.Order]().
+orders := gormdriver.New[models.Order]().
 	// A partial, case-insensitive match instead of an exact one.
 	WithFilter("Reference", func(q *gorm.DB, f driver.Filter) *gorm.DB {
 		return q.Where("LOWER(reference) LIKE ?", "%"+strings.ToLower(f.Get())+"%")
@@ -126,7 +126,7 @@ CustomColumn("Customer").
 
 A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads:
 ```go
-orders := gormdriver.Get[models.Order]().
+orders := gormdriver.New[models.Order]().
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Preload("Lines", func(q *gorm.DB) *gorm.DB {
 			return q.Order("id")
@@ -136,7 +136,7 @@ orders := gormdriver.Get[models.Order]().
 
 Filtering, searching or sorting by a related record's field needs your own query. Subqueries keep the main query on one table:
 ```go
-orders := gormdriver.Get[models.Order]().
+orders := gormdriver.New[models.Order]().
 	WithFilter("Customer.Name", func(q *gorm.DB, f driver.Filter) *gorm.DB {
 		customers := db.Model(&models.Customer{}).Select("id").Where("name IN ?", f.Values)
 		return q.Where("customer_id IN (?)", customers)
@@ -162,7 +162,7 @@ See [Relationships](../../forms/relationships.md) for forms.
 ### After save
 `WithAfterSave` runs a function for each record after a successful `Create`, `Update` or `Upsert`:
 ```go
-orders := gormdriver.Get[models.Order]().
+orders := gormdriver.New[models.Order]().
 	WithAfterSave(func(o *models.Order) {
 		log.Printf("order %d saved", o.ID)
 	})
@@ -207,7 +207,7 @@ func (d OrderDriver) Update(ctx context.Context, orders ...*models.Order) ([]*mo
 }
 ```
 
-Use it as `OrderDriver{gormdriver.Get[models.Order](), db}`. `Replace` saves edited and new lines, and unlinks removed ones (it clears their `order_id` rather than deleting them). Wrap the two steps in a transaction if you need them to succeed or fail together.
+Use it as `OrderDriver{gormdriver.New[models.Order](), db}`. `Replace` saves edited and new lines, and unlinks removed ones (it clears their `order_id` rather than deleting them). Wrap the two steps in a transaction if you need them to succeed or fail together.
 
 ## Performance tips
 * Index the columns you filter, search and sort on.

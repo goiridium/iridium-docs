@@ -24,5 +24,5 @@ var (
 )
 
 func getDriver() driver.IDriver[Invoice] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }

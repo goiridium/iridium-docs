@@ -64,7 +64,7 @@ func Start(dataDir string) (string, error) {
 }
 
 func start(dataDir string) (string, error) {
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppName = "My App"
 	cfg.AppKey = randomKey(64)
 	cfg.AppEncryptionKey = randomKey(32)
@@ -80,12 +80,12 @@ func start(dataDir string) (string, error) {
 	cfg.HideConnectionNotifications = true
 
 	mux := http.NewServeMux()
-	iridium.NewIridiumApp(cfg).
-		RegisterPanels(panel.NewPanel(mux).
+	iridium.NewApp(cfg).
+		RegisterPanels(panel.New(mux).
 			ID("admin").
 			Path("admin").
 			PanelItems(example.GetDefaultDashboard()).
-			Middleware(middleware.RecoveryMiddleware, middleware.SecurityHeaders, middleware.CSRFMiddleware).
+			Middleware(middleware.Recovery, middleware.SecurityHeaders, middleware.CSRF).
 			PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
 

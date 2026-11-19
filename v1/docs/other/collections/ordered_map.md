@@ -16,11 +16,11 @@ The [generated aliases](../../getting-started/code_gen.md#pair) give you `Pair` 
 `Keys`, `Values` and `Items` all return copies in insertion order. `DeepCopy` returns an independent copy of the whole map.
 
 ## Using it
-Methods that take ordered data accept one directly, for example a select's `OptionsOrderedMap`:
+Methods that take ordered data take its pairs, in order, from `Items()`, for example a select's `Options`:
 
 <<< @/sandbox/customization/ordered_map.go#use{go}
 
-These take the `collections.IOrderedMap[K, V]` interface, so you can also pass your own type implementing it (`Set`, `Get`, `Delete`, `Keys`, `Values`, `Items`, `Len` and `DeepCopy`, keeping insertion order).
+`Options`, `Tabs` and the like take a `[]collections.Pair[string, string]`, so a pairs slice of your own works as well as a map's `Items()`.
 
 :::info
 An `OrderedMap` isn't safe for concurrent use: build it, then hand it over, rather than changing it while requests read it.

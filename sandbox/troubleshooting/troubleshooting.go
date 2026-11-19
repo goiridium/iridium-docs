@@ -21,14 +21,14 @@ import (
 
 func appMain() {
 	// #region order
-	cfg := config.NewIridiumConfig()
-	cfg.AppEnv = os.Getenv("APP_ENV") // "development" on your machine, unset in production
+	cfg := config.New()
+	cfg.AppEnv, _ = config.ParseEnv(os.Getenv("APP_ENV")) // "development" on your machine, unset in production
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 	cfg.InputDebounceMs = 300
 
 	// 1. Create the app first: this is when Iridium takes your config.
-	app := iridium.NewIridiumApp(cfg)
+	app := iridium.NewApp(cfg)
 
 	// 2. Then build your panels (and with them, your forms and tables).
 	mux := http.NewServeMux()
@@ -44,10 +44,10 @@ var accounts []fields.Account
 
 // #region panel
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		PanelItems(
 			example.GetDefaultDashboard(), // the page at /admin itself
-			PanelTablePage("Accounts", Table(slicedriver.NewSliceDriver(&accounts, nil)).
+			PanelTablePage("Accounts", Table(slicedriver.New(&accounts, nil)).
 				Columns(TextColumn("Name"))),
 		).
 		PanelMiddleware(

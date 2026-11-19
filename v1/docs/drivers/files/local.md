@@ -19,7 +19,7 @@ Create a `LocalFileUploader` and pass it to your [FileUpload](../../forms/compon
 * The third adds an `Access-Control-Expose-Headers: Content-Disposition` header when files are served back, so a page on another origin can read the file's name. Leave it `false` unless you need that.
 
 A `FileUpload` without a driver uses this driver too, with your [config's](../../getting-started/global_config.md) `RootFileTempStoragePath` and `RootFileStoragePath` (`./storage/tmp` and `./storage/files` by default).
-It reads those paths each time the field is used, so a form built before `iridium.NewIridiumApp(cfg)` runs (in a package-level variable, say) still stores its files where your config says.
+It reads those paths each time the field is used, so a form built before `iridium.NewApp(cfg)` runs (in a package-level variable, say) still stores its files where your config says.
 
 You can also change the directories after creating the driver:
 

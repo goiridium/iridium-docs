@@ -9,7 +9,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/enum"
-	"github.com/goiridium/iridium/core/field/components"
+	irfields "github.com/goiridium/iridium/core/field/fields"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -23,7 +23,7 @@ import (
 var (
 	accounts      []fields.Account
 	accountsMu    sync.RWMutex
-	accountDriver = slicedriver.NewSliceDriver(&accounts, &accountsMu)
+	accountDriver = slicedriver.New(&accounts, &accountsMu)
 )
 
 func init() {
@@ -47,7 +47,7 @@ func init() {
 // #region structure
 // The panel: everything under /admin.
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		Path("admin").
 		PanelMiddleware(middleware.Spa).
 		PanelItems(
@@ -73,7 +73,7 @@ func aliases() {
 	FormInput("Email")
 
 	// without them
-	components.NewInputResolvable[fields.Account, string]("Email")
+	irfields.NewInput[fields.Account]("Email")
 	// #endregion aliases
 }
 
@@ -110,7 +110,7 @@ func drivers() {
 		accounts   []fields.Account
 		accountsMu sync.RWMutex
 	)
-	driver := slicedriver.NewSliceDriver(&accounts, &accountsMu)
+	driver := slicedriver.New(&accounts, &accountsMu)
 
 	Table(driver) // lists, searches, sorts and pages through it
 	Form(driver)  // loads and saves one record through it

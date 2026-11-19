@@ -7,7 +7,7 @@ pages, so stay strictly inside the files you own (listed in your task).
 ## Goal for each page you own
 1. Verify every claim, method name, signature, default and code snippet against the real Iridium source. Most of these
    pages are stale or stubs: expect to rewrite them from the source. Source of truth (read-only module cache), $I:
-   /Users/asosick/go/pkg/mod/github.com/iridiumgo/iridium@v0.1.0-alpha.6
+   /Users/asosick/go/pkg/mod/github.com/goiridium/iridium@v0.1.0-alpha.6
    Known Iridium issues are listed in /Users/asosick/dev/iridium/iridium_forge/iridium-core/DOCS_ISSUES.md (read-only for you):
    don't re-report those, but do reference them (e.g. "D6") and document current behaviour.
    (git history, read-only, never edit/checkout/commit there: /Users/asosick/dev/iridium/iridium_forge/iridium-core;
@@ -26,23 +26,23 @@ pages, so stay strictly inside the files you own (listed in your task).
 
 ## How the sandbox works
 - /Users/asosick/dev/business/iridium-specs/sandbox is a real Iridium app (module github.com/goiridium/iridium-specs/sandbox,
-  imports Iridium as github.com/iridiumgo/iridium), compiled to WebAssembly and run in a service worker in the reader's
+  imports Iridium as github.com/goiridium/iridium), compiled to WebAssembly and run in a service worker in the reader's
   browser. No server: examples must not need disk, network or a database.
 - Your package exists but is empty (just doc.go) and is already imported by main.go.
 - **Reuse an existing model type — do not declare new models unless the page truly needs fields none of these have.**
   Each new model type adds 3–6 MB raw to the WASM (generics are compiled per type); a reused type costs almost nothing.
   Put this at the top of a file in your package and run `go generate ./...` in your package dir:
-  `//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=Book -source=pages/book.go`
+  `//go:generate go run github.com/goiridium/iridium/cmd/alias -type=Book -source=pages/book.go`
   (-source is relative to the sandbox module root; the generated aliases import that package). Candidates:
   `pages/book.go` (Book: Title, Author, Genre, Year, InStock), `tableactions/invoice.go` (Invoice), `tables/employee.go`
   (Employee), `columns/product.go` (Product), `fields/account.go` (Account: many string/int fields for forms),
   `drivers/planet.go` (Planet), `panels/customer.go` (Customer). Read the model file first. You may keep your OWN
-  in-memory rows/driver for that type in your package (`slicedriver.NewSliceDriver(&rows, &rowsMu)`). The aliases allow
+  in-memory rows/driver for that type in your package (`slicedriver.New(&rows, &rowsMu)`). The aliases allow
   ONE model per package; use a subpackage (blank-imported from yours) if you need a second. Never hand-edit *_iridium.go.
 - Register examples via sandbox/examples/examples.go:
   - `examples.Form(slug, form)` / `examples.Table(slug, table)` / `examples.Add(slug, panelPage)`: a page inside the
     shared docs panel at /sandbox/<slug>; embed with `<IridiumDemo id="<slug>" />`.
-  - `examples.Panel(slug, start, func(mux *http.ServeMux, path string) *panel.Panel { return panel.NewPanel(mux).ID(<unique>).Path(path)... })`:
+  - `examples.Panel(slug, start, func(mux *http.ServeMux, path string) *panel.Panel { return panel.New(mux).ID(<unique>).Path(path)... })`:
     a WHOLE panel at /sandbox/p/<slug> (pass `path` to `.Path`). The embed id is `p/<slug>/<start>` (or `p/<slug>` when
     start is ""), e.g. `<IridiumDemo id="p/panels-nav-top" :min-height="520" />`. Use this for anything about panels,
     navigation, resources, user menus, dashboards, page layout. Keep panel ids unique (prefix with your slug).

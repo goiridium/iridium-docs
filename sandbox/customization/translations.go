@@ -29,7 +29,7 @@ func init() {
 
 // #region lang
 func languagePanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(bookResource()).
@@ -65,7 +65,7 @@ func languageAction(label, locale string) *actions.ActionResolvable[*ctxAction.A
 
 func appLocale() {
 	// #region app-locale
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppLocale = "fr" // the default for requests with no preference
 	// #endregion app-locale
 }
@@ -85,7 +85,7 @@ func (a Account) GetLocale() string { return a.Language }
 
 func userLocalePanel(mux *http.ServeMux) *panel.Panel {
 	// #region lang-auth
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelMiddleware(middleware.Spa).

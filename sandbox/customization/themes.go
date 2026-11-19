@@ -29,7 +29,7 @@ func themedPanel(mux *http.ServeMux, path string) *panel.Panel {
 	asset.File(path+"/forest.css", appAssets, "assets/forest.css")
 
 	// ...and point the panel at it.
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path(path).
 		ThemePath(path+"/forest.css").
@@ -52,7 +52,7 @@ func bookResource() BookResource {
 			FormSwitch("InStock").Label("In stock"),
 		)
 	return Resource("Books").
-		NavigationIcon(icons.BookOpen).
+		NavIcon(icons.BookOpen).
 		Pages(
 			ListPage(Table(booksDriver).Columns(
 				TextColumn("Title").Sortable(),
@@ -89,7 +89,7 @@ func switchThemeAction() {
 	_ = panel.NewHeaderAction("Ocean").
 		Callback(func(ctx *ctxAction.Action) error {
 			// #region switch-hx
-			ctx.AppendHXTrigger("iridium:theme", map[string]string{
+			ctx.Trigger("iridium:theme", map[string]string{
 				"theme": "ocean", // "default" goes back to Iridium's own
 			})
 			// #endregion switch-hx
@@ -99,7 +99,7 @@ func switchThemeAction() {
 
 func noThemeSwitcher(mux *http.ServeMux) *panel.Panel {
 	// #region hide-switcher
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		HideThemeSwitcher()

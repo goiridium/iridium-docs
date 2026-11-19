@@ -133,7 +133,7 @@ func init() {
 	submitButton :=
 		// #region submit-button
 		Form().
-			SubmitButton(func(ctx *ctxForm.FormSubmit[Order]) templ.Component {
+			SubmitButtonFn(func(ctx *ctxForm.FormSubmit[Order]) templ.Component {
 				// Any component works, as long as it renders a type="submit" control
 				return templ.Raw(`<button type="submit" class="ir-btn-destructive">Cancel order</button>`)
 			}).
@@ -453,7 +453,7 @@ func withDriver(myDriver driver.IDriver[Order]) []*OrderForm {
 		Form(myDriver).
 			AfterAction(func(ctx *ctxForm.FormSubmit[Order]) error {
 				// Send the user back to the order list once the save went through
-				ctx.HXRedirect("/orders")
+				ctx.Redirect("/orders")
 				return nil
 			})
 		// #endregion after-action-redirect

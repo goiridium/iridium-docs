@@ -2,15 +2,16 @@ package tableactions
 
 import (
 	"fmt"
+	"github.com/a-h/templ"
 	"net/url"
 	"strings"
 
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/notification"
+	"github.com/iridiumgo/iridium-icons/icon"
+	"github.com/iridiumgo/iridium-icons/icon/icons"
 )
 
 // Examples for v1/docs/tables/actions/row_actions.md. Each region is what the
@@ -143,8 +144,8 @@ func init() {
 		Label(""). // icon-only: the tooltip names it
 		Tooltip("Copy the email address").
 		Ghost().
-		AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) map[string]any {
-			return map[string]any{"@click": fmt.Sprintf("navigator.clipboard.writeText(%q)", ctx.Model.Email)}
+		AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) templ.Attributes {
+			return templ.Attributes{"@click": fmt.Sprintf("navigator.clipboard.writeText(%q)", ctx.Model.Email)}
 		})
 
 	archive := RowAction("Archive").

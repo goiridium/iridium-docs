@@ -7,7 +7,7 @@ import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxDriver"
 	"github.com/goiridium/iridium/core/driver"
-	"github.com/goiridium/iridium/core/field/components/config"
+	"github.com/goiridium/iridium/core/field/fields/config"
 )
 
 // Examples for v1/docs/tables/filters/time.md. The driver queries are what

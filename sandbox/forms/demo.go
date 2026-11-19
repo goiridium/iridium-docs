@@ -2,7 +2,7 @@ package forms
 
 import (
 	"github.com/goiridium/iridium/core/field"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 
@@ -26,5 +26,5 @@ func demoForm(slug string, f *OrderForm) {
 
 // serve serves f exactly as written, its own Action and hooks included.
 func serve(slug string, f *OrderForm) {
-	examples.Add(slug, panel.NewPanelFormPage[Order](slug, slug, f))
+	examples.Add(slug, pages.NewPanelFormPage[Order](slug, slug, f))
 }

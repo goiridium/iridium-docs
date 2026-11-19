@@ -38,7 +38,7 @@ func init() {
 			Integer().
 			MinValueFn(func(ctx FieldContext) float64 {
 				// ...but the switch still decides what Age accepts
-				if over25, _ := Get[bool](ctx, "Over25"); over25 {
+				if over25, _ := ctx.GetAs[bool]("Over25"); over25 {
 					return 25
 				}
 				return 0

@@ -42,7 +42,7 @@ import (
 )
 
 func newHandler() http.Handler {
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.AppName = "My App"
 	// The whole app runs in the visitor's browser, so these keys protect nothing.
 	// Keep them fixed: the browser restarts idle service workers, and a form
@@ -51,8 +51,8 @@ func newHandler() http.Handler {
 	cfg.AppEncryptionKey = "bXktYXBwLWJyb3dzZXIta2V5LW5vdC1hLXNlY3JldCE="
 
 	mux := http.NewServeMux()
-	iridium.NewIridiumApp(cfg).
-		RegisterPanels(panel.NewPanel(mux).
+	iridium.NewApp(cfg).
+		RegisterPanels(panel.New(mux).
 			ID("admin").
 			Path("admin").
 			PanelItems(example.GetDefaultDashboard()).

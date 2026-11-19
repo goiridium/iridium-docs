@@ -51,8 +51,8 @@ The generated pages are shortcuts for the [panel page](../pages/index.md#panel-p
 | --- | --- | --- | --- |
 | `ListPage(table)` | `PanelTablePage` | `/books/list` | `Title("Book")`, `Description("List of Books")`, `ContentSize(enum.PageSize6Xl)` |
 | `CreatePage(form)` | `PanelFormPage` | `/books/create` | `Title("Create Book")`, the create operation, and a submit action that saves the record when your form has no `Action` of its own |
-| `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, the view operation, a disabled copy of your form, `PageTabHidden()` |
-| `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, the edit operation, a save action like `CreatePage`'s, `PageTabHidden()` |
+| `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, the view operation, a disabled copy of your form, `TabHidden()` |
+| `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, the edit operation, a save action like `CreatePage`'s, `TabHidden()` |
 
 Each page takes its own copy of your form, so one form can build all three form pages. For a view page that reads better than a disabled form, give `ViewPage` a form of [display fields](../forms/components/display/index.md) instead. They're ordinary pages too: chain any [page method](../pages/index.md#page-configuration) to change their titles, descriptions, header actions, widgets, and so on.
 
@@ -69,7 +69,7 @@ The generated pages don't link to each other on their own, that's up to you. A r
 
 * `ClickRecordPage(view)` opens the clicked row's record page. See [tables](../tables/index.md).
 * A page's `URL(r, ...)` method builds the URL to that page, taking any route values (like `{id}`) from the current request. Pass `routes.Set("id", 7)` (from `github.com/goiridium/iridium/core/routes`) to override one.
-* `ctx.HXRedirect(url)` sends the browser there.
+* `ctx.Redirect(url)` sends the browser there.
 * `TitleFn` on a record page receives a `*ctxPanel.PanelPageRecord[T]`, with the loaded record in `ctx.Model`.
 * `RecordAction` is the header action for record pages: its callback gets the same record context. It loads the record through the page's form driver, unless you pass it a driver of its own (`RecordAction(name, driver)`, or its `Driver`/`DriverFn`).
 
@@ -82,23 +82,23 @@ A form with an `Action` of its own replaces the generated save action, so the cr
 ## Navigation
 A resource is a sidebar entry. You can configure it with:
 
-* `NavigationLabel`: the text shown. Defaults to the resource's name.
-* `NavigationIcon`: an icon from `github.com/iridiumgo/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
-* `NavigationGroup`: puts the resource under a heading in the sidebar, with the other entries of that group.
-* `NavigationOrder`: the resource's position among its siblings, lower first.
-* `NavigationTooltip`: a tooltip shown when hovering the entry.
-* `NavigationHidden` / `NavigationVisible`: hides the resource from the sidebar (its pages are still served), or shows it again.
+* `NavLabel`: the text shown. Defaults to the resource's name.
+* `NavIcon`: an icon from `github.com/iridiumgo/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
+* `NavGroup`: puts the resource under a heading in the sidebar, with the other entries of that group.
+* `NavOrder`: the resource's position among its siblings, lower first.
+* `NavTooltip`: a tooltip shown when hovering the entry.
+* `NavHidden` / `NavVisible`: hides the resource from the sidebar (its pages are still served), or shows it again.
 
-Each has an `Fn` variant, resolved every time the sidebar is rendered, which receives a `*ctxPanel.PanelPage`: `NavigationLabelFn`, `NavigationIconFn`, `NavigationGroupFn`, `NavigationOrderFn`, `NavigationTooltipFn`, `NavigationHiddenFn` & `NavigationVisibleFn`.
+Each has an `Fn` variant, resolved every time the sidebar is rendered, which receives a `*ctxPanel.PanelPage`: `NavLabelFn`, `NavIconFn`, `NavGroupFn`, `NavOrderFn`, `NavTooltipFn`, `NavHiddenFn` & `NavVisibleFn`.
 
 <<< @/sandbox/pages/resources.go#nav{go}
 
 <IridiumDemo id="p/resources-nav/books/list" :min-height="520" />
 
-There's no navigation badge yet: `NavigationLabelFn` above puts a count in the label instead.
+There's no navigation badge yet: `NavLabelFn` above puts a count in the label instead.
 
 :::info Navigation order
-Entries are shown in the order you register them, the pages beneath a resource too. `NavigationOrder` moves one: entries without one count as `1000`, lower numbers come first. See [panels](../panels/index.md#navigation-groups-ordering) for ordering the groups themselves.
+Entries are shown in the order you register them, the pages beneath a resource too. `NavOrder` moves one: entries without one count as `1000`, lower numbers come first. See [panels](../panels/index.md#navigation-groups-ordering) for ordering the groups themselves.
 :::
 
 ### Slug

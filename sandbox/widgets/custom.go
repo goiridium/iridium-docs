@@ -27,7 +27,7 @@ type GoalWidget struct {
 
 func NewGoalWidget(slug string, target int, current func(ctx *ctxWidget.Widget) int) *GoalWidget {
 	return &GoalWidget{
-		WidgetResolvable: *widget.NewWidgetResolvable[*ctxWidget.Widget](slug),
+		WidgetResolvable: *widget.NewWidget[*ctxWidget.Widget](slug),
 		target:           target,
 		current:          current,
 	}

@@ -55,7 +55,7 @@ The generated resource takes the [driver](../../drivers/data/index.md) that stor
 ```go
 PanelItems(
     example.GetDefaultDashboard(),
-    appointments_resource.AppointmentResource(gormdriver.Get[models.Appointment]()),
+    appointments_resource.AppointmentResource(gormdriver.New[models.Appointment]()),
 ).
 ```
 

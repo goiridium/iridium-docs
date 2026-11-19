@@ -104,7 +104,7 @@ An action without a `Callback` is just a button carrying your attributes. Here e
 *Paste somewhere to see what was copied.*
 
 ### Server to client
-Your server can talk back to your attributes too. `ctx.AppendHXTrigger` adds an [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) header to the response, which fires a browser event with your data, and an Alpine listener on the table picks it up:
+Your server can talk back to your attributes too. `ctx.Trigger` adds an [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) header to the response, which fires a browser event with your data, and an Alpine listener on the table picks it up:
 
 <<< @/sandbox/advanced/invoices/attributes.go#trigger{go}
 

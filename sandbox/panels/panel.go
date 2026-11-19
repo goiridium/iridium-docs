@@ -39,7 +39,7 @@ func init() {
 
 // #region basic
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
@@ -59,7 +59,7 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 // with. It isn't served: SecurityHeaders and CSRF need a real server.
 func recommendedPanel(mux *http.ServeMux) *panel.Panel {
 	// #region middleware
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
@@ -68,9 +68,9 @@ func recommendedPanel(mux *http.ServeMux) *panel.Panel {
 		).
 		// Every route of the panel, public pages (like a login page) included.
 		Middleware(
-			middleware.RecoveryMiddleware,
+			middleware.Recovery,
 			middleware.SecurityHeaders,
-			middleware.CSRFMiddleware,
+			middleware.CSRF,
 		).
 		// Every route except pages that skip both the panel and auth tiers.
 		PanelMiddleware(
@@ -84,7 +84,7 @@ func recommendedPanel(mux *http.ServeMux) *panel.Panel {
 // authPanel is compiled only: signing in needs real users.
 func authPanel(mux *http.ServeMux) *panel.Panel {
 	// #region auth
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
@@ -94,9 +94,9 @@ func authPanel(mux *http.ServeMux) *panel.Panel {
 		// A login page at /admin/login, served without the panel's chrome.
 		StandalonePages(example.UserLoginPage()).
 		Middleware(
-			middleware.RecoveryMiddleware,
+			middleware.Recovery,
 			middleware.SecurityHeaders,
-			middleware.CSRFMiddleware,
+			middleware.CSRF,
 		).
 		PanelMiddleware(
 			middleware.Compression,
@@ -112,7 +112,7 @@ func authPanel(mux *http.ServeMux) *panel.Panel {
 
 func itemsPanel(mux *http.ServeMux) *panel.Panel {
 	// #region items
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
@@ -123,11 +123,11 @@ func itemsPanel(mux *http.ServeMux) *panel.Panel {
 			orders.NewOrderResource(),
 			// A custom page of your own, at /admin/reports.
 			PanelCustomPage("Reports").
-				NavigationIcon(icons.ChartBar).
+				NavIcon(icons.ChartBar).
 				Content(note("Reports", "A custom page, registered straight on the panel.")),
 			// A group: a parent entry with pages beneath it, at /admin/settings/...
 			PanelNavGroup("Settings").
-				NavigationIcon(icons.Settings).
+				NavIcon(icons.Settings).
 				Children(
 					PanelCustomPage("Profile").Content(note("Profile", "Lives at settings/profile.")),
 					PanelCustomPage("Billing").Content(note("Billing", "Lives at settings/billing.")),
@@ -135,7 +135,7 @@ func itemsPanel(mux *http.ServeMux) *panel.Panel {
 			// A link: no page of its own, just somewhere to go.
 			PanelNavLink("Documentation", "https://docs.goiridium.dev").
 				FullURL().
-				NavigationIcon(icons.BookOpen),
+				NavIcon(icons.BookOpen),
 		).
 		PanelMiddleware(middleware.Spa)
 	// #endregion items
@@ -143,26 +143,26 @@ func itemsPanel(mux *http.ServeMux) *panel.Panel {
 
 func groupsPanel(mux *http.ServeMux) *panel.Panel {
 	// #region groups
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
 			example.GetDefaultDashboard(),
 			NewCustomerResource().
-				NavigationGroup("Sales").
-				NavigationOrder(2),
+				NavGroup("Sales").
+				NavOrder(2),
 			orders.NewOrderResource().
-				NavigationGroup("Sales").
-				NavigationOrder(1).
-				NavigationLabel("All orders").
-				NavigationTooltip("Every order, newest first"),
+				NavGroup("Sales").
+				NavOrder(1).
+				NavLabel("All orders").
+				NavTooltip("Every order, newest first"),
 			PanelCustomPage("Team").
-				NavigationGroup("Admin").
-				NavigationIcon(icons.Shield).
+				NavGroup("Admin").
+				NavIcon(icons.Shield).
 				Content(note("Team", "In the Admin group.")),
 			PanelCustomPage("Audit log").
-				NavigationGroup("Admin").
-				NavigationIcon(icons.Receipt).
+				NavGroup("Admin").
+				NavIcon(icons.Receipt).
 				Content(note("Audit log", "In the Admin group.")),
 		).
 		// Admin first, then the entries without a group, then Sales.
@@ -179,7 +179,7 @@ func accessPanel(mux *http.ServeMux) *panel.Panel {
 		return ok && u.GetIdentifier() == "admin@example.com"
 	}
 
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(
@@ -197,7 +197,7 @@ func accessPanel(mux *http.ServeMux) *panel.Panel {
 				),
 		).
 		// Show denied entries greyed out, instead of leaving them out.
-		ShowDeniedNavigation().
+		NavShowDenied().
 		PanelMiddleware(middleware.Spa)
 	// #endregion access
 }
@@ -206,7 +206,7 @@ func canSeeBilling(ctx *ctxPanel.PanelPage) bool { return true }
 
 func navTopPanel(mux *http.ServeMux) *panel.Panel {
 	// #region nav-top
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		NavStyle(panel.NavTop).
@@ -221,7 +221,7 @@ func navTopPanel(mux *http.ServeMux) *panel.Panel {
 
 func topBarPanel(mux *http.ServeMux) *panel.Panel {
 	// #region top-bar
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		RevealTopBar().        // the header slides in when the pointer nears the top
@@ -239,7 +239,7 @@ func topBarPanel(mux *http.ServeMux) *panel.Panel {
 
 func headerActionsPanel(mux *http.ServeMux) *panel.Panel {
 	// #region header-actions
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		HeaderActions(
@@ -247,7 +247,7 @@ func headerActionsPanel(mux *http.ServeMux) *panel.Panel {
 				Label("New customer").
 				Icon(icons.Plus).
 				Callback(func(ctx *ctxAction.Action) error {
-					ctx.HXRedirect("/customers/create") // relative to the panel
+					ctx.Redirect("/customers/create") // relative to the panel
 					return nil
 				}),
 			panel.NewHeaderAction("help").
@@ -269,7 +269,7 @@ func headerActionsPanel(mux *http.ServeMux) *panel.Panel {
 
 func brandPanel(mux *http.ServeMux) *panel.Panel {
 	// #region brand
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		NavTopTitle("Acme Store").
@@ -292,7 +292,7 @@ func brandPanel(mux *http.ServeMux) *panel.Panel {
 
 func themedPanel(mux *http.ServeMux) *panel.Panel {
 	// #region theme
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		ThemePath("/static/admin-theme.css")
@@ -301,7 +301,7 @@ func themedPanel(mux *http.ServeMux) *panel.Panel {
 
 func ssePanel(mux *http.ServeMux) *panel.Panel {
 	// #region sse
-	return panel.NewPanel(mux).
+	return panel.New(mux).
 		ID("admin").
 		Path("admin").
 		SSE(rateLimit) // middleware for the panel's event stream only

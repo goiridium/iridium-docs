@@ -13,9 +13,9 @@ import (
 
 func loggerConfig() {
 	// #region config
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.EnableInternalLogging = true // false silences Iridium entirely
-	cfg.InternalLogLevel = "info"    // debug, info, warn or error
+	cfg.InternalLogLevel = config.LogLevelInfo    // debug, info, warn or error
 	// #endregion config
 }
 

@@ -3,7 +3,7 @@ Behind the scenes, Iridium stores all form values as string arrays `[]string`. T
 
 However, working with string arrays directly to set default values, or read field values, would require you to write ugly type casting code everywhere if you intend to do anything useful.
 
-So every field also has a **type**: the Go type Iridium casts its values to and from for you. It's the second type parameter you see on a field (`*components.InputResolvable[User, string]`), and it decides what your field's callbacks receive & return.
+So every field also has a **type**: the Go type Iridium casts its values to and from for you. It's the second type parameter you see on a field (`*fields.InputResolvable[User, string]`), and it decides what your field's callbacks receive & return.
 
 <<< @/sandbox/reactivity/reactivity.go#no-casting{go}
 
@@ -58,7 +58,7 @@ You have two ways to tell a blank entry apart from a real `0`:
 
 <<< @/sandbox/reactivity/types.go#nullable{go}
 
-* Use `AfterStateUpdatedArr`. It works exactly like `AfterStateUpdated`, but does no type casting on your behalf: you get, and return, the field's raw `[]string`.
+* Use `AfterStateUpdatedAs`. It works exactly like `AfterStateUpdated`, but does no type casting on your behalf: you get, and return, the field's raw `[]string`.
 
 <<< @/sandbox/reactivity/live.go#blank{go}
 
@@ -102,7 +102,7 @@ Every typed method has a raw version that works with the `[]string` Iridium actu
 
 | Typed | Raw |
 |---|---|
-| `AfterStateUpdated` | `AfterStateUpdatedArr` |
+| `AfterStateUpdated` | `AfterStateUpdatedAs` |
 | `Get[T]` / `GetRaw[T]` | `ctx.GetArr` / `ctx.GetRawArr` |
 | `Set[T]` | `ctx.SetArr` |
 

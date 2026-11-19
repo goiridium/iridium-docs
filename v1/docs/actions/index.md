@@ -20,7 +20,7 @@ Page header actions are created with the `Action` function your [generated alias
 
 <IridiumDemo id="p/actions-intro/tasks" :min-height="420" />
 
-Table pages (`PanelTablePage`, `ListPage`) and form pages (`PanelFormPage`, `CreatePage`) take `Action`s. Record pages (`EditPage`, `ViewPage`) take [record actions](#record-actions) instead, and custom pages (`PanelCustomPage`) take actions built with `page.NewHeaderActionResolvable[any](name)` (from `github.com/goiridium/iridium/core/page`).
+Table pages (`PanelTablePage`, `ListPage`) and form pages (`PanelFormPage`, `CreatePage`) take `Action`s. Record pages (`EditPage`, `ViewPage`) take [record actions](#record-actions) instead, and custom pages (`PanelCustomPage`) take actions built with `page.NewHeaderAction[any](name)` (from `github.com/goiridium/iridium/core/page`).
 
 A page's `HeaderActions` accept any action, so another kind (a table's `HeaderAction`, say) compiles there too. It can't render with the page's context though:
 in development rendering the page panics with an error naming both contexts, and in production the action is left out (and logged).
@@ -45,11 +45,11 @@ Let your users know what happened by sending a [notification](../notifications/i
 ### Redirects & Responses
 The context has helpers to tell the browser what to do once your callback is done:
 
-* `ctx.HXRedirect("/tasks")`: go to a page of your panel (the path is relative to the panel), swapping only the page's content.
-* `ctx.HXRedirectRaw(url)`: the same, with the full path.
+* `ctx.Redirect("/tasks")`: go to a page of your panel (the path is relative to the panel), swapping only the page's content.
+* `ctx.RedirectRaw(url)`: the same, with the full path.
 * `ctx.HardRedirect("/tasks")` / `ctx.HardRedirectRaw(url)`: a full page load, also for links to other sites.
 * `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page. Both reload the page the action was clicked on.
-* `ctx.AppendHXTrigger("refresh-table", nil)`: redraw the tables on the page.
+* `ctx.Trigger("refresh-table", nil)`: redraw the tables on the page.
 * `ctx.RefreshNavigation()`: re-render the sidebar.
 
 <<< @/sandbox/actions/index.go#respond{go}
@@ -64,7 +64,7 @@ Give an action a `URL` and it becomes a link: it renders as an `<a href>` and go
 
 <IridiumDemo id="actions-links" />
 
-* The URL is used as given, so build links into your panel from `ctx.GetPanelPath()` (or a page's `URL` method). A `javascript:` URL is refused.
+* The URL is used as given, so build links into your panel from `ctx.PanelPath()` (or a page's `URL` method). A `javascript:` URL is refused.
 * Links take the same styles, sizes, icons and tooltips as buttons.
 * `Hidden`, `HiddenFn` and `Can` hide a link like a button, and a disabled link has no address.
 

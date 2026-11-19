@@ -17,7 +17,7 @@ var (
 	planetsMu sync.RWMutex
 )
 
-var planetDriver = slicedriver.NewSliceDriver(&planets, &planetsMu)
+var planetDriver = slicedriver.New(&planets, &planetsMu)
 
 // #endregion new
 
@@ -50,7 +50,7 @@ func init() {
 	{
 		planets := seedPlanets()
 		// #region global-query
-		withoutDwarfs := slicedriver.NewSliceDriver(&planets, nil).
+		withoutDwarfs := slicedriver.New(&planets, nil).
 			WithGlobalQuery(func(get func(i int) *Planet, n int) []int {
 				visible := make([]int, 0, n)
 				for i := 0; i < n; i++ {
@@ -67,7 +67,7 @@ func init() {
 	{
 		planets := seedPlanets()
 		// #region filter
-		d := slicedriver.NewSliceDriver(&planets, nil).
+		d := slicedriver.New(&planets, nil).
 			// "HasMoons" isn't a field of Planet: the filter decides what it means.
 			WithFilter("HasMoons", func(p *Planet, f driver.Filter) bool {
 				return p.Moons > 0
@@ -88,7 +88,7 @@ func init() {
 	{
 		planets := seedPlanets()
 		// #region search
-		d := slicedriver.NewSliceDriver(&planets, nil).
+		d := slicedriver.New(&planets, nil).
 			// Match names that start with the search, rather than contain it.
 			WithSearch("Name", func(p *Planet, s driver.Search) bool {
 				return strings.HasPrefix(strings.ToLower(p.Name), strings.ToLower(s.Value))
@@ -102,7 +102,7 @@ func init() {
 		// #region sort
 		order := map[string]int{"Rocky": 1, "Gas giant": 2, "Ice giant": 3, "Dwarf": 4}
 
-		d := slicedriver.NewSliceDriver(&planets, nil).
+		d := slicedriver.New(&planets, nil).
 			// Sort kinds from the Sun outwards, not alphabetically.
 			WithSort("Kind", func(a, b *Planet, s driver.Sort) bool {
 				if s.Direction.Desc() {
@@ -121,7 +121,7 @@ func sliceSnippets() {
 	var moons []*Planet
 	var moonsMu sync.RWMutex
 
-	ptrDriver := slicedriver.NewPtrSliceDriver(&moons, &moonsMu)
+	ptrDriver := slicedriver.NewPtr(&moons, &moonsMu)
 	// #endregion ptr
 	_ = ptrDriver
 

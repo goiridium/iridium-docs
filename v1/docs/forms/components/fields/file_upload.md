@@ -112,7 +112,7 @@ The `Capture` method is (generally) a mobile specific option that allows users t
 :::
 
 With `Capture` the browser picks the camera. To pick it yourself, use `CaptureMode` (or `CaptureModeFn`) with `config.UserCapture` (the camera facing
-the user) or `config.EnvironmentCapture` (the one facing away), from `github.com/goiridium/iridium/core/field/components/config`:
+the user) or `config.EnvironmentCapture` (the one facing away), from `github.com/goiridium/iridium/core/field/fields/config`:
 
 <<< @/sandbox/morefields/file_upload.go#capture-mode{go}
 

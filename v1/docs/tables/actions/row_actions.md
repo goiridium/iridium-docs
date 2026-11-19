@@ -63,12 +63,12 @@ To send your users somewhere, give the action a `URL` (or `URLFn`, which receive
 
 <IridiumDemo id="row-actions-link" />
 
-* The URL is used as is. To link to a page of your panel, start from the panel's path (`ctx.GetPanelPath() + "/invoices"`) or use a page's `URL` method.
+* The URL is used as is. To link to a page of your panel, start from the panel's path (`ctx.PanelPath() + "/invoices"`) or use a page's `URL` method.
 * A `javascript:` URL is refused, and a disabled link has no address.
 * `Hidden`, `HiddenFn` and `Can` hide a link like they hide a button.
 * `Link()` on its own only styles the button like a link: it still runs its callback.
 
-To decide where to go on the server instead, redirect from the callback with `ctx.HXRedirect("/some/panel/page")` (or `ctx.HardRedirectRaw(url)` for another site).
+To decide where to go on the server instead, redirect from the callback with `ctx.Redirect("/some/panel/page")` (or `ctx.HardRedirectRaw(url)` for another site).
 
 :::tip Client side actions
 An action without a `Callback` (or `ModalForm`) never talks to the server: it's just a button carrying your [attributes](../../actions/index.md#attributes-client-side).

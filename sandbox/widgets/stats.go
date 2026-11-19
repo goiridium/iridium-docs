@@ -7,8 +7,8 @@ import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
-	"github.com/goiridium/iridium/core/page/panel"
-	widgetTable "github.com/goiridium/iridium/core/widget/table"
+	irpages "github.com/goiridium/iridium/core/page/pages"
+	"github.com/goiridium/iridium/core/widget/tablewidget"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"
@@ -18,20 +18,20 @@ import (
 // and the live example below it runs that exact code.
 
 // demoPage is an empty custom page for an example to put its widgets on.
-func demoPage(slug, title string) *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage(slug, slug).Title(title)
+func demoPage(slug, title string) *irpages.CustomPanelPage {
+	return irpages.NewCustomPanelPage(slug, slug).Title(title)
 }
 
 // bookList is a list page of the books, for examples that put their widgets
 // above a table.
-func bookList(slug, title string) *panel.PanelTablePage[pages.Book] {
-	return panel.NewPanelTablePage[pages.Book](slug, slug, Table(booksDriver).
+func bookList(slug, title string) *irpages.PanelTablePage[pages.Book] {
+	return irpages.NewPanelTablePage[pages.Book](slug, slug, Table(booksDriver).
 		Columns(
 			TextColumn("Title"),
 			TextColumn("Author"),
 			BadgeColumn("Genre"),
 		).
-		PerPage([]uint{5})).
+		PerPage(5)).
 		Title(title)
 }
 
@@ -89,7 +89,7 @@ func init() {
 
 // restockTable lists the books with a row action that flips a book in or out
 // of stock, then re-renders the page so the stats above follow.
-func restockTable() *widgetTable.TableWidgetResolvable[pages.Book] {
+func restockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 	// #region reload
 	return TableWidget("books", Table(booksDriver).
 		Columns(

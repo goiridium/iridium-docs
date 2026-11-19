@@ -40,7 +40,7 @@ func seed() []Invoice {
 
 // getDriver returns a driver over rows.
 func getDriver() driver.IDriver[Invoice] {
-	return slicedriver.NewSliceDriver(&rows, &rowsMu)
+	return slicedriver.New(&rows, &rowsMu)
 }
 
 // demo serves t as the docs example <slug>.

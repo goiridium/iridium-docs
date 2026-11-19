@@ -62,7 +62,7 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 		FormInput("Author").Required(),
 		FormInput("Year").Integer().
 			Live().
-			AfterStateUpdated(func(year int, ctx FieldContext) (int, error) {
+			AfterStateUpdatedAs(func(year int, ctx FieldContext) (int, error) {
 				if year > time.Now().Year() {
 					ctx.Fail("That year hasn't happened yet.")
 				}
@@ -83,7 +83,7 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 		if err != nil {
 			return err
 		}
-		ctx.HXRedirect(url)
+		ctx.Redirect(url)
 		return nil
 	}))
 
@@ -97,18 +97,18 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 // call it too, with a test config and an in-memory driver.
 func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book]) http.Handler {
 	mux := http.NewServeMux()
-	admin := panel.NewPanel(mux).
+	admin := panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(NewBookResource(books)).
 		Middleware(
-			middleware.RecoveryMiddleware,
+			middleware.Recovery,
 			middleware.SecurityHeaders,
-			middleware.CSRFMiddleware,
+			middleware.CSRF,
 		).
 		PanelMiddleware(middleware.Spa)
 
-	iridium.NewIridiumApp(cfg).
+	iridium.NewApp(cfg).
 		RegisterPanels(admin).
 		Initialize(mux)
 	return mux
@@ -119,8 +119,8 @@ func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book]) http.Handler 
 // runApp is what main does in a real app (shown on the page, never called).
 func runApp(books driver.IDriver[Book]) error {
 	// #region main
-	cfg := config.NewIridiumConfig()
-	cfg.AppEnv = os.Getenv("APP_ENV")
+	cfg := config.New()
+	cfg.AppEnv, _ = config.ParseEnv(os.Getenv("APP_ENV"))
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 

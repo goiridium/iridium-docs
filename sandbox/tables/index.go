@@ -1,6 +1,7 @@
 package tables
 
 import (
+	"time"
 	"fmt"
 	"sync"
 
@@ -96,7 +97,7 @@ func init() {
 				TextColumn("Email").Searchable(),
 				BadgeColumn("Status"), // not searched
 			).
-			SearchDebounceMs(300) // wait 300ms after the last keystroke
+			SearchDebounce(300 * time.Millisecond) // wait 300ms after the last keystroke
 		// #endregion search
 	demo("tables-search", search)
 
@@ -144,7 +145,7 @@ func init() {
 				TextColumn("Name"),
 				TextColumn("Email"),
 			).
-			PerPage([]uint{5, 10, 25}) // 5 rows by default
+			PerPage(5, 10, 25) // 5 rows by default
 		// #endregion per-page
 	demo("tables-per-page", perPage)
 
@@ -155,7 +156,7 @@ func init() {
 				TextColumn("Name"),
 				TextColumn("Email"),
 			).
-			PerPage([]uint{4, 8}).
+			PerPage(4, 8).
 			PaginationStyle(config.PaginationStyleSimple) // only previous / next
 		// #endregion pagination-style
 	demo("tables-pagination-simple", simple)
@@ -168,7 +169,7 @@ func init() {
 				TextColumn("Email"),
 				BadgeColumn("Status"),
 			).
-			PerPage([]uint{10}). // then fetch 10 rows at a time
+			PerPage(10). // then fetch 10 rows at a time
 			InfiniteScroll().
 			InfiniteScrollingBottomBar() // show the record count below the table
 		// #endregion infinite
@@ -248,7 +249,7 @@ func init() {
 				TextColumn("Name"),
 				TextColumn("Amount").Label("Sales").Numeric(),
 			).
-			PollMs(1000) // refresh every second
+			PollInterval(1000 * time.Millisecond) // refresh every second
 		// #endregion poll-ms
 	demo("tables-polling", polling)
 }
@@ -272,13 +273,13 @@ func crowdSeed() []Employee {
 }
 
 func crowdDriver() driver.IDriver[Employee] {
-	return slicedriver.NewSliceDriver(&crowd, &crowdMu)
+	return slicedriver.New(&crowd, &crowdMu)
 }
 
 // emptyDriver lists a slice with no rows.
 func emptyDriver() driver.IDriver[Employee] {
 	var none []Employee
-	return slicedriver.NewSliceDriver(&none, &sync.RWMutex{})
+	return slicedriver.New(&none, &sync.RWMutex{})
 }
 
 // The snippets below compile but aren't live examples: they navigate away,
@@ -313,7 +314,7 @@ func clickURLExamples() {
 	Table(getDriver()).
 		ClickToSelect().
 		DoubleClick(func(ctx *ctxTable.TableRowAction[Employee]) error {
-			ctx.HXRedirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
+			ctx.Redirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
 			return nil
 		})
 	// #endregion click-to-select
@@ -321,7 +322,7 @@ func clickURLExamples() {
 	// #region click-hidden-fn
 	Table(getDriver()).
 		Click(func(ctx *ctxTable.TableRowAction[Employee]) error {
-			ctx.HXRedirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
+			ctx.Redirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
 			return nil
 		}).
 		// Inactive employees can't be opened by a click
@@ -355,17 +356,17 @@ func pollExamples() {
 
 	// static with rate
 	Table(getDriver()).
-		PollMs(500) // polls every 500ms
+		PollInterval(500 * time.Millisecond) // polls every 500ms
 
 	// callbacks
 	Table(getDriver()).
-		PollFn(func(ctx *ctxDriver.Column) bool {
+		PollFn(func(ctx *ctxDriver.Table) bool {
 			return ctx.TableRequest.Search == "" // only poll while not searching
 		})
 
 	Table(getDriver()).
-		PollMsFn(func(ctx *ctxDriver.Column) int {
-			return 5000 // every 5000ms
+		PollIntervalFn(func(ctx *ctxDriver.Table) time.Duration {
+			return 5 * time.Second
 		})
 	// #endregion poll
 }
@@ -380,7 +381,7 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		BulkActionPositionFn(func(ctx *ctxDriver.Column) config.BulkActionsPosition {
+		BulkActionPositionFn(func(ctx *ctxDriver.Table) config.BulkActionsPosition {
 			return config.BulkActionsHeader
 		})
 	// #endregion bulk-action-position
@@ -394,7 +395,7 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		ActiveFilterPositionFn(func(ctx *ctxDriver.Column) config.ActiveFilterPosition {
+		ActiveFilterPositionFn(func(ctx *ctxDriver.Table) config.ActiveFilterPosition {
 			return config.ActiveFilterHeader
 		})
 	// #endregion active-filter-position
@@ -454,22 +455,22 @@ var stateStore = map[string]request.TableRequest{}
 func persistExamples() {
 	// #region persist
 	Table(getDriver()).
-		FEID("employees"). // a stable id to save the state under
+		ID("employees"). // a stable id to save the state under
 		Persist()
 	// #endregion persist
 
 	// #region persist-server
 	Table(getDriver()).
-		FEID("employees").
+		ID("employees").
 		Persist().
-		LoadTableStateUsing(func(ctx *ctxDriver.Column, feID string) (*request.TableRequest, error) {
+		LoadTableStateUsing(func(ctx *ctxDriver.Table, feID string) (*request.TableRequest, error) {
 			state, ok := stateStore[feID] // e.g. keyed by user + feID in your database
 			if !ok {
 				return nil, nil // nothing saved: use the table's defaults
 			}
 			return &state, nil
 		}).
-		SaveTableStateUsing(func(ctx *ctxDriver.Column, feID string, state request.TableRequest) error {
+		SaveTableStateUsing(func(ctx *ctxDriver.Table, feID string, state request.TableRequest) error {
 			stateStore[feID] = state
 			return nil
 		})

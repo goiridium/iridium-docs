@@ -53,7 +53,7 @@ touch iridium/resources/appointments/appointment_resource.go
 ```
 
 ## 3. Generate your type aliases
-Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`components.NewInputResolvable[models.Appointment, string]("Name")`).
+Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`fields.NewInput[models.Appointment, string]("Name")`).
 A [code generator](../code_gen.md) writes short aliases for them (`FormInput("Name")`) into your resource's package.
 
 Put this at the very top of `appointment_resource.go`:
@@ -102,7 +102,7 @@ var (
 
 // getDriver returns a driver over the in-memory appointments slice.
 func getDriver() driver.IDriver[models.Appointment] {
-    return slicedriver.NewSliceDriver(&appointments, &appointmentsMu)
+    return slicedriver.New(&appointments, &appointmentsMu)
 }
 ```
 
@@ -191,7 +191,7 @@ import (
 )
 
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-    return panel.NewPanel(mux).
+    return panel.New(mux).
         ID("admin").
         Path("admin"). // served under /admin
         PanelItems(
@@ -200,9 +200,9 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
         ).
         // Runs on every route of the panel
         Middleware(
-            middleware.RecoveryMiddleware,
+            middleware.Recovery,
             middleware.SecurityHeaders,
-            middleware.CSRFMiddleware,
+            middleware.CSRF,
         ).
         // Runs on the panel's pages, and on its "not found" answers
         PanelMiddleware(
@@ -214,9 +214,9 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 ```
 
 :::warning
-Iridium doesn't mount any middleware on its own. Keep `RecoveryMiddleware`, `SecurityHeaders`, and `CSRFMiddleware`
+Iridium doesn't mount any middleware on its own. Keep `Recovery`, `SecurityHeaders`, and `CSRF`
 unless you are replacing them with your own equivalents. If you turn on [CSP mode](../global_config.md#csp-mode), mount
-`SecurityHeadersMiddleware` in place of `SecurityHeaders`: without it, nothing in your panel responds.
+`SecurityHeadersCSP` in place of `SecurityHeaders`: without it, nothing in your panel responds.
 :::
 
 This panel has no login yet: anyone who can reach `/admin` can use it. Add [authentication](../../authentication/index.md) before exposing it to a network.
@@ -240,14 +240,14 @@ import (
 )
 
 func main() {
-    cfg := config.NewIridiumConfig()
+    cfg := config.New()
     cfg.AppName = "My App"
     cfg.AppEnv = "development"
     cfg.AppKey = os.Getenv("APP_KEY")
     cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
     mux := http.NewServeMux()
-    err := iridium.NewIridiumApp(cfg).
+    err := iridium.NewApp(cfg).
         RegisterPanels(panels.NewAdminPanel(mux)).
         Serve(mux)
     if err != nil {

@@ -99,7 +99,7 @@ Live form updates and live table refreshes morph the new markup onto the page, s
 :::
 
 ## Content Security Policy
-Iridium sends no Content-Security-Policy by itself: the policy, and the per-request nonce, come from `middleware.SecurityHeadersMiddleware`, which [CSP Mode](../security.md#csp-mode) needs.
+Iridium sends no Content-Security-Policy by itself: the policy, and the per-request nonce, come from `middleware.SecurityHeadersCSP`, which [CSP Mode](../security.md#csp-mode) needs.
 
 * **Registered assets are handled for you.** Every `<link>`/`<script>` the asset system adds gets the request's nonce, and is served from your own origin, so it satisfies the policy. So do the `RegisterCSSVariables` block and `<script>`/`<style>` tags in `RootTags`.
 * **Inline scripts and styles in your own templ components are not.** Add `nonce={ csp.Nonce(ctx) }` (from `github.com/goiridium/iridium/core/security/csp`) yourself, or they're blocked. Prefer registering a real `.js` file over an inline script.

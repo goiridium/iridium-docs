@@ -23,7 +23,7 @@ After using [type generation](../getting-started/code_gen.md) to generate your `
 
 <<< @/sandbox/tables/index.go#create{go}
 
-`Table()` is functionally equivalent to `table.NewTable[T](nil)` where `T` is the underlying struct of your table (and `Table(d)` to `table.NewTable[T](d)`).
+`Table()` is functionally equivalent to `table.New[T](nil)` where `T` is the underlying struct of your table (and `Table(d)` to `table.New[T](d)`).
 
 :::warning One table per page
 Build each table from a function like the one above, rather than sharing one definition between pages. A table's actions register their routes
@@ -68,7 +68,7 @@ Mark one or more columns as [searchable](./columns/index.md#searchable) and a se
 
 <IridiumDemo id="tables-search" :min-height="460" />
 
-`SearchDebounceMs` sets how long the search waits after the last keystroke before asking the server (your app's input debounce by default). `SearchDebounceMsFn` is its callback alias.
+`SearchDebounce`, a `time.Duration`, sets how long the search waits after the last keystroke before asking the server (your app's input debounce by default). `SearchDebounceFn` is its callback alias.
 
 :::tip
 You don't have to click the search bar: typing anywhere on a page with one table starts searching.
@@ -198,7 +198,7 @@ You can enable table polling with the `Poll` method:
 
 <<< @/sandbox/tables/index.go#poll{go}
 
-Returning a 0 as the poll value in `PollMs` or `PollMsFn` (or `false` from `PollFn`) will prevent your table from polling.
+Returning a 0 as the poll value in `PollInterval` or `PollIntervalFn` (or `false` from `PollFn`) will prevent your table from polling.
 
 Here sales come in every couple of seconds, and the table picks them up by polling every second:
 
@@ -307,7 +307,7 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 
 <<< @/sandbox/tables/index.go#persist{go}
 
-Give a persisted table a fixed [FEID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
+Give a persisted table a fixed [ID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
 Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
 when the sign in or out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.

@@ -39,7 +39,7 @@ For anything else (a partial or case-insensitive match, a date range, a filter t
 a query for the filter's name on your driver with `WithFilter`. It replaces the default match for that name.
 
 For the [slice driver](../../drivers/data/slice.md), your callback is handed each record and returns whether to keep it
-(`getDriver()` in these examples returns `slicedriver.NewSliceDriver(&rows, &mu)`):
+(`getDriver()` in these examples returns `slicedriver.New(&rows, &mu)`):
 
 <<< @/sandbox/filters/index.go#custom-query{go}
 
@@ -54,7 +54,7 @@ With a custom query, the name of your filter can be anything. It does not need t
 For the [GORM driver](../../drivers/data/gorm.md), your callback is handed the query to extend:
 
 ```go
-tickets := gormdriver.Get[Ticket]().
+tickets := gormdriver.New[Ticket]().
     WithFilter("Name", func(query *gorm.DB, f driver.Filter) *gorm.DB {
         return query.Where("LOWER(name) LIKE LOWER(?)", "%"+f.Get()+"%")
     })
@@ -174,7 +174,7 @@ request with a `*ctxDriver.Column`. That context carries the request's `context.
 ## Filters in the URL
 The table keeps its filters in the page's URL, so a reload, a bookmark or a shared link shows the same records. Each table writes its
 keys with its front-end ID as a prefix (`<feid>_filter[Status]=active`), so several tables on one page don't clash. Give your table a
-fixed `FEID` if you want those URLs to stay valid.
+fixed `ID` if you want those URLs to stay valid.
 
 You can also link into a table with plain keys: `?filter[Status]=active`. A filter with several values takes a JSON array:
 `?filter[Status]=["active","pending"]`. A key naming a filter your table doesn't have is ignored.

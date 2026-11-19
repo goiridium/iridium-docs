@@ -7,7 +7,7 @@ Search [lucide.dev/icons](https://lucide.dev/icons) for the icon of your choice.
 <IridiumDemo id="icons-gallery" :min-height="430" />
 
 ## Using icons
-Anywhere Iridium takes an icon (a field's `PrefixIcon`, an action's `Icon`, a resource's `NavigationIcon`, a notification, ...) it takes an `*icon.Icon`, so pass one in directly:
+Anywhere Iridium takes an icon (a field's `PrefixIcon`, an action's `Icon`, a resource's `NavIcon`, a notification, ...) it takes an `*icon.Icon`, so pass one in directly:
 
 <<< @/sandbox/customization/icons.go#use{go}
 

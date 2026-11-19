@@ -6,7 +6,7 @@ import (
 
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -67,5 +67,5 @@ func runProcess(ctx *ctxForm.FormSubmit[Process], times int) error {
 }
 
 func init() {
-	examples.Add("forms-driverless", panel.NewPanelFormPage[Process]("forms-driverless", "forms-driverless", processForm))
+	examples.Add("forms-driverless", pages.NewPanelFormPage[Process]("forms-driverless", "forms-driverless", processForm))
 }

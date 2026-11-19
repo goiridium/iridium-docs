@@ -32,7 +32,7 @@ func orderedMaps() {
 	// #endregion read
 
 	// #region use
-	FormSelect("Size").OptionsOrderedMap(sizes)
+	FormSelect("Size").Options(sizes.Items())
 	// #endregion use
 
 	_, _, _, _, _ = colours, label, ok, keys, n

@@ -53,7 +53,7 @@ func init() {
 					return state, nil // empty: leave Accent alone
 				}
 				// Give Accent the opposite colour: #2563eb becomes #da9a14.
-				return state, Set(ctx, "Accent", fmt.Sprintf("#%06x", 0xffffff^rgb))
+				return state, ctx.Set("Accent", fmt.Sprintf("#%06x", 0xffffff^rgb))
 			}),
 		FormColorPicker("Accent"),
 		// #endregion live

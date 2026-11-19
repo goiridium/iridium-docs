@@ -10,13 +10,13 @@ Iridium also supports basic [polling](./index.md#polling) options for a simpler 
 ## Getting Started
 *`Live` tables require server-sent events, which every panel serves by default (see [forms SSE](../forms/sse.md)).*
 
-Certain Iridium components have a `FEID`, which stands for *front-end ID*. This is a globally unique identifier used to distinguish
+Certain Iridium components have a `FEID`, which stands for *front-end ID*, set with their `ID` builder. This is a globally unique identifier used to distinguish
 certain components on the client side.
 
 For tables, a random `FEID` is set for you. It's used to receive SSE requesting the table to update itself, as well as being used as a prefix
 for the table's filter/searching fields in the URL (which is what lets several tables share one page).
 
-To refresh a table from your server, give it a fixed `FEID` you can refer to, and switch on `Live`:
+To refresh a table from your server, give it a fixed front-end id with `ID`, and switch on `Live`:
 
 <<< @/sandbox/tables/live.go#live{go}
 
@@ -51,7 +51,7 @@ A live table shows a small dot in its toolbar (or by its title, or in its footer
 catching up on anything they missed.
 
 ## Addressing tables
-### FEIDPrefix
+### IDPrefix
 When the same table can be on screen several times (or you want to refresh a group of tables at once), give it a prefix instead. Each copy gets the prefix
 plus a short random suffix:
 
@@ -61,7 +61,7 @@ and refresh them all with `UpdateByFEIDPrefix`:
 
 <<< @/sandbox/tables/live.go#update-prefix{go}
 
-`FEIDFn` computes the id per request instead, for one definition rendered as several independently-scoped tables.
+`IDFn` computes the id per request instead, for one definition rendered as several independently-scoped tables.
 
 ### Panels
 `sse.GlobalBroker` is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them. Send through a panel's view of the broker to only reach that panel:

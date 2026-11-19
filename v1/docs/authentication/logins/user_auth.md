@@ -58,7 +58,7 @@ Register your type when your app starts, so Iridium can recreate your users and 
 There's one user type per application. Forget to register it and every sign-in fails with `user.ErrNoUserType`.
 
 ### Passwords
-Store a bcrypt hash, never the password. `HashPassword` (from `github.com/goiridium/iridium/core/context`) makes one, at cost 12:
+Store a bcrypt hash, never the password. `HashPassword` (from `github.com/goiridium/iridium/core/context/ctxBase`) makes one, at cost 12:
 
 <<< @/sandbox/auth/user.go#hash{go}
 
@@ -86,7 +86,7 @@ Put `middleware.RequireUserAccount` in your panel's `AuthMiddleware`:
 See [panel middleware](../../panels/index.md#middleware) for the other tiers, and the middleware we recommend around it ([security](../../security.md)).
 
 ## The current user
-Every Iridium context (pages, forms, tables, actions, ...) has `ctx.User()`, which returns the signed in `user.IUser` and whether there is one. `user.As` gives you back your own type:
+Every Iridium context (pages, forms, tables, actions, ...) has `ctx.User()`, which returns the signed in `user.IUser` and whether there is one. `ctx.UserAs` gives you back your own type:
 
 <<< @/sandbox/auth/panel.go#current-user{go}
 

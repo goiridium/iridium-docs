@@ -15,7 +15,7 @@ var (
 	books   = seed()
 	booksMu sync.RWMutex
 	// booksDriver is the one driver over books, shared by every example.
-	booksDriver = slicedriver.NewSliceDriver(&books, &booksMu)
+	booksDriver = slicedriver.New(&books, &booksMu)
 )
 
 func seed() []pages.Book {

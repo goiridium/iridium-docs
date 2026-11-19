@@ -2,18 +2,15 @@
 package notifications
 
 import (
-	"github.com/goiridium/iridium-specs/sandbox/tableactions"
+	tableactionsmodel "github.com/goiridium/iridium-specs/sandbox/tableactions"
 	"github.com/goiridium/iridium/bootstrap/batch"
-	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxDriver"
 	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
-	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
-	"github.com/goiridium/iridium/core/field/components"
 	"github.com/goiridium/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/fields"
 	"github.com/goiridium/iridium/core/field/layout"
 	"github.com/goiridium/iridium/core/field/layout/repeater"
 	"github.com/goiridium/iridium/core/field/layout/tabs"
@@ -21,16 +18,14 @@ import (
 	"github.com/goiridium/iridium/core/files"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/page"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/resource"
 	"github.com/goiridium/iridium/core/table"
-	"github.com/goiridium/iridium/core/table/action"
-	tableComponents "github.com/goiridium/iridium/core/table/column/components"
-	"github.com/goiridium/iridium/core/table/filter"
-	"github.com/goiridium/iridium/core/types"
+	"github.com/goiridium/iridium/core/table/column/columns"
+	"github.com/goiridium/iridium/core/table/filters"
+	"github.com/goiridium/iridium/core/table/tableactions"
 	"github.com/goiridium/iridium/core/widget/stats"
-	widgetTable "github.com/goiridium/iridium/core/widget/table"
-	"time"
+	"github.com/goiridium/iridium/core/widget/tablewidget"
 )
 
 // Invoice resource type aliases
@@ -39,14 +34,14 @@ import (
 /*# Form #*/
 /*########*/
 
-type InvoiceForm = form.FormDefinitionResolvable[tableactions.Invoice]
-type FieldContext = *ctxForm.Field[tableactions.Invoice]
+type InvoiceForm = form.FormDefinitionResolvable[tableactionsmodel.Invoice]
+type FieldContext = *ctxForm.Field[tableactionsmodel.Invoice]
 
-func Form(d ...driver.IDriver[tableactions.Invoice]) *form.FormDefinitionResolvable[tableactions.Invoice] {
+func Form(d ...driver.IDriver[tableactionsmodel.Invoice]) *form.FormDefinitionResolvable[tableactionsmodel.Invoice] {
 	if len(d) == 0 {
-		return form.NewForm[tableactions.Invoice](nil)
+		return form.New[tableactionsmodel.Invoice](nil)
 	} else if len(d) == 1 {
-		return form.NewForm[tableactions.Invoice](d[0])
+		return form.New[tableactionsmodel.Invoice](d[0])
 	} else {
 		panic("Form function accepts at most one driver argument")
 	}
@@ -55,112 +50,112 @@ func Form(d ...driver.IDriver[tableactions.Invoice]) *form.FormDefinitionResolva
 // Form Fields //
 
 // FormInput is a single line text-input.
-func FormInput(name string) *components.InputResolvable[tableactions.Invoice, string] {
-	return components.NewInputResolvable[tableactions.Invoice, string](name)
+func FormInput(name string) *fields.InputResolvable[tableactionsmodel.Invoice] {
+	return fields.NewInput[tableactionsmodel.Invoice](name)
 }
 
 // FormRadio renders a group of radio buttons backed by .Options(...).
-func FormRadio(name string) *components.RadioResolvable[tableactions.Invoice, string] {
-	return components.NewRadioResolvable[tableactions.Invoice, string](name)
+func FormRadio(name string) *fields.RadioResolvable[tableactionsmodel.Invoice] {
+	return fields.NewRadio[tableactionsmodel.Invoice](name)
 }
 
 // FormSelect is a dropdown with optional search and remote loading.
-func FormSelect(name string) *components.SelectResolvable[tableactions.Invoice, string] {
-	return components.NewSelectResolvable[tableactions.Invoice, string](name)
+func FormSelect(name string) *fields.SelectResolvable[tableactionsmodel.Invoice] {
+	return fields.NewSelect[tableactionsmodel.Invoice](name)
 }
 
 // FormTextArea is a multi-line text input.
-func FormTextArea(name string) *components.TextAreaResolvable[tableactions.Invoice, string] {
-	return components.NewTextAreaResolvable[tableactions.Invoice, string](name)
+func FormTextArea(name string) *fields.TextAreaResolvable[tableactionsmodel.Invoice] {
+	return fields.NewTextArea[tableactionsmodel.Invoice](name)
 }
 
 // FormSwitch is a boolean toggle. Can be turned into a Checkbox as well through its configuration.
-func FormSwitch(name string) *components.SwitchResolvable[tableactions.Invoice, bool] {
-	return components.NewSwitchResolvable[tableactions.Invoice, bool](name)
+func FormSwitch(name string) *fields.SwitchResolvable[tableactionsmodel.Invoice] {
+	return fields.NewSwitch[tableactionsmodel.Invoice](name)
 }
 
 // FormColorPicker displays a native colour selector on the form.
-func FormColorPicker(name string) *components.ColorResolvable[tableactions.Invoice, string] {
-	return components.NewColorResolvable[tableactions.Invoice, string](name)
+func FormColorPicker(name string) *fields.ColorResolvable[tableactionsmodel.Invoice] {
+	return fields.NewColor[tableactionsmodel.Invoice](name)
 }
 
 // FormTime is a date/time picker.
-func FormTime(name string) *components.TimeResolvable[tableactions.Invoice, time.Time] {
-	return components.NewTimeResolvable[tableactions.Invoice, time.Time](name)
+func FormTime(name string) *fields.TimeResolvable[tableactionsmodel.Invoice] {
+	return fields.NewTime[tableactionsmodel.Invoice](name)
 }
 
 // FormRange is a numeric slider.
-func FormRange(name string) *components.RangeResolvable[tableactions.Invoice, float64] {
-	return components.NewRangeResolvable[tableactions.Invoice, float64](name)
+func FormRange(name string) *fields.RangeResolvable[tableactionsmodel.Invoice] {
+	return fields.NewRange[tableactionsmodel.Invoice](name)
 }
 
 // FormFileUpload is a FilePond-backed uploader. Pass one or more
 // FilePondDriver instances to control where uploads land (filesystem,
 // S3, custom).
-func FormFileUpload(name string, drivers ...files.FilePondDriver) *components.FileUploadResolvable[tableactions.Invoice, string] {
-	return components.NewFileUploadResolvable[tableactions.Invoice](name, drivers...)
+func FormFileUpload(name string, drivers ...files.FilePondDriver) *fields.FileUploadResolvable[tableactionsmodel.Invoice] {
+	return fields.NewFileUpload[tableactionsmodel.Invoice](name, drivers...)
 }
 
 // FormCustom allows for a custom templ component to be rendered apart of a form.
-func FormCustom(name string) *components.CustomResolvable[tableactions.Invoice] {
-	return components.NewCustomResolvable[tableactions.Invoice](name)
+func FormCustom(name string) *fields.CustomResolvable[tableactionsmodel.Invoice] {
+	return fields.NewCustom[tableactionsmodel.Invoice](name)
 }
 
 // Display fields: a record's values shown in place of inputs. They sit in
 // a form's schema like fields; a view page is a form of display fields.
 
 // DisplayText shows a value as text: numbers, money, dates, links, lists.
-func DisplayText(name string) *display.TextResolvable[tableactions.Invoice] {
-	return display.NewTextResolvable[tableactions.Invoice](name)
+func DisplayText(name string) *display.TextResolvable[tableactionsmodel.Invoice] {
+	return display.NewText[tableactionsmodel.Invoice](name)
 }
 
 // DisplayBadge shows each value as a badge whose style can follow the value.
-func DisplayBadge(name string) *display.BadgeResolvable[tableactions.Invoice] {
-	return display.NewBadgeResolvable[tableactions.Invoice](name)
+func DisplayBadge(name string) *display.BadgeResolvable[tableactionsmodel.Invoice] {
+	return display.NewBadge[tableactionsmodel.Invoice](name)
 }
 
 // DisplayIcon shows each value as an icon; a bool shows as a check or a cross.
-func DisplayIcon(name string) *display.IconResolvable[tableactions.Invoice] {
-	return display.NewIconResolvable[tableactions.Invoice](name)
+func DisplayIcon(name string) *display.IconResolvable[tableactionsmodel.Invoice] {
+	return display.NewIcon[tableactionsmodel.Invoice](name)
 }
 
 // DisplayImage shows each value as an image.
-func DisplayImage(name string) *display.ImageResolvable[tableactions.Invoice] {
-	return display.NewImageResolvable[tableactions.Invoice](name)
+func DisplayImage(name string) *display.ImageResolvable[tableactionsmodel.Invoice] {
+	return display.NewImage[tableactionsmodel.Invoice](name)
 }
 
 // DisplayColor shows each value as a colour swatch beside its text.
-func DisplayColor(name string) *display.ColorResolvable[tableactions.Invoice] {
-	return display.NewColorResolvable[tableactions.Invoice](name)
+func DisplayColor(name string) *display.ColorResolvable[tableactionsmodel.Invoice] {
+	return display.NewColor[tableactionsmodel.Invoice](name)
 }
 
 // DisplayKeyValue shows a []Pair field as a table of keys and values.
-func DisplayKeyValue(name string) *display.KeyValueResolvable[tableactions.Invoice] {
-	return display.NewKeyValueResolvable[tableactions.Invoice](name)
+func DisplayKeyValue(name string) *display.KeyValueResolvable[tableactionsmodel.Invoice] {
+	return display.NewKeyValue[tableactionsmodel.Invoice](name)
 }
 
 // DisplayRepeater shows each item of a slice field with the display fields
 // in its .Schema().
-func DisplayRepeater(name string) *display.RepeaterResolvable[tableactions.Invoice] {
-	return display.NewRepeaterResolvable[tableactions.Invoice](name)
+func DisplayRepeater(name string) *display.RepeaterResolvable[tableactionsmodel.Invoice] {
+	return display.NewRepeater[tableactionsmodel.Invoice](name)
 }
 
 // Form Layouts //
 
 // FormGrid is an invisible <div> element that group form elements together.
-func FormGrid(name string) *layout.GridResolvable[tableactions.Invoice] {
-	return layout.NewGridResolvable[tableactions.Invoice](name)
+func FormGrid(name string) *layout.GridResolvable[tableactionsmodel.Invoice] {
+	return layout.NewGrid[tableactionsmodel.Invoice](name)
 }
 
 // FormCard wraps its children in a card with an
 // optional header.
-func FormCard(name string) *layout.CardResolvable[tableactions.Invoice] {
-	return layout.NewCardResolvable[tableactions.Invoice](name)
+func FormCard(name string) *layout.CardResolvable[tableactionsmodel.Invoice] {
+	return layout.NewCard[tableactionsmodel.Invoice](name)
 }
 
 // FormFieldSet wraps its children in an HTML fieldset/legend pair.
-func FormFieldSet(name string) *layout.FieldSetResolvable[tableactions.Invoice] {
-	return layout.NewFieldSetResolvable[tableactions.Invoice](name)
+func FormFieldSet(name string) *layout.FieldSetResolvable[tableactionsmodel.Invoice] {
+	return layout.NewFieldSet[tableactionsmodel.Invoice](name)
 }
 
 // FormRepeater renders repeating card sub-forms backed by a slice or fixed
@@ -168,91 +163,56 @@ func FormFieldSet(name string) *layout.FieldSetResolvable[tableactions.Invoice] 
 // arrays should also use .FixedCount() to lock the UI to the model's length.
 // Supports add / delete / reorder server-side; see the repeater
 // package for full configuration.
-func FormRepeater(name string) *repeater.RepeaterResolvable[tableactions.Invoice] {
-	return repeater.NewRepeaterResolvable[tableactions.Invoice](name)
+func FormRepeater(name string) *repeater.RepeaterResolvable[tableactionsmodel.Invoice] {
+	return repeater.NewRepeater[tableactionsmodel.Invoice](name)
 }
 
 // FormKeyValue edits an ordered list of string pairs as rows of key and value
 // inputs, saved into a []Pair on the model (GORM's json serializer stores it
 // in one column). Rows can be added and deleted; .Reorderable() lets the user
 // drag them. Every row needs a key, and keys must be distinct.
-func FormKeyValue(name string) *repeater.KeyValueResolvable[tableactions.Invoice] {
-	return repeater.NewKeyValueResolvable[tableactions.Invoice](name)
+func FormKeyValue(name string) *repeater.KeyValueResolvable[tableactionsmodel.Invoice] {
+	return repeater.NewKeyValue[tableactionsmodel.Invoice](name)
 }
 
 // FormTabs is a tab strip. Pass a list of FormTab to its .Schema() method
 // to allow users to swap between different subviews of your form.
-func FormTabs(name string) *tabs.TabContainerResolvable[tableactions.Invoice] {
-	return tabs.NewTabContainerResolvable[tableactions.Invoice](name)
+func FormTabs(name string) *tabs.TabContainerResolvable[tableactionsmodel.Invoice] {
+	return tabs.NewTabContainer[tableactionsmodel.Invoice](name)
 }
 
 // FormTab is one tab inside a FormTabs container.
-func FormTab(name string) *tabs.TabResolvable[tableactions.Invoice] {
-	return tabs.NewTabResolvable[tableactions.Invoice](name)
+func FormTab(name string) *tabs.TabResolvable[tableactionsmodel.Invoice] {
+	return tabs.NewTab[tableactionsmodel.Invoice](name)
 }
 
 // FormWizard is a multi-step "stepper" form layout. Pass a list of
 // WizardStep to its .Schema() method; the form's Submit shows on the last step.
-func FormWizard(name string) *wizard.WizardResolvable[tableactions.Invoice] {
-	return wizard.NewWizardResolvable[tableactions.Invoice](name)
+func FormWizard(name string) *wizard.WizardResolvable[tableactionsmodel.Invoice] {
+	return wizard.NewWizard[tableactionsmodel.Invoice](name)
 }
 
 // WizardStep is one step inside a FormWizard. Its fields sit in a grid, as a
 // FormTab's do.
-func WizardStep(name string) *wizard.WizardStepResolvable[tableactions.Invoice] {
-	return wizard.NewWizardStepResolvable[tableactions.Invoice](name)
-}
-
-// Set accepts the current Fn's context, a path, and a typed value.
-// Use Set to set the value of another form field by providing its path.
-// Example: Set[int](ctx, "other_integer_field", 24)
-// The value is written as the target writes its values (a time in the target's
-// zone). Set returns an error, and changes nothing, when the target can't hold
-// the value ("abc" for an Integer() input). It runs the target's
-// AfterStateUpdated but not its rules: they run when the form is validated.
-func Set[T types.Value](ctx *ctxForm.Field[tableactions.Invoice], path string, values T) error {
-	return ctxForm.SetTyped(ctx, path, values)
-}
-
-// Get reads a typed value from the form's data tree at the given path.
-// Returns the zero value of T plus an error if the path is missing or
-// the value can't be parsed into T.
-// An error is also returned if the field targeted in Get, doesn't pass its validation lifecycle.
-// To avoid this, see GetRaw
-func Get[T types.Value](ctx *ctxForm.Field[tableactions.Invoice], path string) (T, error) {
-	return ctxForm.GetTyped[T](ctx, path)
-}
-
-// GetRaw functions the same as Get, but it bypasses the validation lifecycle of the field targeted in GetRaw, and directly accesses the form's data tree at the given path.
-// Use with caution.
-func GetRaw[T types.Value](ctx *ctxForm.Field[tableactions.Invoice], path string) (T, error) {
-	var zero T
-	x, err := ctx.GetRawArr(path)
-	if err != nil {
-		return zero, err
-	}
-	parsed, err := types.Parse[T](x)
-	if err != nil {
-		return zero, err
-	}
-	return parsed, nil
+func WizardStep(name string) *wizard.WizardStepResolvable[tableactionsmodel.Invoice] {
+	return wizard.NewWizardStep[tableactionsmodel.Invoice](name)
 }
 
 /*#########*/
 /*# Table #*/
 /*#########*/
-type InvoiceTable = table.TableDefinition[tableactions.Invoice]
-type TableCellContext = *ctxDriver.TableCell[tableactions.Invoice]
-type TableGroupedActions = action.RowGroupedActionsResolvable[tableactions.Invoice]
-type TableMenuAction = actions.MenuActionResolvable[*ctxTable.TableRowAction[tableactions.Invoice], tableactions.Invoice]
+type InvoiceTable = table.TableDefinition[tableactionsmodel.Invoice]
+type TableCellContext = *ctxDriver.TableCell[tableactionsmodel.Invoice]
+type TableGroupedActions = tableactions.RowGroupedActionsResolvable[tableactionsmodel.Invoice]
+type TableMenuAction = tableactions.MenuAction[tableactionsmodel.Invoice]
 
 // Table returns a new table definition instance. Pass a driver here, or call
 // .DriverFn(...) before rendering if the driver is request-scoped.
-func Table(d ...driver.IDriver[tableactions.Invoice]) *table.TableDefinition[tableactions.Invoice] {
+func Table(d ...driver.IDriver[tableactionsmodel.Invoice]) *table.TableDefinition[tableactionsmodel.Invoice] {
 	if len(d) == 0 {
-		return table.NewTable[tableactions.Invoice](nil)
+		return table.New[tableactionsmodel.Invoice](nil)
 	} else if len(d) == 1 {
-		return table.NewTable[tableactions.Invoice](d[0])
+		return table.New[tableactionsmodel.Invoice](d[0])
 	} else {
 		panic("Table function accepts at most one driver argument")
 	}
@@ -261,70 +221,68 @@ func Table(d ...driver.IDriver[tableactions.Invoice]) *table.TableDefinition[tab
 // Columns
 
 // TextColumn will render a new text column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func TextColumn(name string) *tableComponents.TextColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewTextColumnResolvable[tableactions.Invoice](name)
+func TextColumn(name string) *columns.TextColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewText[tableactionsmodel.Invoice](name)
 }
 
 // BadgeColumn will render a new badge column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func BadgeColumn(name string) *tableComponents.BadgeColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewBadgeColumnResolvable[tableactions.Invoice](name)
+func BadgeColumn(name string) *columns.BadgeColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewBadge[tableactionsmodel.Invoice](name)
 }
 
 // ImageColumn will render a new image column in your table. It will retrieve the associated field in your chosen struct by your provided name to insert into it's href tag.
 // Be sure to make sure your application is serving that image content to have it be displayed properly.
-func ImageColumn(name string) *tableComponents.ImageColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewImageColumnResolvable[tableactions.Invoice](name)
+func ImageColumn(name string) *columns.ImageColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewImage[tableactionsmodel.Invoice](name)
 }
 
 // IconColumn will render a new icon column in your table.
 // IconColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
 // We do not pull data from your associated struct here.
-func IconColumn(name string) *tableComponents.IconColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewIconColumnResolvable[tableactions.Invoice](name)
+func IconColumn(name string) *columns.IconColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewIcon[tableactionsmodel.Invoice](name)
 }
 
 // CustomColumn accepts a templ component to render in a new column apart of your table.
-func CustomColumn(name string) *tableComponents.CustomColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewCustomColumnResolvable[tableactions.Invoice](name)
+func CustomColumn(name string) *columns.CustomColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewCustom[tableactionsmodel.Invoice](name)
 }
 
 // SelectColumn renders an inline editable select that validates with the same rules as a form select.
-func SelectColumn(name string) *tableComponents.SelectColumnResolvable[tableactions.Invoice] {
-	return tableComponents.NewSelectColumnResolvable[tableactions.Invoice](name)
+func SelectColumn(name string) *columns.SelectColumnResolvable[tableactionsmodel.Invoice] {
+	return columns.NewSelect[tableactionsmodel.Invoice](name)
 }
 
 // Table Actions
 
 // BulkAction is an action that operates over a set of rows. These actions only appear to your user
 // if they have selected at least one row in your table.
-func BulkAction(name string) *actions.ActionResolvable[*ctxTable.TableBulkAction[tableactions.Invoice], *ctxTable.Table[tableactions.Invoice], tableactions.Invoice] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewBulkActionResolvable[tableactions.Invoice](name, nil)
+func BulkAction(name string) *tableactions.BulkAction[tableactionsmodel.Invoice] {
+	return tableactions.NewBulkAction[tableactionsmodel.Invoice](name)
 }
 
 // RowAction is an action placed within a table row.
-func RowAction(name string) *actions.ActionResolvable[*ctxTable.TableRowAction[tableactions.Invoice], *ctxTable.TableRowAction[tableactions.Invoice], tableactions.Invoice] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewRowActionResolvable[tableactions.Invoice](name, nil)
+func RowAction(name string) *tableactions.RowAction[tableactionsmodel.Invoice] {
+	return tableactions.NewRowAction[tableactionsmodel.Invoice](name)
 }
 
 // GroupedActions allows you to specify a menu of actions apart of a table row.
-func GroupedActions() *action.RowGroupedActionsResolvable[tableactions.Invoice] {
-	return action.NewRowGroupedActionsResolvable[tableactions.Invoice]()
+func GroupedActions() *tableactions.RowGroupedActionsResolvable[tableactionsmodel.Invoice] {
+	return tableactions.NewRowGroupedActions[tableactionsmodel.Invoice]()
 }
 
 // MenuAction is a single entry in a table row's grouped-actions menu. Its
 // callback receives the row context (Model, RowIndex, ...). Pass these to
 // GroupedActions().MenuActions(...).
-func MenuAction(name string) *actions.MenuActionResolvable[*ctxTable.TableRowAction[tableactions.Invoice], tableactions.Invoice] {
-	return actions.NewMenuActionResolvable[*ctxTable.TableRowAction[tableactions.Invoice], tableactions.Invoice](name)
+func MenuAction(name string) *tableactions.MenuAction[tableactionsmodel.Invoice] {
+	return tableactions.NewMenuAction[tableactionsmodel.Invoice](name)
 }
 
 // HeaderAction is an action placed within the table header. Its callback
 // receives the table's current state: search, filters, sort, page and the
 // table's front-end id (ctx.TableRequest, ctx.TableFEID).
-func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[tableactions.Invoice], *ctxTable.Table[tableactions.Invoice], tableactions.Invoice] {
-	return action.NewHeaderActionResolvable[tableactions.Invoice](name)
+func HeaderAction(name string) *tableactions.HeaderAction[tableactionsmodel.Invoice] {
+	return tableactions.NewHeaderAction[tableactionsmodel.Invoice](name)
 }
 
 /*###########*/
@@ -334,42 +292,42 @@ func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[tableac
 // translates their names and values into its own query operations.
 
 // TextFilter is a free-form text input that updates the table query as it changes.
-func TextFilter(name string) *filter.TextFilterResolvable[tableactions.Invoice] {
-	return filter.NewTextFilterResolvable[tableactions.Invoice](name)
+func TextFilter(name string) *filters.TextFilterResolvable[tableactionsmodel.Invoice] {
+	return filters.NewText[tableactionsmodel.Invoice](name)
 }
 
 // TimeFilter is a date / date-time picker.
-func TimeFilter(name string) *filter.TimeFilterResolvable[tableactions.Invoice] {
-	return filter.NewTimeFilterResolvable[tableactions.Invoice](name)
+func TimeFilter(name string) *filters.TimeFilterResolvable[tableactionsmodel.Invoice] {
+	return filters.NewTime[tableactionsmodel.Invoice](name)
 }
 
 // TabFilter is a row of mutually-exclusive tab buttons.
 // Usually place .AboveTable().
-func TabFilter(name string) *filter.TabFilterResolvable[tableactions.Invoice] {
-	return filter.NewTabFilterResolvable[tableactions.Invoice](name)
+func TabFilter(name string) *filters.TabFilterResolvable[tableactionsmodel.Invoice] {
+	return filters.NewTab[tableactionsmodel.Invoice](name)
 }
 
 // SwitchFilter is a single boolean toggle filter.
-func SwitchFilter(name string) *filter.SwitchFilterResolvable[tableactions.Invoice] {
-	return filter.NewSwitchFilterResolvable[tableactions.Invoice](name)
+func SwitchFilter(name string) *filters.SwitchFilterResolvable[tableactionsmodel.Invoice] {
+	return filters.NewSwitch[tableactionsmodel.Invoice](name)
 }
 
 // SelectFilter is a dropdown; single or multi-select via .Multiple().
-func SelectFilter(name string) *filter.SelectFilterResolvable[tableactions.Invoice] {
-	return filter.NewSelectFilterResolvable[tableactions.Invoice](name)
+func SelectFilter(name string) *filters.SelectFilterResolvable[tableactionsmodel.Invoice] {
+	return filters.NewSelect[tableactionsmodel.Invoice](name)
 }
 
 /*############*/
 /*# Resource #*/
 /*############*/
-type InvoiceResource = resource.IResource[tableactions.Invoice]
+type InvoiceResource = resource.IResource[tableactionsmodel.Invoice]
 
-// Resource constructs the top-level admin section for tableactions.Invoice.
+// Resource constructs the top-level admin section for tableactionsmodel.Invoice.
 // Chain .Pages(...) and .Navigation*(...) to wire up the pages users navigate
 // (List/Create/Edit/View) and the sidebar entry; each page's table or form
 // takes the driver. See core/resource/resource.go for the full setter list.
-func Resource(name string) *resource.BaseResource[tableactions.Invoice] {
-	return resource.NewResource[tableactions.Invoice](name)
+func Resource(name string) *resource.BaseResource[tableactionsmodel.Invoice] {
+	return resource.New[tableactionsmodel.Invoice](name)
 }
 
 /*#########*/
@@ -377,19 +335,19 @@ func Resource(name string) *resource.BaseResource[tableactions.Invoice] {
 /*#########*/
 
 // Action constructs a header-level action button on a panel page.
-func Action(name string) *actions.ActionResolvable[*ctxPanel.PanelPage, *ctxPanel.PanelPage, tableactions.Invoice] {
-	return page.NewHeaderActionResolvable[tableactions.Invoice](name)
+func Action(name string) *page.HeaderAction[tableactionsmodel.Invoice] {
+	return page.NewHeaderAction[tableactionsmodel.Invoice](name)
 }
 
 // RecordAction constructs an action button bound to a single record page. The
 // callback receives a context with the record loaded. Pass a static driver or
 // use DriverFn when the driver depends on the active route scope.
-func RecordAction(name string, drivers ...driver.IDriver[tableactions.Invoice]) *actions.ActionResolvable[*ctxPanel.PanelPageRecord[tableactions.Invoice], *ctxPanel.PanelPageRecord[tableactions.Invoice], tableactions.Invoice] {
-	return page.NewHeaderRecordActionResolvable[tableactions.Invoice](name, drivers...)
+func RecordAction(name string, drivers ...driver.IDriver[tableactionsmodel.Invoice]) *page.HeaderRecordAction[tableactionsmodel.Invoice] {
+	return page.NewHeaderRecordAction[tableactionsmodel.Invoice](name, drivers...)
 }
 
 // ListPage is a preconfigured "List" page for a table. Used as scaffolding for the end user.
-func ListPage(t *table.TableDefinition[tableactions.Invoice]) *panel.PanelTablePage[tableactions.Invoice] {
+func ListPage(t *table.TableDefinition[tableactionsmodel.Invoice]) *pages.PanelTablePage[tableactionsmodel.Invoice] {
 	return PanelTablePage("List", t).
 		Title("Invoice").
 		Description("List of Invoices").
@@ -398,17 +356,17 @@ func ListPage(t *table.TableDefinition[tableactions.Invoice]) *panel.PanelTableP
 
 // ViewPage is a preconfigured read-only detail page for a single record. It
 // disables its own copy of f, so f can also build the edit and create pages.
-func ViewPage(f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.PanelFormRecordPage[tableactions.Invoice] {
+func ViewPage(f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.PanelFormRecordPage[tableactionsmodel.Invoice] {
 	return PanelFormRecordPage("View", f.Copy().Disabled()).
 		Title("Invoice").
 		Operation(enum.FormOperationView.String()).
-		PageTabHidden().
+		TabHidden().
 		Description("View Invoice details.")
 }
 
 // CreatePage is a preconfigured "Create" page for a new record, on its own
 // copy of f. A form saves its record unless you give it another Action.
-func CreatePage(f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.PanelFormPage[tableactions.Invoice] {
+func CreatePage(f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.PanelFormPage[tableactionsmodel.Invoice] {
 	return PanelFormPage("Create", f.Copy()).
 		Title("Create Invoice").
 		Operation(enum.FormOperationCreate.String()).
@@ -417,10 +375,10 @@ func CreatePage(f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.P
 
 // EditPage is a preconfigured "Edit" page for a single record, on its own
 // copy of f. A form saves its record unless you give it another Action.
-func EditPage(f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.PanelFormRecordPage[tableactions.Invoice] {
+func EditPage(f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.PanelFormRecordPage[tableactionsmodel.Invoice] {
 	return PanelFormRecordPage("Edit", f.Copy()).
 		Title("Edit Invoice").
-		PageTabHidden().
+		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
 		Description("Editing a Invoice.")
 }
@@ -430,73 +388,73 @@ func EditPage(f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.Pan
 // in order to display custom fields.
 // If your custom page requires network routes, feel free to use the CustomRoutes
 // method apart of PanelCustomPage. That will subclass a new route under the proper middleware & mux for this page
-func PanelCustomPage(name string) *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage(name, name)
+func PanelCustomPage(name string) *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage(name, name)
 }
 
 // PanelNavGroup creates a navigation-only group that can be configured before
 // it is registered with a panel.
-func PanelNavGroup(name string) *panel.PanelNavGroup {
-	return panel.NewPanelNavGroup(name)
+func PanelNavGroup(name string) *pages.PanelNavGroup {
+	return pages.NewPanelNavGroup(name)
 }
 
 // PanelNavLink creates a sidebar link with no backing page or route. Links can
 // be used directly or beneath PanelNavGroup. Call FullURL() when the URL must
 // be used verbatim instead of prefixed with the panel path.
-func PanelNavLink(name string, url string) *panel.PanelNavLink {
-	return panel.NewPanelNavLink(name, url)
+func PanelNavLink(name string, url string) *pages.PanelNavLink {
+	return pages.NewPanelNavLink(name, url)
 }
 
 // PanelTablePage is a table page apart of a panel.
-func PanelTablePage(name string, t *table.TableDefinition[tableactions.Invoice]) *panel.PanelTablePage[tableactions.Invoice] {
-	return panel.NewPanelTablePage[tableactions.Invoice](name, name, t)
+func PanelTablePage(name string, t *table.TableDefinition[tableactionsmodel.Invoice]) *pages.PanelTablePage[tableactionsmodel.Invoice] {
+	return pages.NewPanelTablePage[tableactionsmodel.Invoice](name, name, t)
 }
 
 // PanelFormPage is a form page that does not have an underlying record associated it, as contracts to a PanelFormRecordPage.
 // An example would be say, a "Settings" page that edits a singleton config struct rather than a database record.
-func PanelFormPage(name string, f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.PanelFormPage[tableactions.Invoice] {
-	return panel.NewPanelFormPage[tableactions.Invoice](name, name, f)
+func PanelFormPage(name string, f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.PanelFormPage[tableactionsmodel.Invoice] {
+	return pages.NewPanelFormPage[tableactionsmodel.Invoice](name, name, f)
 }
 
 // PanelFormRecordPage creates a conventional /{id}/{name} record page. Use
 // RecordParam to give the record parameter a domain name. Route is only needed
 // to opt into a non-conventional pattern; NestedPages composes child-resource
 // pages beneath this page without joining its SubPages tab strip.
-func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.PanelFormRecordPage[tableactions.Invoice] {
-	return panel.NewPanelFormRecordPage[tableactions.Invoice](name, "/{id}/"+name, f)
+func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.PanelFormRecordPage[tableactionsmodel.Invoice] {
+	return pages.NewPanelFormRecordPage[tableactionsmodel.Invoice](name, "/{id}/"+name, f)
 }
 
-// FormPage creates a new FormPage outside of a panel.
-func FormPage(name string, f *form.FormDefinitionResolvable[tableactions.Invoice]) *panel.FormPage[tableactions.Invoice] {
-	return panel.NewFormPage[tableactions.Invoice](name, name, f)
+// StandaloneFormPage creates a form page outside a panel's chrome.
+func StandaloneFormPage(name string, f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *pages.FormPage[tableactionsmodel.Invoice] {
+	return pages.NewStandaloneFormPage[tableactionsmodel.Invoice](name, name, f)
 }
 
-// TablePage creates a new TablePage outside of a Panel.
-func TablePage(name string, t *table.TableDefinition[tableactions.Invoice]) *panel.TablePage[tableactions.Invoice] {
-	return panel.NewTablePage[tableactions.Invoice](name, name, t)
+// StandaloneTablePage creates a table page outside a panel's chrome.
+func StandaloneTablePage(name string, t *table.TableDefinition[tableactionsmodel.Invoice]) *pages.TablePage[tableactionsmodel.Invoice] {
+	return pages.NewStandaloneTablePage[tableactionsmodel.Invoice](name, name, t)
 }
 
 // Pair is a shorthand for collections.Pair[string,string].
 type Pair = collections.Pair[string, string]
 
 func init() {
-	batch.RegisterUserType[tableactions.Invoice]()
+	batch.RegisterUserType[tableactionsmodel.Invoice]()
 }
 
 // TableWidget creates a new widget based on your supplied table definition.
 // The slug is the relative slug based on the current page. For example, a page at /admin/appointments
 // with a table widget with slug "my-widget", will have its routes registered at /admin/appointments/my-widgets/**
-func TableWidget(slug string, t *table.TableDefinition[tableactions.Invoice]) *widgetTable.TableWidgetResolvable[tableactions.Invoice] {
-	return widgetTable.NewTableWidgetResolvable(slug, t)
+func TableWidget(slug string, t *table.TableDefinition[tableactionsmodel.Invoice]) *tablewidget.TableWidgetResolvable[tableactionsmodel.Invoice] {
+	return tablewidget.New(slug, t)
 }
 
 // StatWidget creates a new basic statistics widget. You can provide a list of Stats via the Stats
 // method.
 func StatWidget(slug string) *stats.StatsWidgetResolvable {
-	return stats.NewStatsWidgetResolvable(slug)
+	return stats.New(slug)
 }
 
 // Stat is a particular stat that is attached to a StatWidget inside that Widget's Stats method.
 func Stat(name string) *stats.StatResolvable {
-	return stats.NewStatResolvable(name)
+	return stats.NewStat(name)
 }

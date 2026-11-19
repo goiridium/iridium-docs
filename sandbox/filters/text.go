@@ -1,6 +1,7 @@
 package filters
 
 import (
+	"time"
 	"strings"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
@@ -94,7 +95,7 @@ func init() {
 		f :=
 			// #region debounce
 			TextFilter("Name").
-				DebounceMs(100).
+				Debounce(100 * time.Millisecond).
 				AboveTable()
 			// #endregion debounce
 		show("filter-text-debounce", tickets, f) // the partial-match driver above

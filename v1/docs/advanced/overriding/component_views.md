@@ -21,7 +21,7 @@ When you define a `FormInput` on a form, you're interacting with its `resolvable
 
 When Iridium renders your form, it first builds a context struct for the current request, and passes it to your `resolvable` component to produce a `concrete` variant. The concrete variant holds the final options for your input for this request.
 
-Iridium then takes that `concrete` variant, and looks up the view registered for its type (`*components.InputConcrete`) under its name (`views.FormInput`), the function above.
+Iridium then takes that `concrete` variant, and looks up the view registered for its type (`*fields.InputConcrete`) under its name (`views.FormInput`), the function above.
 
 **Each time a concrete input renders, Iridium runs that function to get the `templ.Component` that is rendered.**
 
@@ -57,13 +57,13 @@ Somewhere in your <Tooltip text="initialization logic" tip="This is just your ma
 *The Name input below it is untouched.*
 
 ### The key has to match
-A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*components.InputConcrete` here, a pointer). `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
+A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*fields.InputConcrete` here, a pointer). `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
 
 ### Finishing Up
 That's basically all you need to override Iridium's input.
 
 ## Table & column views
-A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*components.TextColumnInstance[Account]`), so you can override them for one model only:
+A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*columns.TextColumnInstance[Account]`), so you can override them for one model only:
 
 <<< @/sandbox/advanced/resolvers.go#column-view{go}
 
@@ -97,20 +97,20 @@ A `PanelFormPage` can render its form in a view of its own with `View`, without 
 The view names are constants in `github.com/goiridium/iridium/bootstrap/views`. Each is registered for the concrete type listed next to it; type it exactly as shown in your function.
 
 ### Fields
-From `github.com/goiridium/iridium/core/field/components`:
+From `github.com/goiridium/iridium/core/field/fields`:
 
 | Const | Concrete type | Renders |
 |---|---|---|
-| `FormInput` | `*components.InputConcrete` | `FormInput` |
-| `FormSelect` | `*components.SelectConcrete` | `FormSelect` |
+| `FormInput` | `*fields.InputConcrete` | `FormInput` |
+| `FormSelect` | `*fields.SelectConcrete` | `FormSelect` |
 | `FormSelectNative` | `*components.SelectNativeConcrete` | `FormSelect(...).Native()` |
-| `FormSwitch` | `*components.SwitchConcrete` | `FormSwitch` |
-| `FormRadio` | `*components.RadioConcrete` | `FormRadio` |
-| `FormRange` | `*components.RangeConcrete` | `FormRange` |
-| `FormColor` | `*components.ColorConcrete` | `FormColorPicker` |
-| `FormTimePicker` | `*components.TimeConcrete` | `FormTime` |
-| `FormTextArea` | `*components.TextAreaConcrete` | `FormTextArea` |
-| `FormFileUpload` | `*components.FileUploadConcrete` | `FormFileUpload` |
+| `FormSwitch` | `*fields.SwitchConcrete` | `FormSwitch` |
+| `FormRadio` | `*fields.RadioConcrete` | `FormRadio` |
+| `FormRange` | `*fields.RangeConcrete` | `FormRange` |
+| `FormColor` | `*fields.ColorConcrete` | `FormColorPicker` |
+| `FormTimePicker` | `*fields.TimeConcrete` | `FormTime` |
+| `FormTextArea` | `*fields.TextAreaConcrete` | `FormTextArea` |
+| `FormFileUpload` | `*fields.FileUploadConcrete` | `FormFileUpload` |
 
 ### Field blocks
 Most field views render a *block*, the actual control with its label and messages. Blocks are shared with [table filters](../../tables/filters/index.md), so overriding one changes both. Each takes an interface from `github.com/goiridium/iridium/core/blocks/bfield`:
@@ -169,7 +169,7 @@ The table, row and footer views are shared by every model; the column and tab fi
 | `TableRow` | `*table.TableRowInstance` |
 | `TablePagination` | `*table.PaginationConcrete` |
 | `TableFooter` | `*table.TableFooterConcrete` |
-| `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*components.TextColumnInstance[T]`, ... (`core/table/column/components`) |
+| `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*columns.TextColumnInstance[T]`, ... (`core/table/column/columns`) |
 | `TableTabsFilter` | `*filter.TabFilterConcrete[T]` (`core/table/filter`) |
 
 The other filters render through the [field blocks](#field-blocks).

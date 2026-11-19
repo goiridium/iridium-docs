@@ -6,25 +6,24 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
-	"github.com/goiridium/iridium/core/page/panel"
-	"github.com/goiridium/iridium/core/page/panel/IPanel"
+	"github.com/goiridium/iridium/core/page/pages"
 )
 
 // Examples for v1/docs/panels/dashboard.md ("Your own content"). Each region is what the page
 // shows, and the live example below it runs that exact code.
 
 func init() {
-	demoPanel("pages-dashboard", "", func() []IPanel.IPanelItem {
-		return []IPanel.IPanelItem{NewDashboard(), NewLinkedBookResource()}
+	demoPanel("pages-dashboard", "", func() []pages.IPanelItem {
+		return []pages.IPanelItem{NewDashboard(), NewLinkedBookResource()}
 	})
 }
 
 // #region dashboard
-func NewDashboard() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Dashboard", "/").
+func NewDashboard() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Dashboard", "/").
 		Title("Dashboard").
-		NavigationIcon(icons.LayoutDashboard).
-		NavigationOrder(-1000). // first in the sidebar
+		NavIcon(icons.LayoutDashboard).
+		NavOrder(-1000). // first in the sidebar
 		HeaderWidgets(
 			StatWidget("catalog").Stats(
 				Stat("titles in the catalog").

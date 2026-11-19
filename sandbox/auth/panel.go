@@ -4,11 +4,10 @@ import (
 	"net/http"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxPanel"
 	"github.com/goiridium/iridium/core/layout/menu"
 	"github.com/goiridium/iridium/core/page/example"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -29,7 +28,7 @@ func init() {
 
 // #region panel
 func NewAdminPanel(mux *http.ServeMux) *corepanel.Panel {
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(welcomePage(), teamPage()).
@@ -46,7 +45,7 @@ func NewAdminPanel(mux *http.ServeMux) *corepanel.Panel {
 // defaultLoginPanel is shown in the docs only.
 func defaultLoginPanel(mux *http.ServeMux) *corepanel.Panel {
 	// #region default-login
-	return corepanel.NewPanel(mux).
+	return corepanel.New(mux).
 		ID("admin").
 		Path("admin").
 		StandalonePages(example.UserLoginPage()). // served at /admin/login
@@ -55,13 +54,13 @@ func defaultLoginPanel(mux *http.ServeMux) *corepanel.Panel {
 }
 
 // #region current-user
-func welcomePage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Welcome", "/").
-		NavigationIcon(icons.House).
-		NavigationOrder(-1). // first in the sidebar
+func welcomePage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Welcome", "/").
+		NavIcon(icons.House).
+		NavOrder(-1). // first in the sidebar
 		TitleFn(func(ctx *ctxPanel.PanelPage) string {
 			// user.As gives you your own type back.
-			if u, ok := user.As[*User](ctx); ok {
+			if u, ok := ctx.UserAs[*User](); ok {
 				return "Welcome, " + u.Name
 			}
 			return "Welcome"
@@ -82,12 +81,12 @@ func welcomePage() *panel.CustomPanelPage {
 // #endregion current-user
 
 // #region can-access
-func teamPage() *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage("Team", "team").
+func teamPage() *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage("Team", "team").
 		Title("Team").
-		NavigationIcon(icons.Users).
+		NavIcon(icons.Users).
 		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
-			u, ok := user.As[*User](ctx)
+			u, ok := ctx.UserAs[*User]()
 			return ok && u.Role == "admin"
 		}).
 		Content(card("Team", "Only admins see this page."))
@@ -99,13 +98,13 @@ func teamPage() *panel.CustomPanelPage {
 func userMenu() *menu.MenuResolvable[*ctxPanel.PanelMenu, any] {
 	return corepanel.NewUserMenu().
 		LabelFn(func(ctx *ctxPanel.PanelMenu) string {
-			if u, ok := user.As[*User](ctx); ok {
+			if u, ok := ctx.UserAs[*User](); ok {
 				return u.Name
 			}
 			return "Guest"
 		}).
 		DescriptionFn(func(ctx *ctxPanel.PanelMenu) string {
-			if u, ok := user.As[*User](ctx); ok {
+			if u, ok := ctx.UserAs[*User](); ok {
 				return u.Role
 			}
 			return ""

@@ -56,14 +56,14 @@ func init() {
 				if err != nil {
 					return "", nil
 				}
-				Set(ctx, "Log", string(content))
+				ctx.Set("Log", string(content))
 				return state, nil
 			}),
 		FormTextArea("Log").
 			Resizable().
 			ReadOnly().
 			HiddenFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "File")
+				val, err := ctx.GetAs[string]("File")
 				return err != nil || val == ""
 			}),
 		// #endregion validation
@@ -77,8 +77,8 @@ func init() {
 		FormInput("Age").
 			Integer().
 			Live().
-			DefaultValue(1). // Accepts an int here
-			AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+			DefaultValueAs(1). // Accepts an int here
+			AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
 				return state + 1, nil // Nice!
 			})
 		// #endregion casting
@@ -96,7 +96,7 @@ func init() {
 					return state, nil
 				}
 
-				Set[string](ctx, "LastName", names[1])
+				ctx.Set("LastName", names[1])
 				return state, nil
 			}),
 		FormInput("LastName").
@@ -113,7 +113,7 @@ func init() {
 			Live().
 			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
 				if state {
-					Set[int](ctx, "Age", 18)
+					ctx.Set("Age", 18)
 				}
 				return state, nil
 			}),
@@ -130,7 +130,7 @@ func init() {
 			Live().
 			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
 				if state {
-					Set[[]string](ctx, "Statues", []string{"joe", "miranda"})
+					ctx.Set("Statues", []string{"joe", "miranda"})
 				}
 				return state, nil
 			}),
@@ -148,7 +148,7 @@ func init() {
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				// "abc" can't go in an Integer() input: Set returns
 				// an error and leaves Age as it was
-				if err := Set(ctx, "Age", state); err != nil {
+				if err := ctx.Set("Age", state); err != nil {
 					ctx.Fail("Age only takes whole numbers")
 				}
 				return state, nil
@@ -168,7 +168,7 @@ func init() {
 	name := FormInput("Name").
 		Live().
 		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			val, err := Get[string](ctx, "Honorifics")
+			val, err := ctx.GetAs[string]("Honorifics")
 			if err != nil {
 				return state, err
 			}
@@ -197,7 +197,7 @@ func init() {
 	// No selection means a label of "Description"
 	description := FormTextArea("Description").
 		LabelFn(func(ctx FieldContext) string {
-			val, err := Get[string](ctx, "Job")
+			val, err := ctx.GetAs[string]("Job")
 			if err != nil {
 				return "Description"
 			}
@@ -223,7 +223,7 @@ func init() {
 				if len(names) < 2 {
 					return value, nil // Do nothing if no space between names
 				}
-				Set(ctx, "./Details/LastName", names[1])
+				ctx.Set("./Details/LastName", names[1])
 				return value, nil
 			}),
 
@@ -244,9 +244,9 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a integer
-					AfterStateUpdated(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
 						over17 := value > 17
-						Set(ctx, "../CanDrink", over17)
+						ctx.Set("../CanDrink", over17)
 						return value, nil
 					}),
 			),
@@ -263,12 +263,12 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a number input
-					AfterStateUpdated(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
 						over17 := value > 17
 
 						// Note! -> Can directly reference the `CanDrink` field here.
 						// A good heuristic is layout schemas are considered like directories!
-						Set(ctx, "CanDrink", over17)
+						ctx.Set("CanDrink", over17)
 						return value, nil
 					}),
 				FormSwitch("CanDrink"),
@@ -281,7 +281,7 @@ func init() {
 		FormInput("Name").
 			Live().
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-				Set(ctx, "City", "Toronto")
+				ctx.Set("City", "Toronto")
 				return state, nil
 			}),
 		FormInput("City").
@@ -332,7 +332,7 @@ func init() {
 		// Only show if JobType is "full_time"
 		FormGrid("FullTimeInfo").
 			VisibleFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "JobType")
+				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
 				}
@@ -345,7 +345,7 @@ func init() {
 		// Only show if JobType is "part_time"
 		FormGrid("PartTimeInfo").
 			VisibleFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "JobType")
+				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
 				}
@@ -396,25 +396,25 @@ func reactivityExamples(ctx FieldContext) {
 	// Correct ✅
 	FormInput("Age").
 		Integer().
-		DefaultValue(1). // Accepts an int here
-		AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
+		DefaultValueAs(1). // Accepts an int here
+		AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
 			return state + 1, nil // Nice!
 		})
 	// #endregion order
 
 	// #region set-types
 	// Explicit
-	Set[string](ctx, "LastName", "Smith")                                                     // Accepts a string
-	Set[int](ctx, "Age", 25)                                                                  // Accepts an int
-	Set[[]time.Time](ctx, "DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // Accepts []time.Time
+	ctx.Set("LastName", "Smith")                                                     // Accepts a string
+	ctx.Set("Age", 25)                                                                  // Accepts an int
+	ctx.Set("DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // Accepts []time.Time
 
 	// Example of inferred type
-	Set(ctx, "Statues", []bool{true, false, true})
+	ctx.Set("Statues", []bool{true, false, true})
 	// #endregion set-types
 
 	// #region get-raw
 	// Typed, exactly like Get, but the "Name" field's rules are skipped
-	name, err := GetRaw[string](ctx, "Name")
+	name, err := ctx.GetRawAs[string]("Name")
 
 	// The FieldContext has string versions too
 	rawName, err := ctx.GetRaw("Name")
@@ -428,7 +428,7 @@ func reactivityExamples(ctx FieldContext) {
 
 	FormFileUpload("Files").
 		PathFn(func(ctx FieldContext) string {
-			path, err := Get[string](ctx, "Folder")
+			path, err := ctx.GetAs[string]("Folder")
 			if err != nil {
 				return "folderA"
 			}

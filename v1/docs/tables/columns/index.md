@@ -188,7 +188,7 @@ A few things to know:
 * `UpdateUsing` is required: without it the selects render disabled. It receives the chosen value and a context holding the row's `Model`, your `Driver`, and the request.
 * `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. By default it asks your `update` [gate or policy](../../authentication/permissions/policies.md) about the row's model.
 * Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
-* `MutateStateBeforeValidate` and `AfterStateUpdated` run on the value just like in a form.
+* `MutateStateBeforeValidation` and `AfterStateUpdated` run on the value just like in a form.
 
 If you already have the select in a form, hand it over with `Field` instead of configuring it twice. The column takes a copy, so the two don't affect each other:
 

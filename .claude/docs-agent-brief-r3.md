@@ -7,7 +7,7 @@ pages, so stay strictly inside the files you own (listed in your task).
 ## Goal for each page you own
 1. Verify every claim, method name, signature, default and code snippet against the real Iridium source. Most of these
    pages are stale or stubs: expect to rewrite them from the source. Source of truth (read-only module cache), $I:
-   /Users/asosick/go/pkg/mod/github.com/iridiumgo/iridium@v0.1.0-alpha.6
+   /Users/asosick/go/pkg/mod/github.com/goiridium/iridium@v0.1.0-alpha.6
    (git history, read-only, never edit/checkout/commit there: /Users/asosick/dev/iridium/iridium_forge/iridium-core;
    its upstream docs in $I/docs/*.md and $I/AGENTS.md are useful context but verify against code).
    Fix anything stale or wrong, fix typos and broken links, and add important methods/options the page is missing.
@@ -24,17 +24,17 @@ pages, so stay strictly inside the files you own (listed in your task).
 
 ## How the sandbox works
 - /Users/asosick/dev/business/iridium-specs/sandbox is a real Iridium app (module github.com/goiridium/iridium-specs/sandbox,
-  imports Iridium as github.com/iridiumgo/iridium), compiled to WebAssembly and run in a service worker in the reader's
+  imports Iridium as github.com/goiridium/iridium), compiled to WebAssembly and run in a service worker in the reader's
   browser. No server: examples must not need disk, network or a database.
 - Your package exists but is empty (just doc.go) and is already imported by main.go. Create a model file with
-  `//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=<Model>` and run `go generate ./...` in your package
+  `//go:generate go run github.com/goiridium/iridium/cmd/alias -type=<Model>` and run `go generate ./...` in your package
   dir to get the aliases (Form, FormInput, Table, TextColumn, Resource, ListPage, CreatePage, ...). The aliases allow ONE
   model per package; use subpackages (blank-imported from your package) if you need more models. Never hand-edit
-  *_iridium.go. Seed in-memory data with the slice driver: `slicedriver.NewSliceDriver(&rows, &rowsMu)`.
+  *_iridium.go. Seed in-memory data with the slice driver: `slicedriver.New(&rows, &rowsMu)`.
 - Register examples via sandbox/examples/examples.go:
   - `examples.Form(slug, form)` / `examples.Table(slug, table)` / `examples.Add(slug, panelPage)`: a page inside the
     shared docs panel at /sandbox/<slug>; embed with `<IridiumDemo id="<slug>" />`.
-  - `examples.Panel(slug, start, func(mux *http.ServeMux, path string) *panel.Panel { return panel.NewPanel(mux).ID(<unique>).Path(path)... })`:
+  - `examples.Panel(slug, start, func(mux *http.ServeMux, path string) *panel.Panel { return panel.New(mux).ID(<unique>).Path(path)... })`:
     a WHOLE panel at /sandbox/p/<slug> (pass `path` to `.Path`). The embed id is `p/<slug>/<start>` (or `p/<slug>` when
     start is ""), e.g. `<IridiumDemo id="p/panels-nav-top" :min-height="520" />`. Use this for anything about panels,
     navigation, resources, user menus, dashboards, page layout. Keep panel ids unique (prefix with your slug).

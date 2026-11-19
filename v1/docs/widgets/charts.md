@@ -2,7 +2,7 @@
 Chart widgets draw a chart in a card on your page. They're rendered with [ApexCharts](https://apexcharts.com/), which ships with Iridium (`/static/assets/js/charts.js`, loaded on every panel page), so there's nothing to install and no CDN involved.
 
 ## Creating a chart widget
-There's no generated alias for charts yet: build one with `chart.NewChartWidgetResolvable[*ctxWidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxWidget` from `github.com/goiridium/iridium/core/context/ctxWidget`):
+There's no generated alias for charts yet: build one with `chart.New[*ctxWidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxWidget` from `github.com/goiridium/iridium/core/context/ctxWidget`):
 
 <<< @/sandbox/widgets/charts.go#basic{go}
 

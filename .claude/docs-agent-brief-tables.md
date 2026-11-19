@@ -7,7 +7,7 @@ different pages, so stay strictly inside the files you own (listed in your task)
 ## Goal for each page you own
 1. Verify every claim, method name, signature, default and code snippet against the real Iridium source.
    Source of truth (read-only module cache), call it $I:
-   /Users/asosick/go/pkg/mod/github.com/iridiumgo/iridium@v0.1.0-alpha.3.0.20261003122558-a227f6a3185e
+   /Users/asosick/go/pkg/mod/github.com/goiridium/iridium@v0.1.0-alpha.3.0.20261003122558-a227f6a3185e
    Do NOT use /Users/asosick/dev/business/iridium (older). Fix anything stale or wrong, fix typos and broken links,
    and add important methods/options the page is missing. Keep the author's voice and structure (casual, "we", short
    sections); don't pad, don't rewrite correct prose for style.
@@ -27,10 +27,10 @@ different pages, so stay strictly inside the files you own (listed in your task)
 
 ## How the sandbox works
 - /Users/asosick/dev/business/iridium-specs/sandbox is a real Iridium app (module github.com/goiridium/iridium-specs/sandbox,
-  imports Iridium as github.com/iridiumgo/iridium). It is compiled to WebAssembly and runs in a service worker in the
+  imports Iridium as github.com/goiridium/iridium). It is compiled to WebAssembly and runs in a service worker in the
   reader's browser; there is no server. So examples must not need disk, network or a database to render/submit.
 - Every example is a page of one panel at /sandbox/<slug>. Copy the established pattern from the finished forms pages.
-- Your package already exists with a model (with `//go:generate go run github.com/iridiumgo/iridium/cmd/alias -type=<Model>`),
+- Your package already exists with a model (with `//go:generate go run github.com/goiridium/iridium/cmd/alias -type=<Model>`),
   the generated `<model>_iridium.go` aliases (Table, TextColumn, BadgeColumn, RowAction, BulkAction, HeaderAction,
   filters, Form*, ...), 12 seed rows in an in-memory slice (`rows`, guarded by `rowsMu`), `getDriver()` returning a
   slice driver over them, and `demo(slug, table)` which registers a table page via `examples.Table`. Add model fields

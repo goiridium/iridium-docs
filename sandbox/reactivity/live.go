@@ -1,6 +1,7 @@
 package reactivity
 
 import (
+	"time"
 	"strconv"
 	"strings"
 )
@@ -14,7 +15,7 @@ func init() {
 		// Sends a live request on every keystroke
 		FormInput("Name").
 			Live().
-			DebounceMs(0).
+			Debounce(0 * time.Millisecond).
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
@@ -22,7 +23,7 @@ func init() {
 		// Waits until the user has stopped typing for 1.5 seconds
 		FormInput("City").
 			Live().
-			DebounceMs(1500).
+			Debounce(1500 * time.Millisecond).
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
@@ -49,7 +50,7 @@ func init() {
 		// Only live while the switch is on
 		FormInput("Name").
 			LiveFn(func(ctx FieldContext) bool {
-				on, _ := Get[bool](ctx, "UpperCase")
+				on, _ := ctx.GetAs[bool]("UpperCase")
 				return on
 			}).
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
@@ -60,12 +61,12 @@ func init() {
 
 	demo("reactivity-blank",
 		// #region blank
-		// AfterStateUpdatedArr hands you the raw []string, so a cleared
+		// A []string callback hands you the raw values, so a cleared
 		// field ("") and a typed 0 ("0") are no longer the same thing.
 		FormInput("Age").
 			Integer().
 			Live().
-			AfterStateUpdatedArr(func(state []string, ctx FieldContext) ([]string, error) {
+			AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
 				if len(state) == 0 || state[0] == "" {
 					return state, nil // Leave blank entries alone
 				}

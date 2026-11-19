@@ -52,7 +52,7 @@ Because every live request re-renders the whole form, `Live` is also how you mak
 Fields you type into wait for the user to stop typing before sending their live request. That wait comes from the global
 [InputDebounceMs](../getting-started/global_config.md#input-debounce) setting, which is `500`ms by default.
 
-Override it per field with `DebounceMs` (or `DebounceMsFn`). `0` sends a request on every keystroke. Other fields accept it, but they send their live request as soon as they change.
+Override it per field with `Debounce` (or `DebounceFn`), a `time.Duration`. `0` sends a request on every keystroke. Other fields accept it, but they send their live request as soon as they change.
 
 <<< @/sandbox/reactivity/live.go#debounce{go}
 

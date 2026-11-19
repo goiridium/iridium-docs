@@ -37,7 +37,7 @@ The `PostfixIcon` method allows you to specify an icon to follow the text of you
 ## Variant
 The `Variant` method allows you to specify the style/colour of the badge. Without one, badges use `BadgePrimary`.
 
-There are 8 supported variants, found in `github.com/goiridium/iridium/core/table/column/components/config`:
+There are 8 supported variants, found in `github.com/goiridium/iridium/core/table/column/columns/config`:
 * BadgePrimary
 * BadgeSecondary
 * BadgeDestructive

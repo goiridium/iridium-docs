@@ -76,5 +76,5 @@ admin.example.com {
 ```
 
 ## Content Security Policy
-For a stricter setup, turn on [CSP mode](../security.md#csp-mode) and use `middleware.SecurityHeadersMiddleware`: every page then carries a nonce, and the browser refuses scripts that don't have it.
+For a stricter setup, turn on [CSP mode](../security.md#csp-mode) and use `middleware.SecurityHeadersCSP`: every page then carries a nonce, and the browser refuses scripts that don't have it.
 Check your [attributes](../advanced/attributes.md) and custom components still work under it before you ship.

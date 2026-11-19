@@ -6,7 +6,7 @@ import (
 	"github.com/iridiumgo/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
-	widgetForm "github.com/goiridium/iridium/core/widget/form"
+	"github.com/goiridium/iridium/core/widget/formwidget"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 	"github.com/goiridium/iridium-specs/sandbox/pages"
@@ -57,7 +57,7 @@ func init() {
 
 	addBook :=
 		// #region form
-		widgetForm.NewFormWidgetResolvable("add-book", Form(booksDriver).
+		formwidget.New("add-book", Form(booksDriver).
 			Schema(
 				FormInput("Title").Required(),
 				FormInput("Author").Required(),

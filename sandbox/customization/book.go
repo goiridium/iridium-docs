@@ -22,7 +22,7 @@ var (
 		{ID: 4, Title: "Neuromancer", Author: "William Gibson", Genre: "sci-fi", Year: 1984, InStock: true},
 	}
 	booksMu     sync.RWMutex
-	booksDriver = slicedriver.NewSliceDriver(&books, &booksMu)
+	booksDriver = slicedriver.New(&books, &booksMu)
 )
 
 var genres = []Pair{

@@ -19,7 +19,7 @@ func init() {
 		// #region image-circular
 		DisplayImage("Supplier.Name").
 			Label("Supplier").
-			URL(supplierAvatar).
+			URLFn(supplierAvatar).
 			Size("lg").
 			Circular(),
 		// #endregion image-circular
@@ -29,7 +29,7 @@ func init() {
 		// #region image-url
 		DisplayImage("Supplier.Name").
 			Label("Supplier").
-			URL(func(value string, ctx FieldContext) string {
+			URLFn(func(value string, ctx FieldContext) string {
 				// a stored value into its image's address, such as
 				// "logos/greenhouse.png" into "/files/logos/greenhouse.png"
 				return supplierAvatar(value, ctx)

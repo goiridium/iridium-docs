@@ -2,18 +2,15 @@
 package widgets
 
 import (
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	pagesmodel "github.com/goiridium/iridium-specs/sandbox/pages"
 	"github.com/goiridium/iridium/bootstrap/batch"
-	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxDriver"
 	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
-	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
-	"github.com/goiridium/iridium/core/field/components"
 	"github.com/goiridium/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/fields"
 	"github.com/goiridium/iridium/core/field/layout"
 	"github.com/goiridium/iridium/core/field/layout/repeater"
 	"github.com/goiridium/iridium/core/field/layout/tabs"
@@ -21,16 +18,14 @@ import (
 	"github.com/goiridium/iridium/core/files"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/page"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/resource"
 	"github.com/goiridium/iridium/core/table"
-	"github.com/goiridium/iridium/core/table/action"
-	tableComponents "github.com/goiridium/iridium/core/table/column/components"
-	"github.com/goiridium/iridium/core/table/filter"
-	"github.com/goiridium/iridium/core/types"
+	"github.com/goiridium/iridium/core/table/column/columns"
+	"github.com/goiridium/iridium/core/table/filters"
+	"github.com/goiridium/iridium/core/table/tableactions"
 	"github.com/goiridium/iridium/core/widget/stats"
-	widgetTable "github.com/goiridium/iridium/core/widget/table"
-	"time"
+	"github.com/goiridium/iridium/core/widget/tablewidget"
 )
 
 // Book resource type aliases
@@ -39,14 +34,14 @@ import (
 /*# Form #*/
 /*########*/
 
-type BookForm = form.FormDefinitionResolvable[pages.Book]
-type FieldContext = *ctxForm.Field[pages.Book]
+type BookForm = form.FormDefinitionResolvable[pagesmodel.Book]
+type FieldContext = *ctxForm.Field[pagesmodel.Book]
 
-func Form(d ...driver.IDriver[pages.Book]) *form.FormDefinitionResolvable[pages.Book] {
+func Form(d ...driver.IDriver[pagesmodel.Book]) *form.FormDefinitionResolvable[pagesmodel.Book] {
 	if len(d) == 0 {
-		return form.NewForm[pages.Book](nil)
+		return form.New[pagesmodel.Book](nil)
 	} else if len(d) == 1 {
-		return form.NewForm[pages.Book](d[0])
+		return form.New[pagesmodel.Book](d[0])
 	} else {
 		panic("Form function accepts at most one driver argument")
 	}
@@ -55,112 +50,112 @@ func Form(d ...driver.IDriver[pages.Book]) *form.FormDefinitionResolvable[pages.
 // Form Fields //
 
 // FormInput is a single line text-input.
-func FormInput(name string) *components.InputResolvable[pages.Book, string] {
-	return components.NewInputResolvable[pages.Book, string](name)
+func FormInput(name string) *fields.InputResolvable[pagesmodel.Book] {
+	return fields.NewInput[pagesmodel.Book](name)
 }
 
 // FormRadio renders a group of radio buttons backed by .Options(...).
-func FormRadio(name string) *components.RadioResolvable[pages.Book, string] {
-	return components.NewRadioResolvable[pages.Book, string](name)
+func FormRadio(name string) *fields.RadioResolvable[pagesmodel.Book] {
+	return fields.NewRadio[pagesmodel.Book](name)
 }
 
 // FormSelect is a dropdown with optional search and remote loading.
-func FormSelect(name string) *components.SelectResolvable[pages.Book, string] {
-	return components.NewSelectResolvable[pages.Book, string](name)
+func FormSelect(name string) *fields.SelectResolvable[pagesmodel.Book] {
+	return fields.NewSelect[pagesmodel.Book](name)
 }
 
 // FormTextArea is a multi-line text input.
-func FormTextArea(name string) *components.TextAreaResolvable[pages.Book, string] {
-	return components.NewTextAreaResolvable[pages.Book, string](name)
+func FormTextArea(name string) *fields.TextAreaResolvable[pagesmodel.Book] {
+	return fields.NewTextArea[pagesmodel.Book](name)
 }
 
 // FormSwitch is a boolean toggle. Can be turned into a Checkbox as well through its configuration.
-func FormSwitch(name string) *components.SwitchResolvable[pages.Book, bool] {
-	return components.NewSwitchResolvable[pages.Book, bool](name)
+func FormSwitch(name string) *fields.SwitchResolvable[pagesmodel.Book] {
+	return fields.NewSwitch[pagesmodel.Book](name)
 }
 
 // FormColorPicker displays a native colour selector on the form.
-func FormColorPicker(name string) *components.ColorResolvable[pages.Book, string] {
-	return components.NewColorResolvable[pages.Book, string](name)
+func FormColorPicker(name string) *fields.ColorResolvable[pagesmodel.Book] {
+	return fields.NewColor[pagesmodel.Book](name)
 }
 
 // FormTime is a date/time picker.
-func FormTime(name string) *components.TimeResolvable[pages.Book, time.Time] {
-	return components.NewTimeResolvable[pages.Book, time.Time](name)
+func FormTime(name string) *fields.TimeResolvable[pagesmodel.Book] {
+	return fields.NewTime[pagesmodel.Book](name)
 }
 
 // FormRange is a numeric slider.
-func FormRange(name string) *components.RangeResolvable[pages.Book, float64] {
-	return components.NewRangeResolvable[pages.Book, float64](name)
+func FormRange(name string) *fields.RangeResolvable[pagesmodel.Book] {
+	return fields.NewRange[pagesmodel.Book](name)
 }
 
 // FormFileUpload is a FilePond-backed uploader. Pass one or more
 // FilePondDriver instances to control where uploads land (filesystem,
 // S3, custom).
-func FormFileUpload(name string, drivers ...files.FilePondDriver) *components.FileUploadResolvable[pages.Book, string] {
-	return components.NewFileUploadResolvable[pages.Book](name, drivers...)
+func FormFileUpload(name string, drivers ...files.FilePondDriver) *fields.FileUploadResolvable[pagesmodel.Book] {
+	return fields.NewFileUpload[pagesmodel.Book](name, drivers...)
 }
 
 // FormCustom allows for a custom templ component to be rendered apart of a form.
-func FormCustom(name string) *components.CustomResolvable[pages.Book] {
-	return components.NewCustomResolvable[pages.Book](name)
+func FormCustom(name string) *fields.CustomResolvable[pagesmodel.Book] {
+	return fields.NewCustom[pagesmodel.Book](name)
 }
 
 // Display fields: a record's values shown in place of inputs. They sit in
 // a form's schema like fields; a view page is a form of display fields.
 
 // DisplayText shows a value as text: numbers, money, dates, links, lists.
-func DisplayText(name string) *display.TextResolvable[pages.Book] {
-	return display.NewTextResolvable[pages.Book](name)
+func DisplayText(name string) *display.TextResolvable[pagesmodel.Book] {
+	return display.NewText[pagesmodel.Book](name)
 }
 
 // DisplayBadge shows each value as a badge whose style can follow the value.
-func DisplayBadge(name string) *display.BadgeResolvable[pages.Book] {
-	return display.NewBadgeResolvable[pages.Book](name)
+func DisplayBadge(name string) *display.BadgeResolvable[pagesmodel.Book] {
+	return display.NewBadge[pagesmodel.Book](name)
 }
 
 // DisplayIcon shows each value as an icon; a bool shows as a check or a cross.
-func DisplayIcon(name string) *display.IconResolvable[pages.Book] {
-	return display.NewIconResolvable[pages.Book](name)
+func DisplayIcon(name string) *display.IconResolvable[pagesmodel.Book] {
+	return display.NewIcon[pagesmodel.Book](name)
 }
 
 // DisplayImage shows each value as an image.
-func DisplayImage(name string) *display.ImageResolvable[pages.Book] {
-	return display.NewImageResolvable[pages.Book](name)
+func DisplayImage(name string) *display.ImageResolvable[pagesmodel.Book] {
+	return display.NewImage[pagesmodel.Book](name)
 }
 
 // DisplayColor shows each value as a colour swatch beside its text.
-func DisplayColor(name string) *display.ColorResolvable[pages.Book] {
-	return display.NewColorResolvable[pages.Book](name)
+func DisplayColor(name string) *display.ColorResolvable[pagesmodel.Book] {
+	return display.NewColor[pagesmodel.Book](name)
 }
 
 // DisplayKeyValue shows a []Pair field as a table of keys and values.
-func DisplayKeyValue(name string) *display.KeyValueResolvable[pages.Book] {
-	return display.NewKeyValueResolvable[pages.Book](name)
+func DisplayKeyValue(name string) *display.KeyValueResolvable[pagesmodel.Book] {
+	return display.NewKeyValue[pagesmodel.Book](name)
 }
 
 // DisplayRepeater shows each item of a slice field with the display fields
 // in its .Schema().
-func DisplayRepeater(name string) *display.RepeaterResolvable[pages.Book] {
-	return display.NewRepeaterResolvable[pages.Book](name)
+func DisplayRepeater(name string) *display.RepeaterResolvable[pagesmodel.Book] {
+	return display.NewRepeater[pagesmodel.Book](name)
 }
 
 // Form Layouts //
 
 // FormGrid is an invisible <div> element that group form elements together.
-func FormGrid(name string) *layout.GridResolvable[pages.Book] {
-	return layout.NewGridResolvable[pages.Book](name)
+func FormGrid(name string) *layout.GridResolvable[pagesmodel.Book] {
+	return layout.NewGrid[pagesmodel.Book](name)
 }
 
 // FormCard wraps its children in a card with an
 // optional header.
-func FormCard(name string) *layout.CardResolvable[pages.Book] {
-	return layout.NewCardResolvable[pages.Book](name)
+func FormCard(name string) *layout.CardResolvable[pagesmodel.Book] {
+	return layout.NewCard[pagesmodel.Book](name)
 }
 
 // FormFieldSet wraps its children in an HTML fieldset/legend pair.
-func FormFieldSet(name string) *layout.FieldSetResolvable[pages.Book] {
-	return layout.NewFieldSetResolvable[pages.Book](name)
+func FormFieldSet(name string) *layout.FieldSetResolvable[pagesmodel.Book] {
+	return layout.NewFieldSet[pagesmodel.Book](name)
 }
 
 // FormRepeater renders repeating card sub-forms backed by a slice or fixed
@@ -168,91 +163,56 @@ func FormFieldSet(name string) *layout.FieldSetResolvable[pages.Book] {
 // arrays should also use .FixedCount() to lock the UI to the model's length.
 // Supports add / delete / reorder server-side; see the repeater
 // package for full configuration.
-func FormRepeater(name string) *repeater.RepeaterResolvable[pages.Book] {
-	return repeater.NewRepeaterResolvable[pages.Book](name)
+func FormRepeater(name string) *repeater.RepeaterResolvable[pagesmodel.Book] {
+	return repeater.NewRepeater[pagesmodel.Book](name)
 }
 
 // FormKeyValue edits an ordered list of string pairs as rows of key and value
 // inputs, saved into a []Pair on the model (GORM's json serializer stores it
 // in one column). Rows can be added and deleted; .Reorderable() lets the user
 // drag them. Every row needs a key, and keys must be distinct.
-func FormKeyValue(name string) *repeater.KeyValueResolvable[pages.Book] {
-	return repeater.NewKeyValueResolvable[pages.Book](name)
+func FormKeyValue(name string) *repeater.KeyValueResolvable[pagesmodel.Book] {
+	return repeater.NewKeyValue[pagesmodel.Book](name)
 }
 
 // FormTabs is a tab strip. Pass a list of FormTab to its .Schema() method
 // to allow users to swap between different subviews of your form.
-func FormTabs(name string) *tabs.TabContainerResolvable[pages.Book] {
-	return tabs.NewTabContainerResolvable[pages.Book](name)
+func FormTabs(name string) *tabs.TabContainerResolvable[pagesmodel.Book] {
+	return tabs.NewTabContainer[pagesmodel.Book](name)
 }
 
 // FormTab is one tab inside a FormTabs container.
-func FormTab(name string) *tabs.TabResolvable[pages.Book] {
-	return tabs.NewTabResolvable[pages.Book](name)
+func FormTab(name string) *tabs.TabResolvable[pagesmodel.Book] {
+	return tabs.NewTab[pagesmodel.Book](name)
 }
 
 // FormWizard is a multi-step "stepper" form layout. Pass a list of
 // WizardStep to its .Schema() method; the form's Submit shows on the last step.
-func FormWizard(name string) *wizard.WizardResolvable[pages.Book] {
-	return wizard.NewWizardResolvable[pages.Book](name)
+func FormWizard(name string) *wizard.WizardResolvable[pagesmodel.Book] {
+	return wizard.NewWizard[pagesmodel.Book](name)
 }
 
 // WizardStep is one step inside a FormWizard. Its fields sit in a grid, as a
 // FormTab's do.
-func WizardStep(name string) *wizard.WizardStepResolvable[pages.Book] {
-	return wizard.NewWizardStepResolvable[pages.Book](name)
-}
-
-// Set accepts the current Fn's context, a path, and a typed value.
-// Use Set to set the value of another form field by providing its path.
-// Example: Set[int](ctx, "other_integer_field", 24)
-// The value is written as the target writes its values (a time in the target's
-// zone). Set returns an error, and changes nothing, when the target can't hold
-// the value ("abc" for an Integer() input). It runs the target's
-// AfterStateUpdated but not its rules: they run when the form is validated.
-func Set[T types.Value](ctx *ctxForm.Field[pages.Book], path string, values T) error {
-	return ctxForm.SetTyped(ctx, path, values)
-}
-
-// Get reads a typed value from the form's data tree at the given path.
-// Returns the zero value of T plus an error if the path is missing or
-// the value can't be parsed into T.
-// An error is also returned if the field targeted in Get, doesn't pass its validation lifecycle.
-// To avoid this, see GetRaw
-func Get[T types.Value](ctx *ctxForm.Field[pages.Book], path string) (T, error) {
-	return ctxForm.GetTyped[T](ctx, path)
-}
-
-// GetRaw functions the same as Get, but it bypasses the validation lifecycle of the field targeted in GetRaw, and directly accesses the form's data tree at the given path.
-// Use with caution.
-func GetRaw[T types.Value](ctx *ctxForm.Field[pages.Book], path string) (T, error) {
-	var zero T
-	x, err := ctx.GetRawArr(path)
-	if err != nil {
-		return zero, err
-	}
-	parsed, err := types.Parse[T](x)
-	if err != nil {
-		return zero, err
-	}
-	return parsed, nil
+func WizardStep(name string) *wizard.WizardStepResolvable[pagesmodel.Book] {
+	return wizard.NewWizardStep[pagesmodel.Book](name)
 }
 
 /*#########*/
 /*# Table #*/
 /*#########*/
-type BookTable = table.TableDefinition[pages.Book]
-type TableCellContext = *ctxDriver.TableCell[pages.Book]
-type TableGroupedActions = action.RowGroupedActionsResolvable[pages.Book]
-type TableMenuAction = actions.MenuActionResolvable[*ctxTable.TableRowAction[pages.Book], pages.Book]
+type BookTable = table.TableDefinition[pagesmodel.Book]
+type TableCellContext = *ctxDriver.TableCell[pagesmodel.Book]
+type TableGroupedActions = tableactions.RowGroupedActionsResolvable[pagesmodel.Book]
+type TableMenuAction = tableactions.MenuAction[pagesmodel.Book]
 
 // Table returns a new table definition instance. Pass a driver here, or call
 // .DriverFn(...) before rendering if the driver is request-scoped.
-func Table(d ...driver.IDriver[pages.Book]) *table.TableDefinition[pages.Book] {
+func Table(d ...driver.IDriver[pagesmodel.Book]) *table.TableDefinition[pagesmodel.Book] {
 	if len(d) == 0 {
-		return table.NewTable[pages.Book](nil)
+		return table.New[pagesmodel.Book](nil)
 	} else if len(d) == 1 {
-		return table.NewTable[pages.Book](d[0])
+		return table.New[pagesmodel.Book](d[0])
 	} else {
 		panic("Table function accepts at most one driver argument")
 	}
@@ -261,70 +221,68 @@ func Table(d ...driver.IDriver[pages.Book]) *table.TableDefinition[pages.Book] {
 // Columns
 
 // TextColumn will render a new text column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func TextColumn(name string) *tableComponents.TextColumnResolvable[pages.Book] {
-	return tableComponents.NewTextColumnResolvable[pages.Book](name)
+func TextColumn(name string) *columns.TextColumnResolvable[pagesmodel.Book] {
+	return columns.NewText[pagesmodel.Book](name)
 }
 
 // BadgeColumn will render a new badge column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func BadgeColumn(name string) *tableComponents.BadgeColumnResolvable[pages.Book] {
-	return tableComponents.NewBadgeColumnResolvable[pages.Book](name)
+func BadgeColumn(name string) *columns.BadgeColumnResolvable[pagesmodel.Book] {
+	return columns.NewBadge[pagesmodel.Book](name)
 }
 
 // ImageColumn will render a new image column in your table. It will retrieve the associated field in your chosen struct by your provided name to insert into it's href tag.
 // Be sure to make sure your application is serving that image content to have it be displayed properly.
-func ImageColumn(name string) *tableComponents.ImageColumnResolvable[pages.Book] {
-	return tableComponents.NewImageColumnResolvable[pages.Book](name)
+func ImageColumn(name string) *columns.ImageColumnResolvable[pagesmodel.Book] {
+	return columns.NewImage[pagesmodel.Book](name)
 }
 
 // IconColumn will render a new icon column in your table.
 // IconColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
 // We do not pull data from your associated struct here.
-func IconColumn(name string) *tableComponents.IconColumnResolvable[pages.Book] {
-	return tableComponents.NewIconColumnResolvable[pages.Book](name)
+func IconColumn(name string) *columns.IconColumnResolvable[pagesmodel.Book] {
+	return columns.NewIcon[pagesmodel.Book](name)
 }
 
 // CustomColumn accepts a templ component to render in a new column apart of your table.
-func CustomColumn(name string) *tableComponents.CustomColumnResolvable[pages.Book] {
-	return tableComponents.NewCustomColumnResolvable[pages.Book](name)
+func CustomColumn(name string) *columns.CustomColumnResolvable[pagesmodel.Book] {
+	return columns.NewCustom[pagesmodel.Book](name)
 }
 
 // SelectColumn renders an inline editable select that validates with the same rules as a form select.
-func SelectColumn(name string) *tableComponents.SelectColumnResolvable[pages.Book] {
-	return tableComponents.NewSelectColumnResolvable[pages.Book](name)
+func SelectColumn(name string) *columns.SelectColumnResolvable[pagesmodel.Book] {
+	return columns.NewSelect[pagesmodel.Book](name)
 }
 
 // Table Actions
 
 // BulkAction is an action that operates over a set of rows. These actions only appear to your user
 // if they have selected at least one row in your table.
-func BulkAction(name string) *actions.ActionResolvable[*ctxTable.TableBulkAction[pages.Book], *ctxTable.Table[pages.Book], pages.Book] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewBulkActionResolvable[pages.Book](name, nil)
+func BulkAction(name string) *tableactions.BulkAction[pagesmodel.Book] {
+	return tableactions.NewBulkAction[pagesmodel.Book](name)
 }
 
 // RowAction is an action placed within a table row.
-func RowAction(name string) *actions.ActionResolvable[*ctxTable.TableRowAction[pages.Book], *ctxTable.TableRowAction[pages.Book], pages.Book] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewRowActionResolvable[pages.Book](name, nil)
+func RowAction(name string) *tableactions.RowAction[pagesmodel.Book] {
+	return tableactions.NewRowAction[pagesmodel.Book](name)
 }
 
 // GroupedActions allows you to specify a menu of actions apart of a table row.
-func GroupedActions() *action.RowGroupedActionsResolvable[pages.Book] {
-	return action.NewRowGroupedActionsResolvable[pages.Book]()
+func GroupedActions() *tableactions.RowGroupedActionsResolvable[pagesmodel.Book] {
+	return tableactions.NewRowGroupedActions[pagesmodel.Book]()
 }
 
 // MenuAction is a single entry in a table row's grouped-actions menu. Its
 // callback receives the row context (Model, RowIndex, ...). Pass these to
 // GroupedActions().MenuActions(...).
-func MenuAction(name string) *actions.MenuActionResolvable[*ctxTable.TableRowAction[pages.Book], pages.Book] {
-	return actions.NewMenuActionResolvable[*ctxTable.TableRowAction[pages.Book], pages.Book](name)
+func MenuAction(name string) *tableactions.MenuAction[pagesmodel.Book] {
+	return tableactions.NewMenuAction[pagesmodel.Book](name)
 }
 
 // HeaderAction is an action placed within the table header. Its callback
 // receives the table's current state: search, filters, sort, page and the
 // table's front-end id (ctx.TableRequest, ctx.TableFEID).
-func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[pages.Book], *ctxTable.Table[pages.Book], pages.Book] {
-	return action.NewHeaderActionResolvable[pages.Book](name)
+func HeaderAction(name string) *tableactions.HeaderAction[pagesmodel.Book] {
+	return tableactions.NewHeaderAction[pagesmodel.Book](name)
 }
 
 /*###########*/
@@ -334,42 +292,42 @@ func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[pages.B
 // translates their names and values into its own query operations.
 
 // TextFilter is a free-form text input that updates the table query as it changes.
-func TextFilter(name string) *filter.TextFilterResolvable[pages.Book] {
-	return filter.NewTextFilterResolvable[pages.Book](name)
+func TextFilter(name string) *filters.TextFilterResolvable[pagesmodel.Book] {
+	return filters.NewText[pagesmodel.Book](name)
 }
 
 // TimeFilter is a date / date-time picker.
-func TimeFilter(name string) *filter.TimeFilterResolvable[pages.Book] {
-	return filter.NewTimeFilterResolvable[pages.Book](name)
+func TimeFilter(name string) *filters.TimeFilterResolvable[pagesmodel.Book] {
+	return filters.NewTime[pagesmodel.Book](name)
 }
 
 // TabFilter is a row of mutually-exclusive tab buttons.
 // Usually place .AboveTable().
-func TabFilter(name string) *filter.TabFilterResolvable[pages.Book] {
-	return filter.NewTabFilterResolvable[pages.Book](name)
+func TabFilter(name string) *filters.TabFilterResolvable[pagesmodel.Book] {
+	return filters.NewTab[pagesmodel.Book](name)
 }
 
 // SwitchFilter is a single boolean toggle filter.
-func SwitchFilter(name string) *filter.SwitchFilterResolvable[pages.Book] {
-	return filter.NewSwitchFilterResolvable[pages.Book](name)
+func SwitchFilter(name string) *filters.SwitchFilterResolvable[pagesmodel.Book] {
+	return filters.NewSwitch[pagesmodel.Book](name)
 }
 
 // SelectFilter is a dropdown; single or multi-select via .Multiple().
-func SelectFilter(name string) *filter.SelectFilterResolvable[pages.Book] {
-	return filter.NewSelectFilterResolvable[pages.Book](name)
+func SelectFilter(name string) *filters.SelectFilterResolvable[pagesmodel.Book] {
+	return filters.NewSelect[pagesmodel.Book](name)
 }
 
 /*############*/
 /*# Resource #*/
 /*############*/
-type BookResource = resource.IResource[pages.Book]
+type BookResource = resource.IResource[pagesmodel.Book]
 
-// Resource constructs the top-level admin section for pages.Book.
+// Resource constructs the top-level admin section for pagesmodel.Book.
 // Chain .Pages(...) and .Navigation*(...) to wire up the pages users navigate
 // (List/Create/Edit/View) and the sidebar entry; each page's table or form
 // takes the driver. See core/resource/resource.go for the full setter list.
-func Resource(name string) *resource.BaseResource[pages.Book] {
-	return resource.NewResource[pages.Book](name)
+func Resource(name string) *resource.BaseResource[pagesmodel.Book] {
+	return resource.New[pagesmodel.Book](name)
 }
 
 /*#########*/
@@ -377,19 +335,19 @@ func Resource(name string) *resource.BaseResource[pages.Book] {
 /*#########*/
 
 // Action constructs a header-level action button on a panel page.
-func Action(name string) *actions.ActionResolvable[*ctxPanel.PanelPage, *ctxPanel.PanelPage, pages.Book] {
-	return page.NewHeaderActionResolvable[pages.Book](name)
+func Action(name string) *page.HeaderAction[pagesmodel.Book] {
+	return page.NewHeaderAction[pagesmodel.Book](name)
 }
 
 // RecordAction constructs an action button bound to a single record page. The
 // callback receives a context with the record loaded. Pass a static driver or
 // use DriverFn when the driver depends on the active route scope.
-func RecordAction(name string, drivers ...driver.IDriver[pages.Book]) *actions.ActionResolvable[*ctxPanel.PanelPageRecord[pages.Book], *ctxPanel.PanelPageRecord[pages.Book], pages.Book] {
-	return page.NewHeaderRecordActionResolvable[pages.Book](name, drivers...)
+func RecordAction(name string, drivers ...driver.IDriver[pagesmodel.Book]) *page.HeaderRecordAction[pagesmodel.Book] {
+	return page.NewHeaderRecordAction[pagesmodel.Book](name, drivers...)
 }
 
 // ListPage is a preconfigured "List" page for a table. Used as scaffolding for the end user.
-func ListPage(t *table.TableDefinition[pages.Book]) *panel.PanelTablePage[pages.Book] {
+func ListPage(t *table.TableDefinition[pagesmodel.Book]) *pages.PanelTablePage[pagesmodel.Book] {
 	return PanelTablePage("List", t).
 		Title("Book").
 		Description("List of Books").
@@ -398,17 +356,17 @@ func ListPage(t *table.TableDefinition[pages.Book]) *panel.PanelTablePage[pages.
 
 // ViewPage is a preconfigured read-only detail page for a single record. It
 // disables its own copy of f, so f can also build the edit and create pages.
-func ViewPage(f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormRecordPage[pages.Book] {
+func ViewPage(f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.PanelFormRecordPage[pagesmodel.Book] {
 	return PanelFormRecordPage("View", f.Copy().Disabled()).
 		Title("Book").
 		Operation(enum.FormOperationView.String()).
-		PageTabHidden().
+		TabHidden().
 		Description("View Book details.")
 }
 
 // CreatePage is a preconfigured "Create" page for a new record, on its own
 // copy of f. A form saves its record unless you give it another Action.
-func CreatePage(f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormPage[pages.Book] {
+func CreatePage(f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.PanelFormPage[pagesmodel.Book] {
 	return PanelFormPage("Create", f.Copy()).
 		Title("Create Book").
 		Operation(enum.FormOperationCreate.String()).
@@ -417,10 +375,10 @@ func CreatePage(f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormPa
 
 // EditPage is a preconfigured "Edit" page for a single record, on its own
 // copy of f. A form saves its record unless you give it another Action.
-func EditPage(f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormRecordPage[pages.Book] {
+func EditPage(f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.PanelFormRecordPage[pagesmodel.Book] {
 	return PanelFormRecordPage("Edit", f.Copy()).
 		Title("Edit Book").
-		PageTabHidden().
+		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
 		Description("Editing a Book.")
 }
@@ -430,73 +388,73 @@ func EditPage(f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormReco
 // in order to display custom fields.
 // If your custom page requires network routes, feel free to use the CustomRoutes
 // method apart of PanelCustomPage. That will subclass a new route under the proper middleware & mux for this page
-func PanelCustomPage(name string) *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage(name, name)
+func PanelCustomPage(name string) *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage(name, name)
 }
 
 // PanelNavGroup creates a navigation-only group that can be configured before
 // it is registered with a panel.
-func PanelNavGroup(name string) *panel.PanelNavGroup {
-	return panel.NewPanelNavGroup(name)
+func PanelNavGroup(name string) *pages.PanelNavGroup {
+	return pages.NewPanelNavGroup(name)
 }
 
 // PanelNavLink creates a sidebar link with no backing page or route. Links can
 // be used directly or beneath PanelNavGroup. Call FullURL() when the URL must
 // be used verbatim instead of prefixed with the panel path.
-func PanelNavLink(name string, url string) *panel.PanelNavLink {
-	return panel.NewPanelNavLink(name, url)
+func PanelNavLink(name string, url string) *pages.PanelNavLink {
+	return pages.NewPanelNavLink(name, url)
 }
 
 // PanelTablePage is a table page apart of a panel.
-func PanelTablePage(name string, t *table.TableDefinition[pages.Book]) *panel.PanelTablePage[pages.Book] {
-	return panel.NewPanelTablePage[pages.Book](name, name, t)
+func PanelTablePage(name string, t *table.TableDefinition[pagesmodel.Book]) *pages.PanelTablePage[pagesmodel.Book] {
+	return pages.NewPanelTablePage[pagesmodel.Book](name, name, t)
 }
 
 // PanelFormPage is a form page that does not have an underlying record associated it, as contracts to a PanelFormRecordPage.
 // An example would be say, a "Settings" page that edits a singleton config struct rather than a database record.
-func PanelFormPage(name string, f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormPage[pages.Book] {
-	return panel.NewPanelFormPage[pages.Book](name, name, f)
+func PanelFormPage(name string, f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.PanelFormPage[pagesmodel.Book] {
+	return pages.NewPanelFormPage[pagesmodel.Book](name, name, f)
 }
 
 // PanelFormRecordPage creates a conventional /{id}/{name} record page. Use
 // RecordParam to give the record parameter a domain name. Route is only needed
 // to opt into a non-conventional pattern; NestedPages composes child-resource
 // pages beneath this page without joining its SubPages tab strip.
-func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[pages.Book]) *panel.PanelFormRecordPage[pages.Book] {
-	return panel.NewPanelFormRecordPage[pages.Book](name, "/{id}/"+name, f)
+func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.PanelFormRecordPage[pagesmodel.Book] {
+	return pages.NewPanelFormRecordPage[pagesmodel.Book](name, "/{id}/"+name, f)
 }
 
-// FormPage creates a new FormPage outside of a panel.
-func FormPage(name string, f *form.FormDefinitionResolvable[pages.Book]) *panel.FormPage[pages.Book] {
-	return panel.NewFormPage[pages.Book](name, name, f)
+// StandaloneFormPage creates a form page outside a panel's chrome.
+func StandaloneFormPage(name string, f *form.FormDefinitionResolvable[pagesmodel.Book]) *pages.FormPage[pagesmodel.Book] {
+	return pages.NewStandaloneFormPage[pagesmodel.Book](name, name, f)
 }
 
-// TablePage creates a new TablePage outside of a Panel.
-func TablePage(name string, t *table.TableDefinition[pages.Book]) *panel.TablePage[pages.Book] {
-	return panel.NewTablePage[pages.Book](name, name, t)
+// StandaloneTablePage creates a table page outside a panel's chrome.
+func StandaloneTablePage(name string, t *table.TableDefinition[pagesmodel.Book]) *pages.TablePage[pagesmodel.Book] {
+	return pages.NewStandaloneTablePage[pagesmodel.Book](name, name, t)
 }
 
 // Pair is a shorthand for collections.Pair[string,string].
 type Pair = collections.Pair[string, string]
 
 func init() {
-	batch.RegisterUserType[pages.Book]()
+	batch.RegisterUserType[pagesmodel.Book]()
 }
 
 // TableWidget creates a new widget based on your supplied table definition.
 // The slug is the relative slug based on the current page. For example, a page at /admin/appointments
 // with a table widget with slug "my-widget", will have its routes registered at /admin/appointments/my-widgets/**
-func TableWidget(slug string, t *table.TableDefinition[pages.Book]) *widgetTable.TableWidgetResolvable[pages.Book] {
-	return widgetTable.NewTableWidgetResolvable(slug, t)
+func TableWidget(slug string, t *table.TableDefinition[pagesmodel.Book]) *tablewidget.TableWidgetResolvable[pagesmodel.Book] {
+	return tablewidget.New(slug, t)
 }
 
 // StatWidget creates a new basic statistics widget. You can provide a list of Stats via the Stats
 // method.
 func StatWidget(slug string) *stats.StatsWidgetResolvable {
-	return stats.NewStatsWidgetResolvable(slug)
+	return stats.New(slug)
 }
 
 // Stat is a particular stat that is attached to a StatWidget inside that Widget's Stats method.
 func Stat(name string) *stats.StatResolvable {
-	return stats.NewStatResolvable(name)
+	return stats.NewStat(name)
 }

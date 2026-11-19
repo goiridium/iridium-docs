@@ -16,7 +16,7 @@ with the `notification` package (`github.com/goiridium/iridium/core/notification
 * [notification actions](#action-buttons) (a toast's own buttons).
 
 In a plain `http.HandlerFunc` of your panel (say, a custom page's [CustomRoutes](../pages/custom.md#custom-routes)), wrap the request in a
-context first, with `ircontext.NewContext` (from `github.com/goiridium/iridium/core/context`):
+context first, with `ctxBase.NewContext` (from `github.com/goiridium/iridium/core/context/ctxBase`):
 
 <<< @/sandbox/notifications/persisted.go#handler{go}
 
@@ -100,9 +100,9 @@ All toasts share one stack. A toast with a different position moves the toasts a
 ## Timeout & Dismissing
 A toast goes away after 5 seconds, and hovering the stack pauses that timer. Your users can close one early with its close button, by shift-clicking it, or by swiping it away on a touch screen.
 
-* `TimeoutMs(ms)` changes how long it stays. `0` (or less) keeps it on screen until it's closed, like `MustBeDismissed`.
-* `MustBeDismissed()` keeps it on screen until it's closed.
-* `NotDismissable()` takes the ways to close it away, so it goes when its time is up. A toast that stays until it's closed always keeps its close button, even with `NotDismissable()`.
+* `Timeout(d)`, a `time.Duration`, changes how long it stays. `0` (or less) keeps it on screen until it's closed, like `Sticky`.
+* `Sticky()` keeps it on screen until it's closed.
+* `Dismissible(false)` takes the ways to close it away, so it goes when its time is up. A toast that stays until it's closed always keeps its close button, even with `Dismissible(false)`.
 
 <<< @/sandbox/notifications/notifications.go#timeout{go}
 
@@ -156,7 +156,7 @@ The event's `detail` takes:
 | `message`         |                             | The title.                                                                                                      |
 | `description`     |                             | The line under the title.                                                                                       |
 | `type`            | `'default'` (no icon)       | `'success'`, `'info'`, `'warning'`, or `'danger'` (or `'error'`).                                               |
-| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`, and `0` closes it straight away (unlike the server's `TimeoutMs(0)`).            |
+| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`, and `0` closes it straight away (unlike the server's `Timeout(0)`).            |
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
 | `position`        | the user's or your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
@@ -200,7 +200,7 @@ Your own model works too: embed `notification.Record` in it for the fields Iridi
 and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
 
 ### Sending to the inbox
-`Persist(user)` stores a notification in one user's inbox, `PersistAll(users...)` in several. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:
+`Persist(users...)` stores a notification in the inbox of each user it's given. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:
 
 <<< @/sandbox/notifications/persisted.go#persist{go}
 

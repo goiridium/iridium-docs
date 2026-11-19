@@ -4,7 +4,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/page/panel"
+	"github.com/goiridium/iridium/core/page/pages"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
 )
@@ -12,7 +12,7 @@ import (
 // Examples for v1/docs/customization/icons.md.
 
 func init() {
-	examples.Add("icons-gallery", panel.NewCustomPanelPage("icons-gallery", "icons-gallery").
+	examples.Add("icons-gallery", pages.NewCustomPanelPage("icons-gallery", "icons-gallery").
 		Title("Icons").
 		Content(iconGallery(iconRows())))
 }

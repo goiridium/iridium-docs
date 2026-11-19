@@ -85,11 +85,11 @@ func init() {
 	timed := []*notification.Notification{
 		// #region timeout
 		// Stays for 15 seconds instead of 5.
-		notification.New("Backup running").TimeoutMs(15000),
+		notification.New("Backup running").Timeout(15000 * time.Millisecond),
 		// Stays until it's closed.
-		notification.New("Disk almost full").Warning().MustBeDismissed(),
+		notification.New("Disk almost full").Warning().Sticky(),
 		// Has no close button: it goes when its time is up.
-		notification.New("Signing you out...").NotDismissable(),
+		notification.New("Signing you out...").Dismissible(false),
 		// #endregion timeout
 	}
 	demo("notifications-timeout", sendEach(timed)...)
@@ -195,7 +195,7 @@ func demo(slug string, buttons ...*TableAction) {
 // DefaultPosition is shown in the docs only.
 func DefaultPosition() *config.IridiumConfig {
 	// #region config
-	cfg := config.NewIridiumConfig()
+	cfg := config.New()
 	cfg.NotificationPosition = notification.Bottom
 	// #endregion config
 	return cfg

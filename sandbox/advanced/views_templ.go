@@ -12,7 +12,7 @@ import (
 	"strconv"
 
 	"github.com/goiridium/iridium/core/security/csp"
-	"github.com/goiridium/iridium/core/table/column/components"
+	"github.com/goiridium/iridium/core/table/column/columns"
 
 	"github.com/goiridium/iridium-specs/sandbox/fields"
 )
@@ -195,7 +195,7 @@ func notFound() templ.Component {
 // #region text-cell
 // textCell keeps the <td> and its attributes: the table's scripts find
 // columns by them.
-func textCell(c *components.TextColumnInstance[fields.Account]) templ.Component {
+func textCell(c *columns.TextColumnInstance[fields.Account]) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
