@@ -42,8 +42,8 @@ _November 11, 2026_
 
 <Badge type="danger" text="Breaking" />
 
-* Iridium's module path is now `github.com/goiridium/iridium` (it was `github.com/goiridium/iridium`). The icons keep their path, `github.com/iridiumgo/iridium-icons`. To move your app:
-  1. Replace `github.com/goiridium/iridium` with `github.com/goiridium/iridium` in your imports and `//go:generate` lines, but leave `github.com/iridiumgo/iridium-icons` as it is.
+* Iridium's module path is now `github.com/goiridium/iridium` (it was `github.com/iridiumgo/iridium`). The icons keep their path, `github.com/iridiumgo/iridium-icons`. To move your app:
+  1. Replace `github.com/iridiumgo/iridium` with `github.com/goiridium/iridium` in your imports and `//go:generate` lines, but leave `github.com/iridiumgo/iridium-icons` as it is.
   2. Remove the old `require` from your `go.mod`, then pull in the new path:
      ```sh
      go get github.com/goiridium/iridium@v0.1.0-alpha.25
@@ -169,7 +169,7 @@ _October 21, 2026_
 
 <Badge type="danger" text="Breaking" />
 
-* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/index.md#access), along with what's beneath it, instead of showing greyed out. Call `NavShowDenied()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
+* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/index.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
 
 **New**
 * `CanAccess` on [navigation groups and resources](../panels/index.md#access) guards every page beneath them. The checks stack with the pages' own.
@@ -254,7 +254,7 @@ Fixes from rewriting these docs: we tried every example on these pages, and we f
 * Tab filters render in the field wrapper (label, description, tooltip) and get `Disabled` and `Attributes`; a custom tab filter view implements the new methods.
 * `NewColumn` makes a column that isn't sortable until you say so, and columns lose `WidthStr`/`GetWidth`, which nothing read.
 * A `class` in `Attributes(...)` now joins the element's own classes instead of being ignored, so check the look of anything you gave a class. An `x-data` in the attributes of a table, card, repeater, tab container or wizard is dropped (and asserts).
-* The sidebar and page tabs follow the order you register things in. An entry without a `NavOrder` sits at 1000, and entries of the same order keep their registration order instead of sorting by name. See [Panel items](../panels/index.md#panel-items).
+* The sidebar and page tabs follow the order you register things in. An entry without a `NavigationOrder` sits at 1000, and entries of the same order keep their registration order instead of sorting by name. See [Panel items](../panels/index.md#panel-items).
 * Time-only values are clocks on 0000-01-01 in UTC. Read them with `t.Clock()`.
 * Fields on a slice's positions (`Tags[0]`, `Tags[1]`, ...) save one element per position, so switches left off save `false` instead of shortening the slice.
 * A toast with `TimeoutMs(0)` stays until it's dismissed.
@@ -265,9 +265,9 @@ Fixes from rewriting these docs: we tried every example on these pages, and we f
 
 **Behaviour changes**
 
-* [Standalone pages](../pages/index.md#standalone-pages) get their panel's notification stream and a `#content`, so toasts, `ctx.Reload` and the reload after a save work there. `RegisterStandalonePages` serves its pages again.
+* [Standalone pages](../pages/index.md#standalone-pages) get their panel's notification stream and a `#content`, so toasts, `ctx.Reload` and the reload after a save work there. `RegisterExternalPages` serves its pages again.
 * The theme is set before the page paints, and follows your user's system (light or dark) until they pick one.
-* `InputDebounceMs`, your app's name, description and icon, and the file storage paths are read when they're used, so they apply to things you built before `NewApp` too. Before `NewApp` runs, internal asserts are off.
+* `InputDebounceMs`, your app's name, description and icon, and the file storage paths are read when they're used, so they apply to things you built before `NewIridiumApp` too. Before `NewIridiumApp` runs, internal asserts are off.
 * A table's filters are checked against its driver when the table registers: a filter the driver can't apply stops your app in development.
 * A table's header actions receive its current search, filters, sort and page; row actions get their `RowIndex`; bulk actions can `RefreshTable()`.
 * A filter's `DefaultValueArr` applies every value, not just the first.
@@ -338,10 +338,10 @@ The big one: a long hardening pass over the whole framework. Read this one caref
 * A hidden browser tab closes its SSE stream and refreshes its live tables and forms when it's shown again; bursts of refreshes are sent once. See [SSE](../forms/sse.md#what-a-refresh-does) and [notifications](../notifications/index.md#how-notifications-reach-the-browser).
 * Calling `CanAccess` more than once adds checks instead of replacing the earlier one.
 * `LoginUser` limits failed sign-ins and concurrent password checks outside development. See [Login Throttle](./global_config.md#login-throttle).
-* `SecurityHeadersCSP` only sends its Content-Security-Policy in CSPMode, the new `SecurityHeaders` sends the other security headers without one, and HSTS no longer
+* `SecurityHeadersMiddleware` only sends its Content-Security-Policy in CSPMode, the new `SecurityHeaders` sends the other security headers without one, and HSTS no longer
   includes subdomains or preload by default. See [security](../security.md#secure-headers).
 * Stored uploads are served as downloads unless they're images, PDFs or plain text.
-* `gormdriver.New` builds a new driver on every call, so a scope set on one table no longer leaks into another; `SetGlobalDB` alone sets its database. See the [GORM driver](../drivers/data/gorm.md#global-queries).
+* `gormdriver.Get` builds a new driver on every call, so a scope set on one table no longer leaks into another; `SetGlobalDB` alone sets its database. See the [GORM driver](../drivers/data/gorm.md#global-queries).
 
 **New**
 
