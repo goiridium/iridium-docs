@@ -147,7 +147,7 @@ There are three supported positions:
 <<< @/sandbox/tables/index.go#bulk-action-position{go}
 
 ## Pagination
-Tables are paginated. `PerPage` sets the page sizes your users can pick from, and the first one is the default (`[]uint{10, 25, 50}` unless you say otherwise):
+Tables are paginated. `PerPage` sets the page sizes your users can pick from, and the first one is the default (`PerPage(10, 25, 50)` unless you say otherwise; `PerPage(sizes...)` takes a slice):
 
 <<< @/sandbox/tables/index.go#per-page{go}
 

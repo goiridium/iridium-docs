@@ -108,6 +108,8 @@ The `State` method allows hooking into the cell value before it is rendered, all
 
 `StateFn` is also the place for formatting: see [formatting text](./text.md#formatting-values) for dates, prices and booleans.
 
+`StateFn` hands you the value as a string. `StateFnAs` reads it as the type your callback names instead (`func(value time.Time, ctx TableCellContext) string`); a value that doesn't read as that type is shown as it is.
+
 ## Toggleable
 `Toggleable` lets your users show and hide the column themselves, from the columns button above the table. `HiddenByDefault` does the same, but starts with the column hidden.
 

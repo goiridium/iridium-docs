@@ -21,10 +21,6 @@ The component method allows you to provide a single templ component to be render
 
 <IridiumDemo id="custom-column-component" />
 
-:::info Two `context` packages
-Iridium has its own `context` package, so if you import it next to Go's `context` (which `templ.ComponentFunc` uses), alias one of them to avoid the collision.
-:::
-
 ## Component Callback
 The `ComponentFn` method allows you to customize what templ component gets rendered on an individual cell basis. You'll be provided the current cell's context (with the row's `Model`), and can return the appropriate component based on your callback method
 

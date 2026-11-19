@@ -22,7 +22,17 @@ Only plain numbers (like `1250` or `-12.5`) are regrouped. Anything else, say `$
 
 ## Formatting values
 A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, booleans read `true`/`false`, and times look like `2026-01-05T09:00:00.000`.
-Use [StateFn](./index.md#state) to format them. The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
+
+`Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder` format a column as they do a [display text field](../../forms/components/display/text.md):
+
+```go
+TextColumn("CreatedAt").Date(),         // 5 Jan 2026 (or Date("Jan 2, 2006"))
+TextColumn("Price").Money("USD"),       // $1,250.00, in your user's locale
+TextColumn("Description").Limit(40),    // cut to 40 characters, the full text in its title
+TextColumn("Stock").Suffix(" left").Placeholder("-"),
+```
+
+For anything else, use [StateFn](./index.md#state). The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
 
 ::: code-group
 <<< @/sandbox/columns/text.go#format-price{go} [price]
@@ -32,7 +42,7 @@ Use [StateFn](./index.md#state) to format them. The callback gets the cell's cur
 
 <IridiumDemo id="text-column-formatting" />
 
-`StateFn` only changes what's displayed. Sorting and searching still use the field's real value.
+`StateFn` and the formats above only change what's displayed. Sorting and searching still use the field's real value.
 
 ## Computed columns
 A text column doesn't need a matching field. Give it any name and build its value in `StateFn`:

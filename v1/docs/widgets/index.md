@@ -46,7 +46,7 @@ Spans larger than the grid are clamped to it. Spans do nothing without `HeaderCo
 Every built-in widget has these:
 
 * `Label(string)` / `LabelFn`: a heading above the widget (a chart's title). Leave it empty for a table or form that has a title of its own.
-* `Hidden()` / `HiddenFn`, `Visible(bool)` / `VisibleFn`: hide the widget, from some users say. A hidden widget isn't rendered, and its routes (a table's data & actions, a form's submit) answer `403`, so it also keeps its data from users who can't see it. `HiddenFn` is checked again on every request.
+* `Hidden()` / `HiddenFn`, `Visible()` / `VisibleFn` (`Hidden(false)` and `Visible(false)` turn them around): hide the widget, from some users say. A hidden widget isn't rendered, and its routes (a table's data & actions, a form's submit) answer `403`, so it also keeps its data from users who can't see it. `HiddenFn` is checked again on every request.
 * `Span`, `SpanFixed` & `SpanFull`: see [layout](#layout).
 
 The `Fn` variants receive a `*ctxWidget.Widget` (from `github.com/goiridium/iridium/core/context/ctxWidget`), which carries the request (`ctx.Request`), the response writer, and the usual context helpers.
