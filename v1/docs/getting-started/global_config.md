@@ -60,11 +60,11 @@ Treat both keys as secrets. Load them from the environment or a secret store, ne
 
 ## Environment
 
-**Field:** `AppEnv`
+**Field:** `AppEnv` · **Default:** `config.EnvProduction`
 
-Names the environment your application runs in. Iridium runs with production settings unless `AppEnv` is a development value: `development`, `dev`, `local`, or `test` (in any case).
+Names the environment your application runs in: `config.EnvProduction`, `config.EnvDevelopment` or `config.EnvTest`. Iridium runs with production settings unless `AppEnv` is a development value, `EnvDevelopment` or `EnvTest`.
 
-Leaving it unset gives you production settings. For local work, set it to `"development"`, which:
+Leaving it unset gives you production settings. For local work, set it to `config.EnvDevelopment`, which:
 
 * Sends session cookies without the `Secure` flag, so you can sign in over plain HTTP
 * Makes [internal asserts](#enable-internal-asserts) panic
@@ -161,9 +161,9 @@ Whether Iridium emits its own logs.
 
 ### Internal Log Level
 
-**Field:** `InternalLogLevel` · **Default:** `"debug"`
+**Field:** `InternalLogLevel` · **Default:** `config.LogLevelDebug`
 
-The verbosity of Iridium's internal logger: `debug`, `info`, `warn` (or `warning`), or `error`, in any case. You'll likely want `info` or higher in production. Any other name logs every level, with a warning at startup.
+The verbosity of Iridium's internal logger: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production. `config.ParseLogLevel` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`, in any case), for one you keep in an environment variable.
 
 The level applies to a logger of your own installed with `logger.SetLogger` too: it only gets messages at or above it.
 
@@ -406,10 +406,12 @@ Iridium doesn't read environment variables itself. Read them however you like, w
 
 ```go
 cfg := config.New()
-cfg.AppEnv = os.Getenv("APP_ENV")
+cfg.AppEnv, _ = config.ParseEnv(os.Getenv("APP_ENV"))
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 if port := os.Getenv("PORT"); port != "" {
     cfg.AppPort = port
 }
 ```
+
+`config.ParseEnv` reads `development`, `dev` or `local` as `EnvDevelopment`, `test` as `EnvTest`, and `production`, `prod` or nothing as `EnvProduction`, in any case. Any other name gives `EnvProduction`, with `ok` false.

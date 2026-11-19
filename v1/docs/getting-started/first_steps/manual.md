@@ -242,7 +242,7 @@ import (
 func main() {
     cfg := config.New()
     cfg.AppName = "My App"
-    cfg.AppEnv = "development"
+    cfg.AppEnv = config.EnvDevelopment
     cfg.AppKey = os.Getenv("APP_KEY")
     cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
@@ -264,7 +264,7 @@ export APP_ENCRYPTION_KEY=$(openssl rand -base64 32)
 ```
 
 Keep these values secret and out of source control. Changing `AppKey` signs every user out.
-See [Configuration](../global_config.md) for these and the other settings, including why `AppEnv` is set to `development` here.
+See [Configuration](../global_config.md) for these and the other settings, including why `AppEnv` is set to `EnvDevelopment` here.
 
 Now run your app:
 

@@ -15,7 +15,7 @@ Two [config](../getting-started/global_config.md#logging) fields control our log
 <<< @/sandbox/customization/logger.go#config{go}
 
 * `EnableInternalLogging` (default `true`) turns Iridium's logs on or off.
-* `InternalLogLevel` (default `"debug"`) is the least severe level that's printed: `debug`, `info`, `warn` (or `warning`) or `error`, in any case. Anything else means `debug`, with a warning when your app starts. You'll likely want `info` or higher in production.
+* `InternalLogLevel` (default `config.LogLevelDebug`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production.
 
 Both are applied when you create your app (`iridium.NewApp(cfg)`). Before that, Iridium logs errors only.
 
@@ -46,4 +46,4 @@ Then register it in place of ours, during start up:
 
 <<< @/sandbox/customization/logger.go#set{go}
 
-Your logger only receives messages at or above `InternalLogLevel`: Iridium filters them before calling it. `EnableInternalLogging: false` silences everything. `logger.GetLevel()` tells you the current level, and `logger.ParseLevel(name)` reads a level name the same way.
+Your logger only receives messages at or above `InternalLogLevel`: Iridium filters them before calling it. `EnableInternalLogging: false` silences everything. `logger.GetLevel()` tells you the current level, and `config.ParseLogLevel(name)` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`).

@@ -13,7 +13,7 @@ by default: it mounts no middleware, and doesn't make anyone sign in. If you're 
 Read through our [security](../security.md) page before your first deployment.
 
 ## Production checklist
-1. **Is `AppEnv` a production value?** Iridium runs with production settings unless [`AppEnv`](../getting-started/global_config.md#environment) is `development`, `dev`, `local` or `test`, so leave it unset (or `production`) when you deploy.
+1. **Is `AppEnv` a production value?** Iridium runs with production settings unless [`AppEnv`](../getting-started/global_config.md#environment) is `config.EnvDevelopment` or `config.EnvTest`, so leave it unset (or `config.EnvProduction`) when you deploy.
    Iridium logs a warning at startup while it runs with development settings.
 2. **Are your keys set, random, and out of source control?** [`AppKey`](../getting-started/global_config.md#keys) must be at least 32 random bytes and `AppEncryptionKey` exactly 32, both base64 encoded.
    Generate them with `openssl rand -base64 64` and `openssl rand -base64 32`, and read them from the environment. Iridium refuses to start without valid keys.

@@ -19,9 +19,9 @@ The app we'll test is one book resource. Its create form tidies the book up, ref
 ## A test config
 <<< @/sandbox/testguide/helpers_test.go#config{go}
 
-* `AppEnv: "test"` is a [development value](./getting-started/global_config.md#environment). [Internal asserts](./getting-started/global_config.md#enable-internal-asserts) panic, which is what you want in a test: a misconfigured form or table fails loudly instead of being logged. The [login throttle](./getting-started/global_config.md#login-throttle) is off too.
+* `AppEnv` is `config.EnvTest`, a [development value](./getting-started/global_config.md#environment). [Internal asserts](./getting-started/global_config.md#enable-internal-asserts) panic, which is what you want in a test: a misconfigured form or table fails loudly instead of being logged. The [login throttle](./getting-started/global_config.md#login-throttle) is off too.
 * The keys are fixed and fake. They only need the right size: at least 32 bytes for `AppKey`, exactly 32 for `AppEncryptionKey`. Never put your real keys in a test.
-* Logging is off to keep the output clean. When a test fails and you can't tell why, turn it back on (`EnableInternalLogging = true`, `InternalLogLevel = "debug"`): Iridium logs why it refused a request.
+* Logging is off to keep the output clean. When a test fails and you can't tell why, turn it back on (`EnableInternalLogging = true`, `InternalLogLevel = config.LogLevelDebug`): Iridium logs why it refused a request.
 * `TimeZone` is pinned so time fields render the same on your machine and in CI.
 
 ## A tiny browser

@@ -39,7 +39,7 @@ Rename one of them.
 ### `iridium: localhost:3333 is already in use (AppHost/AppPort)`
 Something else (often another copy of your app) is using the port. Stop it, or change [`AppPort`](getting-started/global_config.md#app-port).
 
-In development (`AppEnv` set to `development`), Iridium moves to the next free port instead, and says so in the startup banner:
+In development (`AppEnv` set to `config.EnvDevelopment`), Iridium moves to the next free port instead, and says so in the startup banner:
 
 ```text
 Front-end: http://localhost:3334 due to port 3333 not being available
@@ -195,7 +195,7 @@ See [How notifications reach the browser](notifications/index.md#how-notificatio
 
 ### Signing in sends me back to the login page
 The session cookie isn't coming back:
-* **Plain HTTP in production.** With `AppEnv` unset (or anything but `development`, `dev`, `local` or `test`), Iridium's cookies are `Secure`, and browsers only send those over HTTPS. Signing in "works", but the next page has no session. Serve your app over HTTPS ([deployment](deployment/index.md#production-checklist)), or set `AppEnv` to `development` on your machine. Safari doesn't keep `Secure` cookies from `http://localhost` either.
+* **Plain HTTP in production.** With `AppEnv` unset (or `config.EnvProduction`), Iridium's cookies are `Secure`, and browsers only send those over HTTPS. Signing in "works", but the next page has no session. Serve your app over HTTPS ([deployment](deployment/index.md#production-checklist)), or set `AppEnv` to `config.EnvDevelopment` on your machine. Safari doesn't keep `Secure` cookies from `http://localhost` either.
 * **Your keys change**, at each restart or between instances. A cookie signed with the old key can't be read, and you'll see `Failed to load session, clearing stale cookie` or `CSRF: session decode error` in your log.
 * **Your cookie options don't fit**: a `CookieDomain` or `CookiePath` that doesn't cover your panel. See [Cookie options](getting-started/global_config.md#cookie-options).
 

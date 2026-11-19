@@ -83,7 +83,7 @@ Your [`AppKey`](./getting-started/global_config.md#app-key) signs every cookie I
 
 <<< @/sandbox/auth/security.go#keys{go}
 
-Leave [`AppEnv`](./getting-started/global_config.md#environment) unset (or set it to `production`) when you deploy: development values send cookies without `Secure`, turn login throttling off, and more.
+Leave [`AppEnv`](./getting-started/global_config.md#environment) unset (or set it to `config.EnvProduction`) when you deploy: development values send cookies without `Secure`, turn login throttling off, and more.
 
 Sign-ins are protected against password guessing with [login throttling](./authentication/logins/login_page.md#login-throttling). Behind a proxy or load balancer, set [`TrustedProxies`](./getting-started/global_config.md#trusted-proxies) so it counts your users rather than your proxy.
 
