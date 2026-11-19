@@ -41,7 +41,7 @@ Both take an optional Go [time layout](https://pkg.go.dev/time#Layout):
 
 - `DateTime` shows the time in your app's time zone (`TimeZone` in the [configuration](../../../getting-started/global_config.md)).
 - `Date` shows a date stored without a time (at midnight UTC, as a [date field](../fields/time.md) stores it) as that date, so it doesn't fall on the day before in a zone behind UTC. Any other time shows its date in your app's zone.
-- Month and day names are English. Use [`State`](./index.md#state) to show them in the reader's language.
+- Month and day names are English. Use [`StateFn`](./index.md#state) to show them in the reader's language.
 
 A value that isn't a time is shown as it is.
 
@@ -60,7 +60,7 @@ A slice shows each value on its own line, or as a bulleted list with `Bulleted()
 <IridiumDemo id="display-text-list" :min-height="220" />
 
 ## Links
-`URL` links each value to the address your function returns for it. An empty address leaves that value unlinked, and `OpenURLInNewTab()` opens the links in a new tab:
+`URLFn` links each value to the address your function returns for it. An empty address leaves that value unlinked, and `OpenURLInNewTab()` opens the links in a new tab:
 
 <<< @/sandbox/displayfields/text.go#text-url{go}
 

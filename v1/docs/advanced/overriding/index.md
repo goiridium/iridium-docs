@@ -1,5 +1,5 @@
 # Overriding Introduction
-Overriding lets you replace how Iridium turns your components into HTML. Every component goes through Iridium's **bootstrap registry**, a table (in the `bootstrap` package) of the functions that build each component. Overriding means registering your own function under the same key, so Iridium calls yours instead.
+Overriding lets you replace how Iridium turns your components into HTML. Every component goes through Iridium's **bootstrap registry**, a table (behind the `bootstrap` package) of the functions that build each component. Overriding means registering your own function under the same key, so Iridium calls yours instead.
 
 We recommend giving the [variants](#variants) section a quick read before progressing.
 
@@ -28,8 +28,8 @@ type BaseFieldResolvable[T core.Model] struct {
 
 `tools.Resolvable` holds either a static string, or a callback that returns one when given the field's context (`*ctxForm.Field[T]`). <Tooltip text="Why LabelStr not just Label?" tip="Simple Go limitation unfortunately. Fields & methods can't have the same name. Most users call the Label method, not interact with the field, so the shortest name was left to the method"/>
 
-:::info Are a FormInput and InputResolvable[T, Val] different?
-No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*fields.InputResolvable[T, string]` for your model.
+:::info Are a FormInput and InputResolvable[T] different?
+No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*fields.InputResolvable[T]` for your model.
 :::
 
 ### Resolvable to concrete
@@ -72,39 +72,38 @@ Every entry is keyed by a name **and** the Go types of its function:
 | `RegisterNamedView[M]` | `OverrideView[M]` | name, concrete type `M` |
 | `RegisterStaticView` | `OverrideStaticView` | name only |
 
-The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User, string]` and the one for `*fields.InputResolvable[Post, string]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
+The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
 
-Iridium walks the steps with the matching `Resolve*` functions. A form does this for each of its inputs:
+Iridium walks the steps with its registry's `Resolve*` functions, which are internal to it. A package that adds a component of its own walks them with the `Must*` versions in `bootstrap/extend`. A form does this for each of its inputs:
 
 <<< @/sandbox/advanced/pipeline.go#by-hand{go}
 
 | Function | Does |
 |---|---|
-| `ResolveContextFromRequest` | Step 1 |
-| `ResolveConcreteWithContext` | Step 2, with a context you already have |
-| `ResolveConcreteWithRequest` | Steps 1 and 2 |
-| `ResolveTypedView` | Step 3 |
-| `ResolveComponentFromResolvableWithContext` / `...WithRequest` | Steps 2 and 3, or all three |
-| `ResolveStaticView` | Looks up a static view |
+| `extend.MustResolveConcreteWithContext` | Step 2, with a context you already have |
+| `extend.MustResolveConcreteWithRequest` | Steps 1 and 2 |
+| `extend.MustResolveTypedView` | Step 3 |
+| `extend.MustResolveComponentFromResolvableWithRequest` | All three |
+| `bootstrap.ResolveConcreteWithRequest` | Steps 1 and 2, returning the error (for your tests) |
 
 ### When something fails
-Each `Resolve*` function returns an error: nothing registered under the key, a nil context or concrete, or your function's own error. Pages and forms use them directly, and answer the request with an error.
+Each `Resolve*` function returns an error: nothing registered under the key, a nil context or concrete, or your function's own error. Iridium's pages and forms use them, and answer the request with an error.
 
-The `Must*` versions (`MustResolveConcreteWithContext`, `MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
+The `Must*` versions (`extend.MustResolveConcreteWithContext`, `extend.MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
 
 ## What you can override
 
 | What | Overridden with | Read more |
 |---|---|---|
 | The view a concrete component renders with | `bootstrap.OverrideView` | [Component views](./component_views.md) |
-| The form a single form page renders in | `PanelFormPage.View` | [Component views](./component_views.md#a-single-form-page) |
+| The form a single form page renders in | `PanelFormPage.ViewFn` | [Component views](./component_views.md#a-single-form-page) |
 | Hooks (empty slots in the layout), error pages, theme & sidebar switchers | `bootstrap.OverrideStaticView` | [Static views](./static_views.md) |
 | How a resolvable becomes a concrete, and the context it gets | `bootstrap.OverrideResolver`, `extend.RegisterContextFactory` | [Resolvers](./resolvers.md) |
 
 ## Where to register
 The registry is global: an override applies to every panel in your app. Register your overrides once, at startup: from `main`, or an `init` in one of your packages.
 
-Overrides are kept apart from Iridium's own registrations, and checked first, so an override wins whenever you make it. That matters because Iridium registers some of its own lazily: the views of tables and columns when their model is registered, a field type's resolver the first time a field of that type is built. A plain `Register...` call is a registration like Iridium's, and the last one under a key wins: one made too early is silently replaced.
+Overrides are kept apart from Iridium's own registrations, and checked first, so an override wins whenever you make it. That matters because Iridium registers some of its own lazily: a model's column and tab filter views the first time one renders, a field type's resolver the first time a field of that type is built. A plain `Register...` call is a registration like Iridium's, and the last one under a key wins: one made too early is silently replaced.
 
 `bootstrap.ViewFor`, `StaticViewFor` and `ResolverFor` return the view or resolver an override replaces (Iridium's, or whatever was registered under the key), so your override can wrap it. Call them inside your override, when it runs: some are only registered once they're first needed. An override of the same key made later replaces yours.
 

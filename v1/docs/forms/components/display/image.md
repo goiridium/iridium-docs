@@ -9,17 +9,17 @@ The value is the image's address. `Alt` gives the images their alternative text:
 <IridiumDemo id="display-image-basic" :min-height="220" />
 
 ::: warning
-Images load under the panel's [content security policy](../../../security.md), which allows your app's own origin and `data:` URLs only. Serve other images through your app.
+In [CSP mode](../../../security.md#csp-mode), images load under the panel's content security policy, which allows your app's own origin and `data:` URLs only. Serve other images through your app.
 :::
 
 ## URL
-When you store something other than the address, such as a file's path or a record's name, `URL` turns each value into its image's address. An empty address shows no image for that value:
+When you store something other than the address, such as a file's path or a record's name, `URLFn` turns each value into its image's address. An empty address shows no image for that value:
 
 <<< @/sandbox/displayfields/image.go#image-url{go}
 
 <IridiumDemo id="display-image-url" :min-height="200" />
 
-Without `Alt`, an image's alternative text is its value's text (see [`Format`](./index.md#format)). `AltFn` sets it per value.
+Without `Alt`, an image's alternative text is its value's text (see [`FormatFn`](./index.md#format)). `AltFn` sets it per value.
 
 ## Size
 `Size` sets the images' height: `"sm"` (32px), `"md"` (48px, the default), `"lg"` (96px) or `"xl"` (160px). Images keep their aspect ratio:

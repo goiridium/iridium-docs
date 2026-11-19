@@ -76,7 +76,7 @@ Tables, forms and selects are driven by Iridium's JavaScript, which finds its el
 :::
 
 ## A single form page
-A `PanelFormPage` can render its form in a view of its own with `View`, without touching any other page. Your function gets the resolved form, `*form.FormConcrete` (`github.com/goiridium/iridium/core/form`), and returns the page's content:
+A `PanelFormPage` can render its form in a view of its own with `ViewFn`, without touching any other page. Your function gets the resolved form, `*form.FormConcrete` (`github.com/goiridium/iridium/core/form`), and returns the page's content:
 
 <<< @/sandbox/advanced/views.templ#page-view{templ}
 
@@ -84,7 +84,7 @@ A `PanelFormPage` can render its form in a view of its own with `View`, without 
 
 <IridiumDemo id="overriding-page-view" />
 
-`View` only lays out the page: the form inside it still re-renders itself (live updates, validation errors) with the default form view.
+`ViewFn` only lays out the page: the form inside it still re-renders itself (live updates, validation errors) with the default form view.
 
 ### FAQ
 * Can I use a Go template instead?
@@ -103,7 +103,7 @@ From `github.com/goiridium/iridium/core/field/fields`:
 |---|---|---|
 | `FormInput` | `*fields.InputConcrete` | `FormInput` |
 | `FormSelect` | `*fields.SelectConcrete` | `FormSelect` |
-| `FormSelectNative` | `*components.SelectNativeConcrete` | `FormSelect(...).Native()` |
+| `FormSelectNative` | `*fields.SelectNativeConcrete` | `FormSelect(...).Native()` |
 | `FormSwitch` | `*fields.SwitchConcrete` | `FormSwitch` |
 | `FormRadio` | `*fields.RadioConcrete` | `FormRadio` |
 | `FormRange` | `*fields.RangeConcrete` | `FormRange` |
@@ -136,6 +136,7 @@ Most field views render a *block*, the actual control with its label and message
 | `FieldSet` | `*layout.FieldSetConcrete` |
 | `Repeater` | `*repeater.RepeaterConcrete` |
 | `RepeaterCard` | `*repeater.RepeaterCardConcrete` |
+| `KeyValue` | `*repeater.KeyValueConcrete` |
 | `TabContainer` | `*tabs.TabContainerConcrete` |
 | `Tab` | `*tabs.TabConcrete` |
 | `Wizard` | `*wizard.WizardConcrete` |
@@ -156,10 +157,10 @@ The packages are `core/field/layout` and its `repeater`, `tabs` and `wizard` sub
 | `TabButtons` | `*blocks.TabButtonsConcrete` |
 | `Menu` | `*menu.MenuConcrete` (`core/layout/menu`): the user menu |
 | `MenuAction` | `*actions.MenuActionConcrete` (`core/action/actions`) |
-| `TableGroupedActions` | `*action.RowGroupedActionsConcrete` (`core/table/action`) |
+| `TableGroupedActions` | `*tableactions.RowGroupedActionsConcrete` (`core/table/tableactions`) |
 
 ### Tables
-The table, row and footer views are shared by every model; the column and tab filter views are per model `T`:
+The table, row and footer views are shared by every model; the column and tab filter views are per model `T`, and render a view shared by every model, which you can override too:
 
 | Const | Concrete type |
 |---|---|
@@ -169,8 +170,8 @@ The table, row and footer views are shared by every model; the column and tab fi
 | `TableRow` | `*table.TableRowInstance` |
 | `TablePagination` | `*table.PaginationConcrete` |
 | `TableFooter` | `*table.TableFooterConcrete` |
-| `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*columns.TextColumnInstance[T]`, ... (`core/table/column/columns`) |
-| `TableTabsFilter` | `*filter.TabFilterConcrete[T]` (`core/table/filter`) |
+| `TextColumn`, `IconColumn`, `BadgeColumn`, `ImageColumn`, `SelectColumn`, `CustomColumn` | `*columns.TextColumnInstance[T]`, ..., shared: `*columns.TextCell`, ... (`core/table/column/columns`) |
+| `TableTabsFilter` | `*filters.TabFilterConcrete[T]`, shared: `filters.ITabFilterView` (`core/table/filters`) |
 
 The other filters render through the [field blocks](#field-blocks).
 
@@ -179,8 +180,8 @@ The other filters render through the [field blocks](#field-blocks).
 |---|---|
 | `StatWidget` | `*stats.StatsWidgetConcrete` (`core/widget/stats`) |
 | `ChartWidget` | `*chart.ChartWidgetConcrete` (`core/widget/chart`) |
-| `TableWidget` | `*table.TableWidgetInstance` (`core/widget/table`) |
-| `FormWidget` | `*form.FormWidgetInstance` (`core/widget/form`) |
+| `TableWidget` | `*tablewidget.TableWidgetInstance` (`core/widget/tablewidget`) |
+| `FormWidget` | `*formwidget.FormWidgetInstance` (`core/widget/formwidget`) |
 
 ### Navigation
 From `github.com/goiridium/iridium/core/layout/navigation`:
@@ -200,4 +201,4 @@ From `github.com/goiridium/iridium/core/layout/navigation`:
 | `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
 | `Notification` | `*notification.Notification` (`core/notification`): a toast |
 
-These are all the views Iridium renders with. Action buttons, for example, render through `Button`.
+These, with the [display fields'](../../forms/components/display/index.md#overriding-a-view) views (`DisplayText`, ...), are all the views Iridium renders with. Action buttons, for example, render through `Button`.

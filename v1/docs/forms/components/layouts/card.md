@@ -112,7 +112,7 @@ Try submitting the example below without a city: the card opens to show you the 
 <IridiumDemo id="card-start-collapsed" />
 
 ## Collapse Duration
-When [Collapsible](#collapsible) is enabled, you can choose how long the collapsing animation takes in milliseconds as so:
+When [Collapsible](#collapsible) is enabled, you can choose how long the collapsing animation takes, as a `time.Duration` (half a second by default), as so:
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#collapse-duration{go} [static]

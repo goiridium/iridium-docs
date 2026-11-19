@@ -32,7 +32,7 @@ See [Icons](../../../customization/icons.md) for the icons you can use.
 <IridiumDemo id="display-icon-size" :min-height="200" />
 
 ## A Rating
-With [`StateArr`](./index.md#state), one value becomes several icons. Here a rating of 4 shows four filled stars out of five, and `Format` names each star for screen readers:
+With [`StateArrFn`](./index.md#state), one value becomes several icons. Here a rating of 4 shows four filled stars out of five, and `FormatFn` names each star for screen readers:
 
 <<< @/sandbox/displayfields/icon.go#icon-rating{go}
 

@@ -58,22 +58,22 @@ A dotted name shows a related record's value, and loads the relation as a field 
 With no related record, the field shows its [placeholder](#placeholder). To list a has-many relation's rows, see [Repeater](./repeater.md).
 
 ### State
-`State` shows a value you work out in place of the record's, such as one built from several fields. `StateArr` shows several. The name needn't be a field on your model:
+`StateFn` shows a value you work out in place of the record's, such as one built from several fields. `StateArrFn` shows several. The name needn't be a field on your model:
 
 <<< @/sandbox/displayfields/index.go#state{go}
 
 <IridiumDemo id="display-state" :min-height="200" />
 
 ### Format
-`Format` turns each value into the text shown for it, such as a status code into its name:
+`FormatFn` turns each value into the text shown for it, such as a status code into its name:
 
 <<< @/sandbox/displayfields/index.go#format{go}
 
 <IridiumDemo id="display-format" :min-height="200" />
 
-A badge's variant and colour and an icon are still picked from the value itself (`low_stock`), not the text `Format` returns.
+A badge's variant and colour and an icon are still picked from the value itself (`low_stock`), not the text `FormatFn` returns.
 
-`State`, `StateArr` and `Format` run when the field renders, not while the form validates or saves, so they can do work a save shouldn't pay for.
+`StateFn`, `StateArrFn` and `FormatFn` run when the field renders, not while the form validates or saves, so they can do work a save shouldn't pay for.
 
 ### Placeholder
 A field with nothing to show shows its `Placeholder`, or nothing at all:

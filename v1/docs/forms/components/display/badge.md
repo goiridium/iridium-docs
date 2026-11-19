@@ -42,4 +42,4 @@ Name the field after the value to show. A slice shows a badge per item:
 
 <IridiumDemo id="display-badge-copyable" :min-height="160" />
 
-To show a status code as a name while picking the variant from the code, use [`Format`](./index.md#format). For the methods every display field shares, see [Display Fields](./index.md#common-methods).
+To show a status code as a name while picking the variant from the code, use [`FormatFn`](./index.md#format). For the methods every display field shares, see [Display Fields](./index.md#common-methods).
