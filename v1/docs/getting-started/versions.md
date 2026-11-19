@@ -120,6 +120,8 @@ milliseconds used to be. Almost all of it shows up as compile errors. To upgrade
 
 **New**
 * An action's modal text has callback twins: `ModalTitleFn`, `ModalDescriptionFn` and `ModalSubmitLabelFn`.
+* [Text columns](../tables/columns/text.md) format their values as display text fields do: `Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder`.
+* A column's `StateFnAs` reads the cell's value as the type its callback names.
 
 **Fixed**
 * Tab strips stay on one row and scroll on narrow screens, and a table's top bar wraps only when it must.
