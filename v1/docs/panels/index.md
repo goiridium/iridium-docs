@@ -114,7 +114,7 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 | `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to HTMX requests. Without it your pages render bare. |
 | `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
 | `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
-| `middleware.Recovery` | Turns a panic in a handler into a 500 instead of a dropped connection. |
+| `middleware.Recovery` | Turns a panic in a handler into a 500 instead of a dropped connection (once part of the response is sent, it aborts the connection instead). |
 | `middleware.SecurityHeaders` | Sends the usual security headers (no framing from other sites, no MIME sniffing, HSTS in production, ...). With `config.CSPMode` on, use `middleware.SecurityHeadersCSP` in its place: it also sends the Content-Security-Policy that mode needs. |
 | `middleware.CSRF` | Protects your forms & actions against cross-site request forgery. |
 | `middleware.RequireUserAccount` | Sends anyone who isn't signed in to the panel's `/login` page. Goes in `AuthMiddleware`. |
@@ -151,8 +151,10 @@ With left navigation, your pages get a header bar along the top. It holds the si
 *Move your pointer to the top of the example to bring the header in.*
 
 * `HideTopBar()` removes the header entirely (along with everything in it).
-* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *context.Context) bool)` decides per request.
+* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxBase.Context) bool)` decides per request.
 * `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls.
+
+Each of these takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off.
 
 With top navigation, these controls sit at the right of the top bar instead.
 

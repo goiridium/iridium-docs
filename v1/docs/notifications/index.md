@@ -33,7 +33,7 @@ So a toast only shows on a page that's listening when it's sent:
 
 * Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast sent to a hidden tab is lost; it's not replayed.
 * A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
-* [Standalone pages](../pages/index.md#standalone-pages) of a panel open it too, unless a custom `View` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they get no toasts.
+* [Standalone pages](../pages/index.md#standalone-pages) of a panel open it too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they get no toasts.
 
 `Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast still goes to the user who made the request
 (signed in or not), on the pages they have open when it's sent:
@@ -204,7 +204,7 @@ and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
 
 <<< @/sandbox/notifications/persisted.go#persist{go}
 
-The inbox keeps the title, description, type and [action buttons](#action-buttons) (not the icon, position or timeout). Both return `notification.ErrPersistedNotificationsDisabled` if the app has no inbox.
+The inbox keeps the title, description, type and [action buttons](#action-buttons) (not the icon, position or timeout). `Persist` returns `notification.ErrPersistedNotificationsDisabled` if the app has no inbox.
 
 ### Actions in the inbox
 Action buttons work in the inbox too, for as long as the notification is kept. There, `ctx.Persisted` is `true` and `ctx.NotificationID` is the stored notification.

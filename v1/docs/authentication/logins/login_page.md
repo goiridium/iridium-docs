@@ -18,7 +18,7 @@ A [form page](../../pages/index.md#standalone-pages) is a good fit:
 
 * `SkipAuth()` lets users who aren't signed in reach it. Without it, `RequireUserAccount` would redirect the login page to itself.
 * Standalone pages render without the panel's sidebar and top bar. Your panel's `PanelMiddleware` still runs (`Spa` leaves the page as it is), unless you also call `SkipPanel()`.
-* `View` wraps the form in your own document.
+* `ViewFn` wraps the form in your own document.
 
 ## Signing in
 The form's action passes what the user typed to `ctx.LoginUser(identifier, password)`:
@@ -36,7 +36,7 @@ Every call takes at least half a second, whatever the outcome, so its timing rev
 Once signed in, send the user on with `ctx.HardRedirect("/")`: a full page load of your panel's home page (the path is relative to the panel).
 
 ## The view
-`View` returns the whole document:
+`ViewFn` returns the whole document:
 
 <<< @/sandbox/auth/views.templ#login-templ{templ}
 

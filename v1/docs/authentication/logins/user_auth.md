@@ -116,7 +116,7 @@ To limit that:
 ## Sessions
 When a user signs in, Iridium writes the session cookie: signed with `AppKey`, encrypted with `AppEncryptionKey`, holding the user's ID and when the session expires. It lasts [`SessionMaxAge`](../../getting-started/global_config.md#session-lifetime).
 
-The cookie is `HttpOnly`, `SameSite=Strict` and `Secure`, unless [`AppEnv`](../../getting-started/global_config.md#environment) is a development value. Leave `AppEnv` unset in production. For local work, set it to `"development"`: Safari won't keep a `Secure` cookie from `http://localhost`, so you couldn't sign in. See [cookie options](../../getting-started/global_config.md#cookie-options) to change them.
+The cookie is `HttpOnly`, `SameSite=Strict` and `Secure`, unless [`AppEnv`](../../getting-started/global_config.md#environment) is a development value. Leave `AppEnv` unset in production. For local work, set it to `config.EnvDevelopment`: Safari won't keep a `Secure` cookie from `http://localhost`, so you couldn't sign in. See [cookie options](../../getting-started/global_config.md#cookie-options) to change them.
 
 The cookies are named `ir-session` (the session), `ir-csrf` (the CSRF token) and `ir-anon-id` (a visitor who isn't signed in). Browsers keep cookies per host name, not per port, so two Iridium apps on one host (`127.0.0.1:3000` and `127.0.0.1:4000`) overwrite each other's, and signing in to one signs you out of the other. Give each app its own [`CookiePrefix`](../../getting-started/global_config.md#cookie-prefix).
 

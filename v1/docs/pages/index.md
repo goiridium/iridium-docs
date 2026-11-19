@@ -95,7 +95,7 @@ On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), s
 Standalone pages are part of your panel (they share its path & middleware), but they aren't wrapped inside your navigation or header, and don't offer header widgets or header actions. They're essentially a bare page.
 Register them with your panel's `StandalonePages`. They don't show up in the navigation.
 
-The generated `FormPage(name, form)` alias builds one around a form, and `TablePage(name, table)` around a table. Their `View` lets you wrap the content in a layout of your own:
+The generated `StandaloneFormPage(name, form)` alias builds one around a form, and `StandaloneTablePage(name, table)` around a table (`pages.NewStandaloneFormPage` and `pages.NewStandaloneTablePage` without code gen). Their `ViewFn` lets you wrap the content in a layout of your own:
 
 <<< @/sandbox/pages/pages.go#standalone{go}
 
@@ -105,7 +105,7 @@ The generated `FormPage(name, form)` alias builds one around a form, and `TableP
 
 *Send a request: the toast shows, and the form reloads, empty.*
 
-`root.StandaloneShell()` (from `github.com/goiridium/iridium/view/root`) gives your view what the panel gives its pages: the panel's notification stream, so toasts show, and the `#content` element that `ctx.Reload` and a form's reload after a submit replace. Without a `View`, a standalone page renders in Iridium's default document, which has both. Here's the table page:
+`root.StandaloneShell()` (from `github.com/goiridium/iridium/view/root`) gives your view what the panel gives its pages: the panel's notification stream, so toasts show, and the `#content` element that `ctx.Reload` and a form's reload after a submit replace. Without a `ViewFn`, a standalone page renders in Iridium's default document, which has both. Here's the table page:
 
 <IridiumDemo id="p/pages-standalone/catalogue" :min-height="420" />
 

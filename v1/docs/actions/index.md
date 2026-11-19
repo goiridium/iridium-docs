@@ -134,7 +134,7 @@ when it's submitted. A successful submit closes the modal and redraws the tables
 
 *Try a title with "Friday" in it.*
 
-`ModalTitle`, `ModalDescription` and `ModalSubmitLabel` dress up the modal, and `ModalSize` (or `ModalSM`, `ModalMD`, `ModalLG`, `ModalXL`, `ModalFull`) sets its width.
+`ModalTitle`, `ModalDescription` and `ModalSubmitLabel` (or their `*Fn` variants, per request) dress up the modal, and `ModalSize` (or `ModalSM`, `ModalMD`, `ModalLG`, `ModalXL`, `ModalFull`) sets its width.
 
 * `ctx.Halt("...")` stops the form with a danger notification and keeps the modal open, for problems your users can't fix by editing the form. Use [validation](../forms/validation.md) for the ones they can.
 * If the form changes something that isn't in a table (say, on a record page), call `ReloadModalParentAfterSubmit()` on the form to reload the page instead.
@@ -165,7 +165,7 @@ A [bulk action](../tables/actions/bulk_actions.md)'s `Can` needs the selected ro
 :::
 
 ## Attributes / Client side
-You can put [attributes](../advanced/attributes.md) on the action's `<button/>` tag directly using the `Attributes` method (or `AttributesFn`).
+You can put [attributes](../advanced/attributes.md) on the action's `<button/>` tag directly using the `Attributes` method, which takes a `templ.Attributes` (or `AttributesFn`, which returns one).
 
 :::tip Client Side
 An action without a `Callback` (or `ModalForm`) never talks to the server: it's just a button carrying your attributes.

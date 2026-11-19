@@ -11,7 +11,7 @@ The driver is part of Iridium (`core/driver/gormdriver`), so there's nothing ext
 go get gorm.io/driver/postgres # or mysql, sqlite, sqlserver
 ```
 
-Open your database, give it to Iridium once at startup with `SetGlobalDB`, then get a driver for each model with `Get`:
+Open your database, give it to Iridium once at startup with `SetGlobalDB`, then get a driver for each model with `New`:
 ```go
 import (
 	"github.com/goiridium/iridium/core/driver/gormdriver"
@@ -31,11 +31,11 @@ func main() {
 }
 ```
 
-`Get` panics if `SetGlobalDB` hasn't been called yet.
+`New` panics if `SetGlobalDB` hasn't been called yet.
 
-Each call to `Get` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
+Each call to `New` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
 
-For a database other than the global one, build the driver yourself:
+For a database other than the global one, use `NewWithDB`:
 ```go
 orders := gormdriver.NewWithDB[models.Order](reportingDB)
 ```
