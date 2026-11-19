@@ -123,7 +123,7 @@ func init() {
 	demo("reactivity-set-array",
 		// #region set-array
 		FormSelect("Statues").
-			Multiple(). // Multiple changes `Statues` type from `string` to `[]string`
+			Multiple(). // `Statues` holds several values: read and set them as a []string
 			OptionsUnordered(map[string]string{"joe": "Joe", "miranda": "Miranda", "larry": "Larry"}),
 
 		FormSwitch("AutoSelectManagers").

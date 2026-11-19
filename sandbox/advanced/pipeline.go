@@ -61,7 +61,7 @@ func renderInput(ctx *ctxForm.Field[fields.Account], input *irfields.InputResolv
 	}
 
 	// 2. Concrete to view, with the view registered under this name for
-	// *components.InputConcrete. concrete.Component() does the same, and
+	// *fields.InputConcrete. concrete.Component() does the same, and
 	// renders nothing for a hidden field.
 	return extend.MustResolveTypedView(views.FormInput, concrete)
 }

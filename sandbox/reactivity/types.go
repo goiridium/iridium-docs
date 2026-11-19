@@ -22,14 +22,14 @@ func typeExamples() {
 
 		// #region multiple
 		FormSelect("Jobs").
-			Multiple(). // string -> []string
+			Multiple(). // several values: read them as a []string
 			OptionsUnordered(map[string]string{"plumbing": "Plumbing", "roofing": "Roofing"}).
 			AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
 				return state, nil // every selected job, not just the first
 			}),
 
 		FormTime("Holidays").
-			Range(). // time.Time -> []time.Time (the start and end days)
+			Range(). // the start and end days: read them as a []time.Time
 			AfterStateUpdatedAs(func(state []time.Time, ctx FieldContext) ([]time.Time, error) {
 				return state, nil
 			}),
