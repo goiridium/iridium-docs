@@ -39,6 +39,18 @@ Give actions a `GroupName` to split the menu into sections, with a separator bet
 
 Groups are shown in the order their first action appears. Actions without a group form their own section.
 
+## Submenus
+On Iridium's `main` branch (not in a release yet), an action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger:
+
+```go
+panel.NewMenuAction("language").Label("Language").Icon(icons.Languages).Submenu(
+    panel.NewMenuAction("en").Label("English").Callback(setLanguage("en")),
+    panel.NewMenuAction("fr").Label("Français").Callback(setLanguage("fr")),
+)
+```
+
+The items are ordinary menu actions, and an item can have a submenu of its own. A trigger can't also have a `Callback`, `URL` or `ModalForm`, and its `Can`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
+
 ## Position
 The menu opens below its button by default, and flips when there isn't room (like at the bottom of the sidebar). `Position` picks another side, using the `menu.MenuOffset...` constants from `github.com/goiridium/iridium/core/layout/menu` (`MenuOffsetBottom`, `MenuOffsetBottomEnd`, `MenuOffsetTopStart`, `MenuOffsetRight`, ...), and `OffsetPx` sets the gap between the button and the menu:
 

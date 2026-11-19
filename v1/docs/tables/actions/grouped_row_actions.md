@@ -14,7 +14,7 @@ The examples on this page share a small helper that saves a new status and refre
 ## Menu Actions
 A `MenuAction` gets the same context as a [row action](./row_actions.md#callback) (`*ctxTable.TableRowAction[T]`, with the row's `Model`), and
 supports the same methods: `Callback`, `Can`, `Label`, `Icon`, `Tooltip`, `Shortcut`, `Hidden`/`Disabled`, `RequiresConfirmation`,
-`Attributes`, `ModalForm` and the `Modal*` methods, `URL` and `OpenInNewTab`, all with their `*Fn` variants.
+`Attributes`, `ModalForm` and the `Modal*` methods, `URL` and `OpenInNewTab`. Those that describe the item (its label, icon, tooltip, shortcut, style, confirmation, modal text, attributes, URL, and whether it's hidden or disabled) have `*Fn` variants that receive the row.
 
 `Destructive()` colours a menu item as a danger, as the *Delete* item below shows. The other styles look like a plain menu item, and a menu item has one size, so `Small()`, `Large()`, ... change nothing in a menu.
 
@@ -29,6 +29,33 @@ Give menu actions a `GroupName` to split the menu into sections, and call `ShowG
 Like row actions, `HiddenFn` and `DisabledFn` are resolved per row, and a hidden or disabled menu action refuses its request with a 403.
 A menu action whose [Can](./row_actions.md#authorization) refuses the row is left out of that row's menu too, and a row with no menu action left
 to show gets no trigger at all.
+
+## Submenus
+On Iridium's `main` branch (not in a release yet), a menu action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger, shown with a chevron:
+
+```go
+GroupedActions(
+    GroupedActions().
+        MenuActions(
+            MenuAction("edit").Label("Edit").ModalForm(editForm),
+            MenuAction("status").Label("Set status").Icon(icons.Tag).Submenu(
+                MenuAction("draft").Label("Draft").Callback(setDraft),
+                MenuAction("sent").Label("Sent").Callback(setSent),
+                MenuAction("export").GroupName("More").Label("Export").Submenu(
+                    MenuAction("pdf").Label("PDF").URLFn(pdfURL).OpenInNewTab(),
+                    MenuAction("csv").Label("CSV").Callback(exportCSV),
+                ),
+            ),
+        ),
+)
+```
+
+* The items are ordinary menu actions, with callbacks, links, modal forms, confirmations, groups and the row's record in `ctx.Model`. An item can have a submenu of its own.
+* A trigger runs nothing: giving it a `Callback`, `URL` or `ModalForm` panics when your app starts.
+* The trigger's `Can`, `Hidden` and `Disabled` cover every item beneath it: an item refuses a request its trigger refuses with a 403, and a trigger with no item left to show is left out of the menu.
+* Each item's route sits under its trigger's, so two submenus can each have an item named `delete`, but one trigger's items need different names. Calling `Submenu` again replaces the items.
+
+On a wide screen the submenu opens beside the menu, on whichever side has room, when the user points at the trigger, clicks it or presses the right arrow. On a screen narrower than 640px it replaces the menu, with a row to go back. The arrow keys, Home, End, Enter and Escape move through it, and running an item closes the whole menu.
 
 ## Modal Forms
 Menu actions open [modal forms](./row_actions.md#modal-forms) just like row actions do. The form loads the row the menu was opened on:
