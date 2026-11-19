@@ -72,7 +72,7 @@ You can define if your `FileUpload` component allows multiple files as so:
 
 <IridiumDemo id="file-upload-multiple" :min-height="220" />
 
-A multiple upload's value is a `[]string` of file IDs, and so is what its typed callbacks get. Call `Multiple()` (or `MultipleFn`) before you set them (see [Field Types](../../field_types.md#multiple-values)).
+A multiple upload's value is a `[]string` of file IDs. Its callbacks read it with the `As` builders and a `[]string` (see [Field Types](../../field_types.md#multiple-values)).
 
 ### Max Parallel Uploads
 When several files are picked or dropped together, the browser uploads two at a time. `MaxParallelUploads` (or `MaxParallelUploadsFn`) changes that:

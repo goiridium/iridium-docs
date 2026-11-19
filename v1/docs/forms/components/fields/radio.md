@@ -73,6 +73,6 @@ You can 'group' radio options, by placing them inside their own cards. This is a
 
 <IridiumDemo id="radio-multiple" />
 
-`Multiple()` and `MultipleFn` also switch the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`, so set those
-after them. With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element,
+With `Multiple()` or `MultipleFn`, read the field's state with the `As` builders and a `[]string` (`DefaultValueAs`, `AfterStateUpdatedAs`, ...):
+a builder that reads one value makes the form's `Schema` panic. With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element,
 and the struct field stays a `[]string`.

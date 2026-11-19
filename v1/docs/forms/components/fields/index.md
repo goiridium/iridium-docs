@@ -68,7 +68,7 @@ Set the default value of your component. It's used when the form has no value fo
 <<< @/sandbox/fields/common.go#default-value-fn{go} [callback]
 :::
 
-`DefaultValue` is typed: it takes whatever type the field works with. Components with multiple values, like the [Select](./select.md) in `Multiple` mode, take a `[]string`:
+`DefaultValue` is typed: it takes the field's own type. `DefaultValueAs` (and `DefaultValueFnAs`) take another. Components with multiple values, like the [Select](./select.md) in `Multiple` mode, take a `[]string` there:
 
 <<< @/sandbox/fields/common.go#default-value-multiple{go}
 
@@ -184,7 +184,8 @@ It's typed: the state it receives (and returns) has the field's type, e.g. a `st
 
 <<< @/sandbox/fields/common.go#after-state-updated{go}
 
-`AfterStateUpdatedAs` does the same without any type conversion: you get the raw `[]string` values the form holds. See [Field Types](../../field_types.md#raw-values) for more.
+`AfterStateUpdatedAs` reads the state as the type its callback names instead. With a `[]string` you get the raw values the form holds, without any type conversion. See [Field Types](../../field_types.md#raw-values) for more.
+The other typed builders (`MutateStateBeforeFill`, `MutateStateBeforeValidation`, `FormatStateUsing`) have the same `As` twin.
 
 <<< @/sandbox/fields/common.go#after-state-updated-arr{go}
 

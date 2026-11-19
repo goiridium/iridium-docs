@@ -27,7 +27,7 @@ The browser posts that value as a wall clock, without a timezone, in this format
 ```go
 const DateTimeLocalMilli = "2006-01-02T15:04:05.000"
 ```
-Iridium reads it and hands you a proper `time.Time` on your model, or through `Get[time.Time](ctx, "Appointment")` in your callbacks, so you rarely need to parse it yourself.
+Iridium reads it and hands you a proper `time.Time` on your model, or through `ctx.GetAs[time.Time]("Appointment")` in your callbacks, so you rarely need to parse it yourself.
 What that `time.Time` holds depends on what your picker shows:
 * **A date** (the default). A calendar date, with no time of day and no timezone. Your model gets midnight UTC of the chosen day (`2026-03-01 00:00:00 +0000 UTC`),
   whatever your app's or the field's [timezone](#timezone), so a `DATE` column round-trips unchanged. Read it with `t.UTC().Date()`: west of UTC, midnight UTC is
@@ -54,7 +54,7 @@ Allow your users to select multiple dates:
 
 <IridiumDemo id="time-multiple" :min-height="380" />
 
-`Multiple()` changes the field's value type to `[]time.Time`, so your model field must be a slice.
+`Multiple()` makes the field hold several values, so your model field must be a slice, and your callbacks read them with the `As` builders and a `[]time.Time`.
 
 ## Range
 Allow your users to select a range of dates:
@@ -63,7 +63,7 @@ Allow your users to select a range of dates:
 
 <IridiumDemo id="time-range" :min-height="380" />
 
-Like `Multiple()`, `Range()` changes the value type to `[]time.Time`. You'll receive the start and end of the range as its two elements.
+Like `Multiple()`, `Range()` is read as a `[]time.Time`. You'll receive the start and end of the range as its two elements.
 
 :::warning
 You can only pick one of `Single()`, `Multiple()` or `Range()` per field. Calling a second one panics when your form is built.

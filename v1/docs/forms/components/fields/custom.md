@@ -24,7 +24,7 @@ The component method allows you to provide a single templ component to be render
 
 <IridiumDemo id="custom-component" />
 
-The `ctx` here is Go's standard `context.Context`. Iridium has its own `context` package too, so if you need both in one file, alias one of them to avoid a collision.
+The `ctx` here is Go's standard `context.Context`, not one of Iridium's contexts.
 
 :::info Display-only fields
 A custom field that doesn't post a value of its own (no `<input/>` named after the field) keeps the value its model field already holds: a submission with nothing under the field's name leaves it alone. Marking a display-only field `ReadOnly()`, as above, says so plainly.

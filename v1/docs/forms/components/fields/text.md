@@ -34,12 +34,12 @@ You're also able to set the type to any string of your choosing, statically or v
 
 <IridiumDemo id="text-numeric-types" />
 
-Each of these also sets the type your typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive: an `int` for `Number` and `Integer`, a `float32` for `Float`.
+Each of these makes the input hold a number, so the `As` builders (like [AfterStateUpdatedAs](./index.md#afterstateupdated)) can read its state as one: `AfterStateUpdatedAs(func(state int, ...) (int, error))`. The plain builders still take a `string`.
 
 On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). On a float field it keeps
-its decimals, though its typed callbacks still take an `int`, so prefer `Float` there.
+its decimals.
 
-If an empty input should stay `nil` rather than `0`, use the nullable variants, which hand your callbacks a `*int` / `*float32`:
+If an empty input should stay `nil` rather than `0`, use the nullable variants, and read the state as a `*int` / `*float32`:
 
 <<< @/sandbox/fields/text.go#nullable-numbers{go}
 

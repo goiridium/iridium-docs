@@ -117,7 +117,7 @@ Your callback receives the field's current state and returns the state the field
 
 <IridiumDemo id="reactivity-uppercase" />
 
-The state is typed: a plain `FormInput` hands you a `string`, an `Integer()` one an `int`, a `FormSwitch` a `bool`, and so on. See [Field Types](./field_types.md).
+The state has the field's own type: a `FormInput` hands you a `string`, a `FormSwitch` a `bool`, and so on. To read it as another type, such as an `int` from an `Integer()` input, use `AfterStateUpdatedAs`. See [Field Types](./field_types.md).
 
 ### Validation
 When a user changes a `Live` field, its `AfterStateUpdated` method will *never* run if the value they entered does not pass that field's rules/validation hooks. Iridium skips the
@@ -163,25 +163,25 @@ A check that has to hold belongs in a [custom rule](./validation.md#custom-rules
 :::
 
 ## Reading & changing other fields
-Inside a callback, `Get` reads another field and `Set` changes one. Both are generated methods that you receive from [type generation](../getting-started/code_gen.md), and both take
-the field context, a [path](#pathing) to the other field, and a type (see [Field Types](./field_types.md#get-set) for matching it to the other field).
+Inside a callback, `ctx.GetAs` reads another field and `ctx.Set` changes one. Both are methods on the field context, and both take
+a [path](#pathing) to the other field and a type: `GetAs` names it (`ctx.GetAs[int]("Age")`), `Set` takes it from the value (see [Field Types](./field_types.md#get-set) for matching it to the other field).
 
 ### Get
-`Get` returns the other field's value. Here we'll automatically prepend the user's chosen honorific to their name:
+`GetAs` returns the other field's value. Here we'll automatically prepend the user's chosen honorific to their name:
 
 <<< @/sandbox/reactivity/reactivity.go#get{go}
 
 <IridiumDemo id="reactivity-get" :min-height="300" />
 
-`Get` not only returns the value of the targeted field, but it also runs any [validation/rules](./validation.md) attached to it. If a targeted field fails validation, an error will be returned. An empty field gives you the type's zero value (`""`, `0`, ...).
+`GetAs` not only returns the value of the targeted field, but it also runs any [validation/rules](./validation.md) attached to it. If a targeted field fails validation, an error will be returned. An empty field gives you the type's zero value (`""`, `0`, ...).
 
-To retrieve the raw value of a field without running any validation, use `GetRaw`. It has an identical signature to `Get`. Just make sure you're careful to validate the raw value if you intend to use it
+To retrieve the raw value of a field without running any validation, use `GetRawAs`. It has an identical signature to `GetAs`. Just make sure you're careful to validate the raw value if you intend to use it
 for anything sensitive, and you don't trust your users. A field's callbacks can read the field's own value this way too (say, in its `LabelFn`): they get the value it holds right now.
 
 <<< @/sandbox/reactivity/reactivity.go#get-raw{go}
 
 :::details Why Validate?
-Imagine `Get` did not validate the value before returning it.
+Imagine `GetAs` did not validate the value before returning it.
 
 See if you can spot the security vulnerability in the following example. Keep in mind that `OptionsUnordered` applies an [implicit](./validation.md#implicit-rules) validation rule so that the only
 accepted values are the keys of the map. The server will verify that for you.
@@ -191,11 +191,11 @@ accepted values are the keys of the map. The server will verify that for you.
 *Answer:*
 
 Just because the client and server verify that "folder A" and "folder B" are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
-"folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `Get` call would still return "folderC" and end up
-uploading a file to a folder you didn't intend. You would (reasonably) assume when developing that if you said only 2 options are available, you'll only ever get one of the two when using `Get`.
-That is why `Get` validates the value before returning it.
+"folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `GetAs` call would still return "folderC" and end up
+uploading a file to a folder you didn't intend. You would (reasonably) assume when developing that if you said only 2 options are available, you'll only ever get one of the two when using `GetAs`.
+That is why `GetAs` validates the value before returning it.
 
-TL;DR: If you trust your users, feel free to use `GetRaw` to retrieve the raw value of a field if you need it. Otherwise, you should always use `Get`.
+TL;DR: If you trust your users, feel free to use `GetRawAs` to retrieve the raw value of a field if you need it. Otherwise, you should always use `GetAs`.
 :::
 
 ### Set
@@ -216,10 +216,10 @@ So check it when the value comes from the user:
 
 *Type `abc`, then `42`, into TypedAge.*
 
-A value you pass to `Set` comes from your own code, so the target's rules don't run before its `AfterStateUpdated` does. If you need a value you can trust from another field, read it with [Get](#get), which always validates.
+A value you pass to `Set` comes from your own code, so the target's rules don't run before its `AfterStateUpdated` does. If you need a value you can trust from another field, read it with [GetAs](#get), which always validates.
 
 ### In other callbacks
-`Get` is not limited to your `AfterStateUpdated` hook. It can be used in any field's configuration callbacks to retrieve values from other fields: set the label of a field based off another, hide a section based on another, or a multitude of other things.
+`GetAs` is not limited to your `AfterStateUpdated` hook. It can be used in any field's configuration callbacks to retrieve values from other fields: set the label of a field based off another, hide a section based on another, or a multitude of other things.
 These callbacks are re-evaluated on each render, so with a [live](#live) field driving them, they follow along as the user changes things:
 
 <<< @/sandbox/reactivity/reactivity.go#callbacks{go}
@@ -229,13 +229,13 @@ These callbacks are re-evaluated on each render, so with a [live](#live) field d
 Keep `Set` inside `AfterStateUpdated` though. Configuration callbacks like `LabelFn` run on every render, and some renders are read-only, where `Set` just returns an error.
 
 ### The field context
-`Get` & `Set` are typed wrappers around the field context's own methods, which work with the raw strings Iridium stores. You'll mostly want the typed ones, but these are handy for fields that hold many values, or when you'd rather do the casting yourself:
+The field context also has methods that work with the raw strings Iridium stores. You'll mostly want `GetAs` & `Set`, but these are handy for fields that hold many values, or when you'd rather do the casting yourself:
 
 | Method | Does |
 |---|---|
 | `ctx.Get(path)` / `ctx.GetArr(path)` | Read a field's first value, or all of them, validated. `Get` errors on an empty field, where `GetArr` just hands you an empty slice |
 | `ctx.GetRaw(path)` / `ctx.GetRawArr(path)` | The same, minus the validation |
-| `ctx.Set(path, value)` / `ctx.SetArr(path, values)` | Set a field's value, or all of its values. Runs its [chain](#chains), like the typed `Set` |
+| `ctx.SetArr(path, values)` | Set all of a field's values. Runs its [chain](#chains), like `Set` (which writes a string as the browser sends it) |
 | `ctx.FormValues()` | Everything your form holds as `url.Values` |
 | `ctx.Record()` | The record your form is editing |
 | `ctx.Fail(message)` | Show an error under the field, see [Errors](#errors) |
@@ -254,17 +254,17 @@ These values are RAW and unvalidated, so the same warning as `GetRaw` applies.
 <IridiumDemo id="reactivity-ctx-data" />
 
 `Record` returns the record your form is editing, loaded through your form's [driver](../drivers/data/index.md). On a create page there's no record yet, so you get `nil`.
-This is the saved record, not what the user has typed: for that, use [Get](#get).
+This is the saved record, not what the user has typed: for that, use [GetAs](#get).
 
 <<< @/sandbox/reactivity/context.go#ctx-model{go}
 
 ## Pathing
-`Get` & `Set` find the other field by its path. Paths work like directories, starting from the layout your field sits in. A name steps into a field or layout and `..` steps out of one. A path of just `.` is the field itself, while a leading `./` (as in `./Details/LastName`) changes nothing.
+`GetAs` & `Set` find the other field by its path. Paths work like directories, starting from the layout your field sits in. A name steps into a field or layout and `..` steps out of one. A path of just `.` is the field itself, while a leading `./` (as in `./Details/LastName`) changes nothing.
 There are no absolute paths: to reach the top of your form, climb out with `..` (extra `..` at the top are ignored). Repeaters add their row index to the path, see
 [repeater reactivity](./components/layouts/repeater.md#reactivity).
 
 A path that doesn't lead to a field is a bug in your form, not something your users can cause. With `EnableInternalAsserts` on (the default in development), Iridium panics
-so you spot the typo straight away; otherwise it logs the problem and `Get`/`Set` return an error.
+so you spot the typo straight away; otherwise it logs the problem and `GetAs`/`Set` return an error.
 
 ### Inward
 In this example, we'll navigate into a `FormGrid` to set a value:

@@ -148,7 +148,7 @@ Ensures that:
 It also shows the red asterisk next to the field's label. `FormInput("Name").Required()`
 
 ### Required If
-There's no `RequiredIf` or `RequiredWith` rule, and there won't be. Use `RequiredFn` and read the other field with `Get` instead. Make the
+There's no `RequiredIf` or `RequiredWith` rule, and there won't be. Use `RequiredFn` and read the other field with `ctx.GetAs` instead. Make the
 other field `Live()` if you'd like the asterisk to follow along as the user types.
 
 <<< @/sandbox/validation/validation.go#required-fn{go}
@@ -467,15 +467,15 @@ Field level validation can run multiple times from multiple different areas of y
 ## Cross-field Validation
 Rules often depend on another field. You have a few ways to do this:
 - `Same` and `Prohibits` take the other field's name (its path), and their messages show its label.
-- Any `Fn` variant can read other fields with `Get`, like `MaxGuests` below.
+- Any `Fn` variant can read other fields with `ctx.GetAs`, like `MaxGuests` below.
 - `ValidateFn` and `RulesFn` can read whatever they like.
 
 <<< @/sandbox/validation/validation.go#cross-field{go}
 
 <IridiumDemo id="validation-cross-field" />
 
-`Get` runs the other field's rules first and returns an error if they fail, so a broken `MinGuests` simply skips the
-`MaxGuests` check here. See [reactivity](./reactivity.md) for more on `Get`.
+`GetAs` runs the other field's rules first and returns an error if they fail, so a broken `MinGuests` simply skips the
+`MaxGuests` check here. See [reactivity](./reactivity.md) for more on `GetAs`.
 
 ## Client-side validation
 Iridium supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>

@@ -3,11 +3,11 @@ Behind the scenes, Iridium stores all form values as string arrays `[]string`. T
 
 However, working with string arrays directly to set default values, or read field values, would require you to write ugly type casting code everywhere if you intend to do anything useful.
 
-So every field also has a **type**: the Go type Iridium casts its values to and from for you. It's the second type parameter you see on a field (`*fields.InputResolvable[User, string]`), and it decides what your field's callbacks receive & return.
+So every field also has a **type**: the Go type Iridium casts its values to and from for you. It decides what your field's callbacks receive & return, and each typed builder has an `As` twin that reads the value as a type you name instead.
 
 <<< @/sandbox/reactivity/reactivity.go#no-casting{go}
 
-Tell Iridium the field holds an `int` instead, with its `Integer()` method, and it now provides and accepts `int` values instead of `string` values:
+Make it a number input with `Integer()` and use the `As` builders, and your callbacks now get and return `int` values instead of `string` values:
 
 <<< @/sandbox/reactivity/reactivity.go#casting{go}
 
@@ -16,63 +16,65 @@ Tell Iridium the field holds an `int` instead, with its `Integer()` method, and 
 *Of course, inside of Iridium, that `int` is still a `[]string`, but working with typed values gives you a much nicer developer experience. The untyped version above still works fine, it's just ugly.*
 
 ## Each field's type
-| Field | Type | Change it with |
+| Field | Type | `As` builders |
 |---|---|---|
-| `FormInput` | `string` | `Integer()` or `Number()` → `int`, `Float()` → `float32`, `NullableInteger()` → `*int`, `NullableFloat()` → `*float32` |
+| `FormInput` | `string` | After `Integer()`, `Number()`, `Float()`, `NullableInteger()` or `NullableFloat()`, also a number (`int`, `float32`, `*int`, ...) |
 | `FormTextArea` | `string` | |
-| `FormSelect` | `string` | `Multiple()` or `MultipleFn(...)` → `[]string` |
-| `FormRadio` | `string` | `Multiple()` or `MultipleFn(...)` → `[]string` |
+| `FormSelect` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
+| `FormRadio` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
 | `FormSwitch` | `bool` | |
-| `FormTime` | `time.Time` | `Multiple()` or `Range()` → `[]time.Time` |
+| `FormTime` | `time.Time` | With `Multiple()` or `Range()`, only a list: `[]time.Time` |
 | `FormRange` | `float64` | |
 | `FormColorPicker` | `string` | |
-| `FormFileUpload` | `string` | `Multiple()` or `MultipleFn(...)` → `[]string` |
+| `FormFileUpload` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
 
-The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: a `Float()` input on a `float64` field hands your callbacks a `float32`, and `Number()` on a `float64` field keeps its decimals when it's saved.
+The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: `Number()` on a `float64` field keeps its decimals when it's saved, whatever type your callbacks read it as.
+
+An `As` builder can read the value as text (`string`, `[]string`), as what the field holds (a number, a `bool`, a `time.Time`), or as its model field's type.
+Any other type makes the form's `Schema` panic when the form is built, and so does a builder that reads one value of a field that holds several.
 
 ## Where the type shows up
 Everything on a field that hands you or takes a value uses its type:
 
 * [AfterStateUpdated](./reactivity.md#afterstateupdated) receives and returns it.
 * `DefaultValue` takes it, and `DefaultValueFn` returns it.
-* `FormatStateUsing` receives and returns it.
-* [Get & Set](./reactivity.md#reading-changing-other-fields) read and write it, see [below](#get-set).
+* `FormatStateUsing`, `MutateStateBeforeFill` and `MutateStateBeforeValidation` receive and return it.
 
-## Call type methods first
-We recommend you write type-dependent methods after calling type mutating methods.
+Each has an `As` twin (`AfterStateUpdatedAs`, `DefaultValueAs`, `DefaultValueFnAs`, ...) for another type.
+[GetAs & Set](./reactivity.md#reading-changing-other-fields) name their own type, see [below](#get-set).
 
-For example, a `FormInput` for an integer should have its `Integer()` method be placed first in the chain. The methods you call before it were written for the old type, so they keep it:
-
-<<< @/sandbox/reactivity/reactivity.go#order{go}
+## Call order
+`Integer()`, `Multiple()` and the other type methods don't change the field's type, so you can call them anywhere in the chain.
+A plain builder reads the field's own type, and an `As` builder the type you name, wherever they sit.
 
 ## Blank values
 Iridium can struggle to understand when a user input should be considered `null` or the type's default value.
 
-For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdated` on blank entries and hands it the type's zero value. If you return the state, then a blank string magically becomes `0` on your form! In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
+For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdatedAs` on blank entries and hands it the type's zero value. If you return the state, then a blank string magically becomes `0` on your form! In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
 
 `string` and array types aren't ambiguous: they are simply passed blank strings or arrays with lengths of 0.
 
 You have two ways to tell a blank entry apart from a real `0`:
 
-* Use a nullable type. `NullableInteger()` and `NullableFloat()` hand you `nil` for a blank entry:
+* Read it as a pointer. An `As` callback that takes a `*int` (or `*float32`, ...) gets `nil` for a blank entry:
 
 <<< @/sandbox/reactivity/types.go#nullable{go}
 
-* Use `AfterStateUpdatedAs`. It works exactly like `AfterStateUpdated`, but does no type casting on your behalf: you get, and return, the field's raw `[]string`.
+* Read it as a `[]string`. `AfterStateUpdatedAs` with a `[]string` does no type casting on your behalf: you get, and return, the field's raw values.
 
 <<< @/sandbox/reactivity/live.go#blank{go}
 
 <IridiumDemo id="reactivity-blank" />
 
 ## Multiple values
-Fields that can hold more than one value switch to a slice type when you ask them to, so your callbacks get every value:
+A field that holds more than one value is read with the `As` builders and a slice, so your callbacks get every value:
 
 <<< @/sandbox/reactivity/types.go#multiple{go}
 
-A multiple `FormFileUpload` works the same way: its callbacks get a `[]string` with every stored file. As with the other fields, call `Multiple()` before you set its typed callbacks.
+A multiple `FormFileUpload` works the same way: read it as a `[]string` to get every stored file.
 
 ## Get & Set
-The generated [Get & Set](./reactivity.md#reading-changing-other-fields) take a type parameter too. Go infers it from the value you pass to `Set`, so it can be left out there, while `Get` needs it spelled out:
+[ctx.GetAs & ctx.Set](./reactivity.md#reading-changing-other-fields) take a type parameter too. Go infers it from the value you pass to `Set`, so it can be left out there, while `GetAs` needs it spelled out:
 
 <<< @/sandbox/reactivity/reactivity.go#set-types{go}
 
@@ -90,7 +92,7 @@ And a `Multiple()` select takes a `[]string`:
 
 :::info Type Targets at Compile Time
 Without more advanced code generation (that may come in the future), Iridium can not enforce correct type targets at compile time.
-Please keep this in mind when mutating the underlying type of a targeted field. If a `FormInput` is marked as `Integer`, or `Float`,
+Please keep this in mind when changing what a targeted field holds. If a `FormInput` is marked as `Integer`, or `Float`,
 you should update `Set` calls targeting it to correctly match its type, and so on for other fields.
 
 `Set` does catch a mismatch when it runs, though: a value the target can't hold (`"abc"` for an `Integer()` input, a value its model field would refuse, a time a
@@ -102,8 +104,8 @@ Every typed method has a raw version that works with the `[]string` Iridium actu
 
 | Typed | Raw |
 |---|---|
-| `AfterStateUpdated` | `AfterStateUpdatedAs` |
-| `Get[T]` / `GetRaw[T]` | `ctx.GetArr` / `ctx.GetRawArr` |
-| `Set[T]` | `ctx.SetArr` |
+| `AfterStateUpdated` | `AfterStateUpdatedAs` with a `[]string` |
+| `ctx.GetAs[T]` / `ctx.GetRawAs[T]` | `ctx.GetArr` / `ctx.GetRawArr` |
+| `ctx.Set` | `ctx.SetArr` |
 
 See [the field context](./reactivity.md#the-field-context) for the rest of the raw methods.

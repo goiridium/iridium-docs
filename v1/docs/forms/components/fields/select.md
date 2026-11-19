@@ -14,7 +14,7 @@ For a list of common field component methods, see [here](./index.md).
 :::info Unsorted Maps
 Go does not provide a built-in data structure for maintaining insertion order into maps.
 
-Iridium has its own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. To populate a list of dropdown items with a particular order, pass a slice of `Pair`s, or use or satisfy our `ordered_map` struct/interface. If you don't care about order, you can pass in a simple `map[string]string` as well.
+Iridium has its own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. To populate a list of dropdown items with a particular order, pass a slice of `Pair`s, or an ordered map's pairs with `Items()`. If you don't care about order, you can pass in a simple `map[string]string` as well.
 :::
 
 ### Creating an ordered map
@@ -32,7 +32,7 @@ Bulk insert ordered map:
 ## Options
 To set an ordered list of options, pass a slice of `Pair`s to `Options`. The key of each pair is the value submitted with your form, the value is the label your users see.
 
-*`Pair` comes from your [generated aliases](../../../getting-started/code_gen.md): it's shorthand for `collections.Pair[string, string]` (`github.com/goiridium/iridium/core/collections`), so without the aliases you'd write `[]collections.Pair[string, string]{...}`.*
+*`Pair` comes from your [generated aliases](../../../getting-started/code_gen.md): it's shorthand for `collections.Pair[string, string]` (`github.com/goiridium/iridium/core/collections`), so without the aliases you'd write `[]collections.Pair[string, string]{...}`. `collections.Option("toronto", "Toronto")` builds one pair.*
 
 ::: code-group
 <<< @/sandbox/fields/select.go#options-pairs{go} [static]
@@ -115,7 +115,7 @@ The `Max` method allows you to specify the maximum number of options a user can 
 
 ### Setting up Multiple
 Keep in mind, your targeted struct field should be `[]string` to properly deserialize your multiple options properly.
-`Multiple()` and `MultipleFn` also switch the field's typed callbacks (`DefaultValue`, `AfterStateUpdated`, ...) to `[]string`, so set those after them.
+With `Multiple()` or `MultipleFn`, read the field's state with the `As` builders and a `[]string` (`DefaultValueAs`, `AfterStateUpdatedAs`, ...): a builder that reads one value makes the form's `Schema` panic.
 With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element, and the struct field stays a `[]string`.
 
 A multiple select requires at least one selection by default (*implicit rule*). Use [Nullable](#nullable) or `Min(0)` to allow none.
@@ -232,7 +232,7 @@ If you can't look up a label, `ValidateKey` decides which keys a remote-search s
 <<< @/sandbox/fields/select.go#validate-key{go}
 
 ## Remote Search Debounce
-You can specify the search debounce when performing a remote search as so:
+You can specify the search debounce, a `time.Duration`, when performing a remote search as so:
 
 ::: code-group
 <<< @/sandbox/fields/select.go#remote-search-debounce{go} [static]
