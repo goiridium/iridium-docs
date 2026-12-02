@@ -26,7 +26,7 @@ Read through our [security](../security.md) page before your first deployment.
 Compared to development, production settings:
 * mark Iridium's cookies `Secure`;
 * send a `Strict-Transport-Security` header from `middleware.SecurityHeaders` (one year by default, see [`StrictTransportSecurity`](../getting-started/global_config.md#strict-transport-security));
-* serve Iridium's assets brotli or gzip compressed;
+* serve Iridium's JS and CSS gzip compressed (from v0.2.0-alpha.6; brotli before);
 * log [internal asserts](../getting-started/global_config.md#enable-internal-asserts) instead of panicking, so a misconfiguration doesn't take your app down;
 * throttle failed sign-ins (see [login throttle](../getting-started/global_config.md#login-throttle));
 * refuse to start when `AppPort` is taken, rather than moving to the next free port.
