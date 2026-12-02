@@ -57,6 +57,11 @@ When a form input is a number, you are able to customize the [numeric step](http
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts whole steps, counted from the [minimum value](#numeric-min-value) when there is one.*
 
+:::tip
+Give a stepped number a `MinValue` too. Without one, the browser counts steps from the input's current value, while the server counts them from 0.
+So a stored `2.5` with a step of `1` lets the browser offer `3.5`, which the server then refuses.
+:::
+
 ### Numeric Max Value
 When a form input is a number, you are able to set a maximum value for the input:
 

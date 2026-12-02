@@ -40,7 +40,7 @@ Give actions a `GroupName` to split the menu into sections, with a separator bet
 Groups are shown in the order their first action appears. Actions without a group form their own section.
 
 ## Submenus
-On Iridium's `main` branch (not in a release yet), an action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger:
+An action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger:
 
 ```go
 panel.NewMenuAction("language").Label("Language").Icon(icons.Languages).Submenu(

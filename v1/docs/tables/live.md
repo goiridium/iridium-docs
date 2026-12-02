@@ -32,6 +32,10 @@ Here a background job records a sale every couple of seconds, and tells the tabl
 
 <<< @/sandbox/tables/live.go#job{go}
 
+:::tip
+Call `UpdateByFEID` after your change is committed, not before. Otherwise the refresh can read the old data, and the table shows it until the next update.
+:::
+
 <IridiumDemo id="live-sales" :min-height="460" />
 
 *Sort by sales and watch the rows move.*
@@ -39,7 +43,7 @@ Here a background job records a sale every couple of seconds, and tells the tabl
 When a live table refreshes:
 * Only its rows are fetched again, with the user's current search, filters, sorts and page. The rest of the table (and what the user is typing) is left alone.
 * Rows that disappeared are dropped from the user's selection.
-* An infinitely scrolling table re-fetches every page it has loaded, and keeps its scroll position.
+* An infinitely scrolling table re-fetches the pages it has loaded, up to 500 rows in total (the most recent pages, if it has loaded more), and keeps its scroll position.
 * A burst of updates is coalesced: the table refreshes at most every 400ms or so, and never runs two refreshes at once.
 * A browser tab that's hidden stops listening, and refreshes the table once it's shown again (or after its connection comes back), since the
   updates it missed are gone.

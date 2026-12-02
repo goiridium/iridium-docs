@@ -10,7 +10,7 @@ Right clicking a row opens that row's menu at the cursor, in place of the browse
 
 *Right click any row.*
 
-Everything from the [grouped row actions](./grouped_row_actions.md) page applies: groups, titles, [submenus](./grouped_row_actions.md#submenus) (on Iridium's `main` branch), confirmation, modal forms, and per-row hidden or disabled actions.
+Everything from the [grouped row actions](./grouped_row_actions.md) page applies: groups, titles, [submenus](./grouped_row_actions.md#submenus), confirmation, modal forms, and per-row hidden or disabled actions.
 The `⋮` trigger stays in each row too, so the actions remain reachable for users who don't think to right click.
 
 A few things to keep in mind:

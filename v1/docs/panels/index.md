@@ -43,7 +43,7 @@ A panel needs a path of its own. Mounting one at the root of your site (`Path(""
 * **Pages**: [panel pages](../pages/index.md) such as custom pages, table pages or form pages.
 * **Resources**: [resources](../resources/index.md) bring their own set of pages (list, create, edit, ...) beneath their slug.
 * **Navigation groups** (`PanelNavGroup`): a parent entry in the sidebar with pages, links or other groups beneath it. The group doesn't have a page of its own, but its children's routes are nested beneath its slug (`/admin/settings/profile`), and sibling pages share a strip of page tabs. Call `NavigateToFirstChild()` to make clicking the group open its first child.
-* **Navigation links** (`PanelNavLink`): a sidebar entry that just links somewhere. Relative URLs are prefixed with the panel's path, call `FullURL()` to use the URL as is (for other sites, or another panel).
+* **Navigation links** (`PanelNavLink`): a sidebar entry that just links somewhere. Relative URLs are prefixed with the panel's path, call `FullURL()` to use the URL as is (for other sites, or another panel). A link with route values (`/teams/{team}/members`) is filled in from the page being shown, and hidden on pages whose route doesn't have those values.
 
 <<< @/sandbox/panels/panel.go#items{go}
 
@@ -77,6 +77,10 @@ Users don't see what they can't open: a denied page, group or resource leaves th
 
 :::info
 `NavGroup("...")` only groups entries under a heading in the sidebar, it has no `CanAccess` of its own. Use a `PanelNavGroup` to restrict a section.
+:::
+
+:::warning Route values in sidebar callbacks
+When the sidebar refreshes on its own (to update a badge, say), it reuses the route values of the last page the user loaded, for up to an hour. A sidebar callback (a label, a badge, `CanAccess`) that reads route values to show data should check the user can still see them itself.
 :::
 
 ## Standalone Pages

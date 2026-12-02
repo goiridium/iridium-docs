@@ -96,6 +96,8 @@ A templ component doesn't bundle assets. Register the component's CSS/JS once at
 
 :::tip Alpine components in live markup
 Live form updates and live table refreshes morph the new markup onto the page, so an Alpine component keeps its state and an input keeps its focus. Render the same `x-data` on an element every time: Alpine sets a component up once, and an element that gains or loses `x-data` between renders is replaced rather than morphed.
+
+A replaced element loses its focus and whatever the user typed into it. So when a component is only needed some of the time, render an empty `x-data` rather than none.
 :::
 
 ## Content Security Policy
@@ -142,6 +144,7 @@ Then embed and register the **compiled** output (`asset.CSS("app", appAssets, "a
 
 ### Notes for plugin authors
 * **Don't ship a pre-built Tailwind file from a plugin** unless you have to. Tailwind output is specific to each app's class usage. Ship your templ files and tell users to add them to their `@source` list so their build picks up your classes.
+  A Go module's files live in the module cache, outside the app, so that `@source` line usually points at a vendored copy (`go mod vendor`).
 * The exception: if your plugin uses classes the host app's build would never see (e.g. classes only present in compiled Go strings the user can't point at), compile and register a stylesheet in the plugin instead.
 
 ## Reference

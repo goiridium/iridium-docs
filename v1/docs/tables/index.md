@@ -153,6 +153,8 @@ Tables are paginated. `PerPage` sets the page sizes your users can pick from, an
 
 <IridiumDemo id="tables-per-page" :min-height="340" />
 
+A page holds at most 500 rows. A larger `PerPage` size is capped at 500.
+
 `PaginationStyle` picks how the page buttons look:
 * `config.PaginationStyleFull` shows numbered pages - default
 * `config.PaginationStyleSimple` shows only previous and next
@@ -191,6 +193,7 @@ You can enable infinitely scrolling tables by applying the `InfiniteScroll` meth
 * The browser keeps a window of up to 10 pages. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back up.
 * [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, so they play nicely with infinite scroll.
 * Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
+* There's no cursor pagination yet. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
 * Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="We could do this in the future by caching your table content. Right now it's a lower prio feature"/>
 
 ## Polling

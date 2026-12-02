@@ -7,6 +7,9 @@ You can create a text area component as so:
 
 <IridiumDemo id="text-area-basic" />
 
+Browsers send a text area's line breaks as `\r\n`. Iridium turns them into `\n`, so your model, `ctx.FormModel()` and `ctx.FormValues()` all see `\n`.
+`ctx.Request.FormValue(...)` still has the `\r\n`, so read values through the form instead.
+
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 

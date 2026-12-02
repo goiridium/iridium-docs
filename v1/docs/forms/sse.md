@@ -110,3 +110,6 @@ Each open tab holds one SSE stream. To keep them from piling up, Iridium caps th
 A stream past either cap is refused with a `503`, and `0` means no limit. Every minute (`sse.RecheckInterval`), each open stream runs your panel's
 middleware again, so a user whose session expired or who lost access stops receiving events and their page reconnects (to the login page, for an expired session).
 Middleware with side effects, like counting visits, runs for these checks too.
+
+The check uses the cookie the stream opened with, so signing out in one tab doesn't end another tab's stream right away. That tab reconnects as signed out
+when it's next shown, or when its cookie expires.

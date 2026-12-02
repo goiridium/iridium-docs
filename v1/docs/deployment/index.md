@@ -45,7 +45,35 @@ when the port is in use. It never exits the process for you: that's the `log.Fat
 :::tip Using your own server
 `Serve` is optional. Call `app.Initialize(mux)` instead and serve `mux` with your own `http.Server` (for TLS, other timeouts, or alongside other handlers).
 Leave its `WriteTimeout` unset or long, as SSE streams stay open.
+
+Call `app.Initialize(mux)` only once. `Serve` and `ServeListener` skip it when `app.Initialized()` is already true.
+To put a handler of your own in front of the mux, use the package-level `iridium.ServeListener(ctx, handler, app, ln)`, which takes any `http.Handler`.
 :::
+
+## Serving on your own listener
+`app.ServeListener(ctx, mux, ln)` serves your app on a listener you've already opened. You know its address before anything is served, so a desktop window, a test or another program can use it straight away:
+
+```go
+ln, err := net.Listen("tcp", "127.0.0.1:0")
+if err != nil {
+	log.Fatal(err)
+}
+url := "http://" + ln.Addr().String() + "/admin" // known before anything is served
+
+ctx, stop := context.WithCancel(context.Background())
+defer stop()
+go func() {
+	if err := app.ServeListener(ctx, mux, ln); err != nil {
+		log.Print(err)
+	}
+}()
+// ... open a window on url, and call stop() when it closes.
+```
+
+Unlike `Serve`, it:
+* doesn't listen for `SIGINT` or `SIGTERM`, and prints no startup banner. It stops when you cancel `ctx`, with the same 30-second drain;
+* sets `AppPort` to the listener's port;
+* closes the listener when it returns.
 
 ## Building a binary
 No additional steps are required. Simply build your Go binary as you traditionally would and ship it. SCP, a pipeline, copy & paste - whatever you need.

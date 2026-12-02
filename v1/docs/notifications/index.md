@@ -125,6 +125,7 @@ Then attach it to a notification with `Actions(notification.Invoke(action, paylo
 * The payload is stored in the button (signed with your [App Key](../getting-started/global_config.md#app-key)) and decoded into your callback's `ctx.Payload`. Keep it small, like an ID: a payload over 8 KiB leaves the button off the notification (and logs an error).
 * The button works for the user (or browser) the toast was sent to, for 24 hours. `Invoke(...).ValidFor(time.Hour)` changes that. Until then it can be clicked more than once, so an action that must not run twice should check what it changes.
 * Once your callback returns without an error, the toast is closed.
+* The button's htmx attributes are trimmed before the toast is shown. It keeps only `hx-post`, `hx-swap`, `hx-push-url`, `hx-target`, `hx-confirm` and `hx-confirm-title`: anything else you add through `Attributes` (like `hx-vals` or `hx-include`) is dropped.
 
 ## Sending to Other Users
 `Send(ctx)` notifies the user making the request. `SendTo` notifies signed-in users by account, from anywhere: a background job, a goroutine, or another user's request. If your user type has a `GetLocale()` method, each user gets the toast in their own language.

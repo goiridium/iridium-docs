@@ -40,7 +40,7 @@ Signs your users' session cookies. It must be a base64-encoded, cryptographicall
 openssl rand -base64 64
 ```
 
-Changing it signs every user out, since their existing session cookies no longer verify.
+Changing it signs every user out, since their existing session cookies no longer verify. It also starts anonymous sessions over, makes forms that are already open need a reload, and stops the buttons on notifications you've already sent from working.
 
 ---
 
@@ -131,7 +131,9 @@ The host Iridium binds to. Use `"0.0.0.0"` to listen on every interface, e.g. in
 
 **Field:** `AppPort` · **Default:** `"3333"`
 
-The port Iridium binds to.
+The port Iridium binds to. `"0"` picks any free port.
+
+In development, a port that's already in use moves Iridium to the next free one (it tries up to ten). In production, a busy port is an error, and `Serve` doesn't start.
 
 ---
 
@@ -270,7 +272,19 @@ Iridium renders its own `htmx-config` meta tag first in the `<head />`, and htmx
 
 Loads Alpine.js's [CSP build](https://alpinejs.dev/advanced/csp) and htmx's CSP extension, so your panels run under a `Content-Security-Policy` without `'unsafe-eval'`.
 
-Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`). Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
+Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, assigning to a property (`x-model="filters.name"`), and string escapes other than `\n`, `\t`, `\r`, `\\` and quotes. Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
+
+JSON written into an expression must not use unicode escapes (`\u0026`), which Go's `encoding/json` writes for `&`, `<` and `>`. Build it with `csp.AlpineJSON` (from `github.com/goiridium/iridium/core/security/csp`) instead:
+
+```go
+data, err := csp.AlpineJSON(map[string]string{"name": name})
+if err != nil {
+	return err
+}
+attrs := templ.Attributes{"x-data": "profile(" + data + ")"}
+```
+
+It's meant for ids, names and similar text: control characters other than line breaks still come out escaped.
 
 :::warning
 CSP mode needs `middleware.SecurityHeadersCSP` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.

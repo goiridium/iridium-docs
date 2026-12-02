@@ -76,8 +76,9 @@ Using slice bindings lets Iridium automatically insert the appropriate values in
 <IridiumDemo id="forms-slice-binding" />
 
 :::info Slice length
-The slice gets one element per position your form declares, so it's as long as its highest index. Switch on only the second service and you'll
-receive `[false true false]`: a position without a value holds the zero value.
+Each position your form shows saves a value, whether the user changed it or not: switch on only the second service and you'll receive
+`[false true false]`. Positions the form doesn't show (a hidden or disabled field, or past the last field) keep the values the record already has.
+They only get zero values on a new record, or one whose slice is empty.
 :::
 
 A fixed size array will also work:
@@ -448,6 +449,14 @@ After a successful `Save`, `ctx.Record()` returns it too, including in `AfterAct
 
 <<< @/sandbox/forms/index.go#action-saved-model{go}
 :::
+
+### What a submit checks
+Every submit checks the form again as it runs: the page's access, the form's `Disabled`, each field's visibility and rules, and a select's options. So if a user's
+permissions change while they have a form open, the submit follows the new ones.
+
+A couple of things still come from the moment the form was shown:
+* A read-only `Dehydrated` field saves the value it had when the form was rendered. If a value must be current when it's saved (a price, a status), work it out in `Action`.
+* Submitting a create form twice creates two records, just like filling it in twice would. If that matters, check for an existing record in `Action`.
 
 ### `Halt`
 Any hook (and any field callback) can stop the lifecycle with `ctx.Halt(msg)`. Iridium shows `msg` to the user as a danger notification, so write it for them,

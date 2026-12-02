@@ -95,6 +95,7 @@ A few things worth copying from it:
 * **Refuse what you can't do.** An error for a filter you don't know beats silently showing every record. The table shows an error in its place (with your error's text in development).
 * **Break ties.** Finish your ordering with something unique (the ID), or records that sort equal can jump between pages.
 * **Clamp the window.** Treat a negative `Offset` as 0 and a `Limit` under 1 as 1, like the built-in drivers.
+* **Use the window you're given.** Read `Offset` and `Limit` from the query rather than working them out from the table's page and page size: a live refresh asks for several pages at once. In a column or filter callback, `ctx.PaginationBounds()` gives the same offset and limit.
 
 Your driver only has to understand the filters, searchable columns and sortable columns your tables actually use.
 

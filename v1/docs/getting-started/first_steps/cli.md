@@ -16,7 +16,7 @@ go run github.com/goiridium/iridium/cmd/iridium init
 
 `init` won't overwrite an existing `admin_panel.go`.
 
-On Iridium's `main` branch (not in a release yet), `init` also writes the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=false` to leave them out.
+`init` also writes the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=false` to leave them out.
 
 ## 2. Create a resource
 A [resource](../../resources/index.md) is a set of pages (list, view, create, and edit) for a single model. Point the CLI at a model struct:
@@ -67,7 +67,7 @@ The example above uses the [GORM driver](../../drivers/data/gorm.md). For an in-
 The CLI doesn't touch your `main.go`. Build the app and serve the panel from there, as shown in step 9 of the [manual guide](./manual.md#_9-launch-your-application).
 
 ## The agent guide
-On Iridium's `main` branch (not in a release yet), `make:agents` writes Iridium's guide for coding agents into your app:
+`make:agents` writes Iridium's guide for coding agents into your app:
 
 ```sh
 go run github.com/goiridium/iridium/cmd/iridium make:agents

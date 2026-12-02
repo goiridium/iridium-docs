@@ -67,8 +67,8 @@ Table().
 ```
 :::
 
-A global query applies to everything the driver does, so actions can't reach rows outside of it either. To keep a user on one value of a filter instead,
-lock the filter to its default with [Disabled](./filters/index.md#disabled).
+A global query applies to everything the driver does, so actions can't reach rows outside of it either. To keep the table's listing on one value of a filter instead,
+lock the filter to its default with [Disabled](./filters/index.md#disabled). That only locks the listing: actions still read the filters the browser sent.
 
 ## On Table Request
 `OnTableRequest` changes the table's request (its search, filters, sorts, page, hidden columns...) before your filters, columns, actions and driver see it.

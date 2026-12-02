@@ -133,6 +133,8 @@ elsewhere on the page that broadcasts its value.
 :::warning Filters are not access control
 A select or tab filter ignores a value it doesn't offer (a disabled option included), as if it weren't set. But a request can still leave
 any filter that isn't disabled out, and a filter without options takes any value. If your users may only see some records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
+
+A disabled filter only locks the table's own listing to its default. Table actions and inline column edits read the filters as the browser sent them, so they don't keep a user to one scope either.
 :::
 
 ## Attributes
@@ -178,6 +180,8 @@ fixed `ID` if you want those URLs to stay valid.
 
 You can also link into a table with plain keys: `?filter[Status]=active`. A filter with several values takes a JSON array:
 `?filter[Status]=["active","pending"]`. A key naming a filter your table doesn't have is ignored.
+
+A request carries at most 20 filters. A filter keeps the first 100 of its values, and each value is cut to 255 bytes.
 
 A filter the user clears gets its default back after a reload, or from a shared link: an empty filter isn't kept in the URL.
 

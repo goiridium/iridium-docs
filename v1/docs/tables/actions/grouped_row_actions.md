@@ -31,7 +31,7 @@ A menu action whose [Can](./row_actions.md#authorization) refuses the row is lef
 to show gets no trigger at all.
 
 ## Submenus
-On Iridium's `main` branch (not in a release yet), a menu action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger, shown with a chevron:
+A menu action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger, shown with a chevron:
 
 ```go
 GroupedActions(
@@ -54,6 +54,7 @@ GroupedActions(
 * A trigger runs nothing: giving it a `Callback`, `URL` or `ModalForm` panics when your app starts.
 * The trigger's `Can`, `Hidden` and `Disabled` cover every item beneath it: an item refuses a request its trigger refuses with a 403, and a trigger with no item left to show is left out of the menu.
 * Each item's route sits under its trigger's, so two submenus can each have an item named `delete`, but one trigger's items need different names. Calling `Submenu` again replaces the items.
+* A mistake in a submenu stops your app at startup, with a panic: two items with the same name, an empty `Submenu()`, or an action listed in its own submenu.
 
 On a wide screen the submenu opens beside the menu, on whichever side has room, when the user points at the trigger, clicks it or presses the right arrow. On a screen narrower than 640px it replaces the menu, with a row to go back. The arrow keys, Home, End, Enter and Escape move through it, and running an item closes the whole menu.
 

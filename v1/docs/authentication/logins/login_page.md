@@ -65,5 +65,6 @@ A few things to keep in mind:
 * The counts live in your process's memory: they start over when your app restarts, and each instance behind a load balancer counts on its own. If you need more, put your own (shared) rate limiting in front of your login page's route.
 * Behind a reverse proxy or load balancer, every request comes from the proxy, so all your users would share one address. List your proxies in [`TrustedProxies`](../../getting-started/global_config.md#trusted-proxies): requests from them are counted against the rightmost `X-Forwarded-For` address that isn't itself a trusted proxy.
 * An IPv6 client is counted by its `/64`.
+* A sign-in can also get `ErrTooManyAttempts` when the server is too busy checking other passwords (`MaxConcurrentChecks`) to take it within 10 seconds.
 
 *The demo above runs with production settings: get the password wrong five times and it locks you out for 15 minutes (or until your browser restarts the docs' service worker).*

@@ -59,12 +59,17 @@ This will:
 - swap Alpine.js for Alpine's [CSP build](https://alpinejs.dev/advanced/csp), which doesn't evaluate expressions with `eval`,
 - load htmx's CSP extension: htmx attributes only work on elements carrying the page's nonce,
 - have `SecurityHeadersCSP` send a policy without `'unsafe-eval'`: scripts and styles must come from your own site or carry the page's nonce.
+  Images (`data:` URLs aside), fonts and `fetch` calls are limited to your own site too. Inline `style` attributes are still allowed.
+
+So under CSP mode, avatars from another host, Google Fonts and calls to outside APIs are blocked, unless you send a policy of your own that allows them.
 
 :::warning
 CSP mode needs `middleware.SecurityHeadersCSP` on your panel, in place of `SecurityHeaders`: it creates each request's nonce and sends the policy. Without it, htmx refuses to run and nothing in your panel responds.
 
 Certain Alpine expressions **will no longer work**, in both the attribute system and your custom templ components: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`).
 Such behaviour must instead be registered with `Alpine.data()` in a registered script. Your own inline `<script>` and `<style>` tags need the page's nonce, and hand-written htmx elements need `csp.HTMXNonceAttrs(ctx)`.
+
+htmx runs the `<script>` tags in the HTML it swaps in. Under CSP mode they only run if they come from your own site or carry the page's nonce, so never serve user uploads as JavaScript from your own domain.
 
 If you heavily rely on the attribute system for scripting, or have heavy inline scripting in your custom components,
 CSP mode may not be suitable for your use case. See [assets](./customization/assets.md#content-security-policy) for the details.

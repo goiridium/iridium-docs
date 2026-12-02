@@ -72,6 +72,65 @@ All of them have `Fn` variants. The pages directly inside a [navigation group](.
 
 Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a nested page can have its own `{id}`), and any page can take `Route(pattern)` for a route other than its name. A page's `URL(r, ...)` method builds a link to it, filling route values from the current request.
 
+Here a building's edit page lists its rooms, and each room opens in its own edit page, nested beneath the building:
+
+```go
+roomPage := room.PanelFormRecordPage("edit", room.GetForm()).
+	RecordParam("room")
+
+buildingPage := building.PanelFormRecordPage("edit", building.GetForm()).
+	RecordParam("building").
+	Route("/campuses/{campus}/buildings/{building}/edit").
+	FooterWidgets(
+		room.TableWidget("rooms", room.GetTable().ClickRecordPage(roomPage)),
+	).
+	NestedPages("rooms", roomPage)
+```
+
+That gives you two routes:
+
+```text
+/campuses/{campus}/buildings/{building}/edit
+/campuses/{campus}/buildings/{building}/edit/rooms/{room}/edit
+```
+
+The room page didn't need a `Route`: `RecordParam("room")` turns its `/{id}/edit` into `/{room}/edit`, beneath the building's route. Only use `Route` when a page needs a different shape.
+
+`ClickRecordPage(roomPage)` links each row of the rooms table to the room's page. It fills the room's `{room}` from the clicked row, and every parent value (`{campus}`, `{building}`) from the current request.
+
+One page definition serves every building and every room, so your code has to pick the right data for the values in the URL. Read them in your [DriverFn](../drivers/data/index.md#picking-a-driver-per-request):
+
+```go
+Table().
+	DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Room], error) {
+		campusID, err := ctx.IntParam("campus", 1, maxCampuses)
+		if err != nil {
+			return nil, err
+		}
+		buildingID, err := ctx.IntParam("building", 1, maxBuildings)
+		if err != nil {
+			return nil, err
+		}
+		return roomsFor(campusID, buildingID), nil
+	})
+```
+
+`ctx.Param(name)` returns a route value as text, and `ctx.IntParam(name, min, max)` reads it as a whole number between `min` and `max`. It returns an error when the value is missing, isn't a number, or is out of range. Return that error as it is, and the user gets a 404.
+
+:::warning
+Anyone can type any value into the URL. Check every parent or tenant value (that the building belongs to the campus, that the user may see that campus, ...) before you choose the data.
+:::
+
+To link to another room, override one value and keep the rest:
+
+```go
+nextURL, err := roomPage.URL(ctx.Request, routes.Set("room", nextRoomID))
+if err != nil {
+	return err
+}
+ctx.Redirect(nextURL)
+```
+
 ## Access
 `CanAccess` decides who may open a page. Return `false` and the request is answered with a 403:
 
