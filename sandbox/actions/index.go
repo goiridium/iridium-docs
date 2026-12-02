@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/blocks/config"

@@ -6,12 +6,12 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/goiridium/iridium-icons/icon"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/notification"
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 )
 
 // Examples for v1/docs/tables/actions/row_actions.md. Each region is what the

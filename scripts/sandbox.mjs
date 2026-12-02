@@ -20,7 +20,7 @@ const ASSETS = path.join(ROOT, 'public/static/assets');
 const TMP = path.join(ROOT, '.vitepress/cache/sandbox');
 
 // Iridium is a private module for now: fetch it straight from GitHub
-const ENV = { ...process.env, GOFLAGS: '-mod=mod', GOPRIVATE: 'github.com/iridiumgo/*,github.com/goiridium/*' };
+const ENV = { ...process.env, GOFLAGS: '-mod=mod', GOPRIVATE: 'github.com/goiridium/*' };
 const go = (args, env = {}) => execFileSync('go', args, { cwd: SANDBOX, env: { ...ENV, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 const t0 = Date.now();

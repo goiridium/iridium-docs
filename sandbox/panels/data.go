@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	"github.com/a-h/templ"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/resource"

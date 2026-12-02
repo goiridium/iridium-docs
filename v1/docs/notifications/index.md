@@ -63,7 +63,7 @@ Notifications come in four types: `Success()`, `Danger()`, `Warning()` and `Info
 <IridiumDemo id="notifications-description" />
 
 ## Icon
-Each type picks an icon for you; `Icon` swaps it for any icon from `github.com/iridiumgo/iridium-icons/icon/icons`, whatever the type. `Icon(nil)` leaves it out.
+Each type picks an icon for you; `Icon` swaps it for any icon from `github.com/goiridium/iridium-icons/icon/icons`, whatever the type. `Icon(nil)` leaves it out.
 
 <<< @/sandbox/notifications/notifications.go#icon{go}
 

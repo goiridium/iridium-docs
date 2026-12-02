@@ -8,7 +8,7 @@ package customization
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/iridiumgo/iridium-icons/icon/icons"
+import "github.com/goiridium/iridium-icons/icon/icons"
 
 // Components for v1/docs/customization/icons.md.
 func iconGallery(rows []iconRow) templ.Component {

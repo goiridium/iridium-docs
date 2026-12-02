@@ -1,13 +1,13 @@
 package auth
 
 import (
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/core/context/ctxBase"
 	"github.com/goiridium/iridium/core/context/ctxForm"
 	"github.com/goiridium/iridium/core/context/ctxPanel"
 	"github.com/goiridium/iridium/core/logger"
 	"github.com/goiridium/iridium/core/page/pages"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
 )
 
 // Examples for v1/docs/authentication/permissions/gates.md. The gates are

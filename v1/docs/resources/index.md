@@ -83,7 +83,7 @@ A form with an `Action` of its own replaces the generated save action, so the cr
 A resource is a sidebar entry. You can configure it with:
 
 * `NavLabel`: the text shown. Defaults to the resource's name.
-* `NavIcon`: an icon from `github.com/iridiumgo/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
+* `NavIcon`: an icon from `github.com/goiridium/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
 * `NavGroup`: puts the resource under a heading in the sidebar, with the other entries of that group.
 * `NavOrder`: the resource's position among its siblings, lower first.
 * `NavTooltip`: a tooltip shown when hovering the entry.

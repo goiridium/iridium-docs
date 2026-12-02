@@ -1,10 +1,10 @@
 package filters
 
 import (
-	"time"
 	"strings"
+	"time"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/driver"
 )
 

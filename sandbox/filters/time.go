@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxDriver"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field/fields/config"

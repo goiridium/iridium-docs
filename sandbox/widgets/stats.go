@@ -3,8 +3,8 @@ package widgets
 import (
 	"strconv"
 
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
 	irpages "github.com/goiridium/iridium/core/page/pages"

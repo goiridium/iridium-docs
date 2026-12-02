@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxWidget"
 	"github.com/goiridium/iridium/core/page/pages"
 )

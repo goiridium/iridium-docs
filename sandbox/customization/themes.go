@@ -3,7 +3,7 @@ package customization
 import (
 	"net/http"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/asset"
 	"github.com/goiridium/iridium/core/context/ctxAction"
 	"github.com/goiridium/iridium/core/page/example"

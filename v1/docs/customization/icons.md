@@ -1,5 +1,5 @@
 # Icons
-Iridium's icons come from [Lucide](https://lucide.dev), through our separate [iridium-icons](https://github.com/iridiumgo/iridium-icons) package. Every Lucide icon is a ready to use Go value in `github.com/iridiumgo/iridium-icons/icon/icons`.
+Iridium's icons come from [Lucide](https://lucide.dev), through our separate [iridium-icons](https://github.com/goiridium/iridium-icons) package. Every Lucide icon is a ready to use Go value in `github.com/goiridium/iridium-icons/icon/icons`.
 
 #### Icon list
 Search [lucide.dev/icons](https://lucide.dev/icons) for the icon of your choice. Its Go name is the icon's name in PascalCase: `circle-user` is `icons.CircleUser`, `book-open` is `icons.BookOpen`.
@@ -23,7 +23,7 @@ Icons have a series of methods to customize them. Each returns a **copy**, so th
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pixels | 6 | 12 | 16 | 24 | 32 | 48 | 64 |
 
-The constants (`icon.SizeXS`, ...) live in `github.com/iridiumgo/iridium-icons/icon`. `Size` takes a plain string, so convert them with `string(...)`. An unknown size gives 24px.
+The constants (`icon.SizeXS`, ...) live in `github.com/goiridium/iridium-icons/icon`. `Size` takes a plain string, so convert them with `string(...)`. An unknown size gives 24px.
 
 ### Stroke
 `Stroke` sets the icon's stroke colour. It defaults to `currentColor`, so an icon normally takes the colour of the text around it.

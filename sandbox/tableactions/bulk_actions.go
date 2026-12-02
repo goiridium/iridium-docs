@@ -3,7 +3,7 @@ package tableactions
 import (
 	"fmt"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxTable"
 	"github.com/goiridium/iridium/core/notification"
 	tableconfig "github.com/goiridium/iridium/core/table/config"

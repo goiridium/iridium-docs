@@ -3,8 +3,8 @@ package morefields
 import (
 	"time"
 
-	"github.com/iridiumgo/iridium-icons/icon"
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon"
+	"github.com/goiridium/iridium-icons/icon/icons"
 )
 
 // Examples for v1/docs/forms/components/fields/time.md. Each region is what

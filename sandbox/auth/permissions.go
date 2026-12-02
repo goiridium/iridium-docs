@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/iridiumgo/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/bootstrap/auth/policy"
 	"github.com/goiridium/iridium/core/context/ctxTable"

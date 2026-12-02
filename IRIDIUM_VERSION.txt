@@ -16,8 +16,8 @@ The committed live-example build (public/sandbox/rt/, public/static/assets/)
 is built from it: run `npm run sandbox` again after changing sandbox/.
 
 Iridium's module path moved from github.com/iridiumgo/iridium to
-github.com/goiridium/iridium in alpha.25; iridium-icons stays at
-github.com/iridiumgo/iridium-icons.
+github.com/goiridium/iridium in alpha.25, and iridium-icons from github.com/iridiumgo/iridium-icons to
+github.com/goiridium/iridium-icons in v1.1.0 (Iridium v0.2.0-alpha.5).
 
 To see what's changed since, in the Iridium repo:
     git log --oneline v0.2.0-alpha.1..main

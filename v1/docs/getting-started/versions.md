@@ -37,6 +37,18 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
+### v0.2.0-alpha.5
+
+* <Badge type="danger" text="Breaking" /> The icons moved to `github.com/goiridium/iridium-icons` (v1.1.0), next to Iridium. They were `github.com/iridiumgo/iridium-icons`, in an organization name nobody holds any more. Iridium's APIs take the new path's `icon.Icon`, so update the icons with Iridium:
+  ```sh
+  go mod edit -droprequire=github.com/iridiumgo/iridium-icons
+  perl -pi -e 's#github\.com/iridiumgo/iridium-icons#github.com/goiridium/iridium-icons#g' \
+    $(grep -rl 'github.com/iridiumgo/iridium-icons' --include='*.go' --include='*.templ' .)
+  go get github.com/goiridium/iridium@v0.2.0-alpha.5 github.com/goiridium/iridium-icons@v1.1.0
+  go tool templ generate && go mod tidy
+  ```
+* The logger and layout manager plugins moved too: `github.com/goiridium/iridium-logger` (v0.3.0) and `github.com/goiridium/iridium-layout-manager` (v0.8.0).
+
 ### v0.2.0-alpha.1
 _November 18, 2026_
 
