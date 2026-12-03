@@ -4,7 +4,7 @@ layout: doc
 ---
 # Introducing Iridium
 
-Iridium is a <Tooltip text="server-side rendered" tip="<a href='https://developer.mozilla.org/en-US/docs/Glossary/SSR' target='_'>Server Side Rendered</a>: your Go code builds the HTML."/>, <Tooltip text="hypermedia-driven" tip="<a href='https://htmx.org/essays/hateoas/' target='_'>Hypermedia as the engine of application state.</a> The server sends HTML, not JSON, and HTMX swaps it into the page. Some complex state still lives client side in Alpine.js."/>
+Iridium is a server-side rendered hypermedia-driven
 UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
 
 It lets you get resources, forms, tables, widgets, etc. up and running quickly so you, the backend loving Gopher, can stay in the backend yet still produce a quality interface.
@@ -28,7 +28,7 @@ Register it with a panel, and you have a working admin panel:
 
 <IridiumDemo id="p/intro-books/books/list" :min-height="520" />
 
-*Go ahead, add a book. That's real Iridium, compiled to WebAssembly and running in your browser, like every example in these docs.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
+*Go ahead and try playing with it.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
 
 ## Is Iridium right for you?
 ### Who it's for
@@ -75,8 +75,7 @@ That flexibility gives you a lot of power to account for unforeseen and unsuppor
 That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intended use case (admin panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
 
 ### Trade-offs
-* **Binary sizes:** Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics can inflate the size of your final binary. If your Go binary needs
-to be as small as possible, or you are particularly attuned to binary sizes, Iridium may grow it beyond what you find acceptable. Experiment with a few pages, and strip debug information from your builds (`go build -ldflags="-s -w"`), to see what its impact could be.
+* **Binary sizes:** Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics can inflate the size of your final binary. We encourage you to make use of our prune command bundled with Iridium's cli to prevent bloat, but Iridium does produce larger binaries than you may expect.
 * **Network round trips:** Iridium renders on the server, so live form fields, filters, table pages, etc. are requests to your app. On a reasonably fast connection that feels instant, but on a slow one your users will notice. See [reactivity](../forms/reactivity.md#drawbacks).
 
 ### Before committing
@@ -113,12 +112,16 @@ As the creator, I hope to see new contributors bringing their own ideas and expa
 but even if no community forms or I had chosen to keep this closed-source, Iridium will receive regular updates and bug fixes.
 
 ### How is A.I. used in this project?
-A.I. was and continues to be used as a development aid for Iridium by its creator, however it would be wrong to classify this project as "vibe-coded". It very much
-is the work of a single human over the course of a year who was assisted by A.I., rather than a project made by A.I. at the direction/assistance of a human.
+A.I. use has transformed over the time Iridium has been in development. 
 
-Certain sections involved much more A.I. use, like stylesheets, while others like the architecture, the common user API design, and the feature set leaned much heavier into hand-coded. A.I. was also used as one step in code review in an attempt to catch issues early.
+When the project started in 2025, A.I. lead development was not competent enough to trust with larger form changes and implementation. Hence the beginning of Iridium was mostly hand-coded by its creator with A.I. providing
+support for complex challenges.
 
-A.I. involvement in codebases is an evolving, complicated, and controversial topic, but we would be remiss if we were not transparent that it has and will continue to play a monitored and constrained role in the development of this project.
+This remained the case until far into 2026 until the release of the latest frontier models like Opus 5.5 - a model which crossed the barrier for A.I lead development to a place where I as the creator felt it could take a lead.
+Frontier models have combed through every single line of code in Iridium prior to its release and managed to catch bugs and improve performance I could not have had the time for. Iridium would not be releasing in 2026, or would
+have released more experimentally and buggier than had I not relied on A.I. in the last few months of development like I did.
+
+A.I. use is now an integral part of this project and will continue to be. We feel it important to disclose this.
 
 ## Next Steps
 Ready to give it a go?
