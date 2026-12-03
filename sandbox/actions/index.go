@@ -11,9 +11,9 @@ import (
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/blocks/config"
-	"github.com/goiridium/iridium/core/context/ctxAction"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxaction"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/panel"
@@ -26,7 +26,7 @@ import (
 // and the live example below it runs that exact code.
 
 // PageAction is the type Action returns: a page header action of Task.
-type PageAction = actions.ActionResolvable[*ctxPanel.PanelPage, *ctxPanel.PanelPage, Task]
+type PageAction = actions.ActionResolvable[*ctxpanel.PanelPage, *ctxpanel.PanelPage, Task]
 
 func adminPanel(mux *http.ServeMux, path string) *panel.Panel {
 	return panel.New(mux).
@@ -40,7 +40,7 @@ func adminPanel(mux *http.ServeMux, path string) *panel.Panel {
 				HeaderActions(
 					Action("Generate report").
 						Icon(icons.FileText).
-						Callback(func(ctx *ctxPanel.PanelPage) error {
+						Callback(func(ctx *ctxpanel.PanelPage) error {
 							// ... build the report
 							notification.New("Report generated").
 								Description("We've emailed it to the whole team.").
@@ -64,7 +64,7 @@ func panelWithTopBarActions(mux *http.ServeMux, path string) *panel.Panel {
 			panel.NewHeaderAction("What's new").
 				Icon(icons.Sparkles).
 				Ghost().
-				Callback(func(ctx *ctxAction.Action) error {
+				Callback(func(ctx *ctxaction.Action) error {
 					notification.New("Version 2.4 is out").
 						Description("Faster tables and a brand new date picker.").
 						Info().
@@ -81,7 +81,7 @@ func clicked(list ...*PageAction) []actions.IActionResolvable[Task] {
 	out := make([]actions.IActionResolvable[Task], len(list))
 	for i, a := range list {
 		name := a.GetName()
-		out[i] = a.Callback(func(ctx *ctxPanel.PanelPage) error {
+		out[i] = a.Callback(func(ctx *ctxpanel.PanelPage) error {
 			notification.New("You clicked " + name).Send(ctx)
 			return nil
 		})
@@ -97,10 +97,10 @@ func exportAction() *PageAction {
 		// Checked before the callback runs (and before a modal form opens
 		// or submits): a refused request gets a 403. Where Can says no,
 		// the button is hidden too.
-		Can(func(ctx *ctxPanel.PanelPage) bool {
+		Can(func(ctx *ctxpanel.PanelPage) bool {
 			return gate.Can(ctx, "export-reports")
 		}).
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			// ...
 			return nil
 		})
@@ -112,7 +112,7 @@ func exportAction() *PageAction {
 func publishAction(isLive func() bool) *PageAction {
 	// #region stylefn
 	publish := Action("Publish").
-		StyleFn(func(ctx *ctxPanel.PanelPage) config.ButtonStyle {
+		StyleFn(func(ctx *ctxpanel.PanelPage) config.ButtonStyle {
 			if isLive() {
 				return config.ButtonStyleOutline
 			}
@@ -166,7 +166,7 @@ func init() {
 		// #region notify
 		Action("Send reminders").
 			Icon(icons.Mail).
-			Callback(func(ctx *ctxPanel.PanelPage) error {
+			Callback(func(ctx *ctxpanel.PanelPage) error {
 				// ... email everyone with an open task
 				notification.New("Reminders sent").
 					Description("3 people have open tasks.").
@@ -180,7 +180,7 @@ func init() {
 	// #region respond
 	styles := Action("See the styles").
 		Outline().
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			// A path inside the panel: the page swaps in without a full reload.
 			ctx.Redirect("/actions-styles")
 			return nil
@@ -188,7 +188,7 @@ func init() {
 
 	broken := Action("Break something").
 		Ghost().
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			// Logged on the server; the user gets a generic error.
 			return errors.New("the report service is down")
 		})
@@ -202,10 +202,10 @@ func init() {
 			Destructive().
 			RequiresConfirmation().
 			ConfirmationTitle("Clear finished tasks?").
-			ConfirmationMessageFn(func(ctx *ctxPanel.PanelPage) string {
+			ConfirmationMessageFn(func(ctx *ctxpanel.PanelPage) string {
 				return fmt.Sprintf("%d finished tasks will be deleted for good.", len(finishedTasks(ctx)))
 			}).
-			Callback(func(ctx *ctxPanel.PanelPage) error {
+			Callback(func(ctx *ctxpanel.PanelPage) error {
 				if err := getDriver().Delete(ctx.Request.Context(), finishedTasks(ctx)...); err != nil {
 					return err
 				}
@@ -237,7 +237,7 @@ func init() {
 							{Key: "done", Value: "Done"},
 						}),
 					).
-					Action(func(ctx *ctxForm.FormSubmit[Task]) error {
+					Action(func(ctx *ctxform.FormSubmit[Task]) error {
 						task, err := ctx.FormModel()
 						if err != nil {
 							return err
@@ -257,10 +257,10 @@ func init() {
 	start := Action("Start sprint").
 		Icon(icons.Play).
 		// Hidden: left out of the page...
-		HiddenFn(func(ctx *ctxPanel.PanelPage) bool {
+		HiddenFn(func(ctx *ctxpanel.PanelPage) bool {
 			return sprintRunning.Load()
 		}).
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			sprintRunning.Store(true)
 			ctx.Reload() // re-render the page so the buttons update
 			return nil
@@ -269,10 +269,10 @@ func init() {
 	end := Action("End sprint").
 		Icon(icons.Square).
 		Destructive().
-		HiddenFn(func(ctx *ctxPanel.PanelPage) bool {
+		HiddenFn(func(ctx *ctxpanel.PanelPage) bool {
 			return !sprintRunning.Load()
 		}).
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			sprintRunning.Store(false)
 			ctx.Reload()
 			return nil
@@ -282,10 +282,10 @@ func init() {
 		Icon(icons.Pencil).
 		Outline().
 		// Disabled: shown, greyed out, and not clickable.
-		DisabledFn(func(ctx *ctxPanel.PanelPage) bool {
+		DisabledFn(func(ctx *ctxpanel.PanelPage) bool {
 			return sprintRunning.Load()
 		}).
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			notification.New("Plan saved").Send(ctx)
 			return nil
 		})
@@ -297,7 +297,7 @@ func init() {
 		Icon(icons.RefreshCw).
 		Secondary().
 		Shortcut("Shift+R").
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			ctx.Trigger("refresh-table", nil)
 			notification.New("Refreshed").Send(ctx)
 			return nil
@@ -309,7 +309,7 @@ func init() {
 		Shortcut("Shift+P").
 		HideShortcut(). // still works, just isn't printed on the button
 		Tooltip("Shift+P").
-		Callback(func(ctx *ctxPanel.PanelPage) error {
+		Callback(func(ctx *ctxpanel.PanelPage) error {
 			notification.New("Pong").Send(ctx)
 			return nil
 		})
@@ -325,7 +325,7 @@ func init() {
 
 	gallery := Action("See the styles").
 		Ghost().
-		URLFn(func(ctx *ctxPanel.PanelPage) string {
+		URLFn(func(ctx *ctxpanel.PanelPage) string {
 			// The URL is used as is: start a link into your panel from its path.
 			return ctx.PanelPath() + "/actions-styles"
 		})
@@ -347,7 +347,7 @@ func init() {
 }
 
 // finishedTasks returns the tasks marked done.
-func finishedTasks(ctx *ctxPanel.PanelPage) []*Task {
+func finishedTasks(ctx *ctxpanel.PanelPage) []*Task {
 	page, err := getDriver().Query(ctx.Request.Context(), driver.Query{
 		Filters: []driver.Filter{{Name: "Status", Values: []string{"done"}}},
 		Limit:   1000,

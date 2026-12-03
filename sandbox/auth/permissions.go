@@ -7,7 +7,7 @@ import (
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/bootstrap/auth/policy"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/pages"
@@ -58,7 +58,7 @@ func accountsPage() *pages.PanelTablePage[Account] {
 			// accountPolicy's "update".
 			SelectColumn("Plan").
 				Options([]Pair{{Key: "free", Value: "Free"}, {Key: "pro", Value: "Pro"}}).
-				UpdateUsing(func(state string, ctx *ctxTable.InlineEdit[Account]) error {
+				UpdateUsing(func(state string, ctx *ctxtable.InlineEdit[Account]) error {
 					ctx.Model.Plan = state
 					_, err := ctx.Driver.Update(ctx.Request.Context(), ctx.Model)
 					return err
@@ -70,10 +70,10 @@ func accountsPage() *pages.PanelTablePage[Account] {
 				Destructive().
 				RequiresConfirmation().
 				// Hidden from users accountPolicy's "delete" refuses.
-				Can(func(ctx *ctxTable.TableRowAction[Account]) bool {
+				Can(func(ctx *ctxtable.TableRowAction[Account]) bool {
 					return gate.Can(ctx, "delete", ctx.Model)
 				}).
-				Callback(func(ctx *ctxTable.TableRowAction[Account]) error {
+				Callback(func(ctx *ctxtable.TableRowAction[Account]) error {
 					if err := teamAccountsDriver.Delete(ctx.Request.Context(), ctx.Model); err != nil {
 						return err
 					}

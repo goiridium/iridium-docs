@@ -4,8 +4,8 @@ package actions
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type TaskForm = form.FormDefinitionResolvable[Task]
-type FieldContext = *ctxForm.Field[Task]
+type FieldContext = *ctxform.Field[Task]
 
 func Form(d ...driver.IDriver[Task]) *form.FormDefinitionResolvable[Task] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Task] {
 /*# Table #*/
 /*#########*/
 type TaskTable = table.TableDefinition[Task]
-type TableCellContext = *ctxDriver.TableCell[Task]
+type TableCellContext = *ctxdriver.TableCell[Task]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Task]
 type TableMenuAction = tableactions.MenuAction[Task]
 

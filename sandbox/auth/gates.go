@@ -3,9 +3,9 @@ package auth
 import (
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
-	"github.com/goiridium/iridium/core/context/ctxBase"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxbase"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/logger"
 	"github.com/goiridium/iridium/core/page/pages"
 )
@@ -15,7 +15,7 @@ import (
 
 func defineGates() {
 	// #region define
-	gate.DefineGate("refund", func(ctx ctxBase.CustomContext, args ...any) bool {
+	gate.DefineGate("refund", func(ctx ctxbase.CustomContext, args ...any) bool {
 		signedIn, _ := ctx.User()
 		u, ok := signedIn.(*User)
 		if !ok {
@@ -30,7 +30,7 @@ func defineGates() {
 	// #endregion define
 
 	// #region simple
-	gate.DefineSimpleGate("view-reports", func(ctx ctxBase.CustomContext) bool {
+	gate.DefineSimpleGate("view-reports", func(ctx ctxbase.CustomContext) bool {
 		signedIn, _ := ctx.User()
 		u, ok := signedIn.(*User)
 		return ok && u.Role == "admin"
@@ -39,19 +39,19 @@ func defineGates() {
 
 	// #region typed
 	// Checked with gate.Can(ctx, "discount", 15): the one argument must be an int.
-	gate.DefineTypedGate("discount", func(ctx ctxBase.CustomContext, u *User, percent int) bool {
+	gate.DefineTypedGate("discount", func(ctx ctxbase.CustomContext, u *User, percent int) bool {
 		return u.Role == "admin" || percent <= 10
 	})
 	// #endregion typed
 
 	// #region simple-typed
-	gate.DefineSimpleTypedGate("export-reports", func(ctx *ctxPanel.PanelPage, u *User) bool {
+	gate.DefineSimpleTypedGate("export-reports", func(ctx *ctxpanel.PanelPage, u *User) bool {
 		return u.Role == "admin"
 	})
 	// #endregion simple-typed
 }
 
-func callGates(ctx ctxBase.CustomContext) {
+func callGates(ctx ctxbase.CustomContext) {
 	// #region call
 	if gate.Can(ctx, "refund", 250) {
 		// ...
@@ -78,7 +78,7 @@ func callGates(ctx ctxBase.CustomContext) {
 func reportsPage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Reports", "reports").
 		NavIcon(icons.ChartBar).
-		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
+		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
 			return gate.Can(ctx, "view-reports")
 		}).
 		Content(card("Reports", "Only users who pass the view-reports gate get here."))
@@ -93,7 +93,7 @@ func refundForm() *AccountForm {
 			FormInput("Budget").Integer(),
 			FormSwitch("Active").
 				Label("Refund now").
-				HiddenFn(func(ctx *ctxForm.Field[Account]) bool {
+				HiddenFn(func(ctx *ctxform.Field[Account]) bool {
 					return gate.Cannot(ctx, "refund", 250)
 				}),
 		)

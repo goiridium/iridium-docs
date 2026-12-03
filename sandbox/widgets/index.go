@@ -4,8 +4,8 @@ import (
 	"strconv"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/widget/formwidget"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -25,7 +25,7 @@ func init() {
 					Stat("in the catalogue").
 						Title("Books").
 						Icon(icons.Library).
-						DescriptionFn(func(ctx *ctxWidget.Widget) string {
+						DescriptionFn(func(ctx *ctxwidget.Widget) string {
 							booksMu.RLock()
 							defer booksMu.RUnlock()
 							return strconv.Itoa(len(books))
@@ -33,13 +33,13 @@ func init() {
 					Stat("ready to ship").
 						Title("In stock").
 						Icon(icons.PackageCheck).
-						DescriptionFn(func(ctx *ctxWidget.Widget) string {
+						DescriptionFn(func(ctx *ctxwidget.Widget) string {
 							return strconv.Itoa(inStock())
 						}),
 				).
 				SpanFull(), // the whole row
 			inStockChart(), // one column each
-			NewGoalWidget("stock-goal", 10, func(ctx *ctxWidget.Widget) int {
+			NewGoalWidget("stock-goal", 10, func(ctx *ctxwidget.Widget) int {
 				return inStock()
 			}).Label("Stock goal"),
 		).
@@ -63,7 +63,7 @@ func init() {
 				FormInput("Author").Required(),
 			).
 			SubmitLabel("Add book").
-			Action(func(ctx *ctxForm.FormSubmit[pages.Book]) error {
+			Action(func(ctx *ctxform.FormSubmit[pages.Book]) error {
 				if _, err := ctx.Save(); err != nil { // create the book through the driver
 					return err
 				}

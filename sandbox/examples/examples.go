@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/goiridium/iridium/core"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/notification"
@@ -95,7 +95,7 @@ func Pages() []pages.IPanelItem {
 	return pages
 }
 
-func received[T core.Model](ctx *ctxForm.FormSubmit[T]) error {
+func received[T core.Model](ctx *ctxform.FormSubmit[T]) error {
 	m, err := ctx.FormModel()
 	if err != nil {
 		return err

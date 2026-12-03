@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field/fields/config"
 )
@@ -164,11 +164,11 @@ func init() {
 		f :=
 			// #region min-max-fn
 			TimeFilter("CreatedAt").
-				MinDateFn(func(ctx *ctxDriver.Column) *time.Time {
+				MinDateFn(func(ctx *ctxdriver.Column) *time.Time {
 					twoWeeksAgo := time.Now().AddDate(0, 0, -14)
 					return &twoWeeksAgo
 				}).
-				MaxDateFn(func(ctx *ctxDriver.Column) *time.Time {
+				MaxDateFn(func(ctx *ctxdriver.Column) *time.Time {
 					now := time.Now() // today, on every request
 					return &now
 				}).
@@ -190,7 +190,7 @@ func init() {
 	{
 		// #region whitelist-fn
 		onDaysWithTickets := TimeFilter("CreatedAt").
-			WhitelistDatesFn(func(ctx *ctxDriver.Column) []time.Time {
+			WhitelistDatesFn(func(ctx *ctxdriver.Column) []time.Time {
 				// Only the days that have tickets, looked up per request
 				rowsMu.RLock()
 				defer rowsMu.RUnlock()

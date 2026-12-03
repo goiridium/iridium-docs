@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/layout/menu"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/example"
@@ -45,7 +45,7 @@ func menuPanel(mux *http.ServeMux) *panel.Panel {
 					panel.NewMenuAction("profile").
 						Label("Profile").
 						Icon(icons.User).
-						Callback(func(ctx *ctxPanel.PanelMenu) error {
+						Callback(func(ctx *ctxpanel.PanelMenu) error {
 							ctx.Redirect("/profile") // relative to the panel
 							return nil
 						}),
@@ -53,7 +53,7 @@ func menuPanel(mux *http.ServeMux) *panel.Panel {
 						Label("What's new").
 						Icon(icons.Sparkles).
 						Shortcut("ctrl+shift+n").
-						Callback(func(ctx *ctxPanel.PanelMenu) error {
+						Callback(func(ctx *ctxpanel.PanelMenu) error {
 							notification.New("Version 2.4").
 								Description("Orders can now be refunded in bulk.").
 								Send(ctx)
@@ -83,7 +83,7 @@ func menuGroupsPanel(mux *http.ServeMux) *panel.Panel {
 				Label("Profile").
 				Icon(icons.User).
 				GroupName("Account").
-				Callback(func(ctx *ctxPanel.PanelMenu) error {
+				Callback(func(ctx *ctxpanel.PanelMenu) error {
 					ctx.Redirect("/profile")
 					return nil
 				}),
@@ -100,7 +100,7 @@ func menuGroupsPanel(mux *http.ServeMux) *panel.Panel {
 				RequiresConfirmation().
 				ConfirmationTitle("Reset the demo?").
 				ConfirmationMessage("Every customer and order goes back to how it started.").
-				Callback(func(ctx *ctxPanel.PanelMenu) error {
+				Callback(func(ctx *ctxpanel.PanelMenu) error {
 					notification.New("Demo data reset").Success().Send(ctx)
 					return nil
 				}),
@@ -134,7 +134,7 @@ func menuTopPanel(mux *http.ServeMux) *panel.Panel {
 					panel.NewMenuAction("profile").
 						Label("Profile").
 						Icon(icons.User).
-						Callback(func(ctx *ctxPanel.PanelMenu) error {
+						Callback(func(ctx *ctxpanel.PanelMenu) error {
 							ctx.Redirect("/profile")
 							return nil
 						}),
@@ -151,16 +151,16 @@ func menuTopPanel(mux *http.ServeMux) *panel.Panel {
 }
 
 // signedInMenu is compiled only: it needs a signed-in user.
-func signedInMenu() *menu.MenuResolvable[*ctxPanel.PanelMenu, any] {
+func signedInMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {
 	// #region user
 	return panel.NewUserMenu().
-		LabelFn(func(ctx *ctxPanel.PanelMenu) string {
+		LabelFn(func(ctx *ctxpanel.PanelMenu) string {
 			if u, ok := ctx.User(); ok {
 				return u.GetIdentifier() // e.g. their email address
 			}
 			return "Guest"
 		}).
-		AvatarFn(func(ctx *ctxPanel.PanelMenu) string {
+		AvatarFn(func(ctx *ctxpanel.PanelMenu) string {
 			if u, ok := ctx.User(); ok {
 				return fmt.Sprintf("/avatars/%d.png", u.GetID())
 			}
@@ -170,7 +170,7 @@ func signedInMenu() *menu.MenuResolvable[*ctxPanel.PanelMenu, any] {
 			panel.NewMenuAction("logout").
 				Label("Sign out").
 				Icon(icons.LogOut).
-				Callback(func(ctx *ctxPanel.PanelMenu) error {
+				Callback(func(ctx *ctxpanel.PanelMenu) error {
 					// signs the user out and sends them to the panel's login page
 					return ctx.LogoutUser()
 				}),

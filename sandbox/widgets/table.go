@@ -3,7 +3,7 @@ package widgets
 import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/widget/tablewidget"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -53,7 +53,7 @@ func stockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 		).
 		RowActions(
 			RowAction("Toggle stock").
-				Callback(func(ctx *ctxTable.TableRowAction[pages.Book]) error {
+				Callback(func(ctx *ctxtable.TableRowAction[pages.Book]) error {
 					ctx.Model.InStock = !ctx.Model.InStock
 					if _, err := booksDriver.Update(ctx.Request.Context(), ctx.Model); err != nil {
 						return err

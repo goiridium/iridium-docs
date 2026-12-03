@@ -3,7 +3,7 @@ package relations
 import (
 	"strconv"
 
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field"
 	"github.com/goiridium/iridium/core/formstate"
@@ -16,7 +16,7 @@ import (
 // snippets at the bottom are compiled but never served.
 
 // ada is the person the live examples start from, as a driver would load her.
-func ada(ctx *ctxForm.FormSubmit[Person]) (*Person, error) {
+func ada(ctx *ctxform.FormSubmit[Person]) (*Person, error) {
 	return &Person{
 		Name:    "Ada",
 		Car:     Car{Make: "Volvo"},
@@ -116,7 +116,7 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 					Multiple().
 					OptionsFn(languageOptions),
 			).
-			FillState(func(ctx *ctxForm.FormSubmit[Person]) error {
+			FillState(func(ctx *ctxform.FormSubmit[Person]) error {
 				// Tick the languages the person already speaks
 				person, err := ctx.Record()
 				if err != nil || person == nil {
@@ -128,7 +128,7 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 				}
 				return ctx.SetStateValue("LanguageIDs", formstate.Present(ids...))
 			}).
-			Action(func(ctx *ctxForm.FormSubmit[Person]) error {
+			Action(func(ctx *ctxform.FormSubmit[Person]) error {
 				person, err := ctx.Save() // saves Name
 				if err != nil {
 					return err

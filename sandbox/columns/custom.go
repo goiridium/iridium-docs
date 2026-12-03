@@ -6,7 +6,7 @@ import (
 	"io"
 
 	"github.com/a-h/templ"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 )
 
@@ -50,7 +50,7 @@ func init() {
 	demo("custom-column-click",
 		// #region click
 		Table(getDriver()).
-			Click(func(ctx *ctxTable.TableRowAction[Product]) error {
+			Click(func(ctx *ctxtable.TableRowAction[Product]) error {
 				notification.New("Row clicked").
 					Description(ctx.Model.Name).
 					Send(ctx)

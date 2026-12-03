@@ -7,8 +7,8 @@ import (
 
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/auth/user"
-	"github.com/goiridium/iridium/core/context/ctxBase"
-	"github.com/goiridium/iridium/core/context/ctxNotification"
+	"github.com/goiridium/iridium/core/context/ctxbase"
+	"github.com/goiridium/iridium/core/context/ctxnotification"
 	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/notification/slicestore"
@@ -66,7 +66,7 @@ func NightlyReport(admins []user.IUser) {
 func OpenTaskAction() notification.IAction {
 	// #region persisted-action
 	openTask := notification.Register(
-		notification.NewAction("open-task", func(ctx *ctxNotification.Action[int]) error {
+		notification.NewAction("open-task", func(ctx *ctxnotification.Action[int]) error {
 			if ctx.Persisted {
 				// Clicked in the inbox: mark it read and close the inbox.
 				u, _ := ctx.User()
@@ -89,7 +89,7 @@ func ReportsPage() *pages.CustomPanelPage {
 		CustomRoutes(func(mux wrapper.IMux) {
 			// #region handler
 			mux.HandleFunc("POST /refresh", func(w http.ResponseWriter, r *http.Request) {
-				ctx := ctxBase.NewContext(r, w)
+				ctx := ctxbase.NewContext(r, w)
 				// ... refresh the reports
 				notification.New("Reports refreshed").Success().Send(&ctx)
 			})

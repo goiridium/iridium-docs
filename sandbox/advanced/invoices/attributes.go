@@ -6,7 +6,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
@@ -40,7 +40,7 @@ func init() {
 		RowAction("Copy email").
 			Icon(icons.Copy).
 			// No Callback: the button never talks to the server.
-			AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) templ.Attributes {
+			AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) templ.Attributes {
 				return templ.Attributes{
 					// The row's data goes in a data-* attribute, as a value...
 					"data-email": ctx.Model.Email,
@@ -65,7 +65,7 @@ func init() {
 			RowActions(
 				RowAction("Share").
 					Icon(icons.Link).
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						// Fires the copy-to-clipboard event in the browser.
 						ctx.Trigger("copy-to-clipboard", map[string]string{
 							"text": fmt.Sprintf("https://example.com/invoices/%d", ctx.Model.ID),

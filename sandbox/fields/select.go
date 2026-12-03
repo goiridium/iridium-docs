@@ -7,7 +7,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/select.md. Each region is what
@@ -136,7 +136,7 @@ func init() {
 		// #region search-results-using
 		FormSelect("City").
 			Searchable().
-			SearchResultsUsing(func(ctx *ctxForm.SelectSearch) ([]Pair, error) {
+			SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 				return searchCities(ctx.Search), nil
 			}).
 			OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
@@ -317,7 +317,7 @@ func selectCallbacks() {
 	// #region validate-key
 	FormSelect("City").
 		Searchable().
-		SearchResultsUsing(func(ctx *ctxForm.SelectSearch) ([]Pair, error) {
+		SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 			return searchCities(ctx.Search), nil
 		}).
 		ValidateKey(func(ctx FieldContext, value string) bool {

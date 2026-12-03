@@ -11,9 +11,9 @@ import (
 	"github.com/goiridium/iridium/bootstrap/resolvers"
 	"github.com/goiridium/iridium/bootstrap/views"
 	"github.com/goiridium/iridium/bootstrap/views/defaults/hooks"
-	"github.com/goiridium/iridium/core/context/ctxBase"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxbase"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	fieldComponents "github.com/goiridium/iridium/core/field/fields"
 	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/table/column/columns"
@@ -30,10 +30,10 @@ type requestStartKey struct{}
 func overrideFormPageContext() {
 	// #region context-factory
 	extend.RegisterContextFactory(resolvers.FormPanelPageResolver,
-		func(w http.ResponseWriter, r *http.Request, v *pages.PanelFormPage[fields.Account]) (*ctxPanel.PanelPage, error) {
+		func(w http.ResponseWriter, r *http.Request, v *pages.PanelFormPage[fields.Account]) (*ctxpanel.PanelPage, error) {
 			// What Iridium's own factory does, plus a value on the request.
 			r = r.WithContext(context.WithValue(r.Context(), requestStartKey{}, "page"))
-			return &ctxPanel.PanelPage{Context: ctxBase.NewContext(r, w)}, nil
+			return &ctxpanel.PanelPage{Context: ctxbase.NewContext(r, w)}, nil
 		},
 	)
 	// #endregion context-factory
@@ -61,12 +61,12 @@ func overrideInputResolver() {
 	// #region wrap-resolver
 	// Account's inputs get a description from helpTexts, when they have none.
 	bootstrap.OverrideResolver(resolvers.InputResolver,
-		func(ctx *ctxForm.Field[fields.Account], v *fieldComponents.InputResolvable[fields.Account]) (*fieldComponents.InputConcrete, error) {
+		func(ctx *ctxform.Field[fields.Account], v *fieldComponents.InputResolvable[fields.Account]) (*fieldComponents.InputConcrete, error) {
 			// The resolver this override replaces: Iridium's.
 			iridiums, ok := bootstrap.ResolverFor[
 				*fieldComponents.InputResolvable[fields.Account],
 				*fieldComponents.InputConcrete,
-				*ctxForm.Field[fields.Account],
+				*ctxform.Field[fields.Account],
 			](resolvers.InputResolver)
 			if !ok {
 				return nil, errors.New("no input resolver registered")

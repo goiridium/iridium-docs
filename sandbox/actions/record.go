@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -26,10 +26,10 @@ func init() {
 						RecordAction("Mark done", getDriver()).
 							Icon(icons.Check).
 							// ctx.Model is the record the page shows.
-							HiddenFn(func(ctx *ctxPanel.PanelPageRecord[Task]) bool {
+							HiddenFn(func(ctx *ctxpanel.PanelPageRecord[Task]) bool {
 								return ctx.Model.Status == "done"
 							}).
-							Callback(func(ctx *ctxPanel.PanelPageRecord[Task]) error {
+							Callback(func(ctx *ctxpanel.PanelPageRecord[Task]) error {
 								ctx.Model.Status = "done"
 								if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
 									return err

@@ -4,8 +4,8 @@ package filters
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type TicketForm = form.FormDefinitionResolvable[Ticket]
-type FieldContext = *ctxForm.Field[Ticket]
+type FieldContext = *ctxform.Field[Ticket]
 
 func Form(d ...driver.IDriver[Ticket]) *form.FormDefinitionResolvable[Ticket] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Ticket] {
 /*# Table #*/
 /*#########*/
 type TicketTable = table.TableDefinition[Ticket]
-type TableCellContext = *ctxDriver.TableCell[Ticket]
+type TableCellContext = *ctxdriver.TableCell[Ticket]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Ticket]
 type TableMenuAction = tableactions.MenuAction[Ticket]
 

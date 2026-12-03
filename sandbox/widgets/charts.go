@@ -1,7 +1,7 @@
 package widgets
 
 import (
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/widget/chart"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -12,7 +12,7 @@ import (
 func init() {
 	sales :=
 		// #region basic
-		chart.New[*ctxWidget.Widget]("sales").
+		chart.New[*ctxwidget.Widget]("sales").
 			Label("Sales").
 			ChartType("bar").
 			ChartData(map[string]any{
@@ -29,14 +29,14 @@ func init() {
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
 	visitors := []map[string]any{{"name": "Visitors", "data": []int{120, 180, 150, 220, 260, 240}}}
 
-	area := chart.New[*ctxWidget.Widget]("area").
+	area := chart.New[*ctxwidget.Widget]("area").
 		Label("Area").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
-	line := chart.New[*ctxWidget.Widget]("line").
+	line := chart.New[*ctxwidget.Widget]("line").
 		Label("Line").
 		ChartType("line").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
-	bar := chart.New[*ctxWidget.Widget]("bar").
+	bar := chart.New[*ctxwidget.Widget]("bar").
 		Label("Bar").
 		ChartType("bar").
 		ChartData(map[string]any{"categories": months, "series": visitors, "height": 200})
@@ -47,7 +47,7 @@ func init() {
 
 	pie :=
 		// #region pie
-		chart.New[*ctxWidget.Widget]("genres").
+		chart.New[*ctxwidget.Widget]("genres").
 			Label("Books per genre").
 			ChartType("donut"). // or "pie"
 			ChartData(map[string]any{
@@ -65,12 +65,12 @@ func init() {
 }
 
 // inStockChart counts the books in stock per genre, on every request.
-func inStockChart() *chart.ChartWidgetResolvable[*ctxWidget.Widget] {
+func inStockChart() *chart.ChartWidgetResolvable[*ctxwidget.Widget] {
 	// #region dynamic
-	return chart.New[*ctxWidget.Widget]("in-stock").
+	return chart.New[*ctxwidget.Widget]("in-stock").
 		Label("In stock, per genre").
 		ChartType("bar").
-		ChartDataFn(func(ctx *ctxWidget.Widget) map[string]any {
+		ChartDataFn(func(ctx *ctxwidget.Widget) map[string]any {
 			booksMu.RLock()
 			defer booksMu.RUnlock()
 			genres := []string{"sci-fi", "fantasy", "mystery", "non-fiction"}

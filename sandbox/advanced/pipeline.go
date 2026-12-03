@@ -6,7 +6,7 @@ import (
 	"github.com/goiridium/iridium/bootstrap/extend"
 	"github.com/goiridium/iridium/bootstrap/resolvers"
 	"github.com/goiridium/iridium/bootstrap/views"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/enum"
 	irfields "github.com/goiridium/iridium/core/field/fields"
 	fieldViews "github.com/goiridium/iridium/view/core/field/components"
@@ -48,13 +48,13 @@ func defaultInputView() {
 
 // #region by-hand
 // renderInput does what a form does with each of its inputs.
-func renderInput(ctx *ctxForm.Field[fields.Account], input *irfields.InputResolvable[fields.Account]) templ.Component {
+func renderInput(ctx *ctxform.Field[fields.Account], input *irfields.InputResolvable[fields.Account]) templ.Component {
 	// 1. Resolvable to concrete, with the resolver registered under this
 	// name for these types.
 	concrete := extend.MustResolveConcreteWithContext[
 		*irfields.InputResolvable[fields.Account], // resolvable
 		*irfields.InputConcrete,                   // concrete
-		*ctxForm.Field[fields.Account],            // context
+		*ctxform.Field[fields.Account],            // context
 	](ctx, resolvers.InputResolver, input)
 	if concrete == nil {
 		return templ.NopComponent // the resolver failed, and logged why

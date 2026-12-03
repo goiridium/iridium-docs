@@ -4,8 +4,8 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxAction"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxaction"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/example"
 	"github.com/goiridium/iridium/core/panel"
@@ -174,7 +174,7 @@ func groupsPanel(mux *http.ServeMux) *panel.Panel {
 // accessPanel is shown in the docs only.
 func accessPanel(mux *http.ServeMux) *panel.Panel {
 	// #region access
-	isAdmin := func(ctx *ctxPanel.PanelPage) bool {
+	isAdmin := func(ctx *ctxpanel.PanelPage) bool {
 		u, ok := ctx.User()
 		return ok && u.GetIdentifier() == "admin@example.com"
 	}
@@ -202,7 +202,7 @@ func accessPanel(mux *http.ServeMux) *panel.Panel {
 	// #endregion access
 }
 
-func canSeeBilling(ctx *ctxPanel.PanelPage) bool { return true }
+func canSeeBilling(ctx *ctxpanel.PanelPage) bool { return true }
 
 func navTopPanel(mux *http.ServeMux) *panel.Panel {
 	// #region nav-top
@@ -246,7 +246,7 @@ func headerActionsPanel(mux *http.ServeMux) *panel.Panel {
 			panel.NewHeaderAction("new-customer").
 				Label("New customer").
 				Icon(icons.Plus).
-				Callback(func(ctx *ctxAction.Action) error {
+				Callback(func(ctx *ctxaction.Action) error {
 					ctx.Redirect("/customers/create") // relative to the panel
 					return nil
 				}),
@@ -275,7 +275,7 @@ func brandPanel(mux *http.ServeMux) *panel.Panel {
 		NavTopTitle("Acme Store").
 		NavTopDescription("Back office").
 		NavTopIcon(icons.Store).
-		NavTopCallback(func(ctx *ctxAction.Action) error {
+		NavTopCallback(func(ctx *ctxaction.Action) error {
 			notification.New("Acme Store").Description("Back office v2.4, all systems normal.").Send(ctx)
 			return nil
 		}).

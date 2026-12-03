@@ -6,8 +6,8 @@ import (
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/action/actions"
-	"github.com/goiridium/iridium/core/context/ctxNotification"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxnotification"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -17,13 +17,13 @@ import (
 // shows, and the live example below it runs that exact code.
 
 // TableAction is a table header action, the buttons every example uses.
-type TableAction = actions.ActionResolvable[*ctxTable.Table[Invoice], *ctxTable.Table[Invoice], Invoice]
+type TableAction = actions.ActionResolvable[*ctxtable.Table[Invoice], *ctxtable.Table[Invoice], Invoice]
 
 func init() {
 	intro :=
 		// #region intro
 		HeaderAction("Mark all paid").
-			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+			Callback(func(ctx *ctxtable.Table[Invoice]) error {
 				// ... mark every invoice as paid
 				notification.New("Invoices marked as paid").Success().Send(ctx)
 				return nil
@@ -32,7 +32,7 @@ func init() {
 	demo("notifications-intro", intro)
 
 	types := HeaderAction("Show all four").
-		Callback(func(ctx *ctxTable.Table[Invoice]) error {
+		Callback(func(ctx *ctxtable.Table[Invoice]) error {
 			// #region types
 			notification.New("Invoice paid").Success().Send(ctx)
 			notification.New("Payment failed").Danger().Send(ctx)
@@ -44,7 +44,7 @@ func init() {
 	demo("notifications-types", types)
 
 	description := HeaderAction("Import").
-		Callback(func(ctx *ctxTable.Table[Invoice]) error {
+		Callback(func(ctx *ctxtable.Table[Invoice]) error {
 			// #region description
 			notification.New("Import finished").
 				Description("128 invoices were added, 3 were skipped.").
@@ -56,7 +56,7 @@ func init() {
 	demo("notifications-description", description)
 
 	icon := HeaderAction("Email invoices").
-		Callback(func(ctx *ctxTable.Table[Invoice]) error {
+		Callback(func(ctx *ctxtable.Table[Invoice]) error {
 			// #region icon
 			notification.New("Invoices emailed").
 				Description("3 customers will have theirs in a minute.").
@@ -97,7 +97,7 @@ func init() {
 	background :=
 		// #region background
 		HeaderAction("Generate report").
-			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+			Callback(func(ctx *ctxtable.Table[Invoice]) error {
 				go func() {
 					time.Sleep(3 * time.Second) // ... the slow part
 					notification.New("Your report is ready").Success().Send(ctx)
@@ -112,7 +112,7 @@ func init() {
 
 	// #region actions
 	archive := HeaderAction("Archive").
-		Callback(func(ctx *ctxTable.Table[Invoice]) error {
+		Callback(func(ctx *ctxtable.Table[Invoice]) error {
 			// ... archive the invoice
 			notification.New("Invoice archived").
 				Description("Ada Lovelace, $125").
@@ -153,7 +153,7 @@ type archivedInvoice struct {
 }
 
 var undoArchive = notification.Register(
-	notification.NewAction("undo-archive", func(ctx *ctxNotification.Action[archivedInvoice]) error {
+	notification.NewAction("undo-archive", func(ctx *ctxnotification.Action[archivedInvoice]) error {
 		// ... restore the invoice with ID ctx.Payload.ID
 		notification.New("Invoice restored").Success().Send(ctx)
 		return nil
@@ -168,7 +168,7 @@ func sendEach(list []*notification.Notification) []*TableAction {
 	for i, n := range list {
 		buttons[i] = HeaderAction(n.TitleStr).
 			Outline().
-			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+			Callback(func(ctx *ctxtable.Table[Invoice]) error {
 				n.Send(ctx)
 				return nil
 			})

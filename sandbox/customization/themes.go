@@ -5,7 +5,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/asset"
-	"github.com/goiridium/iridium/core/context/ctxAction"
+	"github.com/goiridium/iridium/core/context/ctxaction"
 	"github.com/goiridium/iridium/core/page/example"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
@@ -87,7 +87,7 @@ func switchableThemes() {
 
 func switchThemeAction() {
 	_ = panel.NewHeaderAction("Ocean").
-		Callback(func(ctx *ctxAction.Action) error {
+		Callback(func(ctx *ctxaction.Action) error {
 			// #region switch-hx
 			ctx.Trigger("iridium:theme", map[string]string{
 				"theme": "ocean", // "default" goes back to Iridium's own

@@ -5,8 +5,8 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	blockconfig "github.com/goiridium/iridium/core/blocks/config"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 	tableconfig "github.com/goiridium/iridium/core/table/config"
 )
@@ -16,7 +16,7 @@ import (
 
 // #region set-status
 // setStatus saves a new status on the row behind ctx and refreshes the table.
-func setStatus(ctx *ctxTable.TableRowAction[Invoice], status string) error {
+func setStatus(ctx *ctxtable.TableRowAction[Invoice], status string) error {
 	ctx.Model.Status = status
 	if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
 		return err
@@ -41,12 +41,12 @@ func init() {
 					MenuActions(
 						MenuAction("Approve").
 							Icon(icons.Check).
-							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+							Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 								return setStatus(ctx, "active")
 							}),
 						MenuAction("Archive").
 							Icon(icons.Archive).
-							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+							Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 								return setStatus(ctx, "archived")
 							}),
 					),
@@ -63,19 +63,19 @@ func init() {
 				MenuAction("Approve").
 					GroupName("Status").
 					Icon(icons.Check).
-					DisabledFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+					DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
 						return ctx.Model.Status == "active"
 					}).
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						return setStatus(ctx, "active")
 					}),
 				MenuAction("Archive").
 					GroupName("Status").
 					Icon(icons.Archive).
-					HiddenFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+					HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
 						return ctx.Model.Status == "archived"
 					}).
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						return setStatus(ctx, "archived")
 					}),
 				MenuAction("Delete").
@@ -84,7 +84,7 @@ func init() {
 					Destructive(). // coloured as a danger
 					RequiresConfirmation().
 					ConfirmationTitle("Delete invoice?").
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						if err := getDriver().Delete(ctx.Request.Context(), ctx.Model); err != nil {
 							return err
 						}
@@ -109,7 +109,7 @@ func init() {
 								FormInput("Name"),
 								FormInput("Amount").Integer(),
 							).
-							Action(func(ctx *ctxForm.FormSubmit[Invoice]) error {
+							Action(func(ctx *ctxform.FormSubmit[Invoice]) error {
 								_, err := ctx.Save()
 								return err
 							}),
@@ -124,12 +124,12 @@ func init() {
 			MenuActions(
 				MenuAction("Email").
 					Icon(icons.Mail).
-					URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
 						return "mailto:" + ctx.Model.Email
 					}),
 				MenuAction("Search the web").
 					Icon(icons.ExternalLink).
-					URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
 						return "https://duckduckgo.com/?q=" + url.QueryEscape(ctx.Model.Name)
 					}).
 					OpenInNewTab(),
@@ -145,7 +145,7 @@ func init() {
 			TriggerStyle(blockconfig.ButtonStyleOutline).
 			MenuActions(
 				MenuAction("Approve").
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						return setStatus(ctx, "active")
 					}),
 			)
@@ -158,7 +158,7 @@ func init() {
 			GroupedActionPosition(tableconfig.GroupedActionsLeft). // or .GroupedActionLeft()
 			BulkActions(
 				BulkAction("Archive").
-					Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 						// ...
 						return nil
 					}),
@@ -167,7 +167,7 @@ func init() {
 				GroupedActions().
 					MenuActions(
 						MenuAction("Approve").
-							Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+							Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 								return setStatus(ctx, "active")
 							}),
 					),

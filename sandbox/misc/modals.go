@@ -8,8 +8,8 @@ import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/action/actions"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	irpages "github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
@@ -23,7 +23,7 @@ import (
 // page shows, and the live example below it runs that exact code.
 
 // BookRowAction is the type of a row action on the shelf table.
-type BookRowAction = actions.ActionResolvable[*ctxTable.TableRowAction[pages.Book], *ctxTable.TableRowAction[pages.Book], pages.Book]
+type BookRowAction = actions.ActionResolvable[*ctxtable.TableRowAction[pages.Book], *ctxtable.TableRowAction[pages.Book], pages.Book]
 
 func init() {
 	examples.Table("modals-table", shelfTable())
@@ -84,7 +84,7 @@ func editAction() *BookRowAction {
 					FormInput("Author").Required(),
 					FormInput("Year").Integer(),
 				).
-				Action(func(ctx *ctxForm.FormSubmit[pages.Book]) error {
+				Action(func(ctx *ctxform.FormSubmit[pages.Book]) error {
 					_, err := ctx.Save()
 					return err
 				}),
@@ -94,15 +94,15 @@ func editAction() *BookRowAction {
 // #endregion edit
 
 // #region confirm
-func lendAction(callback func(ctx *ctxTable.TableRowAction[pages.Book]) error) *BookRowAction {
+func lendAction(callback func(ctx *ctxtable.TableRowAction[pages.Book]) error) *BookRowAction {
 	return RowAction("Lend").
 		Icon(icons.Handshake).
 		Outline().
-		HiddenFn(func(ctx *ctxTable.TableRowAction[pages.Book]) bool {
+		HiddenFn(func(ctx *ctxtable.TableRowAction[pages.Book]) bool {
 			return !ctx.Model.InStock
 		}).
 		RequiresConfirmation().
-		ConfirmationTitleFn(func(ctx *ctxTable.TableRowAction[pages.Book]) string {
+		ConfirmationTitleFn(func(ctx *ctxtable.TableRowAction[pages.Book]) string {
 			return "Lend " + ctx.Model.Title + "?"
 		}).
 		ConfirmationMessage("It'll be marked as out of stock until it comes back.").
@@ -110,7 +110,7 @@ func lendAction(callback func(ctx *ctxTable.TableRowAction[pages.Book]) error) *
 }
 
 // lend marks the clicked book as out on loan.
-func lend(ctx *ctxTable.TableRowAction[pages.Book]) error {
+func lend(ctx *ctxtable.TableRowAction[pages.Book]) error {
 	ctx.Model.InStock = false
 	if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
 		return err
@@ -145,7 +145,7 @@ func previewAction() *BookRowAction {
 		Icon(icons.Eye).
 		Outline().
 		// No Callback: clicking only runs the attributes below
-		AttributesFn(func(ctx *ctxTable.TableRowAction[pages.Book]) templ.Attributes {
+		AttributesFn(func(ctx *ctxtable.TableRowAction[pages.Book]) templ.Attributes {
 			url := fmt.Sprintf("%s/shelf/preview/%d", ctx.PanelPath(), ctx.Model.ID)
 			return templ.Attributes{
 				// Iridium's modal opens on an `open-modal` event,
@@ -159,7 +159,7 @@ func previewAction() *BookRowAction {
 
 // #region server-open
 // lendAndShow lends the book, then opens its preview from the server.
-func lendAndShow(ctx *ctxTable.TableRowAction[pages.Book]) error {
+func lendAndShow(ctx *ctxtable.TableRowAction[pages.Book]) error {
 	if err := lend(ctx); err != nil {
 		return err
 	}

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goiridium/iridium/core/context/ctxRules"
+	"github.com/goiridium/iridium/core/context/ctxrules"
 	"github.com/goiridium/iridium/core/rules"
 )
 
@@ -296,7 +296,7 @@ func init() {
 // NotReserved is a rule you can attach to any field with Rules(...).
 func NotReserved(words ...string) *rules.Rule {
 	return &rules.Rule{
-		ValidationCallback: func(ctx ctxRules.ICtxRule, value []string) error {
+		ValidationCallback: func(ctx ctxrules.ICtxRule, value []string) error {
 			for _, v := range value {
 				if slices.Contains(words, strings.ToLower(v)) {
 					return rules.NewValidationError(v + " is reserved")

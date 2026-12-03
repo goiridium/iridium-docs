@@ -7,8 +7,8 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
@@ -48,7 +48,7 @@ func init() {
 			RowActions(
 				RowAction("greet").
 					Icon(icons.Hand).
-					Callback(func(ctx *ctxTable.TableRowAction[Employee]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Employee]) error {
 						notification.New("Hello, " + ctx.Model.Name).Send(ctx)
 						return nil
 					}),
@@ -56,7 +56,7 @@ func init() {
 			BulkActions(
 				BulkAction("count").
 					Label("Count selected").
-					Callback(func(ctx *ctxTable.TableBulkAction[Employee]) error {
+					Callback(func(ctx *ctxtable.TableBulkAction[Employee]) error {
 						notification.New(fmt.Sprintf("%d rows selected", len(ctx.Models))).Send(ctx)
 						return nil
 					}),
@@ -205,7 +205,7 @@ func init() {
 				TextColumn("Name").Searchable(),
 				TextColumn("Email"),
 			).
-			Click(func(ctx *ctxTable.TableRowAction[Employee]) error {
+			Click(func(ctx *ctxtable.TableRowAction[Employee]) error {
 				notification.New("You clicked " + ctx.Model.Name).Send(ctx)
 				return nil
 			})
@@ -219,7 +219,7 @@ func init() {
 				TextColumn("Name"),
 				BadgeColumn("Status"),
 			).
-			RowBackgroundColorFn(func(ctx *ctxTable.TableRowAction[Employee]) string {
+			RowBackgroundColorFn(func(ctx *ctxtable.TableRowAction[Employee]) string {
 				if ctx.Model != nil && ctx.Model.Status == "archived" {
 					return "#fde68a" // text colour is picked for contrast
 				}
@@ -236,7 +236,7 @@ func init() {
 				TextColumn("Email"),
 			).
 			ViewHook(table.HookToolbarEnd, templ.Raw(`<span class="text-sm opacity-70">Synced nightly</span>`)).
-			ViewHookFn(table.HookFooterCentre, func(ctx *ctxDriver.Column) templ.Component {
+			ViewHookFn(table.HookFooterCentre, func(ctx *ctxdriver.Column) templ.Component {
 				return templ.Raw(fmt.Sprintf("<span>Page %d</span>", ctx.TableRequest.Page))
 			})
 		// #endregion view-hooks
@@ -297,7 +297,7 @@ func clickURLExamples() {
 		// #region click-url-fn
 		// callback
 		Table(getDriver()).
-			ClickURLFn(func(ctx *ctxDriver.TableRow[Employee]) string {
+			ClickURLFn(func(ctx *ctxdriver.TableRow[Employee]) string {
 				// Visit the employee's page on click
 				return fmt.Sprintf("/admin/employees/%d/view", ctx.Model.ID)
 			})
@@ -313,7 +313,7 @@ func clickURLExamples() {
 	// #region click-to-select
 	Table(getDriver()).
 		ClickToSelect().
-		DoubleClick(func(ctx *ctxTable.TableRowAction[Employee]) error {
+		DoubleClick(func(ctx *ctxtable.TableRowAction[Employee]) error {
 			ctx.Redirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
 			return nil
 		})
@@ -321,12 +321,12 @@ func clickURLExamples() {
 
 	// #region click-hidden-fn
 	Table(getDriver()).
-		Click(func(ctx *ctxTable.TableRowAction[Employee]) error {
+		Click(func(ctx *ctxtable.TableRowAction[Employee]) error {
 			ctx.Redirect(fmt.Sprintf("/admin/employees/%d/edit", ctx.Model.ID))
 			return nil
 		}).
 		// Inactive employees can't be opened by a click
-		ClickHiddenFn(func(ctx *ctxTable.TableRowAction[Employee]) bool {
+		ClickHiddenFn(func(ctx *ctxtable.TableRowAction[Employee]) bool {
 			return !ctx.Model.Active
 		})
 	// #endregion click-hidden-fn
@@ -341,7 +341,7 @@ func driverExamples(d driver.IDriver[Employee]) {
 
 	// #region driver-fn
 	Table().
-		DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Employee], error) {
+		DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Employee], error) {
 			// Runs on every table request: pick the data source for this one
 			return getDriver(), nil
 		})
@@ -360,12 +360,12 @@ func pollExamples() {
 
 	// callbacks
 	Table(getDriver()).
-		PollFn(func(ctx *ctxDriver.Table) bool {
+		PollFn(func(ctx *ctxdriver.Table) bool {
 			return ctx.TableRequest.Search == "" // only poll while not searching
 		})
 
 	Table(getDriver()).
-		PollIntervalFn(func(ctx *ctxDriver.Table) time.Duration {
+		PollIntervalFn(func(ctx *ctxdriver.Table) time.Duration {
 			return 5 * time.Second
 		})
 	// #endregion poll
@@ -381,7 +381,7 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		BulkActionPositionFn(func(ctx *ctxDriver.Table) config.BulkActionsPosition {
+		BulkActionPositionFn(func(ctx *ctxdriver.Table) config.BulkActionsPosition {
 			return config.BulkActionsHeader
 		})
 	// #endregion bulk-action-position
@@ -395,7 +395,7 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		ActiveFilterPositionFn(func(ctx *ctxDriver.Table) config.ActiveFilterPosition {
+		ActiveFilterPositionFn(func(ctx *ctxdriver.Table) config.ActiveFilterPosition {
 			return config.ActiveFilterHeader
 		})
 	// #endregion active-filter-position
@@ -463,14 +463,14 @@ func persistExamples() {
 	Table(getDriver()).
 		ID("employees").
 		Persist().
-		LoadTableStateUsing(func(ctx *ctxDriver.Table, feID string) (*request.TableRequest, error) {
+		LoadTableStateUsing(func(ctx *ctxdriver.Table, feID string) (*request.TableRequest, error) {
 			state, ok := stateStore[feID] // e.g. keyed by user + feID in your database
 			if !ok {
 				return nil, nil // nothing saved: use the table's defaults
 			}
 			return &state, nil
 		}).
-		SaveTableStateUsing(func(ctx *ctxDriver.Table, feID string, state request.TableRequest) error {
+		SaveTableStateUsing(func(ctx *ctxdriver.Table, feID string, state request.TableRequest) error {
 			stateStore[feID] = state
 			return nil
 		})
@@ -479,7 +479,7 @@ func persistExamples() {
 	// #region attributes
 	Table(getDriver()).
 		Attributes(templ.Attributes{"data-testid": "employees"}).
-		RowAttributesFn(func(ctx *ctxTable.TableRowAction[Employee]) templ.Attributes {
+		RowAttributesFn(func(ctx *ctxtable.TableRowAction[Employee]) templ.Attributes {
 			if ctx.Model != nil && !ctx.Model.Active {
 				// "class" replaces the default, so keep ir-table-row
 				return templ.Attributes{"class": "ir-table-row opacity-50"}

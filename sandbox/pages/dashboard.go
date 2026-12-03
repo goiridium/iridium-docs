@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/page/pages"
 )
 
@@ -29,13 +29,13 @@ func NewDashboard() *pages.CustomPanelPage {
 				Stat("titles in the catalog").
 					Title("Books").
 					Icon(icons.BookOpen).
-					DescriptionFn(func(ctx *ctxWidget.Widget) string {
+					DescriptionFn(func(ctx *ctxwidget.Widget) string {
 						return strconv.Itoa(len(allBooks(ctx.Request.Context())))
 					}),
 				Stat("ready to ship").
 					Title("In stock").
 					Icon(icons.Archive).
-					DescriptionFn(func(ctx *ctxWidget.Widget) string {
+					DescriptionFn(func(ctx *ctxwidget.Widget) string {
 						return strconv.Itoa(inStock(ctx.Request.Context()))
 					}),
 			),

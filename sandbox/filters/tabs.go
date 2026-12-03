@@ -5,7 +5,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 )
 
@@ -81,7 +81,7 @@ func init() {
 		f :=
 			// #region tabs-fn
 			TabFilter("Status").
-				TabsFn(func(ctx *ctxDriver.Column) []collections.Pair[string, string] {
+				TabsFn(func(ctx *ctxdriver.Column) []collections.Pair[string, string] {
 					// Count the tickets in each status.
 					rowsMu.RLock()
 					defer rowsMu.RUnlock()

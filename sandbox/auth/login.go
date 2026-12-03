@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
-	"github.com/goiridium/iridium/core/context/ctxBase"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxbase"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page"
@@ -33,17 +33,17 @@ func loginForm() *AccountForm {
 		).
 		SubmitLabel("Sign in").
 		DisableSuccessNotification().
-		Action(func(ctx *ctxForm.FormSubmit[Account]) error {
+		Action(func(ctx *ctxform.FormSubmit[Account]) error {
 			login, err := ctx.FormModel()
 			if err != nil {
 				return err
 			}
 			_, err = ctx.LoginUser(login.Email, login.Password)
 			switch {
-			case errors.Is(err, ctxBase.ErrInvalidCredentials):
+			case errors.Is(err, ctxbase.ErrInvalidCredentials):
 				notification.New("Wrong email or password").Danger().Send(ctx)
 				return nil
-			case errors.Is(err, ctxBase.ErrTooManyAttempts):
+			case errors.Is(err, ctxbase.ErrTooManyAttempts):
 				notification.New("Too many attempts").
 					Description("Wait a few minutes, then try again.").
 					Danger().

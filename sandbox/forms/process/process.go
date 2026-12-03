@@ -4,7 +4,7 @@ package process
 import (
 	"fmt"
 
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/pages"
 
@@ -28,7 +28,7 @@ type Process struct {
 var processForm = Form().
 	// FillModel requires you to return a model (in this case Process)
 	// for Iridium to source the values for your form on its initial load
-	FillModel(func(ctx *ctxForm.FormSubmit[Process]) (*Process, error) {
+	FillModel(func(ctx *ctxform.FormSubmit[Process]) (*Process, error) {
 		// We'll return our global singleton here.
 		return ProcessStore, nil
 	}).
@@ -39,7 +39,7 @@ var processForm = Form().
 			Integer(),
 	).
 	// Action runs when the form is submitted and all validation has passed.
-	Action(func(ctx *ctxForm.FormSubmit[Process]) error {
+	Action(func(ctx *ctxform.FormSubmit[Process]) error {
 		// FormModel returns a new Process holding the user's data
 		model, err := ctx.FormModel()
 		if err != nil {
@@ -58,7 +58,7 @@ var processForm = Form().
 // #endregion driverless
 
 // runProcess pretends to start the process.
-func runProcess(ctx *ctxForm.FormSubmit[Process], times int) error {
+func runProcess(ctx *ctxform.FormSubmit[Process], times int) error {
 	notification.New("Process started").
 		Description(fmt.Sprintf("It will run %d time(s).", times)).
 		Success().

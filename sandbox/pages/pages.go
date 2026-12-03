@@ -7,9 +7,9 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/form"
 	"github.com/goiridium/iridium/core/iridium"
@@ -41,7 +41,7 @@ func init() {
 func NewShelfPage() *pages.PanelTablePage[Book] {
 	return PanelTablePage("Shelf", GetBookTable(booksDriver)).
 		Title("The shelf").
-		DescriptionFn(func(ctx *ctxPanel.PanelPage) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelPage) string {
 			return fmt.Sprintf("%d books, %d in stock.",
 				len(allBooks(ctx.Request.Context())), inStock(ctx.Request.Context()))
 		}).
@@ -50,7 +50,7 @@ func NewShelfPage() *pages.PanelTablePage[Book] {
 		HeaderActions(
 			Action("Order more").
 				Icon(icons.Truck).
-				Callback(func(ctx *ctxPanel.PanelPage) error {
+				Callback(func(ctx *ctxpanel.PanelPage) error {
 					notification.New("Order placed").Success().Send(ctx)
 					return nil
 				}),
@@ -58,7 +58,7 @@ func NewShelfPage() *pages.PanelTablePage[Book] {
 		HeaderWidgets(
 			StatWidget("shelf-stats").Stats(
 				Stat("on the shelf").Title("In stock").Icon(icons.Archive).
-					DescriptionFn(func(ctx *ctxWidget.Widget) string {
+					DescriptionFn(func(ctx *ctxwidget.Widget) string {
 						return fmt.Sprint(inStock(ctx.Request.Context()))
 					}),
 			),
@@ -95,7 +95,7 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 		Schema(
 			FormInput("Title").Label("Which book are you after?").Required(),
 		).
-		Action(func(ctx *ctxForm.FormSubmit[Book]) error {
+		Action(func(ctx *ctxform.FormSubmit[Book]) error {
 			// ... note down the request
 			notification.New("Thanks! We'll look for it.").Success().Send(ctx)
 			return nil // the form reloads, empty again
@@ -132,7 +132,7 @@ func AdminPanelWithLogin(mux *http.ServeMux) *corepanel.Panel {
 func AccessExample() *pages.CustomPanelPage {
 	// #region access
 	return pages.NewCustomPanelPage("Payroll", "payroll").
-		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
+		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
 			u, ok := ctx.User()
 			return ok && strings.HasSuffix(u.GetIdentifier(), "@example.com")
 		}).

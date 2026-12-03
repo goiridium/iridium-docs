@@ -5,8 +5,8 @@ import (
 	fieldsmodel "github.com/goiridium/iridium-specs/sandbox/fields"
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -35,7 +35,7 @@ import (
 /*########*/
 
 type AccountForm = form.FormDefinitionResolvable[fieldsmodel.Account]
-type FieldContext = *ctxForm.Field[fieldsmodel.Account]
+type FieldContext = *ctxform.Field[fieldsmodel.Account]
 
 func Form(d ...driver.IDriver[fieldsmodel.Account]) *form.FormDefinitionResolvable[fieldsmodel.Account] {
 	if len(d) == 0 {
@@ -202,7 +202,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[fieldsmodel.Account] {
 /*# Table #*/
 /*#########*/
 type AccountTable = table.TableDefinition[fieldsmodel.Account]
-type TableCellContext = *ctxDriver.TableCell[fieldsmodel.Account]
+type TableCellContext = *ctxdriver.TableCell[fieldsmodel.Account]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[fieldsmodel.Account]
 type TableMenuAction = tableactions.MenuAction[fieldsmodel.Account]
 

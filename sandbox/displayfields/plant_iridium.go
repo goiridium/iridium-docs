@@ -4,8 +4,8 @@ package displayfields
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type PlantForm = form.FormDefinitionResolvable[Plant]
-type FieldContext = *ctxForm.Field[Plant]
+type FieldContext = *ctxform.Field[Plant]
 
 func Form(d ...driver.IDriver[Plant]) *form.FormDefinitionResolvable[Plant] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Plant] {
 /*# Table #*/
 /*#########*/
 type PlantTable = table.TableDefinition[Plant]
-type TableCellContext = *ctxDriver.TableCell[Plant]
+type TableCellContext = *ctxdriver.TableCell[Plant]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Plant]
 type TableMenuAction = tableactions.MenuAction[Plant]
 

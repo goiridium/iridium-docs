@@ -1,7 +1,7 @@
 package keyvalue
 
 import (
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field"
 	"github.com/goiridium/iridium/core/rules"
 
@@ -12,7 +12,7 @@ import (
 // exact code.
 
 // lamp is the product the live examples start from, as a driver would load it.
-func lamp(ctx *ctxForm.FormSubmit[Product]) (*Product, error) {
+func lamp(ctx *ctxform.FormSubmit[Product]) (*Product, error) {
 	return &Product{
 		Name: "Desk lamp",
 		Attributes: []Pair{

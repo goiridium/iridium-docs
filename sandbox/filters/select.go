@@ -5,7 +5,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 )
 
 // Examples for v1/docs/tables/filters/select.md.
@@ -38,7 +38,7 @@ func init() {
 	optionsFn :=
 		// #region options-fn
 		SelectFilter("Priority").
-			OptionsFn(func(ctx *ctxDriver.Column) []collections.Pair[string, string] {
+			OptionsFn(func(ctx *ctxdriver.Column) []collections.Pair[string, string] {
 				// Offer only the priorities some ticket actually has.
 				rowsMu.RLock()
 				defer rowsMu.RUnlock()

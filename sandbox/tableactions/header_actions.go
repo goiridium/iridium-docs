@@ -5,8 +5,8 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/notification"
 )
@@ -27,7 +27,7 @@ func init() {
 				HeaderAction("Send reminders").
 					Icon(icons.Send).
 					Outline().
-					Callback(func(ctx *ctxTable.Table[Invoice]) error {
+					Callback(func(ctx *ctxtable.Table[Invoice]) error {
 						// ... email every pending invoice
 						notification.New("Reminders sent").
 							Description("Every pending invoice got a friendly nudge.").
@@ -58,7 +58,7 @@ func init() {
 						}),
 						FormInput("Amount").Integer(),
 					).
-					Action(func(ctx *ctxForm.FormSubmit[Invoice]) error {
+					Action(func(ctx *ctxform.FormSubmit[Invoice]) error {
 						invoice, err := ctx.Save()
 						if err != nil {
 							return err
@@ -98,7 +98,7 @@ func init() {
 			Icon(icons.RefreshCw).
 			Secondary().
 			Shortcut("Shift+R").
-			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+			Callback(func(ctx *ctxtable.Table[Invoice]) error {
 				ctx.RefreshTable()
 				return nil
 			})
@@ -110,7 +110,7 @@ func init() {
 		HeaderAction("Export").
 			Icon(icons.Download).
 			Outline().
-			Callback(func(ctx *ctxTable.Table[Invoice]) error {
+			Callback(func(ctx *ctxtable.Table[Invoice]) error {
 				// The table as your user sees it: search, filters, sort & page.
 				state := ctx.TableRequest
 

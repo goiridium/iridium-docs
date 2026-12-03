@@ -1,7 +1,7 @@
 package repeater
 
 import (
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field"
 
@@ -13,7 +13,7 @@ import (
 // what the page shows, and the live example below it runs that exact code.
 
 // ada is the person the live examples start from, as a driver would load her.
-func ada(ctx *ctxForm.FormSubmit[relations.Person]) (*relations.Person, error) {
+func ada(ctx *ctxform.FormSubmit[relations.Person]) (*relations.Person, error) {
 	return &relations.Person{
 		Name: "Ada",
 		Appointments: []relations.Appointment{
@@ -230,7 +230,7 @@ func withDriver(personDriver driver.IDriver[relations.Person]) *PersonForm {
 					FormInput("At"),
 				),
 		).
-		Action(func(ctx *ctxForm.FormSubmit[relations.Person]) error {
+		Action(func(ctx *ctxform.FormSubmit[relations.Person]) error {
 			// What the user submitted, appointments included
 			submitted, err := ctx.FormModel()
 			if err != nil {

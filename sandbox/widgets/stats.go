@@ -5,8 +5,8 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxTable"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxtable"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	irpages "github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/widget/tablewidget"
 
@@ -63,17 +63,17 @@ func init() {
 			Stat("in the catalogue").
 				Title("Books").
 				Icon(icons.Library).
-				DescriptionFn(func(ctx *ctxWidget.Widget) string {
+				DescriptionFn(func(ctx *ctxwidget.Widget) string {
 					booksMu.RLock()
 					defer booksMu.RUnlock()
 					return strconv.Itoa(len(books))
 				}),
 			Stat("ready to ship").
 				Title("In stock").
-				DescriptionFn(func(ctx *ctxWidget.Widget) string {
+				DescriptionFn(func(ctx *ctxwidget.Widget) string {
 					return strconv.Itoa(inStock())
 				}).
-				IconFn(func(ctx *ctxWidget.Widget) *icon.Icon {
+				IconFn(func(ctx *ctxwidget.Widget) *icon.Icon {
 					if inStock() < 4 {
 						return icons.TrendingDown
 					}
@@ -105,7 +105,7 @@ func restockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 		).
 		RowActions(
 			RowAction("Toggle stock").
-				Callback(func(ctx *ctxTable.TableRowAction[pages.Book]) error {
+				Callback(func(ctx *ctxtable.TableRowAction[pages.Book]) error {
 					ctx.Model.InStock = !ctx.Model.InStock
 					if _, err := booksDriver.Update(ctx.Request.Context(), ctx.Model); err != nil {
 						return err

@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/enum"
 	irfields "github.com/goiridium/iridium/core/field/fields"
@@ -151,7 +151,7 @@ func contexts() {
 		RowActions(
 			RowAction("Deactivate").
 				// a row action gets the row it was clicked on, and the request
-				Callback(func(ctx *ctxTable.TableRowAction[fields.Account]) error {
+				Callback(func(ctx *ctxtable.TableRowAction[fields.Account]) error {
 					ctx.Model.Active = false
 					_, err := accountDriver.Update(ctx.Request.Context(), ctx.Model)
 					ctx.RefreshTable()

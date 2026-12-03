@@ -3,7 +3,7 @@ package morefields
 import (
 	"strings"
 
-	"github.com/goiridium/iridium/core/context/ctxRules"
+	"github.com/goiridium/iridium/core/context/ctxrules"
 	fieldConfig "github.com/goiridium/iridium/core/field/fields/config"
 	"github.com/goiridium/iridium/core/files"
 	"github.com/goiridium/iridium/core/rules"
@@ -92,7 +92,7 @@ func init() {
 		FormFileUpload("Attachment", uploads).
 			FileRules(&rules.FileRule{
 				PerFile: true, // judge each new file on its own
-				ValidationCallback: func(ctx ctxRules.ICtxRule, fs []rules.FileRuleData) error {
+				ValidationCallback: func(ctx ctxrules.ICtxRule, fs []rules.FileRuleData) error {
 					for _, f := range fs {
 						if strings.Contains(strings.ToLower(f.GetName()), "secret") {
 							return rules.NewValidationError("No secrets, please.")

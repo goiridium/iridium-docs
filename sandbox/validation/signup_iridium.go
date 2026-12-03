@@ -4,8 +4,8 @@ package validation
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type SignupForm = form.FormDefinitionResolvable[Signup]
-type FieldContext = *ctxForm.Field[Signup]
+type FieldContext = *ctxform.Field[Signup]
 
 func Form(d ...driver.IDriver[Signup]) *form.FormDefinitionResolvable[Signup] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Signup] {
 /*# Table #*/
 /*#########*/
 type SignupTable = table.TableDefinition[Signup]
-type TableCellContext = *ctxDriver.TableCell[Signup]
+type TableCellContext = *ctxdriver.TableCell[Signup]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Signup]
 type TableMenuAction = tableactions.MenuAction[Signup]
 

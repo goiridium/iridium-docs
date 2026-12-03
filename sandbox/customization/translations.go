@@ -6,8 +6,8 @@ import (
 
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/action/actions"
-	"github.com/goiridium/iridium/core/context/ctxAction"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxaction"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/i18n"
@@ -46,9 +46,9 @@ func languagePanel(mux *http.ServeMux) *panel.Panel {
 }
 
 // languageAction stores the reader's choice in the cookie Lang reads.
-func languageAction(label, locale string) *actions.ActionResolvable[*ctxAction.Action, *ctxAction.Action, any] {
+func languageAction(label, locale string) *actions.ActionResolvable[*ctxaction.Action, *ctxaction.Action, any] {
 	return panel.NewHeaderAction(label).
-		Callback(func(ctx *ctxAction.Action) error {
+		Callback(func(ctx *ctxaction.Action) error {
 			http.SetCookie(ctx.GetWriter(), &http.Cookie{
 				Name:     i18n.LocaleCookieName,
 				Value:    locale,
@@ -99,11 +99,11 @@ func userLocalePanel(mux *http.ServeMux) *panel.Panel {
 func translateInCode() {
 	_ = FormInput("Title").
 		// #region t
-		DescriptionFn(func(ctx *ctxForm.Field[Book]) string {
+		DescriptionFn(func(ctx *ctxform.Field[Book]) string {
 			return i18n.T(ctx, "books.title_hint") // the request's locale
 		})
 	// #endregion t
-	_ = func(ctx *ctxAction.Action) error {
+	_ = func(ctx *ctxaction.Action) error {
 		// #region t-format
 		notification.New(i18n.T(ctx, "books.imported", 12)). // "%d books imported"
 									Success().

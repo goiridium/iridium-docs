@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/goiridium/iridium/config"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/panel"
@@ -71,7 +71,7 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 	)
 
 	list := ListPage(table)
-	create := CreatePage(form.Copy().Action(func(ctx *ctxForm.FormSubmit[Book]) error {
+	create := CreatePage(form.Copy().Action(func(ctx *ctxform.FormSubmit[Book]) error {
 		b, err := ctx.FormModel()
 		if err != nil {
 			return err

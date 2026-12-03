@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/pages"
@@ -36,7 +36,7 @@ func init() {
 			).
 			SubmitLabel("Run report").
 			DisableReloadAfterSubmit().
-			Action(func(ctx *ctxForm.FormSubmit[Report]) error {
+			Action(func(ctx *ctxform.FormSubmit[Report]) error {
 				report, err := ctx.FormModel()
 				if err != nil {
 					return err
@@ -51,7 +51,7 @@ func init() {
 // #region job
 // runReport is a long running job. Each time it logs a line,
 // it tells every open "weekly-report" form to refresh itself.
-func runReport(ctx *ctxForm.FormSubmit[Report], name string) {
+func runReport(ctx *ctxform.FormSubmit[Report], name string) {
 	startLog("Generating " + name + "...")
 	for week := 1; week <= 4; week++ {
 		time.Sleep(time.Second) // the hard work

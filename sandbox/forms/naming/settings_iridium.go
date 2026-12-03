@@ -4,8 +4,8 @@ package naming
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type SettingsForm = form.FormDefinitionResolvable[Settings]
-type FieldContext = *ctxForm.Field[Settings]
+type FieldContext = *ctxform.Field[Settings]
 
 func Form(d ...driver.IDriver[Settings]) *form.FormDefinitionResolvable[Settings] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Settings] {
 /*# Table #*/
 /*#########*/
 type SettingsTable = table.TableDefinition[Settings]
-type TableCellContext = *ctxDriver.TableCell[Settings]
+type TableCellContext = *ctxdriver.TableCell[Settings]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Settings]
 type TableMenuAction = tableactions.MenuAction[Settings]
 

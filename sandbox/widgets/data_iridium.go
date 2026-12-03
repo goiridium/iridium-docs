@@ -5,8 +5,8 @@ import (
 	pagesmodel "github.com/goiridium/iridium-specs/sandbox/pages"
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -35,7 +35,7 @@ import (
 /*########*/
 
 type BookForm = form.FormDefinitionResolvable[pagesmodel.Book]
-type FieldContext = *ctxForm.Field[pagesmodel.Book]
+type FieldContext = *ctxform.Field[pagesmodel.Book]
 
 func Form(d ...driver.IDriver[pagesmodel.Book]) *form.FormDefinitionResolvable[pagesmodel.Book] {
 	if len(d) == 0 {
@@ -202,7 +202,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[pagesmodel.Book] {
 /*# Table #*/
 /*#########*/
 type BookTable = table.TableDefinition[pagesmodel.Book]
-type TableCellContext = *ctxDriver.TableCell[pagesmodel.Book]
+type TableCellContext = *ctxdriver.TableCell[pagesmodel.Book]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[pagesmodel.Book]
 type TableMenuAction = tableactions.MenuAction[pagesmodel.Book]
 

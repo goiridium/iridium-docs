@@ -4,8 +4,8 @@ package keyvalue
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type ProductForm = form.FormDefinitionResolvable[Product]
-type FieldContext = *ctxForm.Field[Product]
+type FieldContext = *ctxform.Field[Product]
 
 func Form(d ...driver.IDriver[Product]) *form.FormDefinitionResolvable[Product] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Product] {
 /*# Table #*/
 /*#########*/
 type ProductTable = table.TableDefinition[Product]
-type TableCellContext = *ctxDriver.TableCell[Product]
+type TableCellContext = *ctxdriver.TableCell[Product]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Product]
 type TableMenuAction = tableactions.MenuAction[Product]
 

@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/formstate"
 	"github.com/goiridium/iridium/core/notification"
@@ -60,7 +60,7 @@ func init() {
 
 	// #region columns-fixed-fn
 	Form().
-		SchemaColumnsFixedFn(func(ctx *ctxForm.FormSubmit[Order]) int {
+		SchemaColumnsFixedFn(func(ctx *ctxform.FormSubmit[Order]) int {
 			return 3
 		})
 	// #endregion columns-fixed-fn
@@ -83,7 +83,7 @@ func init() {
 
 	// #region columns-fn
 	Form().
-		SchemaColumnsFn(func(ctx *ctxForm.FormSubmit[Order]) map[string]int {
+		SchemaColumnsFn(func(ctx *ctxform.FormSubmit[Order]) map[string]int {
 			return map[string]int{"xs": 1, "sm": 2, "lg": 3}
 		})
 	// #endregion columns-fn
@@ -101,7 +101,7 @@ func init() {
 
 	// #region disabled-fn
 	Form().
-		DisabledFn(func(ctx *ctxForm.FormSubmit[Order]) bool {
+		DisabledFn(func(ctx *ctxform.FormSubmit[Order]) bool {
 			// e.g. lock the form once an order has been paid
 			order, err := ctx.Record()
 			return err == nil && order != nil && order.Paid
@@ -133,7 +133,7 @@ func init() {
 	submitButton :=
 		// #region submit-button
 		Form().
-			SubmitButtonFn(func(ctx *ctxForm.FormSubmit[Order]) templ.Component {
+			SubmitButtonFn(func(ctx *ctxform.FormSubmit[Order]) templ.Component {
 				// Any component works, as long as it renders a type="submit" control
 				return templ.Raw(`<button type="submit" class="ir-btn-destructive">Cancel order</button>`)
 			}).
@@ -170,7 +170,7 @@ func init() {
 	fillModel :=
 		// #region fill-model
 		Form().
-			FillModel(func(ctx *ctxForm.FormSubmit[Order]) (*Order, error) {
+			FillModel(func(ctx *ctxform.FormSubmit[Order]) (*Order, error) {
 				// Build or look up the model the form starts from
 				return &Order{
 					Customer: "Ada Lovelace",
@@ -187,7 +187,7 @@ func init() {
 	fillState :=
 		// #region fill-state
 		Form().
-			FillState(func(ctx *ctxForm.FormSubmit[Order]) error {
+			FillState(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Set a field's starting value directly by its path
 				return ctx.SetStateValue("Quantity", formstate.Present("1"))
 			}).
@@ -201,10 +201,10 @@ func init() {
 	mutateBeforeFill :=
 		// #region mutate-before-fill
 		Form().
-			FillModel(func(ctx *ctxForm.FormSubmit[Order]) (*Order, error) {
+			FillModel(func(ctx *ctxform.FormSubmit[Order]) (*Order, error) {
 				return &Order{Customer: "Ada", Email: "ADA@Example.COM"}, nil
 			}).
-			MutateStateBeforeFill(func(ctx *ctxForm.FormSubmit[Order]) error {
+			MutateStateBeforeFill(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Normalise the loaded email before the fields are filled
 				email, ok := ctx.State().Get("Email")
 				if !ok || len(email.Values()) == 0 {
@@ -222,7 +222,7 @@ func init() {
 
 	// #region after-fill
 	Form().
-		AfterFill(func(ctx *ctxForm.FormSubmit[Order]) error {
+		AfterFill(func(ctx *ctxform.FormSubmit[Order]) error {
 			// Every field now holds its starting value
 			fmt.Println("rendering order", ctx.GetRecordID())
 			return nil
@@ -232,7 +232,7 @@ func init() {
 	mutateBeforeValidation :=
 		// #region mutate-before-validation
 		Form().
-			MutateStateBeforeValidation(func(ctx *ctxForm.FormSubmit[Order]) error {
+			MutateStateBeforeValidation(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Trim whatever the user typed before the rules check it
 				customer, ok := ctx.State().Get("Customer")
 				if !ok || len(customer.Values()) == 0 {
@@ -252,7 +252,7 @@ func init() {
 	beforeAction :=
 		// #region before-action
 		Form().
-			BeforeAction(func(ctx *ctxForm.FormSubmit[Order]) error {
+			BeforeAction(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Validation passed. One last change before Action sees the order:
 				// an empty quantity means one item.
 				order, err := ctx.FormModel()
@@ -278,7 +278,7 @@ func init() {
 				FormInput("Customer").Required(),
 				FormInput("Quantity").Integer().Required(),
 			).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				// FormModel builds a fresh *Order from the submitted, validated values
 				order, err := ctx.FormModel()
 				if err != nil {
@@ -300,7 +300,7 @@ func init() {
 			Schema(
 				FormInput("Customer").Required(),
 			).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				if err := chargeCard(); err != nil {
 					// Stops the lifecycle, shows the message as a danger
 					// notification, and leaves the user's input in place
@@ -336,10 +336,10 @@ func init() {
 			Schema(
 				FormInput("Customer").Required(),
 			).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				return nil // pretend we saved it
 			}).
-			AfterAction(func(ctx *ctxForm.FormSubmit[Order]) error {
+			AfterAction(func(ctx *ctxform.FormSubmit[Order]) error {
 				order, err := ctx.FormModel()
 				if err != nil {
 					return err
@@ -359,7 +359,7 @@ func init() {
 			Schema(
 				FormInput("Customer").Required(),
 			).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				return nil // pretend we saved it
 			}).
 			SuccessNotification(
@@ -376,7 +376,7 @@ func init() {
 				FormInput("Quantity").Integer().Required(),
 				FormInput("Total").ReadOnly(), // orphaned, filled in by Action
 			).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				order, err := ctx.FormModel()
 				if err != nil {
 					return err
@@ -417,7 +417,7 @@ func withDriver(myDriver driver.IDriver[Order]) []*OrderForm {
 	driverFn :=
 		// #region driver-fn
 		Form().
-			DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[Order], error) {
+			DriverFn(func(ctx *ctxdriver.Resolve) (driver.IDriver[Order], error) {
 				// Use the request to create or find the appropriate driver
 				// for this form, e.g. one scoped to the current tenant.
 				return myDriver, nil
@@ -427,7 +427,7 @@ func withDriver(myDriver driver.IDriver[Order]) []*OrderForm {
 	save :=
 		// #region action-save
 		Form(myDriver).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Creates the record on a create page, updates it on an edit page
 				_, err := ctx.Save()
 				return err
@@ -437,7 +437,7 @@ func withDriver(myDriver driver.IDriver[Order]) []*OrderForm {
 	saved :=
 		// #region action-saved-model
 		Form(myDriver).
-			Action(func(ctx *ctxForm.FormSubmit[Order]) error {
+			Action(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Save returns the model the driver handed back:
 				// IDs, timestamps and defaults included
 				order, err := ctx.Save()
@@ -451,7 +451,7 @@ func withDriver(myDriver driver.IDriver[Order]) []*OrderForm {
 	redirect :=
 		// #region after-action-redirect
 		Form(myDriver).
-			AfterAction(func(ctx *ctxForm.FormSubmit[Order]) error {
+			AfterAction(func(ctx *ctxform.FormSubmit[Order]) error {
 				// Send the user back to the order list once the save went through
 				ctx.Redirect("/orders")
 				return nil

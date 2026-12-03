@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/page/pages"
@@ -85,17 +85,17 @@ func NewLinkedBookResource() BookResource {
 	f := GetBookForm(booksDriver)
 
 	view := ViewPage(f).
-		TitleFn(func(ctx *ctxPanel.PanelPageRecord[Book]) string {
+		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) string {
 			return ctx.Model.Title
 		})
 	edit := EditPage(f).
-		TitleFn(func(ctx *ctxPanel.PanelPageRecord[Book]) string {
+		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) string {
 			return "Edit " + ctx.Model.Title
 		})
 	view.HeaderActions(
 		RecordAction("Edit").
 			Icon(icons.Pencil).
-			Callback(func(ctx *ctxPanel.PanelPageRecord[Book]) error {
+			Callback(func(ctx *ctxpanel.PanelPageRecord[Book]) error {
 				// {id} comes from the current request: on /books/7/view
 				// this is /books/7/edit.
 				url, err := edit.URL(ctx.Request)
@@ -112,7 +112,7 @@ func NewLinkedBookResource() BookResource {
 		Title("Books")
 
 	// Saving the create form returns to the list.
-	create := CreatePage(f.Copy().Action(func(ctx *ctxForm.FormSubmit[Book]) error {
+	create := CreatePage(f.Copy().Action(func(ctx *ctxform.FormSubmit[Book]) error {
 		if _, err := ctx.Save(); err != nil {
 			return err
 		}
@@ -127,7 +127,7 @@ func NewLinkedBookResource() BookResource {
 	list.HeaderActions(
 		Action("New book").
 			Icon(icons.Plus).
-			Callback(func(ctx *ctxPanel.PanelPage) error {
+			Callback(func(ctx *ctxpanel.PanelPage) error {
 				url, err := create.URL(ctx.Request)
 				if err != nil {
 					return err
@@ -152,7 +152,7 @@ func navBooks() BookResource {
 		NavOrder(1).
 		NavTooltip("Every book in the shop").
 		// Resolved each time the sidebar renders, so the count stays fresh.
-		NavLabelFn(func(ctx *ctxPanel.PanelPage) string {
+		NavLabelFn(func(ctx *ctxpanel.PanelPage) string {
 			page, err := booksDriver.Query(ctx.Request.Context(), driver.Query{Limit: 1})
 			if err != nil {
 				return "Books"

@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 )
 
@@ -161,7 +161,7 @@ func init() {
 		// #region default-value-fn
 		SelectFilter("Status").
 			Options(statuses).
-			DefaultValueFn(func(ctx *ctxDriver.Column) string {
+			DefaultValueFn(func(ctx *ctxdriver.Column) string {
 				// Resolved on each request, e.g. from the signed-in user
 				return "pending"
 			})

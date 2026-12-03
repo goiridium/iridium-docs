@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/enum"
@@ -36,7 +36,7 @@ func init() {
 	offices :=
 		// #region driver-fn
 		Table().
-			DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Employee], error) {
+			DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Employee], error) {
 				if office, _ := ctx.TableRequest.FilterValue("Office"); office == "berlin" {
 					return berlinDriver, nil
 				}
@@ -62,7 +62,7 @@ func init() {
 				TextColumn("Name").Sortable(),
 				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
 			).
-			OnTableRequest(func(ctx *ctxDriver.Table, state request.TableRequest) request.TableRequest {
+			OnTableRequest(func(ctx *ctxdriver.Table, state request.TableRequest) request.TableRequest {
 				if len(state.Sort) == 0 {
 					// Best sellers first, until the user picks a sort
 					state.Sort = []request.TableSort{{Column: "Amount", Direction: enum.SortDirectionDescending}}
@@ -76,7 +76,7 @@ func init() {
 func scopedExamples() {
 	// #region scoped
 	Table().
-		DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Employee], error) {
+		DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Employee], error) {
 			user, ok := ctx.User()
 			if !ok {
 				return nil, errors.New("not signed in")

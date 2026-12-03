@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 	tableconfig "github.com/goiridium/iridium/core/table/config"
 )
@@ -23,7 +23,7 @@ func init() {
 			).
 			BulkActions(
 				BulkAction("Archive").
-					Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 						for i := range ctx.Models {
 							ctx.Models[i].Status = "archived"
 							if _, err := getDriver().Update(ctx.Request.Context(), &ctx.Models[i]); err != nil {
@@ -44,7 +44,7 @@ func init() {
 			Destructive().
 			RequiresConfirmation().
 			ConfirmationTitle("Delete these invoices?").
-			Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 				invoices := make([]*Invoice, len(ctx.Models))
 				for i := range ctx.Models {
 					invoices[i] = &ctx.Models[i]
@@ -68,7 +68,7 @@ func init() {
 		BulkAction("Total").
 			Icon(icons.Info).
 			Outline().
-			Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 				sum := 0
 				for _, m := range ctx.Models {
 					sum += m.Amount
@@ -88,10 +88,10 @@ func init() {
 			Destructive().
 			// The button renders before anything is selected, so HiddenFn and
 			// DisabledFn get the table's context, not the selected rows.
-			HiddenFn(func(ctx *ctxTable.Table[Invoice]) bool {
+			HiddenFn(func(ctx *ctxtable.Table[Invoice]) bool {
 				return !isAdmin(ctx)
 			}).
-			Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 				// ...
 				return nil
 			})
@@ -104,7 +104,7 @@ func init() {
 			BulkActionPosition(tableconfig.BulkActionsFooter).
 			BulkActions(
 				BulkAction("Archive").
-					Callback(func(ctx *ctxTable.TableBulkAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 						// ...
 						return nil
 					}),
@@ -114,4 +114,4 @@ func init() {
 }
 
 // isAdmin stands in for your own authorization check.
-func isAdmin(ctx *ctxTable.Table[Invoice]) bool { return false }
+func isAdmin(ctx *ctxtable.Table[Invoice]) bool { return false }

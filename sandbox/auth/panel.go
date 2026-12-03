@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxPanel"
+	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/layout/menu"
 	"github.com/goiridium/iridium/core/page/example"
 	"github.com/goiridium/iridium/core/page/pages"
@@ -58,14 +58,14 @@ func welcomePage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Welcome", "/").
 		NavIcon(icons.House).
 		NavOrder(-1). // first in the sidebar
-		TitleFn(func(ctx *ctxPanel.PanelPage) string {
+		TitleFn(func(ctx *ctxpanel.PanelPage) string {
 			// user.As gives you your own type back.
 			if u, ok := ctx.UserAs[*User](); ok {
 				return "Welcome, " + u.Name
 			}
 			return "Welcome"
 		}).
-		DescriptionFn(func(ctx *ctxPanel.PanelPage) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelPage) string {
 			// ctx.User() gives you the user.IUser.
 			if u, ok := ctx.User(); ok {
 				return "Signed in as " + u.GetIdentifier()
@@ -85,7 +85,7 @@ func teamPage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Team", "team").
 		Title("Team").
 		NavIcon(icons.Users).
-		CanAccess(func(ctx *ctxPanel.PanelPage) bool {
+		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
 			u, ok := ctx.UserAs[*User]()
 			return ok && u.Role == "admin"
 		}).
@@ -95,15 +95,15 @@ func teamPage() *pages.CustomPanelPage {
 // #endregion can-access
 
 // #region user-menu
-func userMenu() *menu.MenuResolvable[*ctxPanel.PanelMenu, any] {
+func userMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {
 	return corepanel.NewUserMenu().
-		LabelFn(func(ctx *ctxPanel.PanelMenu) string {
+		LabelFn(func(ctx *ctxpanel.PanelMenu) string {
 			if u, ok := ctx.UserAs[*User](); ok {
 				return u.Name
 			}
 			return "Guest"
 		}).
-		DescriptionFn(func(ctx *ctxPanel.PanelMenu) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelMenu) string {
 			if u, ok := ctx.UserAs[*User](); ok {
 				return u.Role
 			}
@@ -113,7 +113,7 @@ func userMenu() *menu.MenuResolvable[*ctxPanel.PanelMenu, any] {
 			corepanel.NewMenuAction("sign-out").
 				Label("Sign out").
 				Icon(icons.LogOut).
-				Callback(func(ctx *ctxPanel.PanelMenu) error {
+				Callback(func(ctx *ctxpanel.PanelMenu) error {
 					// Clears the session cookie and goes back to the login page.
 					return ctx.LogoutUser()
 				}),

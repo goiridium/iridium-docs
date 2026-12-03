@@ -5,8 +5,8 @@ import (
 	"unicode"
 
 	"github.com/a-h/templ"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
@@ -37,7 +37,7 @@ func init() {
 	labelFn :=
 		// #region label-fn
 		TextColumn("Price").
-			LabelFn(func(ctx *ctxDriver.Column) string {
+			LabelFn(func(ctx *ctxdriver.Column) string {
 				if ctx.Request.URL.Query().Get("currency") == "eur" {
 					return "Price (EUR)"
 				}
@@ -75,7 +75,7 @@ func init() {
 	_ =
 		// #region sortable-fn
 		TextColumn("Stock").
-			SortableFn(func(ctx *ctxDriver.Column) bool {
+			SortableFn(func(ctx *ctxdriver.Column) bool {
 				return ctx.Request.URL.Query().Get("view") != "compact"
 			})
 		// #endregion sortable-fn
@@ -102,7 +102,7 @@ func init() {
 	_ =
 		// #region searchable-fn
 		TextColumn("SKU").
-			SearchableFn(func(ctx *ctxDriver.Column) bool {
+			SearchableFn(func(ctx *ctxdriver.Column) bool {
 				return ctx.Request.URL.Query().Get("view") == "warehouse"
 			})
 		// #endregion searchable-fn
@@ -175,14 +175,14 @@ func init() {
 	_ =
 		// #region exclude-fn
 		TextColumn("Price").
-			ExcludeFn(func(ctx *ctxDriver.Column) bool {
+			ExcludeFn(func(ctx *ctxdriver.Column) bool {
 				return ctx.Request.URL.Query().Get("view") == "public"
 			})
 		// #endregion exclude-fn
 	_ =
 		// #region include-fn
 		TextColumn("Price").
-			IncludeFn(func(ctx *ctxDriver.Column) bool {
+			IncludeFn(func(ctx *ctxdriver.Column) bool {
 				return ctx.Request.URL.Query().Get("view") == "admin"
 			})
 		// #endregion include-fn
@@ -255,10 +255,10 @@ func selectColumnExamples() {
 				{Key: "archived", Value: "Archived"},
 			}).
 			Required().
-			AuthorizeUsing(func(ctx *ctxTable.InlineEdit[Product]) bool {
+			AuthorizeUsing(func(ctx *ctxtable.InlineEdit[Product]) bool {
 				return true // the default asks your "update" gate or policy
 			}).
-			UpdateUsing(func(state string, ctx *ctxTable.InlineEdit[Product]) error {
+			UpdateUsing(func(state string, ctx *ctxtable.InlineEdit[Product]) error {
 				ctx.Model.Status = state
 				_, err := ctx.Driver.Update(ctx.Request.Context(), ctx.Model)
 				return err

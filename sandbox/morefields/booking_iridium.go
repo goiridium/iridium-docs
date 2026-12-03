@@ -4,8 +4,8 @@ package morefields
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type BookingForm = form.FormDefinitionResolvable[Booking]
-type FieldContext = *ctxForm.Field[Booking]
+type FieldContext = *ctxform.Field[Booking]
 
 func Form(d ...driver.IDriver[Booking]) *form.FormDefinitionResolvable[Booking] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Booking] {
 /*# Table #*/
 /*#########*/
 type BookingTable = table.TableDefinition[Booking]
-type TableCellContext = *ctxDriver.TableCell[Booking]
+type TableCellContext = *ctxdriver.TableCell[Booking]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Booking]
 type TableMenuAction = tableactions.MenuAction[Booking]
 

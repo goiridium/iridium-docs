@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxWidget"
+	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
@@ -31,7 +31,7 @@ func customDashboardPanel(mux *http.ServeMux) *panel.Panel {
 				Stat("across every plan").
 					Title("Customers").
 					Icon(icons.Users).
-					DescriptionFn(func(ctx *ctxWidget.Widget) string {
+					DescriptionFn(func(ctx *ctxwidget.Widget) string {
 						customersMu.RLock()
 						defer customersMu.RUnlock()
 						return fmt.Sprint(len(customers))

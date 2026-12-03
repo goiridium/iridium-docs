@@ -9,8 +9,8 @@ import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxForm"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 )
 
@@ -28,7 +28,7 @@ func init() {
 			).
 			RowActions(
 				RowAction("Approve").
-					Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						ctx.Model.Status = "active"
 						if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
 							return err
@@ -44,7 +44,7 @@ func init() {
 		// #region notify
 		RowAction("Remind").
 			Icon(icons.Mail).
-			Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				// ... send the reminder email
 				notification.New("Reminder sent").
 					Description(fmt.Sprintf("We've emailed %s about invoice #%d.", ctx.Model.Email, ctx.Model.ID)).
@@ -62,10 +62,10 @@ func init() {
 			Destructive().
 			RequiresConfirmation().
 			ConfirmationTitle("Delete invoice?").
-			ConfirmationMessageFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+			ConfirmationMessageFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
 				return fmt.Sprintf("%s's invoice will be gone for good.", ctx.Model.Name)
 			}).
-			Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				if err := getDriver().Delete(ctx.Request.Context(), ctx.Model); err != nil {
 					return err
 				}
@@ -95,7 +95,7 @@ func init() {
 						}),
 						FormInput("Amount").Integer(),
 					).
-					Action(func(ctx *ctxForm.FormSubmit[Invoice]) error {
+					Action(func(ctx *ctxform.FormSubmit[Invoice]) error {
 						_, err := ctx.Save()
 						return err
 					}),
@@ -108,7 +108,7 @@ func init() {
 		RowAction("Wikipedia").
 			Icon(icons.ExternalLink).
 			Link().
-			URLFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+			URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
 				return "https://en.wikipedia.org/wiki/" + url.PathEscape(strings.ReplaceAll(ctx.Model.Name, " ", "_"))
 			}).
 			OpenInNewTab()
@@ -120,14 +120,14 @@ func init() {
 		RowAction("Activate").
 			Icon(icons.Check).
 			// Archived invoices don't get the button at all...
-			HiddenFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+			HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
 				return ctx.Model.Status == "archived"
 			}).
 			// ...and active ones can't be activated twice.
-			DisabledFn(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+			DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
 				return ctx.Model.Status == "active"
 			}).
-			Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				ctx.Model.Status = "active"
 				if _, err := getDriver().Update(ctx.Request.Context(), ctx.Model); err != nil {
 					return err
@@ -144,25 +144,25 @@ func init() {
 		Label(""). // icon-only: the tooltip names it
 		Tooltip("Copy the email address").
 		Ghost().
-		AttributesFn(func(ctx *ctxTable.TableRowAction[Invoice]) templ.Attributes {
+		AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) templ.Attributes {
 			return templ.Attributes{"@click": fmt.Sprintf("navigator.clipboard.writeText(%q)", ctx.Model.Email)}
 		})
 
 	archive := RowAction("Archive").
 		Secondary().
-		LabelFn(func(ctx *ctxTable.TableRowAction[Invoice]) string {
+		LabelFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
 			if ctx.Model.Status == "archived" {
 				return "Restore"
 			}
 			return "Archive"
 		}).
-		IconFn(func(ctx *ctxTable.TableRowAction[Invoice]) *icon.Icon {
+		IconFn(func(ctx *ctxtable.TableRowAction[Invoice]) *icon.Icon {
 			if ctx.Model.Status == "archived" {
 				return icons.ArchiveRestore
 			}
 			return icons.Archive
 		}).
-		Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+		Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 			if ctx.Model.Status == "archived" {
 				ctx.Model.Status = "pending"
 			} else {
@@ -182,11 +182,11 @@ func init() {
 		RowAction("Refund").
 			// Runs before the callback (and before a modal form opens or
 			// submits). A refused request gets a 403.
-			Can(func(ctx *ctxTable.TableRowAction[Invoice]) bool {
+			Can(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
 				_, signedIn := ctx.User()
 				return signedIn && ctx.Model.Status != "archived"
 			}).
-			Callback(func(ctx *ctxTable.TableRowAction[Invoice]) error {
+			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				// ...
 				return nil
 			})

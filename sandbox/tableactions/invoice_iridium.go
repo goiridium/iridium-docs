@@ -4,8 +4,8 @@ package tableactions
 import (
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field/display"
@@ -34,7 +34,7 @@ import (
 /*########*/
 
 type InvoiceForm = form.FormDefinitionResolvable[Invoice]
-type FieldContext = *ctxForm.Field[Invoice]
+type FieldContext = *ctxform.Field[Invoice]
 
 func Form(d ...driver.IDriver[Invoice]) *form.FormDefinitionResolvable[Invoice] {
 	if len(d) == 0 {
@@ -201,7 +201,7 @@ func WizardStep(name string) *wizard.WizardStepResolvable[Invoice] {
 /*# Table #*/
 /*#########*/
 type InvoiceTable = table.TableDefinition[Invoice]
-type TableCellContext = *ctxDriver.TableCell[Invoice]
+type TableCellContext = *ctxdriver.TableCell[Invoice]
 type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Invoice]
 type TableMenuAction = tableactions.MenuAction[Invoice]
 

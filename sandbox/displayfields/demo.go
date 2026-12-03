@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -16,7 +16,7 @@ import (
 // exact code.
 
 // monstera is the plant the live examples show, as a driver would load it.
-func monstera(ctx *ctxForm.FormSubmit[Plant]) (*Plant, error) {
+func monstera(ctx *ctxform.FormSubmit[Plant]) (*Plant, error) {
 	supplier := uint(7)
 	return &Plant{
 		ID:          42,
@@ -55,7 +55,7 @@ func monstera(ctx *ctxForm.FormSubmit[Plant]) (*Plant, error) {
 }
 
 // seedling is a plant with almost nothing filled in.
-func seedling(ctx *ctxForm.FormSubmit[Plant]) (*Plant, error) {
+func seedling(ctx *ctxform.FormSubmit[Plant]) (*Plant, error) {
 	return &Plant{ID: 43, Name: "Unnamed seedling"}, nil
 }
 

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field/display"
 
 	"github.com/goiridium/iridium-specs/sandbox/examples"
@@ -59,7 +59,7 @@ func init() {
 				FormInput("Price"),
 			)
 		// #endregion mixed
-	examples.Form("display-mixed", mixed.FillModel(func(ctx *ctxForm.FormSubmit[Plant]) (*Plant, error) {
+	examples.Form("display-mixed", mixed.FillModel(func(ctx *ctxform.FormSubmit[Plant]) (*Plant, error) {
 		return &Plant{ID: 42, Name: "Monstera deliciosa", SKU: "PLT-0042", Status: "low_stock", Price: 34.5}, nil
 	}))
 
