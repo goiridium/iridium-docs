@@ -6,7 +6,7 @@ There are two routes for your involvement with the project.
 2. Creating an Iridium plugin
 
 Iridium maintains an internal roadmap for features for V1 & beyond. If you want to get involved with its core development 
-or suggest new features, please see here (coming soon). Until then, open an issue on [GitHub](https://github.com/goiridium/iridium) or come chat with us on [Discord](https://discord.gg/WpCQ3EVRwg).
+or suggest new features, please see here (coming soon). Until then, open an issue on [GitHub](https://github.com/goiridium/iridium) or start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
 If you have a particular idea for what features Iridium could provide to end users, but it's better suited for a plugin that's awesome too! 
 Feel free to share your suggestions with the community or start working on it yourself. 

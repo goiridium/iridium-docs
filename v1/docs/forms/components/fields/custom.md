@@ -69,7 +69,7 @@ A control that can be left empty (radios with nothing picked, an unchecked check
 
 ## Lifecycle Wiring
 :::warning Notice
-This lifecycle area is underdeveloped and may not work properly for your needs. Please let us know if you encounter issues via [GitHub](https://github.com/goiridium/iridium), or better yet, our [discord](https://discord.gg/WpCQ3EVRwg)
+This lifecycle area is underdeveloped and may not work properly for your needs. Please let us know if you encounter issues via a [GitHub issue](https://github.com/goiridium/iridium/issues) or [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
 Wanna better develop this area? Check [here](../../../contributing.md)
 :::
