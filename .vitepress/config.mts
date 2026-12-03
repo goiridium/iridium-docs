@@ -31,7 +31,7 @@ export default defineConfig({
             {
                 text: 'Version',
                 items: [
-                    { text: 'V1', link: '/', activeMatch: '/v1' },
+                    { text: 'Alpha', link: '/', activeMatch: '/v1' },
                 ]
             },
             {
