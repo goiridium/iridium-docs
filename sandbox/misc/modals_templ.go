@@ -11,7 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"strconv"
 
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // Examples for v1/tutorials/attributes/index.md.

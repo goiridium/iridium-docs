@@ -14,7 +14,7 @@ import (
 	"github.com/goiridium/iridium/i18n/translations"
 	"github.com/goiridium/iridium/network/middleware"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/customization/translations.md. The translator is

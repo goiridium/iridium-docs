@@ -4,7 +4,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/widget/chart"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/widgets/charts.md.

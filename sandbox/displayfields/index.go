@@ -7,7 +7,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field/display"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // statusName is how the status codes read.

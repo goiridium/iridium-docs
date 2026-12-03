@@ -15,8 +15,8 @@ import (
 	"github.com/goiridium/iridium/network/middleware"
 	"github.com/goiridium/iridium/network/wrapper"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // Examples for v1/tutorials/attributes/index.md. Each region is what the

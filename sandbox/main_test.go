@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Every example the docs embed must render as a whole Iridium page.

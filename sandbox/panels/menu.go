@@ -13,7 +13,7 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
-	"github.com/goiridium/iridium-specs/sandbox/panels/orders"
+	"github.com/goiridium/iridium-docs/sandbox/panels/orders"
 )
 
 // Examples for v1/docs/panels/menu.md.

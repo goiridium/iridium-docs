@@ -5,8 +5,8 @@ import (
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
-	"github.com/goiridium/iridium-specs/sandbox/forms/relations"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/forms/relations"
 )
 
 // Examples for v1/docs/forms/components/layouts/repeater.md. Each region is

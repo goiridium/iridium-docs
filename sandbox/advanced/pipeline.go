@@ -11,7 +11,7 @@ import (
 	irfields "github.com/goiridium/iridium/core/field/fields"
 	fieldViews "github.com/goiridium/iridium/view/core/field/components"
 
-	"github.com/goiridium/iridium-specs/sandbox/fields"
+	"github.com/goiridium/iridium-docs/sandbox/fields"
 )
 
 // Snippets for v1/docs/advanced/overriding/index.md. They compile, but

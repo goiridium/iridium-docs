@@ -6,7 +6,7 @@ import (
 
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // Book is the model from v1/docs/pages/, reused here.

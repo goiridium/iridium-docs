@@ -2,7 +2,7 @@
 package auth
 
 import (
-	fieldsmodel "github.com/goiridium/iridium-specs/sandbox/fields"
+	fieldsmodel "github.com/goiridium/iridium-docs/sandbox/fields"
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxdriver"

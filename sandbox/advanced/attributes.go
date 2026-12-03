@@ -6,8 +6,8 @@ import (
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/field"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
-	"github.com/goiridium/iridium-specs/sandbox/fields"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/fields"
 )
 
 // Examples for v1/docs/advanced/attributes.md. Each region is what the page

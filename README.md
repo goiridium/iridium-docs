@@ -1,4 +1,4 @@
-# iridium-specs
+# iridium-docs
 Iridium's documentation website powered by [vitepress](https://vitepress.dev)
 
 #### Commands

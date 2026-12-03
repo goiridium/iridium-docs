@@ -19,7 +19,7 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/actions/index.md. Each region is what the page shows,

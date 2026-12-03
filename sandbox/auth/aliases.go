@@ -1,7 +1,7 @@
 //go:generate go run github.com/goiridium/iridium/cmd/alias -type=Account -source=fields/account.go
 package auth
 
-import "github.com/goiridium/iridium-specs/sandbox/fields"
+import "github.com/goiridium/iridium-docs/sandbox/fields"
 
 // Account is the model the login form and the policy examples use (it has
 // Email and Password fields), borrowed from the fields examples.

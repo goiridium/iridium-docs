@@ -23,7 +23,7 @@ Have a particular skill set you feel you could lend to the project?
 * Want to help test Iridium?
     * Iridium is currently under tested in its alpha phase. Writing more unit, integration, & UI tests is always appreciated.
 * Want to help with Iridium's design, docs website, or landing page?
-    * Right now our docs (VitePress, [here](https://github.com/goiridium/iridium-specs)) & landing page are written in Vue. Moving these to a go + templ site with consistent styling with Iridium itself is likely too large a project to get started with Iridium's development. It is something in the roadmap way off in the future.
+    * Right now our docs (VitePress, [here](https://github.com/goiridium/iridium-docs)) & landing page are written in Vue. Moving these to a go + templ site with consistent styling with Iridium itself is likely too large a project to get started with Iridium's development. It is something in the roadmap way off in the future.
 
 ### Contribution Rules
 Please treat all contributors & maintainers with respect.
@@ -32,7 +32,7 @@ We are all adults. We all make mistakes. Treat your engagement with this project
 100% of your contributions will be credited to you.
 
 ## Working on Iridium
-Iridium lives at [github.com/goiridium/iridium](https://github.com/goiridium/iridium), and these docs at [github.com/goiridium/iridium-specs](https://github.com/goiridium/iridium-specs)
+Iridium lives at [github.com/goiridium/iridium](https://github.com/goiridium/iridium), and these docs at [github.com/goiridium/iridium-docs](https://github.com/goiridium/iridium-docs)
 (every page has an *Edit this page* link at the bottom).
 
 You'll need Go, Node.js (for the front-end bundle and the browser tests) and, for the full suite, Docker (it starts a Postgres for the database tests).

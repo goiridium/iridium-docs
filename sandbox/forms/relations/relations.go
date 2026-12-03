@@ -8,7 +8,7 @@ import (
 	"github.com/goiridium/iridium/core/field"
 	"github.com/goiridium/iridium/core/formstate"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/forms/relationships.md. There's no database in the

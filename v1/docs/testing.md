@@ -1,7 +1,7 @@
 # Testing
 An Iridium app is just an `http.Handler`, so we test it like any other Go web app: with `net/http/httptest` and `go test`. No browser, no running server.
 
-Every test on this page is real and passes. They live in [`sandbox/testguide`](https://github.com/goiridium/iridium-specs/tree/main/sandbox/testguide) if you want the whole files.
+Every test on this page is real and passes. They live in [`sandbox/testguide`](https://github.com/goiridium/iridium-docs/tree/main/sandbox/testguide) if you want the whole files.
 
 ## Build the app in a function
 The trick is to build your app in a function that both `main` and your tests call. Tests then hand it a test config and an in-memory driver:

@@ -11,8 +11,8 @@ import (
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
-	"github.com/goiridium/iridium-specs/sandbox/tableactions"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/tableactions"
 )
 
 // Table examples for v1/docs/advanced/attributes.md. Each region is what the

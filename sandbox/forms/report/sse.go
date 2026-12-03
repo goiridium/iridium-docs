@@ -12,7 +12,7 @@ import (
 	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/network/sse"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/forms/sse.md. Each region is what the page shows,

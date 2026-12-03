@@ -10,7 +10,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/notifications/index.md. Each region is what the page

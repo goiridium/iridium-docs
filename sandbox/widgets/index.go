@@ -8,8 +8,8 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxwidget"
 	"github.com/goiridium/iridium/core/widget/formwidget"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // Examples for v1/docs/widgets/index.md.

@@ -1,4 +1,4 @@
-module github.com/goiridium/iridium-specs/sandbox
+module github.com/goiridium/iridium-docs/sandbox
 
 go 1.27.2
 

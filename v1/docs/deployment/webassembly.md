@@ -159,6 +159,6 @@ cd web && python3 -m http.server 8080
 ## 5. Deploy
 Upload `web/` to any static host. Two things to check:
 * **The `.wasm` file is served as `application/wasm`.** `WebAssembly.instantiateStreaming` refuses anything else. Most hosts do this already.
-* **The file size.** The app above is 22 MB of WebAssembly (5.4 MB gzipped), and yours grows with what you import. Most hosts compress it on the way out, but some cap a single file (Cloudflare Pages at 25 MB). These docs ship theirs gzipped and inflate it in the worker with a `DecompressionStream`. See [the docs' service worker](https://github.com/goiridium/iridium-specs/blob/main/public/sandbox/sw.js) for that, and for restarting the app when a new build is deployed.
+* **The file size.** The app above is 22 MB of WebAssembly (5.4 MB gzipped), and yours grows with what you import. Most hosts compress it on the way out, but some cap a single file (Cloudflare Pages at 25 MB). These docs ship theirs gzipped and inflate it in the worker with a `DecompressionStream`. See [the docs' service worker](https://github.com/goiridium/iridium-docs/blob/main/public/sandbox/sw.js) for that, and for restarting the app when a new build is deployed.
 
 Your visitors download the whole app the first time they open it, so keep it lean: every package you import ends up in the `.wasm` file.

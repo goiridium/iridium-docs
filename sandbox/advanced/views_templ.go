@@ -14,7 +14,7 @@ import (
 	"github.com/goiridium/iridium/core/security/csp"
 	"github.com/goiridium/iridium/core/table/column/columns"
 
-	"github.com/goiridium/iridium-specs/sandbox/fields"
+	"github.com/goiridium/iridium-docs/sandbox/fields"
 )
 
 // Templ components for v1/docs/advanced/overriding/.

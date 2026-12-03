@@ -8,7 +8,7 @@ import (
 
 	"github.com/goiridium/iridium/core/rules"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/forms/components/fields/index.md, the methods every

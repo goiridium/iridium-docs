@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // serve runs the examples as a normal server: go run . -addr :8790

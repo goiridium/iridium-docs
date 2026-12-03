@@ -4,13 +4,13 @@ import (
 	"github.com/goiridium/iridium/core/field"
 	"github.com/goiridium/iridium/core/page/pages"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 
 	// The examples that need a model of their own.
-	_ "github.com/goiridium/iridium-specs/sandbox/forms/naming"
-	_ "github.com/goiridium/iridium-specs/sandbox/forms/process"
-	_ "github.com/goiridium/iridium-specs/sandbox/forms/relations"
-	_ "github.com/goiridium/iridium-specs/sandbox/forms/report"
+	_ "github.com/goiridium/iridium-docs/sandbox/forms/naming"
+	_ "github.com/goiridium/iridium-docs/sandbox/forms/process"
+	_ "github.com/goiridium/iridium-docs/sandbox/forms/relations"
+	_ "github.com/goiridium/iridium-docs/sandbox/forms/report"
 )
 
 // demo serves fields as the docs example <slug>.

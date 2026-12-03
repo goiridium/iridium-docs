@@ -3,7 +3,7 @@ package reactivity
 import (
 	"github.com/goiridium/iridium/core/field"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // demo serves fields as the docs example <slug>.

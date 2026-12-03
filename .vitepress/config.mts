@@ -298,7 +298,7 @@ export default defineConfig({
             ]
         },
         editLink: {
-            pattern: 'https://github.com/goiridium/iridium-specs/tree/main/:path'
+            pattern: 'https://github.com/goiridium/iridium-docs/tree/main/:path'
         },
         socialLinks: [
             { icon: 'github', link: 'https://github.com/goiridium/iridium' },

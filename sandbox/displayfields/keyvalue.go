@@ -1,6 +1,6 @@
 package displayfields
 
-import "github.com/goiridium/iridium-specs/sandbox/examples"
+import "github.com/goiridium/iridium-docs/sandbox/examples"
 
 func init() {
 	demo("display-key-value-basic",

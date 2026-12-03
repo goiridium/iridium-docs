@@ -13,7 +13,7 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
-	"github.com/goiridium/iridium-specs/sandbox/fields"
+	"github.com/goiridium/iridium-docs/sandbox/fields"
 )
 
 // Examples for v1/docs/troubleshooting.md. They're about starting an app

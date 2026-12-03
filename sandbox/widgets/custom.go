@@ -10,7 +10,7 @@ import (
 	"github.com/goiridium/iridium/core/widget"
 	"github.com/goiridium/iridium/network/wrapper"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/widgets/custom.md.

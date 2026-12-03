@@ -6,7 +6,7 @@ import (
 
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // books is the in-memory catalogue every example in this package reads. It

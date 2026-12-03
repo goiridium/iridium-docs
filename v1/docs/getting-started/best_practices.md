@@ -1,7 +1,7 @@
 # Best Practices for Iridium
 These are recommendations for working with and organizing an Iridium-based application. 
 
-[Want to contribute your recommendations?](https://github.com/goiridium/iridium-specs/tree/main/v1/docs/getting-started/best_practices.md)
+[Want to contribute your recommendations?](https://github.com/goiridium/iridium-docs/tree/main/v1/docs/getting-started/best_practices.md)
 
 ## Inspect your contexts
 Frequently when using a callback like `AfterStateUpdated` or something as simple as `LabelFn` you want to use some additional

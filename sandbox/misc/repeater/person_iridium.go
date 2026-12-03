@@ -2,7 +2,7 @@
 package repeater
 
 import (
-	"github.com/goiridium/iridium-specs/sandbox/forms/relations"
+	"github.com/goiridium/iridium-docs/sandbox/forms/relations"
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxdriver"

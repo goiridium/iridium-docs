@@ -77,7 +77,7 @@ Thank you BasecoatUI & ShadCn ❤️
 ### Iridium
 * [Iridium License](https://github.com/goiridium/iridium/blob/main/LICENSE.md)
 * [Iridium Icons License](https://github.com/goiridium/iridium-icons/blob/main/LICENSE.md)
-* [Iridium Specs License](https://github.com/goiridium/iridium-specs?tab=MIT-1-ov-file)
+* [Iridium Docs License](https://github.com/goiridium/iridium-docs?tab=MIT-1-ov-file)
 
 ### Third Party Licenses
 *For our docs & landing page websites. See Iridium's github for project specific third-party licenses*

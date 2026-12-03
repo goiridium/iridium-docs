@@ -7,7 +7,7 @@ import (
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 
-	"github.com/goiridium/iridium-specs/sandbox/tableactions"
+	"github.com/goiridium/iridium-docs/sandbox/tableactions"
 )
 
 // Invoice is the model the examples' table lists; the notifications are

@@ -3,4 +3,4 @@
 // Package advanced holds the examples for v1/docs/advanced/.
 package advanced
 
-import _ "github.com/goiridium/iridium-specs/sandbox/advanced/invoices"
+import _ "github.com/goiridium/iridium-docs/sandbox/advanced/invoices"

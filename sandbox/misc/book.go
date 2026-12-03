@@ -7,7 +7,7 @@ import (
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 
-	"github.com/goiridium/iridium-specs/sandbox/pages"
+	"github.com/goiridium/iridium-docs/sandbox/pages"
 )
 
 // The modals tutorial (v1/tutorials/attributes/index.md) works on its own

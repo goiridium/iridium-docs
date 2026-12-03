@@ -3,7 +3,7 @@ package drivers
 import (
 	"github.com/goiridium/iridium/core/collections"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // seedPlanets is the data the examples on these pages start from. Every

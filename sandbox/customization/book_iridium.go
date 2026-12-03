@@ -2,7 +2,7 @@
 package customization
 
 import (
-	pagesmodel "github.com/goiridium/iridium-specs/sandbox/pages"
+	pagesmodel "github.com/goiridium/iridium-docs/sandbox/pages"
 	"github.com/goiridium/iridium/bootstrap/batch"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxdriver"

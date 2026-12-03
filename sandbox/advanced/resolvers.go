@@ -18,7 +18,7 @@ import (
 	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/table/column/columns"
 
-	"github.com/goiridium/iridium-specs/sandbox/fields"
+	"github.com/goiridium/iridium-docs/sandbox/fields"
 )
 
 // Snippets for v1/docs/advanced/overriding/ that are compiled but never run:
