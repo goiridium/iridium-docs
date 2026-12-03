@@ -31,19 +31,6 @@ We are all adults. We all make mistakes. Treat your engagement with this project
 
 100% of your contributions will be credited to you.
 
-#### AI & AI-Generated Content
-Fully AI generated pull requests or feature requests will be rejected.
-
-To be politely firm, there is no reason for this project to accept submissions generated entirely by AI.
-If the maintainers wanted AI-generated output, we are capable of generating it ourselves.
-
-This project values *your* opinions and ideas, from *your* own experiences, and originating from *your* mind.
-Those are things AI cannot replace, and they are what make contributions genuinely useful. We are incredibly
-grateful should you choose to lend your own voice to the project.
-
-If you choose to use A.I. to *assist* your contributions, that is your prerogative, so long as you understand and audit what it has
-generated for you, before submitting it.
-
 ## Working on Iridium
 Iridium lives at [github.com/goiridium/iridium](https://github.com/goiridium/iridium), and these docs at [github.com/goiridium/iridium-specs](https://github.com/goiridium/iridium-specs)
 (every page has an *Edit this page* link at the bottom).
@@ -63,7 +50,7 @@ npx playwright test --project=chromium    # browser tests
 Some files are generated, so change their source and regenerate rather than editing them by hand:
 * `*_templ.go`: `go tool templ generate`
 * `*_iridium.go` (the aliases): `go generate ./...`
-* the builder methods between `// GENERATED METHODS` markers: `go run tools/generate_builders/main.go`
+* the builder methods between `// GENERATED METHODS` markers: `go run internal/cmd/genbuilders/main.go`
 * the CSS & JS bundle in `static/assets`: `npm run build`
 
 Each fix should come with a test that fails without it. Found a security issue? Please report it privately through GitHub rather than in a public issue.
