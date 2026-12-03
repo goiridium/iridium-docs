@@ -7,7 +7,7 @@ The easiest way to support Iridium is by trying it out and lending feedback to i
 * ⭐️ Give Iridium a star on [GitHub](https://github.com/goiridium/iridium) 
 * 🗣️ Talk about it with other devs!
   * Share what you've built or thoughts about Iridium on socials.
-  * We have a [discord](https://discord.gg/WpCQ3EVRwg) if you want to get involved!
+  * Join [GitHub Discussions](https://github.com/goiridium/iridium/discussions) if you want to get involved!
 * 🤝 Become a [contributor](./contributing.md) 
 * 📦 Launch your first [plugin](./plugins/index.md)
 

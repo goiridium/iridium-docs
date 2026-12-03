@@ -10,7 +10,7 @@ There's no special plugin API to learn. A plugin uses the same extension points 
 Plugins can be shared with the community through Iridium's [plugin directory](https://goiridium.dev/plugins), making them easy for others to discover.
 
 ## Creating a Plugin
-Guide coming soon. In the meantime, the [notes for plugin authors](../customization/assets.md#notes-for-plugin-authors) cover shipping styles, and our [Discord](https://discord.gg/WpCQ3EVRwg) is a good place to ask.
+Guide coming soon. In the meantime, the [notes for plugin authors](../customization/assets.md#notes-for-plugin-authors) cover shipping styles, and [GitHub Discussions](https://github.com/goiridium/iridium/discussions) is a good place to ask.
 
 ## Uploading a Plugin
-Instructions for listing your plugin in the [directory](https://goiridium.dev/plugins) are coming soon. Until then, reach out to us on [Discord](https://discord.gg/WpCQ3EVRwg) or [GitHub](https://github.com/goiridium/iridium).
+Instructions for listing your plugin in the [directory](https://goiridium.dev/plugins) are coming soon. Until then, share it in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).

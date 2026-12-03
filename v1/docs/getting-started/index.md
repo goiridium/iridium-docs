@@ -12,7 +12,7 @@ It lets you get resources, forms, tables, widgets, etc. up and running quickly s
 ::: warning Iridium is in alpha
 APIs are subject to change between releases, and stabilization is an ongoing process. See [Versions & Upgrading](./versions.md) for what changed in each release.
 
-Join our [discord](https://discord.gg/WpCQ3EVRwg) to get involved!
+Join us on [GitHub Discussions](https://github.com/goiridium/iridium/discussions) to get involved!
 :::
 
 ## A quick look
@@ -89,7 +89,7 @@ Great! Get to work then :)
 :::details Iridium could work, but doesn't have enough native features today to commit
 This is likely a common conclusion, particularly in Iridium's alpha phases. Still need an admin panel builder? See our [alternatives](#alternatives) section!
 
-Just one (or a couple) things holding you back? Feel free to join our [discord](https://discord.gg/WpCQ3EVRwg) and share what you need!
+Just one (or a couple) things holding you back? Feel free to start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) and share what you need!
 :::
 :::details Iridium doesn't work for me or my team.
 That is totally cool! Thanks for considering it!

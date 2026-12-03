@@ -3,7 +3,7 @@ Something's not working? Find the message you got (or what you're seeing) below.
 
 Most of these start in your server's log, so keep an eye on it. Iridium logs at the `debug` level unless you change [`InternalLogLevel`](getting-started/global_config.md#internal-log-level), which is what you want while you're figuring something out.
 
-Not here? Ask us on [discord](https://discord.gg/WpCQ3EVRwg).
+Not here? Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
 ## Starting up
 
