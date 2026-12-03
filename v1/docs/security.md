@@ -105,4 +105,4 @@ It doesn't revoke the session: sessions live only in the cookie, so a copy of it
 ## Reporting Security Vulnerabilities
 Did you find a vulnerability? Please report it privately to the project maintainers through GitHub.
 * We ask you don't share your finding(s) publicly until after we've pushed a fix.
-* We do kindly ask you put in some leg work on how you uncovered the issue and how we can replicate it. Entirely AI-generated submissions will be ignored.
+* We do kindly ask you put in some leg work on how you uncovered the issue and how we can replicate it.
