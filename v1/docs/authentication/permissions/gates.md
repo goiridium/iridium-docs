@@ -14,7 +14,7 @@ To create a gate, call `DefineGate` with a name and a callback. The callback ret
 
 <<< @/sandbox/auth/gates.go#define{go}
 
-* `ctx` is the context the gate was called with (`ctxBase.CustomContext`, from `github.com/goiridium/iridium/core/context/ctxBase`). You get the signed in user from it with `ctx.User()`, and [your own type](../logins/user_auth.md#the-current-user) by asserting it (`signedIn.(*User)`), as above: a gate's context is an interface, so it has no `UserAs`.
+* `ctx` is the context the gate was called with (`ctxbase.CustomContext`, from `github.com/goiridium/iridium/core/context/ctxbase`). You get the signed in user from it with `ctx.User()`, and [your own type](../logins/user_auth.md#the-current-user) by asserting it (`signedIn.(*User)`), as above: a gate's context is an interface, so it has no `UserAs`.
 * `args` are the arguments the gate was called with. You can pass anything, but you have to cast them to use them (and check there are any).
 
 Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics in development, and replaces the first gate otherwise.
@@ -85,7 +85,7 @@ Iridium can cast the user, the context and one argument for you, with `DefineTyp
 <<< @/sandbox/auth/gates.go#typed{go}
 
 The type parameters are inferred from your callback:
-* the context: use `ctxBase.CustomContext` to accept any context, or a specific one (like `*ctxPanel.PanelPage`) if the gate is only ever checked there,
+* the context: use `ctxbase.CustomContext` to accept any context, or a specific one (like `*ctxpanel.PanelPage`) if the gate is only ever checked there,
 * your user type, exactly as you registered it (`*User` for `user.RegisterType[*User]()`),
 * the one argument. Typed gates take a single argument: pass a struct if you need more.
 

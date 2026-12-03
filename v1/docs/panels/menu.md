@@ -14,7 +14,7 @@ Panels don't have one by default. Give yours a menu with `UserMenu`, built from 
 * `Avatar(path)` shows an image. Without one, the button shows the first letter of the label in a circle. `NoAvatar()` leaves the image out even when a path is set.
 * `Title` adds a heading at the top of the opened menu.
 
-Each has a `...Fn` version that's resolved on every request. Its context, `*ctxPanel.PanelMenu`, carries the request, so you can show the signed in user:
+Each has a `...Fn` version that's resolved on every request. Its context, `*ctxpanel.PanelMenu`, carries the request, so you can show the signed in user:
 
 <<< @/sandbox/panels/menu.go#user{go}
 
@@ -23,7 +23,7 @@ Each has a `...Fn` version that's resolved on every request. Its context, `*ctxP
 ## Menu actions
 Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Can` and even a `ModalForm`.
 
-Their `Callback` receives a `*ctxPanel.PanelMenu`. From there you can:
+Their `Callback` receives a `*ctxpanel.PanelMenu`. From there you can:
 * send the user somewhere: `ctx.Redirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
 * send a [notification](../notifications/index.md): `notification.New("...").Send(ctx)`.
 * sign them out: `ctx.LogoutUser()` clears their session and sends them to the panel's login page, as in the example above.

@@ -36,7 +36,7 @@ A header action without a callback is just a button, and can drive the table fro
 <IridiumDemo id="header-actions-client" />
 
 ## Table State
-The `ctx` of a header action is a `*ctxTable.Table[T]`. Use it for the request (`ctx.Request`, `ctx.User()`, ...), to redirect, to
+The `ctx` of a header action is a `*ctxtable.Table[T]`. Use it for the request (`ctx.Request`, `ctx.User()`, ...), to redirect, to
 send notifications, or to refresh the table with `ctx.RefreshTable()`.
 
 Like row and bulk actions, a header action's button sends the table's current state along: `ctx.TableRequest` holds the search, filters,

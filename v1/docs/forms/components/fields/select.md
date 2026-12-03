@@ -60,7 +60,7 @@ and then allow users to search server side, see our [SearchResultsUsing](#search
 :::
 
 ## Options Unordered
-As discussed above, you are able to provide a basic `map[string]string` if the order of elements is no concern: <Tooltip tip="We simply wrap your map in our own ordered collection in a random sequence behind the scenes."/>
+As discussed above, you are able to provide a basic `map[string]string` if the order of elements is no concern: <Tooltip tip="Iridium wraps the map in an ordered collection, so the order is Go's random map order."/>
 
 ::: code-group
 <<< @/sandbox/fields/select.go#options-unordered{go} [static]

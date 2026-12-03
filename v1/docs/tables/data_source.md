@@ -53,7 +53,7 @@ itself, e.g. with the driver's global query, built per user in `DriverFn`:
 
 ```go [GORM]
 Table().
-    DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Employee], error) {
+    DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Employee], error) {
         user, ok := ctx.User()
         if !ok {
             return nil, errors.New("not signed in")

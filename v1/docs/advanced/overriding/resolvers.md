@@ -8,7 +8,7 @@ than we can in our documentation.
 The tools to override our resolvers are there, but you should question whether you need to work in this area before you begin. Are you just trying to override a [view](./component_views.md), could an
 [attribute](../attributes.md) or a middleware work instead?
 
-For Iridium's alpha, we're going light on documentation here. Please read our source code for more information! Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) for more help.
+During the alpha this page covers the basics only; the source code has the rest. Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) for more help.
 :::
 
 Resolvers take a *resolvable* variant and produce a *concrete* variant. For example, the input resolver takes a `*fields.InputResolvable[T]` and produces a `*fields.InputConcrete`.
@@ -28,10 +28,10 @@ These are two examples:
 
 ```go
 // resolvable T + context C -> concrete M
-func OverrideResolver[T any, M any, C ctxBase.CustomContext](name string, fn func(ctx C, v T) (M, error))
+func OverrideResolver[T any, M any, C ctxbase.CustomContext](name string, fn func(ctx C, v T) (M, error))
 
 // request -> context C, for resolvable T
-func RegisterContextFactory[T any, C ctxBase.CustomContext](name string, factory func(w http.ResponseWriter, r *http.Request, v T) (C, error))
+func RegisterContextFactory[T any, C ctxbase.CustomContext](name string, factory func(w http.ResponseWriter, r *http.Request, v T) (C, error))
 ```
 
 (`extend.RegisterContextResolver`, with the same signature as `OverrideResolver`, registers a resolver the way Iridium registers its own. See [when to register](#when-to-register).)
@@ -61,4 +61,4 @@ Iridium registers a component's resolvers and context factories the **first time
 
 ## Getting Started
 To begin exploring resolvers, fork our repository and visit our list of resolver names in `bootstrap/resolvers/resolvers.go`.
-Search for where those constants are used to find their registrations (`Register*Resolver*` functions next to each component) and the resolvers themselves!
+Search for where those constants are used to find their registrations (`Register*Resolver*` functions next to each component) and the resolvers themselves.

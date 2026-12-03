@@ -14,10 +14,10 @@ Each kind of action hands its callback a context with what it needs to know:
 
 | Action | Constructor | Callback context | What's on it |
 |---|---|---|---|
-| Row | `RowAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
-| Grouped row | `MenuAction(name)` | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
-| Bulk | `BulkAction(name)` | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `TableRequest` |
-| Header | `HeaderAction(name)` | `*ctxTable.Table[T]` | `TableRequest`, `TableFEID` (see [header actions](./header_actions.md#table-state)) |
+| Row | `RowAction(name)` | `*ctxtable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
+| Grouped row | `MenuAction(name)` | `*ctxtable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `TableRequest` |
+| Bulk | `BulkAction(name)` | `*ctxtable.TableBulkAction[T]` | `Models` (the selected rows), `TableRequest` |
+| Header | `HeaderAction(name)` | `*ctxtable.Table[T]` | `TableRequest`, `TableFEID` (see [header actions](./header_actions.md#table-state)) |
 
 `TableRequest` is the table's state when the button was clicked: its search, filters, sort and page.
 

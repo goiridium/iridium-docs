@@ -15,7 +15,7 @@ You can define a bulk action as so:
 Bulk actions are regular Iridium actions, so they support all the [common action methods](../../actions/index.md) (labels, icons, styles, confirmation, ...).
 
 ## Callback
-A bulk action's callback receives a `*ctxTable.TableBulkAction[T]` context:
+A bulk action's callback receives a `*ctxtable.TableBulkAction[T]` context:
 
 * `Models`: the selected records. Iridium sends the IDs of the selected rows and loads the records through your table's driver before calling you (in one query, with a driver that can look up several IDs at once, as the built-in ones can), so you get real models, not IDs.
 * `TableRequest`: the table's state when the button was clicked (search, filters, sort, page, ...).
@@ -75,7 +75,7 @@ Bulk actions don't have to change anything. This one just adds up the selection:
 
 ## Hidden & Disabled
 Bulk action buttons are rendered with the table, before anything is selected. So unlike their callbacks, a bulk action's
-`HiddenFn`, `DisabledFn`, `LabelFn`, etc. receive the table's context (`*ctxTable.Table[T]`), not the selected rows:
+`HiddenFn`, `DisabledFn`, `LabelFn`, etc. receive the table's context (`*ctxtable.Table[T]`), not the selected rows:
 
 <<< @/sandbox/tableactions/bulk_actions.go#hidden{go}
 

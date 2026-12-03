@@ -56,7 +56,7 @@ Save them through their own scoped drivers, or call `WithAssociations()` when yo
 
 This makes it the place to scope records per user or tenant. Build the driver per request in a `DriverFn`:
 ```go
-DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
+DriverFn(func(ctx *ctxdriver.Resolve) (driver.IDriver[models.Order], error) {
 	u, ok := ctx.User()
 	if !ok {
 		return nil, errors.New("not signed in")
@@ -69,7 +69,7 @@ DriverFn(func(ctx *ctxDriver.Resolve) (driver.IDriver[models.Order], error) {
 })
 ```
 
-Tables use `ctxDriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).
+Tables use `ctxdriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).
 
 A global query can also `Joins` a relationship, to narrow the records by it in SQL:
 ```go

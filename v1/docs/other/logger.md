@@ -38,7 +38,7 @@ You're welcome to use the same functions in your own code:
 <<< @/sandbox/customization/logger.go#use{go}
 
 ## Bringing your own logger
-Implement our `ILogger` interface, in a `logger_adapter.go` <Tooltip tip="Suggested name. Anything will do."/> file for example, calling out to your own logger. Each method receives a `printf` style format and its arguments, so format them together:
+Implement our `ILogger` interface, in a `logger_adapter.go` <Tooltip tip="A suggested name: any name works."/> file for example, calling out to your own logger. Each method receives a `printf` style format and its arguments, so format them together:
 
 <<< @/sandbox/customization/logger.go#adapter{go}
 

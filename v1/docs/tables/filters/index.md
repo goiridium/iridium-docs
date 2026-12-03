@@ -170,7 +170,7 @@ until the page is loaded again.
 
 ## Callbacks
 Most filter methods have an `Fn` twin (`LabelFn`, `DisabledFn`, `HiddenFn`, `OptionsFn`, ...) taking a callback that is run on each
-request with a `*ctxDriver.Column`. That context carries the request's `context.Context` and the table's current state
+request with a `*ctxdriver.Column`. That context carries the request's `context.Context` and the table's current state
 (`ctx.TableRequest`). See the select filter's [OptionsFn](./select.md#options) for an example.
 
 ## Filters in the URL

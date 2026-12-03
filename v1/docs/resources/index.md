@@ -70,7 +70,7 @@ The generated pages don't link to each other on their own, that's up to you. A r
 * `ClickRecordPage(view)` opens the clicked row's record page. See [tables](../tables/index.md).
 * A page's `URL(r, ...)` method builds the URL to that page, taking any route values (like `{id}`) from the current request. Pass `routes.Set("id", 7)` (from `github.com/goiridium/iridium/core/routes`) to override one. It returns an error when a value the route needs is missing, and escapes every value, so a value can't change the shape of the path.
 * `ctx.Redirect(url)` sends the browser there.
-* `TitleFn` on a record page receives a `*ctxPanel.PanelPageRecord[T]`, with the loaded record in `ctx.Model`.
+* `TitleFn` on a record page receives a `*ctxpanel.PanelPageRecord[T]`, with the loaded record in `ctx.Model`.
 * `RecordAction` is the header action for record pages: its callback gets the same record context. It loads the record through the page's form driver, unless you pass it a driver of its own (`RecordAction(name, driver)`, or its `Driver`/`DriverFn`).
 
 A form with an `Action` of its own replaces the generated save action, so the create page above saves the record itself, then returns to the list.
@@ -89,7 +89,7 @@ A resource is a sidebar entry. You can configure it with:
 * `NavTooltip`: a tooltip shown when hovering the entry.
 * `NavHidden` / `NavVisible`: hides the resource from the sidebar (its pages are still served), or shows it again.
 
-Each has an `Fn` variant, resolved every time the sidebar is rendered, which receives a `*ctxPanel.PanelPage`: `NavLabelFn`, `NavIconFn`, `NavGroupFn`, `NavOrderFn`, `NavTooltipFn`, `NavHiddenFn` & `NavVisibleFn`.
+Each has an `Fn` variant, resolved every time the sidebar is rendered, which receives a `*ctxpanel.PanelPage`: `NavLabelFn`, `NavIconFn`, `NavGroupFn`, `NavOrderFn`, `NavTooltipFn`, `NavHiddenFn` & `NavVisibleFn`.
 
 <<< @/sandbox/pages/resources.go#nav{go}
 

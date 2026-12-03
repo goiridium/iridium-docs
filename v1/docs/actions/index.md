@@ -27,7 +27,7 @@ in development rendering the page panics with an error naming both contexts, and
 
 ## Callback
 `Callback` is the function that runs on the server when a user clicks your button. Iridium registers a route for it and builds the
-context your callback receives. For page header actions that's a `*ctxPanel.PanelPage`, with the request (`ctx.Request`, `ctx.User()`, `ctx.Param(...)`, ...) and the response writer.
+context your callback receives. For page header actions that's a `*ctxpanel.PanelPage`, with the request (`ctx.Request`, `ctx.User()`, `ctx.Param(...)`, ...) and the response writer.
 
 Every callback returns an `error`. Returning one stops the action: the error is logged on the server, and the user gets a generic *Something went wrong* error toast. The underlying error is never shown to them.
 
@@ -75,7 +75,7 @@ An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix
 
 <IridiumDemo id="actions-label" />
 
-Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxPanel.PanelPage) string { ... })`.
+Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxpanel.PanelPage) string { ... })`.
 
 ## Style
 Actions come in six styles: `Primary` (the default), `Secondary`, `Outline`, `Ghost`, `Link` and `Destructive`. `Link` only makes the button look like a link: it still runs its callback. To go to an address, see [links](#links).
@@ -182,7 +182,7 @@ A `class` you set joins the button's own classes. Other attributes win if the sa
 
 ## Record Actions
 Record pages (`EditPage`, `ViewPage`, `PanelFormRecordPage`) show a single record, so their header actions are `RecordAction`s: their callbacks (and `*Fn` methods)
-get a `*ctxPanel.PanelPageRecord[T]` with the page's record loaded in `ctx.Model`. Give the action a driver to load it with, either as
+get a `*ctxpanel.PanelPageRecord[T]` with the page's record loaded in `ctx.Model`. Give the action a driver to load it with, either as
 `RecordAction(name, driver)`, with `.Driver(d)`, or with `.DriverFn(...)` when the driver depends on the request.
 
 <<< @/sandbox/actions/record.go#record{go}
@@ -193,7 +193,7 @@ If the record doesn't exist (anymore), the request fails with a 404 and your cal
 
 ## Panel Header Actions
 Actions passed to your panel's `HeaderActions` sit in the top bar, on every page of the panel. They're built with `panel.NewHeaderAction`
-(from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxAction.Action`:
+(from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxaction.Action`:
 
 <<< @/sandbox/actions/index.go#panel{go}
 

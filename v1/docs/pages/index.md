@@ -21,7 +21,7 @@ The constructors live in `github.com/goiridium/iridium/core/page/pages`. The ali
 Register your pages with your panel's [`PanelItems`](../panels/index.md#panel-items), a [resource's](../resources/index.md) `Pages`, or another page's [`SubPages`](#page-tabs).
 
 ## Page Configuration
-Every panel page shares the methods below. Methods ending in `Fn` take a callback, resolved for each request, receiving a `*ctxPanel.PanelPage` (`*ctxPanel.PanelPageRecord[T]` on record pages, with the record in `ctx.Model`).
+Every panel page shares the methods below. Methods ending in `Fn` take a callback, resolved for each request, receiving a `*ctxpanel.PanelPage` (`*ctxpanel.PanelPageRecord[T]` on record pages, with the record in `ctx.Model`).
 
 ### Header Actions
 Here's a table page with a title, a description, a header action and a header widget:
@@ -102,7 +102,7 @@ One page definition serves every building and every room, so your code has to pi
 
 ```go
 Table().
-	DriverFn(func(ctx *ctxDriver.TableResolve) (driver.IDriver[Room], error) {
+	DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Room], error) {
 		campusID, err := ctx.IntParam("campus", 1, maxCampuses)
 		if err != nil {
 			return nil, err
@@ -142,7 +142,7 @@ Users the page refuses don't see it: it leaves their sidebar and page tabs, alon
 
 To restrict a whole section at once, put `CanAccess` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
 
-On record pages the callback gets the record (`*ctxPanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxPanel.PanelPage`), a [standalone](#standalone-pages) `TablePage` included.
+On record pages the callback gets the record (`*ctxpanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxpanel.PanelPage`), a [standalone](#standalone-pages) `TablePage` included.
 
 ## Middleware & Routes
 * `Middleware(...)` adds to the page's own middleware; calling it twice runs both lists, in order. It runs after the panel's middleware, on the page and everything beneath it.

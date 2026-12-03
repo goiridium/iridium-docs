@@ -133,4 +133,4 @@ document.addEventListener('alpine:init', () => {
 
 ### Attributes can be messy
 If you're turned off by inlining your scripts, perhaps you'd rather [override](./overriding/component_views.md) your components, create a specific [Alpine data component](https://alpinejs.dev/globals/alpine-data), or call out to a JS script.
-Iridium is built off a lot of <Tooltip text="inline scripting" tip="Alpine.js is basically all inline scripting after-all."/>, but it's not for everything/everyone and can get a little sloppy.
+Iridium is built off a lot of <Tooltip text="inline scripting" tip="Alpine.js behaviour is written inline, in HTML attributes."/>, but inline scripts don't suit everything, and they get hard to maintain as they grow.

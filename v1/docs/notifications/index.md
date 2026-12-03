@@ -16,7 +16,7 @@ with the `notification` package (`github.com/goiridium/iridium/core/notification
 * [notification actions](#action-buttons) (a toast's own buttons).
 
 In a plain `http.HandlerFunc` of your panel (say, a custom page's [CustomRoutes](../pages/custom.md#custom-routes)), wrap the request in a
-context first, with `ctxBase.NewContext` (from `github.com/goiridium/iridium/core/context/ctxBase`):
+context first, with `ctxbase.NewContext` (from `github.com/goiridium/iridium/core/context/ctxbase`):
 
 <<< @/sandbox/notifications/persisted.go#handler{go}
 

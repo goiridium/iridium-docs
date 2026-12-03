@@ -1,25 +1,21 @@
 # Contributing Guide
-Want to get involved with Iridium's development? That's great, and any support of the project is hugely appreciated!
-
-There are two routes for your involvement with the project. 
+There are two ways to contribute:
 1. Working on Iridium directly
 2. Creating an Iridium plugin
 
-Iridium maintains an internal roadmap for features for V1 & beyond. If you want to get involved with its core development 
-or suggest new features, please see here (coming soon). Until then, open an issue on [GitHub](https://github.com/goiridium/iridium) or start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
+Iridium keeps an internal roadmap for v1 and beyond, not yet public. To work on the core or suggest a feature, open an issue on [GitHub](https://github.com/goiridium/iridium) or start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
-If you have a particular idea for what features Iridium could provide to end users, but it's better suited for a plugin that's awesome too! 
-Feel free to share your suggestions with the community or start working on it yourself. 
+An idea that suits a plugin better than the core is just as welcome: share it with the community, or start building it.
 Community plugins will have their own showcase on our website [here](https://goiridium.dev/plugins).
 
 ## Contributing Recommendations
-Have a particular skill set you feel you could lend to the project? 
+Some areas where help goes furthest:
 * Want to work on CSS/tailwind? 
     * Our style sheets could likely be cleaned up & streamlined. Adding in new data-attributes for different display options for forms, resources, and tables would be a huge help as well.
 * Do you speak a language other than English fluently?
-    * Reviewing our auto-translated language files to make sure Iridium is clear in your native language would be an awesome help.
+    * Reviewing our auto-translated language files to make sure Iridium is clear in your native language would be a big help.
 * Want to work on a core feature?
-    * Feel free to review the roadmap and give it a go! 
+    * Open an issue or a Discussions thread first, so we can agree on the approach.
 * Want to help test Iridium?
     * Iridium is currently under tested in its alpha phase. Writing more unit, integration, & UI tests is always appreciated.
 * Want to help with Iridium's design, docs website, or landing page?
@@ -27,7 +23,7 @@ Have a particular skill set you feel you could lend to the project?
 
 ### Contribution Rules
 Please treat all contributors & maintainers with respect.
-We are all adults. We all make mistakes. Treat your engagement with this project the same as you would your professional life.
+Hold your conduct here to the standard of a professional workplace.
 
 100% of your contributions will be credited to you.
 

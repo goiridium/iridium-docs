@@ -18,7 +18,7 @@ The stats sit side by side in one row and share its width, so a handful (two to 
 * `Description`: the value itself. It's a string, so format it as you like (`"$12,480"`, `"98.5%"`). A plain number (`"342"`, `"98.5"`) counts up from zero when the page loads.
 * `Icon`: an icon on the stat's right, from [Iridium Icons](../customization/icons.md).
 
-Each has an `Fn` variant (`TitleFn`, `DescriptionFn`, `IconFn`) taking a callback that receives a `*ctxWidget.Widget` and runs on every request.
+Each has an `Fn` variant (`TitleFn`, `DescriptionFn`, `IconFn`) taking a callback that receives a `*ctxwidget.Widget` and runs on every request.
 
 ## Dynamic stats
 Stats are usually computed from your data. Use `DescriptionFn`, and the numbers are read each time the page renders:

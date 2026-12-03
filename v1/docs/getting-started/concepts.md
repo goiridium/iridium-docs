@@ -64,18 +64,18 @@ Every callback gets a context: the current request, plus whatever it's working o
 
 | Callback on a... | Context | Handy bits |
 | --- | --- | --- |
-| Form field (`LabelFn`, `AfterStateUpdated`, ...) | `FieldContext` (`*ctxForm.Field[T]`) | `Get`/`Set` other fields, `Operation`, `Record()` |
-| Form hook (`Action`, `BeforeAction`, `FillModel`, ...) | `*ctxForm.FormSubmit[T]` | `Model`, `Operation`, `Record()`, `State()`, `Halt(msg)` |
-| Table (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, ...) | `*ctxDriver.Table` | `TableRequest` (search, sorting, filters, page) |
-| Column (`LabelFn`, `SortableFn`, ...) | `*ctxDriver.Column` | `TableRequest` (search, sorting, filters, page) |
-| Cell (`StateFn`, `CellTooltipFn`, ...) | `TableCellContext` (`*ctxDriver.TableCell[T]`) | `Model` (the row), `Value` |
-| Row action | `*ctxTable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |
-| Bulk action | `*ctxTable.TableBulkAction[T]` | `Models` (the selected rows), `RefreshTable()` |
-| Table header action | `*ctxTable.Table[T]` | `TableRequest` (the table as your user sees it: search, filters, sort, page), `RefreshTable()` |
-| Page (`TitleFn`, `NavLabelFn`, ...) and page header actions | `*ctxPanel.PanelPage` | the request |
-| Record page header action | `*ctxPanel.PanelPageRecord[T]` | `Model` (the page's record) |
-| Panel header action | `*ctxAction.Action` | the request |
-| Widget (`LabelFn`, ...) | `*ctxWidget.Widget` | the request |
+| Form field (`LabelFn`, `AfterStateUpdated`, ...) | `FieldContext` (`*ctxform.Field[T]`) | `Get`/`Set` other fields, `Operation`, `Record()` |
+| Form hook (`Action`, `BeforeAction`, `FillModel`, ...) | `*ctxform.FormSubmit[T]` | `Model`, `Operation`, `Record()`, `State()`, `Halt(msg)` |
+| Table (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, ...) | `*ctxdriver.Table` | `TableRequest` (search, sorting, filters, page) |
+| Column (`LabelFn`, `SortableFn`, ...) | `*ctxdriver.Column` | `TableRequest` (search, sorting, filters, page) |
+| Cell (`StateFn`, `CellTooltipFn`, ...) | `TableCellContext` (`*ctxdriver.TableCell[T]`) | `Model` (the row), `Value` |
+| Row action | `*ctxtable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |
+| Bulk action | `*ctxtable.TableBulkAction[T]` | `Models` (the selected rows), `RefreshTable()` |
+| Table header action | `*ctxtable.Table[T]` | `TableRequest` (the table as your user sees it: search, filters, sort, page), `RefreshTable()` |
+| Page (`TitleFn`, `NavLabelFn`, ...) and page header actions | `*ctxpanel.PanelPage` | the request |
+| Record page header action | `*ctxpanel.PanelPageRecord[T]` | `Model` (the page's record) |
+| Panel header action | `*ctxaction.Action` | the request |
+| Widget (`LabelFn`, ...) | `*ctxwidget.Widget` | the request |
 
 All of them carry the request: `Request`, `Writer`, `User()`, `Param(name)`, plus helpers like `Redirect` and `Reload`.
 

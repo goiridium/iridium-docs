@@ -21,19 +21,19 @@ Behind the scenes, `Label` and `LabelFn` set the same field, either as a static 
 
 ```go
 type BaseFieldResolvable[T core.Model] struct {
-    LabelStr tools.Resolvable[*ctxForm.Field[T], string]
+    LabelStr tools.Resolvable[*ctxform.Field[T], string]
     // ...
 }
 ```
 
-`tools.Resolvable` holds either a static string, or a callback that returns one when given the field's context (`*ctxForm.Field[T]`). <Tooltip text="Why LabelStr not just Label?" tip="Simple Go limitation unfortunately. Fields & methods can't have the same name. Most users call the Label method, not interact with the field, so the shortest name was left to the method"/>
+`tools.Resolvable` holds either a static string, or a callback that returns one when given the field's context (`*ctxform.Field[T]`). <Tooltip text="Why LabelStr not just Label?" tip="Go doesn't allow a field and a method with the same name. Most code calls the Label method rather than reading the field, so the method got the shorter name."/>
 
 :::info Are a FormInput and InputResolvable[T] different?
 No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*fields.InputResolvable[T]` for your model.
 :::
 
 ### Resolvable to concrete
-When a request comes in, Iridium builds a context for it (for a form field, a `*ctxForm.Field[T]` holding the request, the record, the form's state, ...), and passes it to a **resolver** that runs your callbacks and produces the *concrete* variant.
+When a request comes in, Iridium builds a context for it (for a form field, a `*ctxform.Field[T]` holding the request, the record, the form's state, ...), and passes it to a **resolver** that runs your callbacks and produces the *concrete* variant.
 
 ### Concrete
 The concrete variant is your component with everything resolved for the current request: plain values, no callbacks.
@@ -122,5 +122,5 @@ For example, while it's true most components have a three-step journey, some, li
 3. Some other content is completely static, like the theme switcher button in the header. You can override these as [static views](./static_views.md), but with no concrete or resolvable variants, you're just swapping the templ component.
 :::
 
-The good news is, it's very unlikely you'll need to do anything more than change your views! If you need more, the tools are there,
+Most apps never need more than overriding views. If yours does, the tools are there,
 but we recommend you question, if at a certain point, you just need to fork our repository. That is your choice :)

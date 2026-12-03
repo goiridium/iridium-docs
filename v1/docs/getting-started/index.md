@@ -12,7 +12,7 @@ It lets you get resources, forms, tables, widgets, etc. up and running quickly s
 ::: warning Iridium is in alpha
 APIs are subject to change between releases, and stabilization is an ongoing process. See [Versions & Upgrading](./versions.md) for what changed in each release.
 
-Join us on [GitHub Discussions](https://github.com/goiridium/iridium/discussions) to get involved!
+Questions and feedback are welcome in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 :::
 
 ## A quick look
@@ -40,7 +40,7 @@ Iridium is a package to develop admin panels rapidly that perform well & look go
 Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
 
 ### Who it isn't for
-Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit – and that's okay!
+Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit.
 
 ### Just how much of a `Framework` is this?
 Iridium is **not** a batteries-included, general application framework. We only take control of a section of your `net/http` router to display pages and handle requests. The rest of the application
@@ -84,12 +84,12 @@ You should scan our documentation first and ideally run our [demo](https://githu
 
 You'll end up with three likely conclusions:
 :::details Iridium fits what I need, and I feel confident that I can override it for any edge case features I need.
-Great! Get to work then :)
+Start with [installation](./install.md).
 :::
 :::details Iridium could work, but doesn't have enough native features today to commit
-This is likely a common conclusion, particularly in Iridium's alpha phases. Still need an admin panel builder? See our [alternatives](#alternatives) section!
+This is likely a common conclusion, particularly in Iridium's alpha phases. If you need an admin panel builder now, see the [alternatives](#alternatives).
 
-Just one (or a couple) things holding you back? Feel free to start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) and share what you need!
+Just one (or a couple) things holding you back? Start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) and say what you need.
 :::
 :::details Iridium doesn't work for me or my team.
 That is totally cool! Thanks for considering it!

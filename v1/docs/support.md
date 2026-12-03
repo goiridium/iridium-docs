@@ -1,20 +1,14 @@
 # Supporting Iridium
-Want to support Iridium's development? That's great and thank you!
-
-The easiest way to support Iridium is by trying it out and lending feedback to its creator! Help shape the project to what you & devs like you expect :)
+The most useful support is trying Iridium and telling us what works and what doesn't. Your feedback shapes what gets built next.
 
 ## Other ways to support
-* ⭐️ Give Iridium a star on [GitHub](https://github.com/goiridium/iridium) 
-* 🗣️ Talk about it with other devs!
-  * Share what you've built or thoughts about Iridium on socials.
-  * Join [GitHub Discussions](https://github.com/goiridium/iridium/discussions) if you want to get involved!
-* 🤝 Become a [contributor](./contributing.md) 
-* 📦 Launch your first [plugin](./plugins/index.md)
+* Star Iridium on [GitHub](https://github.com/goiridium/iridium).
+* Share what you've built with it, or join [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
+* Become a [contributor](./contributing.md).
+* Publish a [plugin](./plugins/index.md).
 
-## ❤️ Become a patron
-If you'd like to financially support Iridium's development so we can continue to maintain the project and accelerate its development, we'd greatly appreciate it!
-
-We recommend GitHub sponsors 👍
+## Sponsoring
+Financial support pays for maintenance and speeds up development. GitHub Sponsors is the preferred option.
 
 * [GitHub Sponsors](https://github.com/sponsors/asosick)
 * [Buy me a coffee](https://buymeacoffee.com/asosick)

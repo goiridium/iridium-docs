@@ -5,7 +5,7 @@ Here are some notes and considerations when working with Iridium's authorization
 Gates aren't statically typed behind the scenes, to allow maximal flexibility in what arguments you provide.
 
 Iridium's [typed gates](gates.md#typed-gates) fake static typing by casting to the types of your gate's definition, but Iridium cannot enforce
-that you call a gate with the types it was defined with. <Tooltip text="Why?" tip="This is beyond the scope of what generics can do in Go. How could Go know, from a string, what function signature the Can method should accept? And this includes you providing your own user model that we'd type for you in our context. We'd probably need code generation here and that's too much hassle. Feel differently or see another approach we don't? Let us know!"/>
+that you call a gate with the types it was defined with. <Tooltip text="Why?" tip="Go's generics can't do it: from an ability name (a string), Go can't know which signature Can should accept, or type your own user model into the context. It would take code generation. If you see another approach, suggest it in GitHub Discussions."/>
 
 **This means you *MUST* call your gate with the *EXACT* types you provided in the definition.**
 

@@ -21,7 +21,7 @@ loading: false,     // true while the table is fetching
 Changing `search`, `page`, `perPage`, `sorts` or `filters` refreshes the table for you. There are helpers too, such as `setSearch(value)`, `setPage(page)`, `setPerPage(size)` and `setFilter(name, value)`.
 
 ## More Table State
-Please check out the javascript for the table component directly to see everything you can tie into! [Link](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js)
+For everything you can hook into, read the table component's JavaScript: [table.js](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js)
 
 ## Custom actions + Alpine Example
 When working with custom actions, like [header actions](./actions/header_actions.md), you're able to tie into our alpine state client side to take more control of your table.

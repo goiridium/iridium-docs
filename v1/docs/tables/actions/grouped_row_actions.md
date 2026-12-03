@@ -12,7 +12,7 @@ The examples on this page share a small helper that saves a new status and refre
 <<< @/sandbox/tableactions/grouped_actions.go#set-status{go}
 
 ## Menu Actions
-A `MenuAction` gets the same context as a [row action](./row_actions.md#callback) (`*ctxTable.TableRowAction[T]`, with the row's `Model`), and
+A `MenuAction` gets the same context as a [row action](./row_actions.md#callback) (`*ctxtable.TableRowAction[T]`, with the row's `Model`), and
 supports the same methods: `Callback`, `Can`, `Label`, `Icon`, `Tooltip`, `Shortcut`, `Hidden`/`Disabled`, `RequiresConfirmation`,
 `Attributes`, `ModalForm` and the `Modal*` methods, `URL` and `OpenInNewTab`. Those that describe the item (its label, icon, tooltip, shortcut, style, confirmation, modal text, attributes, URL, and whether it's hidden or disabled) have `*Fn` variants that receive the row.
 

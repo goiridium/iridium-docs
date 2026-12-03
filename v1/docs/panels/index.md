@@ -155,7 +155,7 @@ With left navigation, your pages get a header bar along the top. It holds the si
 *Move your pointer to the top of the example to bring the header in.*
 
 * `HideTopBar()` removes the header entirely (along with everything in it).
-* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxBase.Context) bool)` decides per request.
+* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxbase.Context) bool)` decides per request.
 * `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls.
 
 Each of these takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off.

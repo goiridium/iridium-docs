@@ -1,7 +1,5 @@
 # About
-Iridium is an MIT licensed open-source project. 
-
-Our documentation website is built in [vitepress](https://vitepress.dev).
+Iridium is an open-source project under the MIT license. This documentation site is built with [VitePress](https://vitepress.dev).
 
 <script setup>
 import { VPTeamMembers } from 'vitepress/theme'
@@ -22,56 +20,43 @@ const members = [
 ## Our Team
 <VPTeamMembers size="small" :members />
 
-*Want to get involved? We welcome contributions of all sizes! See [here](/v1/docs/contributing)*
+Contributions of any size are welcome: see the [contributing guide](/v1/docs/contributing).
 
-### More on Iridium
-Want to read more about Iridium's development including why it was created at all? Check out the creator's blog post [here](https://sosick.ca).
+For why Iridium was created and how it's developed, read [the creator's blog](https://sosick.ca).
 
 
-## ❤️ Special Thanks
-Iridium would not exist without the following open-source projects and their talented contributors... 
+## Acknowledgements
+Iridium is built on the open-source projects below, listed in no particular order. Thank you to everyone who maintains them.
 
-We've listed them here in no particular order. Check them out and lend your support if you're so inclined!
-
-### 🔨 Used & Adapted for Iridium
+### Used and adapted in Iridium
 | Project      | Link                                                    | Use                                                  |
 |--------------| ------------------------------------------------------- |------------------------------------------------------|
-| HTMX         | [https://htmx.org/](https://htmx.org/)                  | The GOAT                                             |
+| HTMX         | [https://htmx.org/](https://htmx.org/)                  | Server-driven interactivity                          |
 | Alpine.js    | [https://alpinejs.dev/](https://alpinejs.dev/)          | Client-side reactivity                               |
 | Floating UI  | [https://floating-ui.com/](https://floating-ui.com/)    | Positioning dropdowns, popovers & tooltips           |
 | DOMPurify    | [https://github.com/cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Sanitizing HTML in client-side notifications |
 | Templ        | [https://templ.guide/](https://templ.guide/)            | Component-based HTML templating                      |
-| BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | ShadCN styles                                        |
-| PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Notifications & table (built off their work + inspo) |
-| Lucide Icons | [https://lucide.dev/](https://lucide.dev/)              | Icons support                                        |
-| Chart.js     | [https://www.chartjs.org/](https://www.chartjs.org/)    | Chart support                                        |
-| Flatpickr    | [https://flatpickr.js.org/](https://flatpickr.js.org/)  | Date / time selector                                 |
-| FilePond     | [https://pqina.nl/filepond/](https://pqina.nl/filepond/) | File uploader                                        |
-| Go           | [https://go.dev/](https://go.dev/)                      | Our language of choice                               |
-| GORM         | [https://gorm.io/](https://gorm.io/)                    | Used in our GORM driver                              |
-| Tailwind CSS | [https://tailwindcss.com/](https://tailwindcss.com/)    | Powering our stylesheets                             |
+| BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | Component styles, adapted from shadcn/ui             |
+| PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Basis for the notifications and tables               |
+| Lucide Icons | [https://lucide.dev/](https://lucide.dev/)              | Icons                                                |
+| Chart.js     | [https://www.chartjs.org/](https://www.chartjs.org/)    | Charts                                               |
+| Flatpickr    | [https://flatpickr.js.org/](https://flatpickr.js.org/)  | Date and time pickers                                |
+| FilePond     | [https://pqina.nl/filepond/](https://pqina.nl/filepond/) | File uploads                                         |
+| Go           | [https://go.dev/](https://go.dev/)                      | The language Iridium is written in                   |
+| GORM         | [https://gorm.io/](https://gorm.io/)                    | The GORM data driver                                 |
+| Tailwind CSS | [https://tailwindcss.com/](https://tailwindcss.com/)    | Stylesheets                                          |
 | Vite         | [https://vite.dev/](https://vite.dev/)     | JavaScript bundler                                   |
 
-### 💭 Our Inspirations
+### Inspirations
 | Project     | Link                                                 | Inspiration Area        |
 | ----------- | ---------------------------------------------------- | ----------------------- |
 | FilamentPHP | [https://filamentphp.com/](https://filamentphp.com/) | Development workflow    |
 | shadcn/ui   | [https://ui.shadcn.com/](https://ui.shadcn.com/)     | Visual style and design |
 
 
-### 🗣️ *Extra special shout-outs*
-💡[FilamentPHP](https://filamentphp.com/) was the core inspiration for our development workflow. They have created an amazing community, plugin ecosystem, and core library. 
-*Iridium's creator even got a job through their discord.*
+[FilamentPHP](https://filamentphp.com/) shaped Iridium's development workflow more than any other project. Its community, plugin ecosystem and core library set the bar Iridium aims for.
 
-Thank you Filament ❤️
-
-___
-
-
-[BasecoatUI](https://basecoatui.com/) is the foundation of Iridium's entire design system. It is an adaptation of [shadcn](https://ui.shadcn.com/) for pure HTML + CSS.
-Our *sleek* look can massively be attributed to this project. *We would never have started Iridium without it!*
-
-Thank you BasecoatUI & ShadCn ❤️
+[BasecoatUI](https://basecoatui.com/), an adaptation of [shadcn/ui](https://ui.shadcn.com/) for plain HTML and CSS, is the foundation of Iridium's design system. Iridium's look owes most of its polish to it.
 
 ## Licenses
 ### Iridium
@@ -80,7 +65,7 @@ Thank you BasecoatUI & ShadCn ❤️
 * [Iridium Docs License](https://github.com/goiridium/iridium-docs?tab=MIT-1-ov-file)
 
 ### Third Party Licenses
-*For our docs & landing page websites. See Iridium's github for project specific third-party licenses*
+For this documentation site and the landing page. Iridium's own third-party licenses are listed in [its repository](https://github.com/goiridium/iridium).
 * [Shadcn Vue Landing Page](https://github.com/leoMirandaa/shadcn-vue-landing-page)
 * CN Tower by Amélie Lorente from <a href="https://thenounproject.com/browse/icons/term/cn-tower/" target="_blank" title="CN Tower Icons">Noun Project</a> (CC BY 3.0)
 * [LucideIcons License](https://lucide.dev/license)

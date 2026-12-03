@@ -194,7 +194,7 @@ You can enable infinitely scrolling tables by applying the `InfiniteScroll` meth
 * [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, so they play nicely with infinite scroll.
 * Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
 * There's no cursor pagination yet. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
-* Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="We could do this in the future by caching your table content. Right now it's a lower prio feature"/>
+* Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="Restoring them would mean caching the loaded rows. It may come in a later release."/>
 
 ## Polling
 You can enable table polling with the `Poll` method:

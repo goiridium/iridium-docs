@@ -102,5 +102,5 @@ By default, the dropdown becomes a scrollable area once its options are taller t
 :::
 
 ## Callbacks
-Besides `OptionsFn`, the select's own setters have callback twins taking a `*ctxDriver.Column`: `PlaceholderFn`, `NoResultsFn`,
+Besides `OptionsFn`, the select's own setters have callback twins taking a `*ctxdriver.Column`: `PlaceholderFn`, `NoResultsFn`,
 `SearchableFn`, `NullableFn`, `MultipleFn`, `DisabledOptionsFn`, `PrefixIconFn` and `PostfixIconFn`.

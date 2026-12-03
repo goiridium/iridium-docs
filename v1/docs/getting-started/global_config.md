@@ -109,6 +109,14 @@ The language Iridium uses when a request has no account or cookie preference. Se
 
 ---
 
+### Translate Text
+
+**Field:** `TranslateText` · **Default:** `false`
+
+Translates your app's own static text (labels, titles, descriptions, tooltips, tab names, option labels) into the reader's language. Iridium uses the text itself as the key to look up each string in your catalogue. See [Translating your own text](../customization/translations.md#translating-your-own-text).
+
+---
+
 ### Time Zone
 
 **Field:** `TimeZone` · **Default:** `time.Local`

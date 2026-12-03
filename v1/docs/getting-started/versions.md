@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.2.0-alpha.1
-Everything here is written and checked against **v0.2.0-alpha.1**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.8
+Everything here is written and checked against **v0.2.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.2.0-alpha.1
+   go get github.com/goiridium/iridium@v0.2.0-alpha.8
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,39 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.8
+_December 3, 2026_
+
+* <Badge type="danger" text="Breaking" /> The eleven mixed-case packages have lowercase names, following Go's convention: `ctxAction`, `ctxBase`,
+  `ctxDriver`, `ctxForm`, `ctxNotification`, `ctxPanel`, `ctxRules`, `ctxTable`, `ctxWidget`, `fieldUtil` and `formConfig` are
+  `ctxaction`, `ctxbase`, `ctxdriver`, `ctxform`, `ctxnotification`, `ctxpanel`, `ctxrules`, `ctxtable`, `ctxwidget`, `fieldutil`
+  and `formconfig`, both in import paths (`core/context/ctxform`) and as identifiers (`*ctxform.Field[T]`). In your app's module:
+  ```sh
+  go get github.com/goiridium/iridium@v0.2.0-alpha.8
+  perl -pi -e 's/\b(ctxAction|ctxBase|ctxDriver|ctxForm|ctxNotification|ctxPanel|ctxRules|ctxTable|ctxWidget|fieldUtil|formConfig)\b/lc($1)/ge' \
+    $(grep -rlE 'ctx(Action|Base|Driver|Form|Notification|Panel|Rules|Table|Widget)|fieldUtil|formConfig' --include='*.go' --include='*.templ' .)
+  go generate ./... && go tool templ generate && gofmt -w . && go build ./...
+  ```
+  The pattern also renames any variable with one of those names, which does no harm.
+* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3).
+* `TranslateText` (in `config`, off by default) shows your app's own static text (labels, titles, descriptions, tooltips, tab
+  names, option labels) in the request's locale. Iridium looks each string up in the [translation catalogue](../customization/translations.md),
+  using the text itself as the key. Text without an entry shows as written. See [translating your own text](../customization/translations.md#translating-your-own-text).
+* Fixed: a select filter whose options resolved to a nil map no longer panics when its table renders.
+
+### v0.2.0-alpha.7
+
+* Charts are drawn with [Chart.js](https://www.chartjs.org/) (MIT) instead of ApexCharts. ApexCharts' licence isn't open source:
+  organizations over USD 2M in revenue needed a paid licence. `ChartData` keeps the same keys and types (`area`, `line`, `bar`,
+  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is smaller and loads only on pages that have a chart. If you
+  wait for charts in your own scripts, the pending marker is `data-chart-pending` and the loaded event is `iridium:charts-loaded`.
+* Every app serves its bundled third-party licence notices at `/static/assets/THIRD_PARTY_LICENSES.txt`.
+
+### v0.2.0-alpha.6
+
+* In production Iridium gzips its embedded JS and CSS on the first request and keeps the result, instead of shipping
+  precompressed copies. Brotli is gone: clients that only accept brotli get the files uncompressed.
 
 ### v0.2.0-alpha.5
 

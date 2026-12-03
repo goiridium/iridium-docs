@@ -478,7 +478,7 @@ Rules often depend on another field. You have a few ways to do this:
 `MaxGuests` check here. See [reactivity](./reactivity.md) for more on `GetAs`.
 
 ## Client-side validation
-Iridium supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="It will support more complex client side validation using alpinejs hooks past V1"/>
+Iridium supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="More complex client-side validation, through Alpine.js hooks, is planned for after v1."/>
 
 You are also able to utilize our [attributes](../advanced/attributes.md) system for client side validation with [Alpine.js](https://alpinejs.dev/).
 :::warning

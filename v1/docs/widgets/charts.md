@@ -2,7 +2,7 @@
 Chart widgets draw a chart in a card on your page. They're rendered with [Chart.js](https://www.chartjs.org/) (MIT), which ships with Iridium (`/static/assets/js/charts.js`, loaded only on pages that have a chart), so there's nothing to install and no CDN involved.
 
 ## Creating a chart widget
-There's no generated alias for charts yet: build one with `chart.New[*ctxWidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxWidget` from `github.com/goiridium/iridium/core/context/ctxWidget`):
+There's no generated alias for charts yet: build one with `chart.New[*ctxwidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxwidget` from `github.com/goiridium/iridium/core/context/ctxwidget`):
 
 <<< @/sandbox/widgets/charts.go#basic{go}
 
@@ -10,7 +10,7 @@ There's no generated alias for charts yet: build one with `chart.New[*ctxWidget.
 
 Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](index.md#adding-widgets-to-a-page)).
 
-`Label` is the chart's title (it falls back to "Chart"). The type parameter is the context your callbacks receive: use `*ctxWidget.Widget`, it's the one pages render widgets with.
+`Label` is the chart's title (it falls back to "Chart"). The type parameter is the context your callbacks receive: use `*ctxwidget.Widget`, it's the one pages render widgets with.
 
 ## Chart data
 `ChartData` takes a map, read by Iridium (it isn't passed to Chart.js as is). These keys are used:

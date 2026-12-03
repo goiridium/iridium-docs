@@ -23,7 +23,7 @@ Column names must be unique within a table. Two columns of the same name in one 
 A later `Columns` call replaces the column of the same name instead.
 :::
 
-Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxDriver.Column` (the current request), cell level callbacks receive a `TableCellContext` with the row's `Model` and its `Value`.
+Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxdriver.Column` (the current request), cell level callbacks receive a `TableCellContext` with the row's `Model` and its `Value`.
 
 ## Label
 The `Label` method allows you to define a custom label for this column. By default, the label is the column's name.

@@ -310,7 +310,7 @@ ___
 # Form Lifecycle Hooks
 Forms have a series of hooks that allow you to further control the form's different lifecycles.
 
-Every hook receives the form's context, a `*ctxForm.FormSubmit[T]` (from `github.com/goiridium/iridium/core/context/ctxForm`). The most useful parts of it are:
+Every hook receives the form's context, a `*ctxform.FormSubmit[T]` (from `github.com/goiridium/iridium/core/context/ctxform`). The most useful parts of it are:
 
 | Method | What it does |
 |--------|--------------|

@@ -71,3 +71,21 @@ Iridium's messages live in `github.com/goiridium/iridium/i18n/translations`, one
 Iridium's keys are grouped by prefix: `validation.*` (rule messages), `errors.*` (error pages & responses), `fields.*`, and `ui.*` (everything else on screen). `ui.*` keys are also sent to the browser for Iridium's scripts, so a change to one shows up there too.
 
 To add a new language, add a map under its code (e.g. `"it"`). Translate every key: one you skip shows in your fallback language instead, or as the bare key when that doesn't have it either.
+
+## Translating your own text
+Turn on `TranslateText` in your [config](../getting-started/global_config.md#translate-text) (it's off by default) and Iridium translates your own static text too: labels, titles, descriptions, tooltips, tab names and the labels of static option lists. It looks each string up in the reader's locale, then in the fallback locale, using the text as written as the key. A string with no entry shows as written, so your default language needs no entries at all:
+
+```go
+fr := maps.Clone(translations.Fr)
+fr["Save changes"] = "Enregistrer les modifications"
+fr["Customer"] = "Client"
+
+i18n.SetTranslator(i18n.NewTranslator("en", "en", i18n.Catalog{
+	"en": translations.En,
+	"fr": fr,
+}))
+```
+
+You can also write your own keys as the text (`Label("orders.customer")`) and give each locale an entry for them, the fallback locale included.
+
+The setting only covers static strings. Text a callback returns (`LabelFn`, `TitleFn`, ...) or that you build at run time is up to you: pass it through `i18n.Text(ctx, s)`, which does the same lookup and works whether `TranslateText` is on or off.

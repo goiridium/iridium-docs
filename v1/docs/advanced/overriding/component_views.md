@@ -1,5 +1,5 @@
 # Overriding Views
-A view is the last step of a component's journey: a function that takes the component's *concrete* variant (everything resolved for the current request) and returns the `templ.Component` that gets rendered. <Tooltip text="What's a variant?" tip="Just jargon. You define static values or callbacks on a `resolvable` component, like a text input, which is resolved for the current request to a `concrete` component. Finally that `concrete` component is passed to a view to render your text input based on its final configuration."/>
+A view is the last step of a component's journey: a function that takes the component's *concrete* variant (everything resolved for the current request) and returns the `templ.Component` that gets rendered. <Tooltip text="What's a variant?" tip="You define static values or callbacks on a `resolvable` component, like a text input, which is resolved for the current request to a `concrete` component. Finally that `concrete` component is passed to a view to render your text input based on its final configuration."/>
 Overriding a view means registering your own function in its place.
 
 :::info Rendering Pipeline Notes
@@ -26,7 +26,7 @@ Iridium then takes that `concrete` variant, and looks up the view registered for
 **Each time a concrete input renders, Iridium runs that function to get the `templ.Component` that is rendered.**
 
 :::info
-Since you only replace the final `concrete` to `view` step, Iridium still builds the context and the concrete for you. You are then free to use that concrete in your own view component, or not to use it at all! Iridium only expects a `templ.Component` back - it doesn't care what that component actually is.
+Since you only replace the final `concrete` to `view` step, Iridium still builds the context and the concrete for you. Your view can use as much or as little of that concrete as it needs. Iridium only expects a `templ.Component` back, whatever it renders.
 :::
 
 ## View Override Example
@@ -38,13 +38,13 @@ Create a new `.templ` file for your component. This one takes Iridium's own inpu
 <<< @/sandbox/advanced/views.templ#counted-input{templ}
 
 :::tip
-Make sure after creating or changing your templ component, you run `templ generate` in your terminal to be able to use it!
+After you create or change a templ component, run `templ generate` to compile it.
 
 <Tooltip text="That command doesn't work..." tip="No worries. It's probably not installed. Check out the templ documentation to get yourself setup. <a target='_' href='https://templ.guide/quick-start/installation'>Link</a>"/>
 :::
 
 ### Registering your new component
-Somewhere in your <Tooltip text="initialization logic" tip="This is just your main file or wherever you start Iridium from. See 'Where to register' in the introduction."/>, override the view for the concrete input under the same name, so your function runs instead of ours:
+Somewhere in your <Tooltip text="initialization logic" tip="Your main function, or wherever you start Iridium. See 'Where to register' in the introduction."/>, override the view for the concrete input under the same name, so your function runs instead of ours:
 
 <<< @/sandbox/advanced/views.go#override-input{go}
 
@@ -60,7 +60,7 @@ Somewhere in your <Tooltip text="initialization logic" tip="This is just your ma
 A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*fields.InputConcrete` here, a pointer). `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
 
 ### Finishing Up
-That's basically all you need to override Iridium's input.
+That's all it takes to override Iridium's input.
 
 ## Table & column views
 A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*columns.TextColumnInstance[Account]`), so you can override them for one model only:
@@ -89,7 +89,7 @@ A `PanelFormPage` can render its form in a view of its own with `ViewFn`, withou
 ### FAQ
 * Can I use a Go template instead?
     * At the bootstrapping level everything is understood via `templ.Component`. So no, but:
-    * Templ integrates with Go templates! [See here](https://templ.guide/syntax-and-usage/using-with-go-templates)
+    * Templ works with Go templates: [see the templ guide](https://templ.guide/syntax-and-usage/using-with-go-templates)
 * Does this have to override everything? Can I choose?
     * Yes, in your function you can use if statements and still call out to our original components, like the counter above. <Tooltip tip="Your function only gets the concrete, not the request. The templ component you return does get the request's context when it renders, though."/>
 
