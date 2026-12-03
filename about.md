@@ -44,7 +44,7 @@ We've listed them here in no particular order. Check them out and lend your supp
 | BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | ShadCN styles                                        |
 | PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Notifications & table (built off their work + inspo) |
 | Lucide Icons | [https://lucide.dev/](https://lucide.dev/)              | Icons support                                        |
-| ApexCharts   | [https://apexcharts.com/](https://apexcharts.com/)      | Chart support                                        |
+| Chart.js     | [https://www.chartjs.org/](https://www.chartjs.org/)    | Chart support                                        |
 | Flatpickr    | [https://flatpickr.js.org/](https://flatpickr.js.org/)  | Date / time selector                                 |
 | FilePond     | [https://pqina.nl/filepond/](https://pqina.nl/filepond/) | File uploader                                        |
 | Go           | [https://go.dev/](https://go.dev/)                      | Our language of choice                               |

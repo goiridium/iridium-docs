@@ -1,5 +1,5 @@
 # Chart Widgets
-Chart widgets draw a chart in a card on your page. They're rendered with [ApexCharts](https://apexcharts.com/), which ships with Iridium (`/static/assets/js/charts.js`, loaded on every panel page), so there's nothing to install and no CDN involved.
+Chart widgets draw a chart in a card on your page. They're rendered with [Chart.js](https://www.chartjs.org/) (MIT), which ships with Iridium (`/static/assets/js/charts.js`, loaded only on pages that have a chart), so there's nothing to install and no CDN involved.
 
 ## Creating a chart widget
 There's no generated alias for charts yet: build one with `chart.New[*ctxWidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxWidget` from `github.com/goiridium/iridium/core/context/ctxWidget`):
@@ -13,7 +13,7 @@ Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](ind
 `Label` is the chart's title (it falls back to "Chart"). The type parameter is the context your callbacks receive: use `*ctxWidget.Widget`, it's the one pages render widgets with.
 
 ## Chart data
-`ChartData` takes a map, read by Iridium (it isn't passed to ApexCharts as is). These keys are used:
+`ChartData` takes a map, read by Iridium (it isn't passed to Chart.js as is). These keys are used:
 
 | Key | Type | |
 |-----|------|-|
@@ -25,7 +25,7 @@ Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](ind
 Other keys are ignored: the rest of the chart's options (colours, grid, tooltips, animations, dark mode) are set by Iridium so charts match your [theme](../customization/themes.md). Each series (or slice) takes the next of your theme's chart colours, `--chart-1` to `--chart-5`.
 
 ## Chart types
-`ChartType` sets the chart's [ApexCharts type](https://apexcharts.com/docs/options/chart/type/). It defaults to `area`. Iridium's options are made for `area`, `line` & `bar`, and for [pie & donut charts](#pie-donut-charts). Here are the first three:
+`ChartType` sets the kind of chart. It defaults to `area`, a line filled down to the axis; `line`, `bar`, [`pie` & `donut`](#pie-donut-charts), `polarArea` and `radar` are drawn too. Any other type draws an area chart, with a warning in the browser's console. Here are the first three:
 
 <<< @/sandbox/widgets/charts.go#types{go}
 
@@ -53,4 +53,4 @@ Give `series` several entries to draw several series on one chart.
 Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`, as in the chart types example above. See [layout](index.md#layout).
 
 ## Live charts
-Chart widgets are drawn when the page renders. For charts that update live, streaming new points over server-sent events, see the separate [iridium-live-charts](https://github.com/goiridium/iridium-live-charts) package.
+Chart widgets are drawn when the page renders, and `ChartDataFn` builds their data again on every render: a row action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.
