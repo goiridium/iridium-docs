@@ -20,6 +20,8 @@ For a list of common column component methods, see [here](./index.md).
 
 Only plain numbers (like `1250` or `-12.5`) are regrouped. Anything else, say `$49.99`, is shown as is, but still right-aligned.
 
+Leave `Numeric` off numbers that aren't amounts, such as years, IDs and codes: `2024` would show as `2,024`.
+
 ## Formatting values
 A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, booleans read `true`/`false`, and times look like `2026-01-05T09:00:00.000`.
 
@@ -30,6 +32,16 @@ TextColumn("CreatedAt").Date(),         // 5 Jan 2026 (or Date("Jan 2, 2006"))
 TextColumn("Price").Money("USD"),       // $1,250.00, in your user's locale
 TextColumn("Description").Limit(40),    // cut to 40 characters, the full text in its title
 TextColumn("Stock").Suffix(" left").Placeholder("-"),
+```
+
+A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`. Map it to a label in `StateFn`:
+
+```go
+var genreLabels = map[string]string{"sci_fi": "Science fiction", "fantasy": "Fantasy"}
+
+TextColumn("Genre").StateFn(func(value string, ctx TableCellContext) string {
+	return genreLabels[value]
+})
 ```
 
 For anything else, use [StateFn](./index.md#state). The callback gets the cell's current value and its row's `Model`, so you can work with the real type:

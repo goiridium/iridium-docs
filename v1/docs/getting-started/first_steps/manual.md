@@ -155,7 +155,7 @@ func New(d driver.IDriver[models.Appointment]) AppointmentResource {
 }
 ```
 
-The create and edit pages save through the driver when submitted.
+The create and edit pages save through the driver when submitted. Handed the edit form, the view page shows it as disabled inputs. That's fine to start with; for a page that reads better, give `ViewPage` a form of [display fields](../../forms/components/display/index.md) instead, as the [CLI guide](./cli.md) does.
 
 ## 7. Create a panel and register your resource
 A [panel](../../panels/index.md) is a self-contained admin area mounted under a path on your router. Create one, and add your resource to it with a driver. We'll use the slice driver, which stores records in a Go slice guarded by a mutex:

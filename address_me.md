@@ -22,6 +22,12 @@ Every page was read in full by a reviewer agent and checked against the Iridium 
   (300ms), port fallback (development and test, up to 10 ports), the `make:resource` path caveat.
 - Nav "Plugins" link and in-page plugin links point at `/v1/docs/plugins/` (goiridium.dev/plugins is a 404).
 - New home page; unused `public/svg/` icons deleted.
+- Notes from the other agent (items 4–12), checked against alpha.9: view pages and display fields, stats captions,
+  what `init`/`make:agents` write (the init template's login lines are commented out and it has no user menu),
+  `prune:aliases` in the CLI guide, registering `*User` and checking `ok` in the user menu, signed-in tests (real
+  code in `sandbox/testguide`, tested), relationships that point back (`form:"-"`), picking a related record in a
+  select, `Numeric` on years and codes, named string types. Two troubleshooting claims corrected (`form` tags rename
+  fields; GORM edit-form saves write relationships).
 
 ## 1. Launch blockers (outside these docs)
 
@@ -49,14 +55,33 @@ Every page was read in full by a reviewer agent and checked against the Iridium 
 - [ ] Card/tabs/wizard/repeater drop an `x-data` you pass (or panic with `EnableInternalAsserts`). Documented as is in
       forms/components/layouts/index.md; decide if that's the behaviour you want long term.
 
-## 3. Your call (left as is)
+## 3. Document when the next alpha is tagged (unreleased on Iridium `main`)
+
+These come from 7 commits on local `main` after v0.2.0-alpha.9 (`1713a7c72`..`7607760f0`, not pushed or tagged).
+The docs and sandbox are pinned to alpha.9, so they describe alpha.9's behaviour until a release ships these:
+
+- [ ] **Tables: `DefaultSort`.** `Table(d).DefaultSort("CreatedAt", driver.Descending)` orders rows until the user sorts;
+      any model field works; calling it again adds a tie-breaker; a user sort replaces them all; no header arrow or
+      "Sorted by" chip (#85). Without it, rows come in the driver's order (by ID). Add to tables/index.md with a demo.
+- [ ] **Logging: default level is info.** `config.New()` sets `InternalLogLevel` to `config.LogLevelInfo` (was debug); a
+      plain-struct config still logs at debug; "Registering page" and the janitor's per-file lines move to debug.
+      Update global_config.md, other/logger.md, and any startup output shown in the getting-started guides.
+- [ ] **`ListPage` moves to the resource's own path** (`/admin/order`, was `/admin/order/list`). `PanelTablePage(name, t)`
+      is still served at `<name>`. Check every URL in the docs that ends in `/list` (resources, pages, testing,
+      troubleshooting, the getting-started guides, sandbox demo ids like `.../customers/list`).
+- [ ] Then: bump `sandbox/go.mod` and `IRIDIUM_VERSION.txt`, add the changelog entry, `npm run sandbox`.
+
+## 4. Your call (left as is)
+
+- [ ] Iridium `main`'s new `init --help` says it writes a login page and user menu, but the template (alpha.9 and main)
+      has the login lines commented out and no user menu. Change the template or the help text before the release.
 
 - [ ] tables/actions/bulk_actions.md "Large Selections": fairly internal, but explains `BulkActionMaxSelection`.
 - [ ] getting-started/index.md: "Iridium runs in production in industrial broadcast software" is your statement;
       confirm you're happy saying it publicly.
 - [ ] Gates/policies, the desktop guide and tutorials stay hidden for launch?
 
-## 4. Worth a skim before merging
+## 5. Worth a skim before merging
 
 - Home page (`index.md`, `.vitepress/theme/components/DocsHome.vue`, `Sponsors.vue`).
 - panels/index.md (Sidebar Style, Top Bar), getting-started/versions.md (alpha.2–4), getting-started/index.md

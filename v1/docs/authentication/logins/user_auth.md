@@ -57,6 +57,8 @@ Register your type when your app starts, so Iridium can recreate your users and 
 
 There's one user type per application. Forget to register it and every sign-in fails with `user.ErrNoUserType`.
 
+Register the type your lookups return. Ours return `*User`, so we register `*User` and read the user back with `ctx.UserAs[*User]()`. `UserAs` is a type assertion: if `GetByID` returned a `User` value instead, `ctx.UserAs[*User]()` would report no user.
+
 ### Passwords
 Store a bcrypt hash, never the password. `HashPassword` (from `github.com/goiridium/iridium/core/context/ctxbase`) makes one, at cost 12:
 

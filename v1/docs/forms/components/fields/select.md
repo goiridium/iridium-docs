@@ -49,6 +49,8 @@ If you already have an ordered map (see above), pass its pairs with `Items()`:
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
+Keys are always strings, even for a numeric field: to pick a related record by its ID, key each option by the ID as a string (`"42"`), and Iridium saves it into your `uint` field. See [Picking the related record](../../relationships.md#picking-the-related-record).
+
 A stored value that is no longer one of your options (your options changed, or an `OptionsFn` depends on another field) stays selected
 and is shown, so your user sees it. Saving is refused until they pick one of the options, rather than silently dropping the value.
 

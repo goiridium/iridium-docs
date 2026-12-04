@@ -38,6 +38,19 @@ With that, testing a page is a GET and a look at the HTML:
 
 Each test builds its own app with its own rows, so tests never see each other's data.
 
+## Signed-in pages
+Behind `RequireUserAccount`, a request without a session is sent to the login page. Rather than sign in through the login form in every test, the function that builds the app takes the panel's auth middleware (the `auth` parameter of `NewApp` [above](#build-the-app-in-a-function)). `main` passes `middleware.RequireUserAccount`; tests pass a middleware that puts the user on the request context under `ctxkeys.User` (from `github.com/goiridium/iridium/core/context/ctxkeys`). That's where `RequireUserAccount` puts the user it loads, and where `ctx.User()` looks first:
+
+<<< @/sandbox/testguide/helpers_test.go#signed-in{go}
+
+Your pages, menus and access checks then see `u` through `ctx.User()` and `ctx.UserAs`, so one test per role shows what each can open. The tests on this page pass `signedInAs(editor)`.
+
+To check the panel really is protected, pass the real middleware and look for the redirect:
+
+<<< @/sandbox/testguide/app_test.go#signed-out{go}
+
+The login page itself still needs a test of its own, through its form.
+
 ## Submitting forms
 Here's what a browser sends when someone submits an Iridium form:
 

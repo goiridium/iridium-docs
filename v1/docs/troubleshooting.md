@@ -50,6 +50,11 @@ It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localho
 ### `table model "X" has no exported ID field`
 Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
 
+### `Model X has a self-referential shape at X.Y[].X`
+Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks every model when your app starts, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+
+A message saying your model `has an interface field` comes from the same check: tag that field `form:"-"` too, and map it to typed fields yourself.
+
 ### Other panics while building your app
 Iridium panics on purpose when a misconfiguration would only break later, so you find it before your users do. The message says what's wrong, for example:
 * combining `ClickURL`, `ClickRecordPage`, `Click`, ... on one [table](tables/index.md),
@@ -143,9 +148,9 @@ Your log has two lines about it. The `debug` one says why:
 Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form went over `FormStateLimits`) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
 
 ### A field stays empty, or its value never reaches my model
-* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields are skipped, and so is a field with a `form:"..."` struct tag of its own (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match saves without an error and the field just stays empty, but in development each save logs a warning naming the field. Check your log.
+* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields and fields tagged `form:"-"` are skipped, and a field with a `form:"other"` tag is named `other` instead (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match saves without an error and the field just stays empty, but in development each save logs a warning naming the field. Check your log.
 * **Disabled, hidden and read-only fields are never written to your model.** A read-only field is, once it's also [Dehydrated](forms/components/fields/index.md#dehydrated). See [Disabled](forms/components/fields/index.md#disabled).
-* **With GORM**, `Update` only saves the record's own table, not related records. See [Saving related records](drivers/data/gorm.md#saving-related-records).
+* **With GORM**, an edit form's save writes the relationships its fields read, one level deep, but calling `Update` yourself saves only the record's own columns unless you name the relationships. See [Saving related records](drivers/data/gorm.md#saving-related-records).
 
 ### "form contains duplicate data paths"
 Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it builds the form. Give each field its own name.

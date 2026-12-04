@@ -20,6 +20,8 @@ Each has a `...Fn` version that's resolved on every request. Its context, `*ctxp
 
 *This one needs a [signed in user](../authentication/index.md), so it can't run in the docs.*
 
+Check the `ok` that `ctx.User()` (or `ctx.UserAs`) returns: on a panel page marked `SkipAuth()`, or a panel with no authentication, nobody may be signed in, and using the missing user panics. To build the menu in a function of its own, its return type is `*menu.MenuResolvable[*ctxpanel.PanelMenu, any]`, from `github.com/goiridium/iridium/core/layout/menu`.
+
 ## Menu actions
 Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Can` and even a `ModalForm`.
 

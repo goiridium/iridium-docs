@@ -33,6 +33,8 @@ func main() {
 
 `New` panics if `SetGlobalDB` hasn't been called yet.
 
+The driver doesn't hand the database back, so keep your own `*gorm.DB` (a package variable, say) for queries of your own, like the `db` in the examples below.
+
 Each call to `New` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
 
 For a database other than the global one, use `NewWithDB`:
@@ -150,6 +152,8 @@ orders := gormdriver.New[models.Order]().
 		return q.Order("(SELECT name FROM customers WHERE customers.id = orders.customer_id) " + s.Direction.String())
 	})
 ```
+
+A pair of relationships that point at each other (`Book.Reviews` and `Review.Book`) needs one side tagged `form:"-"`, or your app panics when it starts. See [Relationships that point back](../../forms/relationships.md#relationships-that-point-back).
 
 See [Relationships](../../forms/relationships.md) for forms.
 

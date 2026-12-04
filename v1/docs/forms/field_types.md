@@ -29,6 +29,7 @@ Use the `As` builders instead, and your callbacks get and return `int` values. T
 | `FormFileUpload` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
 
 The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: `Number()` on a `float64` field keeps its decimals when it's saved, whatever type your callbacks read it as.
+A model field of your own string type (`type Genre string`) works like a `string` one, in fields and in [table filters](../tables/filters/index.md). Columns and [display fields](./components/display/text.md) show its stored value, so map it to a label with `StateFn` (see [formatting text](../tables/columns/text.md#formatting-values)).
 
 :::warning Number limits
 The checks on a number input are narrower than some model fields. `Integer()` and `NullableInteger()` check the input as Go's `int`, so a `uint64` field refuses values above `math.MaxInt64` (and an `int64` field values above 2,147,483,647 on 32-bit platforms). `Float()` checks as a `float32`, so a `float64` field refuses values beyond about 3.4e38. `MinValue`, `MaxValue`, `NumberBetween` and `Step` are `float64`, which is exact only up to 2^53. For larger numbers or exact decimals, use a text input with a pattern rule.
