@@ -106,7 +106,7 @@ Every helper in a generated file instantiates Iridium's generic builders for you
 The CLI can remove the helpers nothing in your module uses:
 
 ```sh
-go run github.com/goiridium/iridium/cmd/iridium prune:aliases ./iridium/...
+go tool iridium prune:aliases ./iridium/...
 ```
 
 On one real app with 41 generated files, this took a cold `go build ./...` from about 143s to 55s.

@@ -35,7 +35,7 @@ guide for agents, the copy for the version in go.mod:
     $(go list -m -f '{{.Dir}}' github.com/goiridium/iridium)/AGENTS.md
 
 - App code is Go only: no JavaScript of our own, no CSS in Go strings, no raw HTML pages.
-- One package per resource, made with `go run github.com/goiridium/iridium/cmd/iridium make:resource`.
+- One package per resource, made with `go tool iridium make:resource`.
 - Build forms and tables from the generated helpers (`go generate ./...`); never edit `*_iridium.go`.
 - Every page gets a test that loads it, as the guide's "Testing your app" shows.
 ```

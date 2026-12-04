@@ -217,7 +217,7 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 
 :::info
 In a real application you'd likely use the [GORM driver](../../drivers/data/gorm.md) to connect to a database, or write a [custom driver](../../drivers/data/custom.md).
-Only the line that registers the resource changes: `appointments_resource.New(gormdriver.New[models.Appointment]())`. The [CLI guide](./cli.md#_6-open-the-database-and-serve-the-panel) shows the database setup.
+Only the line that registers the resource changes: `appointments_resource.New(gormdriver.New[models.Appointment]())`. The [CLI guide](./cli.md#_7-open-the-database-and-serve-the-panel) shows the database setup.
 :::
 
 :::warning

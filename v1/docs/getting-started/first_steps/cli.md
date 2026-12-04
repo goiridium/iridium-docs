@@ -1,5 +1,5 @@
 # Scaffolding your app
-Iridium ships a small CLI that writes the boilerplate for a panel and its resources. Run it straight from the module; there's nothing extra to install.
+Iridium ships a small CLI that writes the boilerplate for a panel and its resources. It's part of the Iridium module, so you add it to your app as a [Go tool](https://go.dev/doc/modules/managing-dependencies#tools) at the same version as the library.
 
 In this guide we'll scaffold an admin panel with list, view, create, and edit pages for an `Appointment`, stored in SQLite through the [GORM driver](../../drivers/data/gorm.md).
 
@@ -33,16 +33,23 @@ my-app/
 
 The examples assume your module is called `my-app`. Swap in your own module path wherever you see it.
 
-## 1. Create a panel
+## 1. Add the CLI
 ```sh
-go run github.com/goiridium/iridium/cmd/iridium init
+go get -tool github.com/goiridium/iridium/cmd/iridium
+```
+
+This records the CLI in your `go.mod` (a `tool` line) along with the few packages only it needs, so `go mod tidy` keeps them and the CLI always matches your Iridium version. Run it with `go tool iridium`.
+
+## 2. Create a panel
+```sh
+go tool iridium init
 ```
 
 `init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`. It won't overwrite an existing `admin_panel.go`.
 
 `init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=true` or `--agents=false` to answer without being asked.
 
-## 2. Create a model
+## 3. Create a model
 The CLI builds a resource from a struct, so write one first. It can't live in `package main`, because the resource has to import it:
 
 ```go
@@ -58,11 +65,11 @@ type Appointment struct {
 }
 ```
 
-## 3. Create a resource
+## 4. Create a resource
 A [resource](../../resources/index.md) is a set of pages (list, view, create, and edit) for a single model. Point the CLI at your struct, then generate its helpers:
 
 ```sh
-go run github.com/goiridium/iridium/cmd/iridium make:resource Appointment ./models/appointment.go appointments
+go tool iridium make:resource Appointment ./models/appointment.go appointments
 go generate ./...
 ```
 
@@ -86,7 +93,7 @@ The scaffold has a function for each piece:
 
 Running `make:resource` a second time for the same resource fails rather than overwriting your edits. Pass `--force` to replace the files.
 
-## 4. Fill in the table and forms
+## 5. Fill in the table and forms
 The table and forms start out empty. Add a column for each field to list, and a field for each one to edit, in `resource.go`:
 
 ```go
@@ -123,7 +130,7 @@ func Details(d driver.IDriver[models.Appointment]) *form.FormDefinitionResolvabl
 
 See [tables](../../tables/index.md) and [forms](../../forms/index.md) for everything else you can add.
 
-## 5. Register the resource
+## 6. Register the resource
 Open `iridium/panels/admin_panel.go` and add the resource to `PanelItems`, with a GORM driver for your model:
 
 ```go
@@ -143,7 +150,7 @@ import (
         ).
 ```
 
-## 6. Open the database and serve the panel
+## 7. Open the database and serve the panel
 The CLI doesn't touch your `main.go`. Open your database and hand it to the GORM driver with `SetGlobalDB` **before** you build the panel, since `gormdriver.New` needs it. Then serve the panel. This guide uses SQLite; any database [GORM supports](../../drivers/data/gorm.md) works the same way.
 
 ```sh
@@ -216,7 +223,7 @@ This panel has no login yet: anyone who can reach `/admin` can use it. Add [auth
 `make:agents` writes Iridium's guide for coding agents into your app:
 
 ```sh
-go run github.com/goiridium/iridium/cmd/iridium make:agents
+go tool iridium make:agents
 ```
 
 It writes two files at the root of your module (the directory holding `go.mod`, at or above the path you pass; the current directory by default):
