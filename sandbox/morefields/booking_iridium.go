@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Booking]) *pages.PanelFormRecordP
 		Title("Edit Booking").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Booking.")
+		Description("Edit this Booking.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

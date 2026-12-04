@@ -234,7 +234,6 @@ body { -webkit-font-smoothing: antialiased; }
 .vp-doc a:hover { text-decoration-color: currentColor; }
 .vp-doc :not(pre) > code { padding: 2px 6px; border-radius: 3px; font-size: 0.86em; }
 .vp-doc a > code { color: inherit; }
-.vp-doc em { color: var(--ir-ink-2); }
 .vp-doc table { display: table; width: 100%; }
 .vp-doc tr { border-top-color: var(--ir-line); }
 .vp-doc th,

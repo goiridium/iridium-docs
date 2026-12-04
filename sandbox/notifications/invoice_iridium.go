@@ -380,7 +380,7 @@ func EditPage(f *form.FormDefinitionResolvable[tableactionsmodel.Invoice]) *page
 		Title("Edit Invoice").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Invoice.")
+		Description("Edit this Invoice.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

@@ -1,19 +1,19 @@
 # Field Types
-Behind the scenes, Iridium stores all form values as string arrays `[]string`. This is inline with how HTML forms work, and the `url.Values` variable in Go's `net/http` package which you generally parse your form data into.
+Behind the scenes, Iridium stores all form values as string arrays `[]string`. This is in line with how HTML forms work, and with the `url.Values` type in Go's `net/http` package that form data is usually parsed into.
 
-However, working with string arrays directly to set default values, or read field values, would require you to write ugly type casting code everywhere if you intend to do anything useful.
+Working with string arrays directly to set default values or read field values would mean converting types by hand everywhere.
 
 So every field also has a **type**: the Go type Iridium casts its values to and from for you. It decides what your field's callbacks receive & return, and each typed builder has an `As` twin that reads the value as a type you name instead.
 
 <<< @/sandbox/reactivity/reactivity.go#no-casting{go}
 
-Make it a number input with `Integer()` and use the `As` builders, and your callbacks now get and return `int` values instead of `string` values:
+Use the `As` builders instead, and your callbacks get and return `int` values. The type comes from the callback, not from `Integer()`, which makes the field a whole-number input in the browser:
 
 <<< @/sandbox/reactivity/reactivity.go#casting{go}
 
 <IridiumDemo id="reactivity-casting" />
 
-*Of course, inside of Iridium, that `int` is still a `[]string`, but working with typed values gives you a much nicer developer experience. The untyped version above still works fine, it's just ugly.*
+*Inside Iridium that `int` is still a `[]string`; the typed builders do the conversion for you. The untyped version above works too.*
 
 ## Each field's type
 | Field | Type | `As` builders |
@@ -30,8 +30,14 @@ Make it a number input with `Integer()` and use the `As` builders, and your call
 
 The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: `Number()` on a `float64` field keeps its decimals when it's saved, whatever type your callbacks read it as.
 
+:::warning Number limits
+The checks on a number input are narrower than some model fields. `Integer()` and `NullableInteger()` check the input as Go's `int`, so a `uint64` field refuses values above `math.MaxInt64` (and an `int64` field values above 2,147,483,647 on 32-bit platforms). `Float()` checks as a `float32`, so a `float64` field refuses values beyond about 3.4e38. `MinValue`, `MaxValue`, `NumberBetween` and `Step` are `float64`, which is exact only up to 2^53. For larger numbers or exact decimals, use a text input with a pattern rule.
+:::
+
 An `As` builder can read the value as text (`string`, `[]string`), as what the field holds (a number, a `bool`, a `time.Time`), or as its model field's type.
-Any other type makes the form's `Schema` panic when the form is built, and so does a builder that reads one value of a field that holds several.
+The form's `Schema` checks this when the form is built, and panics on a type the field's model field can't hold, or on a builder that reads one value of a field that holds several.
+
+The model field check needs a model field with the field's name, so it is skipped for fields in a [repeater](./components/layouts/repeater.md)'s rows, on a relationship, or with no model field of their name. There, a type the value can't be read as shows up as an error when the callback runs, so test those callbacks.
 
 ## Where the type shows up
 Everything on a field that hands you or takes a value uses its type:
@@ -50,7 +56,7 @@ A plain builder reads the field's own type, and an `As` builder the type you nam
 ## Blank values
 Iridium can struggle to understand when a user input should be considered `null` or the type's default value.
 
-For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdatedAs` on blank entries and hands it the type's zero value. If you return the state, then a blank string magically becomes `0` on your form! In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
+For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdatedAs` on blank entries and hands it the type's zero value. If you return the state, the blank entry becomes `0` on your form. In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
 
 `string` and array types aren't ambiguous: they are simply passed blank strings or arrays with lengths of 0.
 

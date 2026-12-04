@@ -233,7 +233,7 @@ The field context also has methods that work with the raw strings Iridium stores
 
 | Method | Does |
 |---|---|
-| `ctx.Get(path)` / `ctx.GetArr(path)` | Read a field's first value, or all of them, validated. `Get` errors on an empty field, where `GetArr` just hands you an empty slice |
+| `ctx.Get(path)` / `ctx.GetArr(path)` | Read a field's first value, or all of them, validated. `Get` errors when the field holds no value at all, where `GetArr` hands you an empty slice |
 | `ctx.GetRaw(path)` / `ctx.GetRawArr(path)` | The same, minus the validation |
 | `ctx.SetArr(path, values)` | Set all of a field's values. Runs its [chain](#chains), like `Set` (which writes a string as the browser sends it) |
 | `ctx.FormValues()` | Everything your form holds as `url.Values` |

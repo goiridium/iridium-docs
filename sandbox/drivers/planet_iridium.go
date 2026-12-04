@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Planet]) *pages.PanelFormRecordPa
 		Title("Edit Planet").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Planet.")
+		Description("Edit this Planet.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

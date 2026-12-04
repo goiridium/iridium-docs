@@ -427,9 +427,6 @@ Must be all uppercase.
 ### Lowercase
 Must be all lowercase.
 
-## Driver
-coming soon...
-
 ## Files
 File upload limits (size, count, extensions and MIME types) are covered on the [file upload](./components/fields/file_upload.md) page.
 

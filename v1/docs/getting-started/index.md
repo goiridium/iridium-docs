@@ -111,17 +111,14 @@ Iridium is in use today for industrial broadcast software, meaning maintenance o
 As the creator, I hope to see new contributors bringing their own ideas and expanding the library beyond where I've taken it,
 but even if no community forms or I had chosen to keep this closed-source, Iridium will receive regular updates and bug fixes.
 
-### How is A.I. used in this project?
-A.I. use has transformed over the time Iridium has been in development. 
+### How is AI used in this project?
+How Iridium uses AI has changed over the course of its development, and it's worth being upfront about.
 
-When the project started in 2025, A.I. lead development was not competent enough to trust with larger form changes and implementation. Hence the beginning of Iridium was mostly hand-coded by its creator with A.I. providing
-support for complex challenges.
+When the project started in 2025, AI models weren't reliable enough to trust with large changes, so I wrote most of Iridium by hand and used AI for help on hard problems. I designed the core architecture myself: how an app boots, and how each component is declared as a configurable *resolvable* and turned into a *concrete* value for each request.
 
-This remained the case until far into 2026 until the release of the latest frontier models like Opus 5.5 - a model which crossed the barrier for A.I lead development to a place where I as the creator felt it could take a lead.
-Frontier models have combed through every single line of code in Iridium prior to its release and managed to catch bugs and improve performance I could not have had the time for. Iridium would not be releasing in 2026, or would
-have released more experimentally and buggier than had I not relied on A.I. in the last few months of development like I did.
+That changed in 2026 with frontier models like Claude Opus 5.5, which were capable enough for me to let them lead much of the implementation work. Before release, they reviewed every line of Iridium's code, catching bugs and finding performance improvements I wouldn't have had time for. Without them, Iridium either wouldn't be releasing in 2026, or would be releasing in a rougher, buggier state.
 
-A.I. use is now an integral part of this project and will continue to be. We feel it important to disclose this.
+AI is now an integral part of how Iridium is built, and it will stay that way.
 
 ## Next Steps
 Ready to give it a go?

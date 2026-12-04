@@ -140,7 +140,8 @@ func textCallbacks() {
 	// #endregion type
 
 	// #region nullable-numbers
-	// An As callback can read these as a *int / *float32, so an empty input stays nil
+	// Inputs that may be empty. An As callback that reads them as a
+	// *int / *float32 gets nil for an empty input.
 	FormInput("Quantity").
 		NullableInteger()
 	FormInput("Price").

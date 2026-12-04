@@ -87,9 +87,9 @@ The name of your application, shown on the login screen and in the navigation he
 
 ### App Description
 
-**Field:** `AppDescription` · **Default:** `"v0.1.0"`
+**Field:** `AppDescription` · **Default:** `""`
 
-The text shown under your app's name in the navigation header.
+The line shown under your app's name in the navigation header. Empty shows no line.
 
 ---
 
@@ -196,7 +196,7 @@ Iridium turns this off automatically unless `AppEnv` is a development value. Unt
 
 **Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
 
-The default content width of Iridium's pages. A page takes it when it's built, so build your pages after `NewApp(cfg)`, or give a page its own [content size](../pages/index.md#content-size).
+The default content width of Iridium's pages. A page without its own [content size](../pages/index.md#content-size) reads it when it renders, so it applies to pages built before `NewApp(cfg)` too.
 
 ---
 

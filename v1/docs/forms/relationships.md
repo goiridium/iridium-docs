@@ -79,9 +79,7 @@ The form hands your [Action](./index.md#action) the whole model, related structs
 records keep their IDs and any fields your form doesn't show.
 
 What happens next is up to the driver. With the GORM driver, `ctx.Save()`:
-* **creates** related records along with a new record (GORM's default association handling; a driver with a [global query](../drivers/data/gorm.md#global-queries) skips them unless you call `WithAssociations()`), but
-* **does not update** related records when editing. Changing `Car.Make` on an edit form saves the person, not their car. The model `Save` returns (and
-  `ctx.Record()` after it) is reloaded without its relationships, so don't read related records from it.
+* **creates** related records along with a new record (GORM's default association handling; a driver with a [global query](../drivers/data/gorm.md#global-queries) skips them unless you call `WithAssociations()`), and
+* **updates** them when editing: changing `Car.Make` saves the car, and repeater rows are created, updated and deleted to match the form. Only what changed is written, one level deep. See [Saving related records](../drivers/data/gorm.md#saving-related-records) for the details.
 
-To save changes to related records, write them yourself in your form's [Action](./index.md#action), e.g. with GORM's
-`db.Session(&gorm.Session{FullSaveAssociations: true}).Save(person)` or `db.Model(person).Association("Languages").Replace(...)`.
+The model `Save` returns (and `ctx.Record()` after it) is reloaded with the relationships the form uses. To write related records the form doesn't bind (such as the languages above), do it in your form's [Action](./index.md#action) after `ctx.Save()`.

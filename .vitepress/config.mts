@@ -308,7 +308,7 @@ export default defineConfig({
         ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
         ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
         ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-        ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400..800&display=swap' }],
+        ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap' }],
         ['link', { rel: 'canonical', href: 'https://docs.goiridium.dev/' }],
         ['meta', { name: 'keywords', content: 'golang, go, documentation, admin panel, htmx, templ, alpine.js, gorm, shadcn, developer tools, web framework' }],
         ['meta', { name: 'author', content: 'August Sosick' }],

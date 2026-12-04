@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Process]) *pages.PanelFormRecordP
 		Title("Edit Process").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Process.")
+		Description("Edit this Process.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

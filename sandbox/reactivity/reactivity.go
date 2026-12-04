@@ -72,14 +72,15 @@ func init() {
 	casting :=
 		// #region casting
 		// - With Type Casting -
-		// Defining the form input as an integer will cause the
-		// callback to receive an `int` instead of a `string`
+		// The As builders read the state as the type you give them:
+		// this callback takes an int, so it gets an int.
+		// Integer() makes the field a whole-number input in the browser.
 		FormInput("Age").
 			Integer().
 			Live().
-			DefaultValueAs(1). // Accepts an int here
+			DefaultValueAs(1). // An int, inferred from the 1
 			AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
-				return state + 1, nil // Nice!
+				return state + 1, nil
 			})
 		// #endregion casting
 	demo("reactivity-casting", casting)
@@ -379,28 +380,6 @@ func reactivityExamples(ctx FieldContext) {
 			// Why is all this casting necessary? it's just an int!
 		})
 	// #endregion no-casting
-
-	// #region order
-	// ❌Not Recommended
-	// Your `Integer` method was called after your `AfterStateUpdated` method,
-	// which prevents Iridium from correctly casting the value to an `int`
-	// This still works, but now you have to cast it yourself.
-	FormInput("Age").
-		DefaultValue("1"). // Requires a string here - which is not ideal.
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			age, _ := strconv.Atoi(state)
-			return strconv.Itoa(age + 1), nil // Messy...
-		}).
-		Integer() // Should be before AfterStateUpdated & DefaultValue
-
-	// Correct ✅
-	FormInput("Age").
-		Integer().
-		DefaultValueAs(1). // Accepts an int here
-		AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
-			return state + 1, nil // Nice!
-		})
-	// #endregion order
 
 	// #region set-types
 	// Explicit

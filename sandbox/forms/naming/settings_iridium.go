@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Settings]) *pages.PanelFormRecord
 		Title("Edit Settings").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Settings.")
+		Description("Edit this Settings.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.2.0-alpha.8
-Everything here is written and checked against **v0.2.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.9
+Everything here is written and checked against **v0.2.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.2.0-alpha.8
+   go get github.com/goiridium/iridium@v0.2.0-alpha.9
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -36,6 +36,21 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.9
+_December 4, 2026_
+
+* An edit form saved through the GORM driver now saves the form's edits to related records: a nested field (`Customer.Name`)
+  updates the related row, a has-one or has-many [repeater](../forms/components/layouts/repeater.md) creates, updates and deletes
+  its rows, and a many-to-many field's join rows follow it. Only changed columns are written, one level deep, in one transaction,
+  and the record comes back with those relationships loaded. Call `Update` yourself with `driver.WithRelations(ctx, ...)` to do
+  the same. See [Saving related records](../drivers/data/gorm.md#saving-related-records).
+  **If you saved related rows yourself after `ctx.Save()` to work around the old behaviour, remove that code.** A repeater row
+  removed in the form is now deleted.
+* `AppDescription` defaults to empty, so the navigation header no longer shows `v0.1.0` under your app's name unless you set it.
+* A page without its own [content size](../pages/index.md#content-size) reads `DefaultScreenSize` when it renders, so a page built
+  before `NewApp(cfg)` gets your configured width.
+* Generated edit pages are described as "Edit this Book." instead of "Editing a Book.". Run `go generate ./...` to pick it up.
 
 ### v0.2.0-alpha.8
 _December 3, 2026_
