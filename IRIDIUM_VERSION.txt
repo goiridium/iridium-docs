@@ -1,16 +1,17 @@
 The last Iridium version these docs were reviewed against.
 Update this whenever the docs are checked against a newer release.
 
-Version:   v0.2.0-alpha.8
-Commit:    2ba48f610 (2026-12-03)
-Reviewed:  2026-12-03, an upgrade pass from alpha.5: the sandbox builds and
-           renders every example against this release, the pages use the
-           lowercase package names from alpha.8 (ctxform, ctxbase, fieldutil,
-           ...), and the Versions page has the alpha.6 to alpha.8 changelog.
-           TranslateText is on the translations and configuration pages.
+Version:   v0.2.0-alpha.9
+Commit:    cc6fcafc4 (2026-12-04)
+Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
+           agents) was followed from an empty folder and its app clicked
+           through; the sandbox builds and renders every example against this
+           release; the inline snippets were checked against the API; the
+           Versions page has the alpha.9 changelog. Gates and policies are
+           unlisted, and the pages assume a public repository.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
-    github.com/goiridium/iridium v0.2.0-alpha.8
+    github.com/goiridium/iridium v0.2.0-alpha.9
 
 The committed live-example build (public/sandbox/rt/, public/static/assets/)
 is built from it: run `npm run sandbox` again after changing sandbox/.
@@ -20,4 +21,4 @@ github.com/goiridium/iridium in alpha.25, and iridium-icons from github.com/irid
 github.com/goiridium/iridium-icons in v1.1.0 (Iridium v0.2.0-alpha.5).
 
 To see what's changed since, in the Iridium repo:
-    git log --oneline v0.2.0-alpha.8..main
+    git log --oneline v0.2.0-alpha.9..main

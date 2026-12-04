@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Signup]) *pages.PanelFormRecordPa
 		Title("Edit Signup").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Signup.")
+		Description("Edit this Signup.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

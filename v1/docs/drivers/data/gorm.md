@@ -155,7 +155,7 @@ See [Relationships](../../forms/relationships.md) for forms.
 
 ## Saving
 * `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`).
-* `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It then reloads the record from the database.
+* `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It saves related records too when the context names them ([below](#saving-related-records)). It runs in one transaction, then reloads the record from the database with those relationships.
 * `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
 * `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
 
@@ -169,45 +169,22 @@ orders := gormdriver.New[models.Order]().
 ```
 
 ### Saving related records
-:::warning Current behaviour
-`Update` saves only the record's own table. Changes to related records (a `Customer` you edited through `Customer.Name`, lines in a [repeater](../../forms/components/layouts/repeater.md)) are **not** saved, and the record `Update` hands back has its relationships emptied, because it's reloaded without them. `Create` does save related records (unless the driver has a global query), so this is a known inconsistency and may change.
-:::
+An edit form's `ctx.Save()` passes `Update` the relationships its fields read, and `Update` saves the form's edits to them:
 
-Until then, save them yourself. One way is to wrap the driver and override `Update`:
+* **belongs-to** (`Customer.Name`): the related row's changed columns, as long as the record still points at it. If the form also changed the key (`CustomerID`, from a select), the new key wins and the old customer is left alone.
+* **has-one and has-many** (a [repeater](../../forms/components/layouts/repeater.md) over `Lines`): new rows are created under the record, edited rows are updated, and rows removed in the form are deleted. A row carrying the key of a row that belongs to another record is refused with `driver.ErrNotFound`, and nothing is saved.
+* **many-to-many**: the join rows follow the related keys. The related records themselves aren't edited.
+
+Only columns that changed are written, so a relationship the form only shows is left untouched. It goes one level deep: `Lines` are saved, but not a `Product` you edited through `Lines.Product.Name`. A driver with a [global query](#global-queries) leaves related records out unless you call `WithAssociations()`.
+
+Calling `Update` yourself saves only the record's own columns, unless you name the relationships:
 ```go
-// OrderDriver is the GORM driver, plus saving an order's lines on Update.
-type OrderDriver struct {
-	*gormdriver.GormDriver[models.Order]
-	db *gorm.DB
-}
-
-func (d OrderDriver) Update(ctx context.Context, orders ...*models.Order) ([]*models.Order, error) {
-	lines := make([][]models.Line, len(orders))
-	for i, o := range orders {
-		if o != nil {
-			lines[i] = o.Lines
-		}
-	}
-	// The order's own columns, refused for an order outside the driver's scope.
-	updated, err := d.GormDriver.Update(ctx, orders...)
-	if err != nil {
-		return nil, err
-	}
-	for i, o := range updated {
-		if o == nil {
-			continue
-		}
-		o.Lines = lines[i]
-		tx := d.db.WithContext(ctx).Session(&gorm.Session{FullSaveAssociations: true})
-		if err := tx.Model(o).Association("Lines").Replace(o.Lines); err != nil {
-			return nil, err
-		}
-	}
-	return updated, nil
-}
+updated, err := orders.Update(driver.WithRelations(ctx, "Lines", "Customer"), order)
 ```
 
-Use it as `OrderDriver{gormdriver.New[models.Order](), db}`. `Replace` saves edited and new lines, and unlinks removed ones (it clears their `order_id` rather than deleting them). Wrap the two steps in a transaction if you need them to succeed or fail together.
+Name only relationships your model holds as loaded (from `FindByID` with them, say): a named list that is nil or empty has all its rows deleted.
+
+If your form's Action writes related rows itself, do it after `ctx.Save()`: `Update` compares the form's model with what the database holds, and would put back a relationship you changed before it.
 
 ## Performance tips
 * Index the columns you filter, search and sort on.

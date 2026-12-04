@@ -380,7 +380,7 @@ func EditPage(f *form.FormDefinitionResolvable[relations.Person]) *pages.PanelFo
 		Title("Edit Person").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Person.")
+		Description("Edit this Person.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

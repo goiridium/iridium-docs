@@ -8,8 +8,8 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.2.0-alpha.8
-Everything here is written and checked against **v0.2.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.9
+Everything here is written and checked against **v0.2.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
@@ -36,6 +36,25 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.9
+_December 4, 2026_
+
+* An edit form's `ctx.Save()` with the GORM driver now saves its edits to related records too: a `Customer.Name` field, or a
+  [repeater](../forms/components/layouts/repeater.md) over `Lines` (rows are created, updated and deleted to match the form). Only
+  changed columns are written, one level deep. See [Saving related records](../drivers/data/gorm.md#saving-related-records). If you
+  wrapped the driver to save relationships yourself, you can remove that.
+* Pages read [`DefaultScreenSize`](./global_config.md#default-screen-size) when they render, so a page built before `NewApp` gets your
+  setting instead of the default width.
+* `make:resource` links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
+  (`EditButton`, in `edit.go`). Resources you scaffolded earlier are unchanged; see the [CLI guide](./first_steps/cli.md) to add the same.
+* `AppDescription` defaults to empty, and the navigation shows no line under your app's name when it's empty. It used to default to
+  `"v0.1.0"`, so set it if you relied on that line.
+* The starter dashboard shows the Iridium version your app was built with.
+* Startup is quieter: Iridium no longer logs every route and resolver it registers at debug level. The "Registering page" lines remain.
+* Generated edit pages describe themselves as "Edit this Order." instead of "Editing a Order." Run `go generate ./...` to pick it up.
+* Gates and policies are unlisted while their API is reconsidered. Prefer checks on your user type in `CanAccess` and `Can`; see
+  [Authorization](../authentication/index.md#authorization).
 
 ### v0.2.0-alpha.8
 _December 3, 2026_

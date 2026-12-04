@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Report]) *pages.PanelFormRecordPa
 		Title("Edit Report").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Report.")
+		Description("Edit this Report.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

@@ -379,7 +379,7 @@ func EditPage(f *form.FormDefinitionResolvable[Task]) *pages.PanelFormRecordPage
 		Title("Edit Task").
 		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Task.")
+		Description("Edit this Task.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.

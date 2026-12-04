@@ -62,9 +62,7 @@ These panic whatever your `AppEnv`, as your app is built. Iridium's [internal as
 ## Config
 
 ### A config change has no effect
-Iridium takes your config when you create your app with `iridium.NewApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding) and your [file storage paths](getting-started/global_config.md#file-storage-paths). A few things aren't:
-* Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks run in `NewApp`, so changing those afterwards does nothing.
-* A page copies [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size) when it's built: a page built before `NewApp` keeps the default width. Give it a [`ContentSize`](pages/index.md#content-size) of its own, or build it later.
+Iridium takes your config when you create your app with `iridium.NewApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding), your [file storage paths](getting-started/global_config.md#file-storage-paths) and a page's [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size). Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks aren't: they run in `NewApp`, so changing them afterwards does nothing.
 
 So set up your config, create your app, and then build your panels:
 
