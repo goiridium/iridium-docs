@@ -1,4 +1,11 @@
+---
+search: false
+---
 # Gates
+:::warning Unlisted for the alpha
+Gates and policies aren't part of Iridium's supported API during the alpha, and this page may be out of date. Prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::
+
 Gates are small, named authorization checks you can reuse throughout Iridium. You define a gate once, with a name and a callback, and then
 call it by name throughout your application to perform a permission check.
 

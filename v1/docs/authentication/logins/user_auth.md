@@ -96,7 +96,7 @@ Use it to decide what users can do. Here, only admins can open the **Team** page
 
 <<< @/sandbox/auth/panel.go#can-access{go}
 
-For checks you reuse, see [gates](../permissions/gates.md) and [policies](../permissions/policies.md).
+For checks you reuse, put them in methods on your user type: see [Authorization](../index.md#authorization).
 
 ## Signing out
 `ctx.LogoutUser()` signs the user out and sends them back to your panel's login page. Put it in your [user menu](../../panels/menu.md):

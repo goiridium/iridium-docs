@@ -40,17 +40,21 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 ### v0.2.0-alpha.9
 _December 4, 2026_
 
-* An edit form saved through the GORM driver now saves the form's edits to related records: a nested field (`Customer.Name`)
-  updates the related row, a has-one or has-many [repeater](../forms/components/layouts/repeater.md) creates, updates and deletes
-  its rows, and a many-to-many field's join rows follow it. Only changed columns are written, one level deep, in one transaction,
-  and the record comes back with those relationships loaded. Call `Update` yourself with `driver.WithRelations(ctx, ...)` to do
-  the same. See [Saving related records](../drivers/data/gorm.md#saving-related-records).
-  **If you saved related rows yourself after `ctx.Save()` to work around the old behaviour, remove that code.** A repeater row
-  removed in the form is now deleted.
-* `AppDescription` defaults to empty, so the navigation header no longer shows `v0.1.0` under your app's name unless you set it.
-* A page without its own [content size](../pages/index.md#content-size) reads `DefaultScreenSize` when it renders, so a page built
-  before `NewApp(cfg)` gets your configured width.
-* Generated edit pages are described as "Edit this Book." instead of "Editing a Book.". Run `go generate ./...` to pick it up.
+* An edit form's `ctx.Save()` with the GORM driver now saves its edits to related records too: a `Customer.Name` field, or a
+  [repeater](../forms/components/layouts/repeater.md) over `Lines` (rows are created, updated and deleted to match the form). Only
+  changed columns are written, one level deep. See [Saving related records](../drivers/data/gorm.md#saving-related-records). If you
+  wrapped the driver to save relationships yourself, you can remove that.
+* Pages read [`DefaultScreenSize`](./global_config.md#default-screen-size) when they render, so a page built before `NewApp` gets your
+  setting instead of the default width.
+* `make:resource` links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
+  (`EditButton`, in `edit.go`). Resources you scaffolded earlier are unchanged; see the [CLI guide](./first_steps/cli.md) to add the same.
+* `AppDescription` defaults to empty, and the navigation shows no line under your app's name when it's empty. It used to default to
+  `"v0.1.0"`, so set it if you relied on that line.
+* The starter dashboard shows the Iridium version your app was built with.
+* Startup is quieter: Iridium no longer logs every route and resolver it registers at debug level. The "Registering page" lines remain.
+* Generated edit pages describe themselves as "Edit this Order." instead of "Editing a Order." Run `go generate ./...` to pick it up.
+* Gates and policies are unlisted while their API is reconsidered. Prefer checks on your user type in `CanAccess` and `Can`; see
+  [Authorization](../authentication/index.md#authorization).
 
 ### v0.2.0-alpha.8
 _December 3, 2026_
@@ -214,7 +218,7 @@ _November 11, 2026_
      go get github.com/goiridium/iridium@v0.1.0-alpha.25
      ```
   3. Regenerate and tidy: `go generate ./...`, `templ generate` (if you have templ files), then `go mod tidy`.
-  4. While Iridium's repository is private, add the new path to `GOPRIVATE` (see [install](./install.md)).
+  4. If you set `GOPRIVATE` for the old path, you can remove that entry: the new path is public.
 
 ### v0.1.0-alpha.24
 _November 11, 2026_
@@ -411,7 +415,7 @@ Fixes from rewriting these docs: we tried every example on these pages, and we f
 <Badge type="danger" text="Breaking" />
 
 * Resources have no `Driver` or `DriverFn` any more (nothing read them, and a `DriverFn` that scoped rows scoped nothing). Delete them; each page's [table](../tables/data_source.md) and [form](../forms/index.md) takes the driver. `make:resource` no longer writes one.
-* [Policies](../authentication/permissions/policies.md) are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
+* Policies are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
 * A select or radio group's `MultipleFn` gives the field a `[]string` value, as `Multiple()` does, so typed callbacks set after it take `[]string`.
 * `Set`, `SetArr` and the generated `Set[T]` return an error, and change nothing, for a value the field can't hold. Handle the error, and regenerate your [aliases](./code_gen.md).
 * `TableDefinition.DefaultFilters()` returns `map[string]any`: a multiple filter's defaults are a `[]string`.

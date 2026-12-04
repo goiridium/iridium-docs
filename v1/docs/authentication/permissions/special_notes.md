@@ -1,4 +1,11 @@
+---
+search: false
+---
 # Special Notes on Permissions
+:::warning Unlisted for the alpha
+Gates and policies aren't part of Iridium's supported API during the alpha, and this page may be out of date. Prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::
+
 Here are some notes and considerations when working with Iridium's authorization system.
 
 ## Type safety is not guaranteed

@@ -234,11 +234,8 @@ export default defineConfig({
                         { text: 'User Authentication', link: '/v1/docs/authentication/logins/user_auth' },
                         { text: 'Custom Login Page', link: '/v1/docs/authentication/logins/login_page' },
                     ]},
-                    { text: 'Permissions', items: [
-                        { text: 'Gates', link: '/v1/docs/authentication/permissions/gates' },
-                        { text: 'Policies', link: '/v1/docs/authentication/permissions/policies' },
-                        { text: 'Special Notes', link: '/v1/docs/authentication/permissions/special_notes' },
-                    ]},
+                    // Gates and policies are hidden for the alpha: their pages still
+                    // build (search: false), but nothing links to them.
                     { text: 'Security', link: '/v1/docs/security' },
                 ]
             },

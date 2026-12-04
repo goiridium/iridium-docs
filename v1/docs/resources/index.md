@@ -15,7 +15,7 @@ To build a resource:
 4. Build the resource, and register it with your [panel](../panels/index.md).
 
 :::tip CLI
-The [CLI](../getting-started/first_steps/cli.md) can scaffold a resource for you: `make:resource Book` writes the resource, its pages, and an empty table & form to fill in.
+The [CLI](../getting-started/first_steps/cli.md) can scaffold a resource for you: `make:resource Book` writes the package `iridium/resources/book_resource`, with its `//go:generate` line, the four pages already linked together, and an empty table (`ListTable`) and forms (`RecordForm`, and `Details` for the view page) to fill in. Run `go generate ./...` after it.
 :::
 
 ### Type Generation
@@ -23,13 +23,13 @@ Put a `//go:generate` line at the top of your resource's file and run `go genera
 
 ```go
 //go:generate go run github.com/goiridium/iridium/cmd/alias -type=Book -source=models/book.go
-package books
+package book_resource
 ```
 
 Among many others, this generates `Resource`, `ListPage`, `CreatePage`, `ViewPage` & `EditPage`, plus `BookResource`, `BookTable` & `BookForm` type aliases. The [code gen](../getting-started/code_gen.md) page has the details.
 
 ### Table & Form
-The list page shows a table, and the create, view & edit pages share one form. Both read and write your records through a [driver](../drivers/data/index.md):
+The list page shows a table, and here the create, view & edit pages share one form (the CLI's scaffold gives the view page its own `Details` form of display fields). Both read and write your records through a [driver](../drivers/data/index.md):
 
 <<< @/sandbox/pages/resources.go#definitions{go}
 

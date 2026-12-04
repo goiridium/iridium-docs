@@ -16,6 +16,7 @@ import (
 
 cfg := config.New()
 cfg.AppName = "My App"
+cfg.AppEnv = config.EnvDevelopment // leave unset (EnvProduction) when you deploy
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
@@ -87,9 +88,9 @@ The name of your application, shown on the login screen and in the navigation he
 
 ### App Description
 
-**Field:** `AppDescription` · **Default:** `""`
+**Field:** `AppDescription` · **Default:** `""` (no line)
 
-The line shown under your app's name in the navigation header. Empty shows no line.
+The text shown under your app's name in the navigation header.
 
 ---
 
@@ -428,7 +429,11 @@ Iridium doesn't read environment variables itself. Read them however you like, w
 
 ```go
 cfg := config.New()
-cfg.AppEnv, _ = config.ParseEnv(os.Getenv("APP_ENV"))
+env, ok := config.ParseEnv(os.Getenv("APP_ENV"))
+if !ok {
+    log.Printf("APP_ENV %q is not an environment Iridium knows: running with production settings", os.Getenv("APP_ENV"))
+}
+cfg.AppEnv = env
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 if port := os.Getenv("PORT"); port != "" {

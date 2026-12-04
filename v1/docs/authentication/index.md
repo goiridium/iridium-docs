@@ -23,16 +23,9 @@ Sessions live entirely in a signed, encrypted cookie (with [gorilla/sessions](ht
 ## Authorization
 Once users are signed in, you decide what each of them can do. The simplest checks are plain Go functions of the user: a page's [`CanAccess`](../pages/index.md#access), an action's [`Can`](../actions/index.md#authorization), a field's `HiddenFn`, ...
 
-For checks you reuse across your app, Iridium has an authorization system inspired by [Laravel's](https://laravel.com/docs/12.x/authorization): gates and policies.
-
-* [Gates](permissions/gates.md): named checks, like `"view-reports"`.
-* [Policies](permissions/policies.md): the checks for one model, like who can update or delete an account.
+Put those checks in methods on your user type (`u.Can(models.PermRefunds)`, `u.IsAdmin()`), and call them from each page's `CanAccess` and each action's `Can`. One method then answers for every place that asks.
 
 ## FAQ
-* When should I use a gate over a policy, and vice versa?
-  * Use a policy for what users may do with a particular model (create, update, delete, ...). Use a gate for anything else, like reaching a feature or a page. Policies are looked up from the model you pass to the check, gates by name.
-* Do I need user logins to use gates and policies?
-  * In practice, yes. Gates and policies receive the request's context, and get the user from `ctx.User()`. Without a signed in user, there's nobody to check.
 * Can I use my own User model?
   * Yes! In fact, it's required. Iridium works with a `user.IUser` interface, and you define your own user type that implements it. See [Get Started](logins/user_auth.md).
 * Can a user be signed out everywhere at once?

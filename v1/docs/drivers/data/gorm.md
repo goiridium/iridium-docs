@@ -54,19 +54,19 @@ A record outside the global query is invisible: `FindByID` doesn't find it, `Upd
 A driver with a global query also leaves related records out of `Create` and `Upsert`, since GORM would save them by their own keys, possibly outside your scope.
 Save them through their own scoped drivers, or call `WithAssociations()` when your scope covers them too.
 
-This makes it the place to scope records per user or tenant. Build the driver per request in a `DriverFn`:
+This makes it the place to scope records per user or tenant. Build the driver per request in a table's `DriverFn` (a form's and an action's `DriverFn` take a `*ctxdriver.Resolve` instead):
 ```go
-DriverFn(func(ctx *ctxdriver.Resolve) (driver.IDriver[models.Order], error) {
-	u, ok := ctx.User()
-	if !ok {
-		return nil, errors.New("not signed in")
-	}
-	teamID := u.(*models.User).TeamID
-	return gormdriver.New[models.Order]().
-		WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
-			return q.Where("team_id = ?", teamID)
-		}), nil
-})
+Table().
+	DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[models.Order], error) {
+		u, ok := ctx.UserAs[*models.User]()
+		if !ok {
+			return nil, errors.New("not signed in")
+		}
+		return gormdriver.New[models.Order]().
+			WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+				return q.Where("team_id = ?", u.TeamID)
+			}), nil
+	})
 ```
 
 Tables use `ctxdriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).

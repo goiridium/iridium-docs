@@ -8,7 +8,6 @@ import (
 	"sync/atomic"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/blocks/config"
 	"github.com/goiridium/iridium/core/context/ctxaction"
@@ -19,6 +18,7 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
+	"github.com/goiridium/iridium-docs/sandbox/auth"
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
@@ -89,7 +89,7 @@ func clicked(list ...*PageAction) []actions.IActionResolvable[Task] {
 	return out
 }
 
-// exportAction is only compiled: gate checks run on a real app's users.
+// exportAction is only compiled: the check needs a signed-in user.
 func exportAction() *PageAction {
 	// #region can
 	export := Action("Export").
@@ -98,7 +98,8 @@ func exportAction() *PageAction {
 		// or submits): a refused request gets a 403. Where Can says no,
 		// the button is hidden too.
 		Can(func(ctx *ctxpanel.PanelPage) bool {
-			return gate.Can(ctx, "export-reports")
+			u, ok := ctx.UserAs[*auth.User]()
+			return ok && u.Role == "admin"
 		}).
 		Callback(func(ctx *ctxpanel.PanelPage) error {
 			// ...
