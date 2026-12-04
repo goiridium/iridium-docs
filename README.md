@@ -22,4 +22,4 @@ To add an example, write it in `sandbox/` and register it with `demo("slug", ...
 
 So the page shows exactly the code that runs, and a renamed Iridium API breaks the build instead of the docs. `go test ./...` in `sandbox/` renders every example. Pass `:min-height="300"` to `<IridiumDemo>` when a dropdown needs room before it opens.
 
-The build writes `public/sandbox/rt/` (the gzipped module, `wasm_exec.js` and a manifest) and copies Iridium's CSS and JS to `public/static/assets/`. All of it is committed, so Cloudflare Pages only runs `vitepress build` and never needs Go or access to the private Iridium repo: rerun `npm run sandbox` and commit the result whenever an example or Iridium changes. The module ships gzipped because Cloudflare Pages caps files at 25 MiB.
+The build writes `public/sandbox/rt/` (the gzipped module, `wasm_exec.js` and a manifest) and copies Iridium's CSS and JS to `public/static/assets/`. All of it is committed, so Cloudflare Pages only runs `vitepress build` and never needs Go: rerun `npm run sandbox` and commit the result whenever an example or Iridium changes. The module ships gzipped because Cloudflare Pages caps files at 25 MiB.

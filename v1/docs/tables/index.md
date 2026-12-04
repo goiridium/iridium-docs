@@ -1,5 +1,5 @@
 # Tables
-Tables allow you to list elements in a collection of data visually on a page. 
+Tables display a collection of records on a page.
 
 Our tables support a variety of functions, including but not limited to:
 * Live Updates
@@ -19,7 +19,7 @@ Here's a taste, with most of the above switched on:
 <IridiumDemo id="tables-overview" :min-height="560" />
 
 ## Creating a new table
-After using [type generation](../getting-started/code_gen.md) to generate your `_iridium.go` file, you can create a table directly as so:
+After using [type generation](../getting-started/code_gen.md) to generate your `_iridium.go` file, you can create a table like so:
 
 <<< @/sandbox/tables/index.go#create{go}
 
@@ -147,7 +147,7 @@ There are three supported positions:
 <<< @/sandbox/tables/index.go#bulk-action-position{go}
 
 ## Pagination
-Tables are paginated. `PerPage` sets the page sizes your users can pick from, and the first one is the default (`PerPage(10, 25, 50)` unless you say otherwise; `PerPage(sizes...)` takes a slice):
+Tables are paginated. `PerPage` sets the page sizes your users can pick from, and the first one is the default (`PerPage(10, 25, 50)` unless you say otherwise). To pass a slice, write `PerPage(sizes...)`:
 
 <<< @/sandbox/tables/index.go#per-page{go}
 
@@ -167,7 +167,7 @@ A page holds at most 500 rows. A larger `PerPage` size is capped at 500.
 Both have callback aliases: `PerPageFn` and `PaginationStyleFn`.
 
 ### Keyboard
-A table answers these keys while focus is inside it, or anywhere on a page that holds only one table. Text inputs, selects, open modals and keyboard shortcuts of your own on the page keep them.
+A table answers these keys while focus is inside it, or anywhere on a page that holds only one table. It leaves them alone while your user is typing in a text input or select, while a modal is open, and when an action's keyboard shortcut on the page uses the same key.
 
 | Key | Paginated table | Infinite table |
 | --- | --- | --- |
@@ -251,7 +251,7 @@ Providing `ClickURL` with an empty string will prevent redirects on click. So wi
 
 <<< @/sandbox/tables/index.go#click-hidden-fn{go}
 
-It works with `Click` and `ClickModalForm`. To switch `ClickToSelect` per request, use `ClickToSelectFn`.
+It works with `Click` and `ClickModalForm` only: `ClickURL`, `ClickRecordPage` and `ClickToSelect` ignore it. To switch `ClickToSelect` per request, use `ClickToSelectFn`.
 
 ### ClickToSelect & DoubleClick
 `ClickToSelect` makes a click select the row. `DoubleClick` (or `DoubleClickModalForm`, with matching `DoubleClickModal*` styling methods) adds a double-click, which can be combined with any of the above (`DoubleClickHiddenFn` turns it off per row, like `ClickHiddenFn`):
@@ -270,7 +270,7 @@ Tables can be driven from the keyboard. With a single table on the page (or focu
 * `↓` from the search bar (or `↑` / `↓` anywhere) moves through the rows, and `Esc` lets go of the row.
 * `Space` selects the active row (when rows are selectable).
 * `Enter` clicks the active row (see [row clicks](#row-clicks)), or double-clicks it when the table has a `DoubleClick`.
-* `←` / `→` flip between pages.
+* `←` / `→` flip between pages (see [Keyboard](#keyboard) for the other paging keys).
 
 Try it on the [Click](#click) example above.
 
@@ -313,7 +313,7 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 Give a persisted table a fixed [ID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
 Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
-when the sign in or out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.
+when the sign-in or sign-out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.
 
 A saved state (or a link) naming a filter or a sortable column your table no longer has, say after you renamed it, is ignored.
 

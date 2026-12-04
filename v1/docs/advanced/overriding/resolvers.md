@@ -2,8 +2,7 @@
 :::warning Read Me
 Overriding resolvers can be more complex and confusing than other parts of Iridium.
 
-There is no, and likely will never be a definitive guide for overriding all our resolvers, considering they are all different, and the source code already does a better job of explaining how they work
-than we can in our documentation.
+There's no definitive guide to overriding every resolver, and there likely never will be: they all work differently, and the source code explains them better than these docs could.
 
 The tools to override our resolvers are there, but you should question whether you need to work in this area before you begin. Are you just trying to override a [view](./component_views.md), could an
 [attribute](../attributes.md) or a middleware work instead?
@@ -21,7 +20,7 @@ These are two examples:
 * You need to change a component based on data from the current request, or elsewhere, that its configuration methods can't express.
 * You want to forcefully add rules or alter how components are validated in a form lifecycle.
 
-*These examples may seem vague because we don't expect individuals who are not maintainers/plugin-authors to need to override resolvers. But the options are there if you need them!*
+*These examples are vague on purpose: we don't expect anyone but maintainers and plugin authors to need to override resolvers. But the options are there if you need them.*
 
 ## The two registrations
 `OverrideResolver` lives in `github.com/goiridium/iridium/bootstrap` and `RegisterContextFactory` in `bootstrap/extend`. Both are keyed by a resolver name (a constant from `bootstrap/resolvers`) **and** the exact types in their signature:
@@ -60,5 +59,5 @@ Iridium registers a component's resolvers and context factories the **first time
 * Context factories have no override: register yours after the components it targets have been built, e.g. from `main`, after building your panels.
 
 ## Getting Started
-To begin exploring resolvers, fork our repository and visit our list of resolver names in `bootstrap/resolvers/resolvers.go`.
+To begin exploring resolvers, open Iridium's source and start from the list of resolver names in `bootstrap/resolvers/resolvers.go`.
 Search for where those constants are used to find their registrations (`Register*Resolver*` functions next to each component) and the resolvers themselves.

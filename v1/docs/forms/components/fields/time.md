@@ -1,8 +1,8 @@
 # Time
-The time component allows your users to select dates & times on your form.
+The time component lets your users pick dates and times on your form.
 
 :::info
-The time picker is not built inside Alpine.js. We simply wrap the popular [flatpickr.js](https://flatpickr.js.org/). This means your Date/Time picker can do (almost) everything flatpickr can, see [Custom Config](#custom-config).
+The time picker wraps the popular [flatpickr.js](https://flatpickr.js.org/), so it can do (almost) everything flatpickr can. See [Custom Config](#custom-config).
 :::
 
 ### Common Methods
@@ -10,7 +10,7 @@ For a list of common field component methods, see [here](./index.md).
 
 
 ## Getting Started
-You can create a time component apart of your form like so:
+Add a time component to your form like so:
 
 <<< @/sandbox/morefields/time.go#basic{go}
 
@@ -19,9 +19,9 @@ You can create a time component apart of your form like so:
 Back it with a `time.Time` (or `*time.Time`, if it can be empty) field on your model. [Multiple](#multiple) and [Range](#range) pickers use a `[]time.Time` (or `[]*time.Time`).
 
 :::info Notes on Time in Iridium
-Every selection in your Time component always posts a full date and time, whatever mode you've put your picker in:
+Every selection in your time component posts a full date and time, whatever mode you've put your picker in:
 * A date picker posts midnight of the chosen day.
-* A [time only](#hide-calendar-time-only) picker posts the chosen time on January 1st of year 1 (Go's zero date).
+* A [time only](#hide-calendar-time-only) picker posts the chosen time on January 1st of year 1.
 
 The browser posts that value as a wall clock, without a timezone, in this format:
 ```go
@@ -71,7 +71,7 @@ You can only pick one of `Single()`, `Multiple()` or `Range()` per field. Callin
 
 
 ## Show Time
-By default the picker only selects a date. You can let your users pick a time along with their date as so:
+By default the picker only selects a date. You can let your users pick a time along with their date:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#show-time{go} [static]
@@ -91,7 +91,7 @@ Hiding your calendar allows you to create a simple *Time Only* selector. You don
 <IridiumDemo id="time-hide-calendar" :min-height="200" />
 
 :::tip
-Iridium will still set a date for your time: January 1st, year 0, in UTC, whatever the field's [timezone](#timezone). Year 0 rather than Go's zero date (year 1) keeps midnight
+Your model still gets a date with your time: January 1st, year 0, in UTC, whatever the field's [timezone](#timezone). Year 0 rather than Go's zero date (year 1) keeps midnight
 distinct from an empty value.
 
 A time only value is a wall clock: Iridium keeps the hour and minute exactly as your user picked them, and never converts it between timezones. Use only its clock
@@ -117,7 +117,7 @@ You can give a field its own timezone instead. Your user picks a wall clock in t
 (see [above](#getting-started)).
 
 ## Display Format
-You can specify the format flatpickr displays your user's selection in, using a format string as so:
+You can specify the format flatpickr displays your user's selection in, using a format string:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#display-format{go} [static]
@@ -129,7 +129,7 @@ You can specify the format flatpickr displays your user's selection in, using a 
 This display format is the [flatpickr format](https://flatpickr.js.org/formatting/), not a Go format. It only changes what your user sees; what's posted to your server is always the format from [above](#getting-started).
 
 ## Time24Hr
-You can specify whether the time is displayed in a 24 hour format as so:
+You can display the time in a 24-hour format:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#time-24hr{go} [static]
@@ -139,7 +139,7 @@ You can specify whether the time is displayed in a 24 hour format as so:
 <IridiumDemo id="time-24hr" :min-height="420" />
 
 ## Show Seconds
-You can specify whether the time selector includes options for seconds as so:
+You can let users pick seconds too:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#show-seconds{go} [static]
@@ -149,7 +149,7 @@ You can specify whether the time selector includes options for seconds as so:
 <IridiumDemo id="time-show-seconds" :min-height="200" />
 
 ## Hour & Minute Increments
-You can specify the steps the hour and minute selectors move in as so:
+You can set the steps the hour and minute selectors move in:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#increments{go} [static]
@@ -161,7 +161,7 @@ You can specify the steps the hour and minute selectors move in as so:
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the hour/minute must be a multiple of the increment.*
 
 ## Default Hour & Minute
-You can specify the hour and minute your time selector starts on as so:
+You can set the hour and minute your time selector starts on:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#default-time{go} [static]
@@ -171,7 +171,7 @@ You can specify the hour and minute your time selector starts on as so:
 <IridiumDemo id="time-default-time" :min-height="420" />
 
 ## Week Numbers
-You can specify whether to display week numbers in your calendar as so:
+You can show week numbers in your calendar:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#week-numbers{go} [static]
@@ -181,7 +181,7 @@ You can specify whether to display week numbers in your calendar as so:
 <IridiumDemo id="time-week-numbers" :min-height="380" />
 
 ## Allow Input
-You can let your users type their dates directly into the input box as so:
+You can let your users type their dates directly into the input box:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#allow-input{go} [static]
@@ -193,7 +193,7 @@ You can let your users type their dates directly into the input box as so:
 What's typed must match your [display format](#display-format). See flatpickr's [allowInput](https://flatpickr.js.org/options/).
 
 ## Native Mobile
-By default, Iridium always uses the flatpickr picker, even on mobile devices. You can let mobile browsers use their own native date picker instead as so:
+By default, Iridium always uses the flatpickr picker, even on mobile devices. You can let mobile browsers use their own native date picker instead:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#native-mobile{go} [static]
@@ -203,7 +203,7 @@ By default, Iridium always uses the flatpickr picker, even on mobile devices. Yo
 This is the inverse of flatpickr's [disableMobile](https://flatpickr.js.org/mobile-support/) option.
 
 ## Min & Max Date
-You can specify the earliest and latest dates selectable in your calendar as so:
+You can set the earliest and latest dates selectable in your calendar:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#min-max{go} [static]
@@ -223,7 +223,7 @@ in a long-running server.
 With `ShowTime`, the picker also limits the times on the bound's day: `MinDate(time.Now())` offers today from the current minute on.
 
 ## Whitelist Dates
-You can restrict your calendar to a set of allowed dates as so:
+You can restrict your calendar to a set of allowed dates:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#whitelist-dates{go} [static]
@@ -235,7 +235,7 @@ You can restrict your calendar to a set of allowed dates as so:
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): only the days are compared, so the time of day you pass doesn't matter.*
 
 ## Icons
-The time component shows a calendar icon before its input by default. You can swap it out, or add one after the input, as so:
+The time component shows a calendar icon before its input by default. You can swap it out, or add one after the input:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#icons{go} [static]
@@ -244,7 +244,7 @@ The time component shows a calendar icon before its input by default. You can sw
 
 <IridiumDemo id="time-icons" />
 
-For a list of available icons, please see our [icons section](../../../customization/icons.md).
+For a list of available icons, see the [icons section](../../../customization/icons.md).
 
 ## Custom Config
 You can pass your own [flatpickr options](https://flatpickr.js.org/options/) to take full control over your component's configuration:
@@ -258,6 +258,6 @@ You can pass your own [flatpickr options](https://flatpickr.js.org/options/) to 
 
 Your options are merged into the ones Iridium generates. Where they conflict, your options win, except for `disableMobile` (use [NativeMobile](#native-mobile)) and `dateFormat` when you've also set a [DisplayFormat](#display-format).
 
-:::warning Friendly Reminder
-Options passed this way are client-side only! Unlike [MinDate](#min-max-date) and friends, Iridium doesn't add a server-side rule for them, so make sure to add the appropriate [rules](../../validation.md) (like `DateAfter`, `DateBeforeOrEqual`, ...)!
+:::warning
+Options passed this way are client-side only. Unlike [MinDate](#min-max-date) and friends, Iridium doesn't add a server-side rule for them, so make sure to add the appropriate [rules](../../validation.md) (like `DateAfter`, `DateBeforeOrEqual`, ...).
 :::

@@ -1,5 +1,5 @@
-# Color
-The color display field shows a swatch beside each colour's text, as a [color picker](../fields/color.md) stores it (`"#c2410c"`).
+# Colour
+The colour display field shows a swatch beside each colour's text, as a [colour picker](../fields/color.md) stores it (`"#c2410c"`).
 
 ## Getting Started
 Name the field after the colour. A slice shows a swatch per colour:

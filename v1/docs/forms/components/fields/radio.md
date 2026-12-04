@@ -1,5 +1,5 @@
 # Radio
-The radio component allows users to select option(s) from a predefined list.
+The radio component lets users pick an option (or, with [Multiple](#multiple), several) from a predefined list.
 
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
@@ -16,7 +16,7 @@ The examples on this page use this list of options:
 <<< @/sandbox/fields/radio.go#drinks{go}
 
 ## Options
-You can specify your radio options via:
+Set your radio options with `Options`:
 
 ::: code-group
 <<< @/sandbox/fields/radio.go#options{go} [static]
@@ -32,7 +32,7 @@ The key of each pair is the value submitted with your form, the value is the lab
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
 ## Options Unordered
-If you don't care about order, you can also provide a `map[string]string` for your options
+If you don't care about order, you can also provide a `map[string]string` for your options:
 
 ::: code-group
 <<< @/sandbox/fields/radio.go#options-unordered{go} [static]
@@ -44,7 +44,7 @@ If you don't care about order, you can also provide a `map[string]string` for yo
 ## Descriptions
 You can provide descriptions for each of your radio options using the `Descriptions` or `DescriptionsFn` methods.
 
-You need to match the description key to the key of your option for it to render.
+A description only renders when its key matches the key of one of your options.
 
 ::: code-group
 <<< @/sandbox/fields/radio.go#descriptions{go} [static]
@@ -54,7 +54,7 @@ You need to match the description key to the key of your option for it to render
 <IridiumDemo id="radio-descriptions" />
 
 ## Grouped
-You can 'group' radio options, by placing them inside their own cards. This is a purely cosmetic choice.
+You can group radio options by placing each inside its own card. This is a purely cosmetic choice.
 
 ::: code-group
 <<< @/sandbox/fields/radio.go#grouped{go} [static]

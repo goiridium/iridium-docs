@@ -1,7 +1,7 @@
 # Icon Columns
-Icon columns allow you to render a ([lucide](https://lucide.dev)) icon within a table row.
+Icon columns render a [Lucide](https://lucide.dev) icon in each row of your table.
 
-You can create an Icon column as so:
+You can create an icon column like so:
 
 <<< @/sandbox/columns/icon.go#icon{go}
 
@@ -11,7 +11,7 @@ An icon column doesn't display its field's value, so its name doesn't have to ma
 For a list of common column component methods, see [here](./index.md).
 
 ## Icon
-The `Icon` method allows you to specify what icon to render inside each row, like the package above. `IconFn` picks one per row, for example from the row's status:
+The `Icon` method allows you to specify what icon to render inside each row, like the package icon above. `IconFn` picks one per row, for example from the row's status:
 
 <<< @/sandbox/columns/icon.go#icon-fn{go}
 

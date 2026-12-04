@@ -39,7 +39,7 @@ Rename one of them.
 ### `iridium: localhost:3333 is already in use (AppHost/AppPort)`
 Something else (often another copy of your app) is using the port. Stop it, or change [`AppPort`](getting-started/global_config.md#app-port).
 
-In development (`AppEnv` set to `config.EnvDevelopment`), Iridium moves to the next free port instead, and says so in the startup banner:
+When `AppEnv` is `config.EnvDevelopment` or `config.EnvTest`, Iridium tries the next port instead (up to 10 ports), and says so in the startup banner:
 
 ```text
 Front-end: http://localhost:3334 due to port 3333 not being available
@@ -152,7 +152,7 @@ Two fields have the same name at the same level (two `FormInput("Name")` in one 
 
 ### "Invalid CSRF token"
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
-* Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to HTMX requests.
+* Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to htmx requests.
 * The CSRF cookie was dropped, for the same reasons as the session cookie above (a `Secure` cookie over plain HTTP).
 * The user signed in or out in another tab, which replaces the token. Reloading the page fixes it.
 

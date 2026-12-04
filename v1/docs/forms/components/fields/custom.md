@@ -1,14 +1,14 @@
 # Custom Field
-You can provide your own custom templ component as a field apart of your form. This does not have to be a traditional form element with an `<input/>`, it can be anything you need within your form. If you want to create a custom element that works similarly to other form elements, posting a value to your model, that is possible as well.
+You can render your own templ component as a field of your form. It doesn't have to be a traditional form element with an `<input/>`: it can be anything you need within your form. It can also work like the other fields and post a value to your model.
 
-You can create a custom field as so:
+Create a custom field like so:
 ```go
 FormCustom("MyCustomField")
 ```
 :::tip Creating your component
-It's best to freshen up on [templ's documentation](https://templ.guide/core-concepts/components) for how to create a custom component.
+It's worth reading [templ's documentation](https://templ.guide/core-concepts/components) for how to create a custom component.
 
-Here, for the purposes of illustration, we're using templ component functions to inline our first custom components. We [recommend](../../../getting-started/best_practices.md) for larger components, placing them in their own area in your project with a dedicated `.templ` file, like our [plan picker](#posting-a-value) below.
+For illustration, the first examples below inline their components as templ component functions. For larger components, we [recommend](../../../getting-started/best_practices.md) a dedicated `.templ` file in its own area of your project, like the [plan picker](#posting-a-value) below.
 :::
 
 Iridium renders exactly your component: there's no label, description or validation message wrapped around it like our other fields have, and no live wiring. That's by design: your component draws whatever it needs itself.
@@ -18,7 +18,7 @@ For a list of common field component methods, see [here](./index.md).
 
 
 ## Component
-The component method allows you to provide a single templ component to be rendered as a field on your form.
+`Component` takes a single templ component to render as a field on your form.
 
 <<< @/sandbox/morefields/custom.go#component{go}
 
@@ -31,7 +31,7 @@ A custom field that doesn't post a value of its own (no `<input/>` named after t
 :::
 
 ## Component Callback
-The `ComponentFn` method allows you to customize what templ component gets rendered based on the current request. You'll be provided the current field context, and can return the appropriate component based on your callback method.
+`ComponentFn` picks the templ component to render on each request. Your callback receives the current field context and returns the component.
 
 <<< @/sandbox/morefields/custom.go#component-fn{go}
 
@@ -42,7 +42,7 @@ Try typing a name: the `Name` field is [live](../../reactivity.md), so the greet
 Your callback can read its own field too: `ctx.GetRaw("Plan")` from inside `Plan`'s own `ComponentFn` gives the field's current value, as in the next example.
 
 ## Posting a Value
-By default, form posts will collect all the `<input/>` tags nested inside themselves and send them whenever a user performs a request back to the server.
+A form sends every `<input/>` nested inside it with each request back to the server.
 
 So for your custom field to behave like a real one, with its value landing on your model and running through your [validation](../../validation.md) and [reactivity](../../reactivity.md) hooks, place an `<input/>` named after your field somewhere in your component. Here's a plan picker, written as a `.templ` file:
 
@@ -68,26 +68,22 @@ A control that can be left empty (radios with nothing picked, an unchecked check
 :::
 
 ## Lifecycle Wiring
-:::warning Notice
-This lifecycle area is underdeveloped and may not work properly for your needs. Please let us know if you encounter issues via a [GitHub issue](https://github.com/goiridium/iridium/issues) or [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
-
-Wanna better develop this area? Check [here](../../../contributing.md)
+:::warning
+This area is still rough and may not cover your needs. If you hit problems, let us know in a [GitHub issue](https://github.com/goiridium/iridium/issues) or [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
+Want to help improve it? See [contributing](../../../contributing.md).
 :::
-:::info Optional Section
-This is optional, and only required if you want your custom form field to behave like a fully fledged Iridium field.
+:::info Optional
+You only need this section if you want your custom field to behave like a fully fledged Iridium field.
 :::
 
-`Required()`, `Rules(...)` and `ValidateFn(...)` work on custom fields, but since Iridium doesn't wrap your component, showing a failing rule's message is up to your component. Methods like `Live()` don't wire anything up for you either: our built-in fields add the HTMX attributes that trigger the live endpoints themselves, and a custom field's component adds its own.
+`Required()`, `Rules(...)` and `ValidateFn(...)` work on custom fields, but since Iridium doesn't wrap your component, showing a failing rule's message is up to your component. Methods like `Live()` don't wire anything up for you either: our built-in fields add the htmx attributes that trigger the live endpoints themselves, and a custom field's component adds its own.
 
-You can make your custom component behave like a live component if desired. This is getting into *plugin* territory. Iridium does not have a guide for this level of integration yet, but it's not too hard to figure out how to wire this yourself for its alpha version.
-
-Please refer to these locations and use inspect element:
-* Take a look at the src code for common components like our TextArea for how we built our components. [Link](https://github.com/goiridium/iridium/blob/main/view/blocks/fields/text_area.templ)
-* We're applying HTMX attributes in certain cases, to trigger the live endpoints on certain changes.
-    * You can either use inspect element or check out this src [file](https://github.com/goiridium/iridium/blob/main/core/field/attributes/live.go). 
+You can make your custom component behave like a live field. This is getting into *plugin* territory, and there's no guide for this level of integration yet. To wire it yourself, start from these, along with your browser's inspector:
+* The source of a built-in field, like the [text area](https://github.com/goiridium/iridium/blob/main/view/blocks/fields/text_area.templ).
+* The htmx attributes Iridium adds to trigger the live endpoints, in [live.go](https://github.com/goiridium/iridium/blob/main/core/field/attributes/live.go).
 
 ## Security
-Please be cautious when writing your own custom components. If you source your html/templ component from a location where it directly injects user content into your template, you can accidentally open
-yourself up to `XSS` attacks. Be mindful of the source of your templates' structure & any alpine or htmx hooks you inject. 
+Be careful when writing your own components. If your component injects user content directly into its markup, you can accidentally open
+yourself up to XSS attacks. Be mindful of where your markup comes from, and of any Alpine or htmx attributes you add.
 
-`Templ` by default escapes user content injected into templates, but this is something you should be vigilant about! Content you write out yourself, like with `io.WriteString` or `templ.Raw`, is **not** escaped, which is why our [greeting](#component-callback) runs the user's name through `templ.EscapeString` first.
+templ escapes content you pass through its expressions by default. Content you write out yourself, like with `io.WriteString` or `templ.Raw`, is **not** escaped, which is why our [greeting](#component-callback) runs the user's name through `templ.EscapeString` first.

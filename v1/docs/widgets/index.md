@@ -63,6 +63,6 @@ A form widget puts a [form](../forms/index.md) on a page next to your other cont
 The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates the record through the form's driver. `ctx.Reload()` re-renders the page, so the other widgets show the change.
 
 ## Live widgets
-Widgets render with the page, they don't poll or stream. To refresh them after a change, re-render the page from your action (`ctx.Reload()`, as above). For charts that update live over server-sent events, see the separate [iridium-live-charts](https://github.com/goiridium/iridium-live-charts) package.
+Widgets render with the page, they don't poll or stream. To refresh them after a change, re-render the page from your action (`ctx.Reload()`, as above).
 
 Want to help build more widgets? [See here](../contributing.md).

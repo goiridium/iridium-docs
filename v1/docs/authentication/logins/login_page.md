@@ -16,7 +16,7 @@ A [form page](../../pages/index.md#standalone-pages) is a good fit:
 
 <<< @/sandbox/auth/login.go#login-page{go}
 
-* `SkipAuth()` lets users who aren't signed in reach it. Without it, `RequireUserAccount` would redirect the login page to itself.
+* `SkipAuth()` serves the page without your panel's `AuthMiddleware`, so users who aren't signed in can reach it. (`RequireUserAccount` always lets the `login` route through, but any other check you add to `AuthMiddleware` wouldn't.)
 * Standalone pages render without the panel's sidebar and top bar. Your panel's `PanelMiddleware` still runs (`Spa` leaves the page as it is), unless you also call `SkipPanel()`.
 * `ViewFn` wraps the form in your own document.
 

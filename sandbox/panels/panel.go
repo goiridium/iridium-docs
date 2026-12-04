@@ -224,10 +224,11 @@ func topBarPanel(mux *http.ServeMux) *panel.Panel {
 	return panel.New(mux).
 		ID("admin").
 		Path("admin").
-		RevealTopBar().        // the header slides in when the pointer nears the top
-		HideCollapser().       // no button to shrink the sidebar
-		HideThemeSwitcher().   // no light/dark toggle
-		HideSidebarSwitcher(). // no left/top toggle: the panel keeps its NavStyle
+		SidebarStyle(panel.SidebarTraditional). // the top bar belongs to this style
+		RevealTopBar().                         // the header slides in when the pointer nears the top
+		HideCollapser().                        // no button to shrink the sidebar
+		HideThemeSwitcher().                    // no light/dark toggle
+		HideSidebarSwitcher().                  // no left/top toggle: the panel keeps its NavStyle
 		PanelItems(
 			example.GetDefaultDashboard(),
 			NewCustomerResource(),

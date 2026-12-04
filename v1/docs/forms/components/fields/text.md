@@ -1,5 +1,5 @@
-# Text 
-A text input is the simplest form component as it maps directly to a `<input/>` HTML element.
+# Text
+A text input is the simplest form component: it maps directly to an `<input/>` HTML element.
 
 #### Example
 <<< @/sandbox/fields/text.go#basic{go}
@@ -10,7 +10,7 @@ A text input is the simplest form component as it maps directly to a `<input/>` 
 For a list of common field component methods, see [here](./index.md).
 
 ## Type
-You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#type) for your `<input/>` field using as so:
+You can set the [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#type) of your `<input/>`:
 
 <<< @/sandbox/fields/text.go#types{go}
 
@@ -100,9 +100,10 @@ You're also able to set the mode to any string of your choosing, statically or v
 
 
 ## Icons
-Text Inputs can have prefix or postfix icons included inside the text input container. Both also have a callback variant (`PrefixIconFn`, `PostfixIconFn`).
+Text inputs can have prefix or postfix icons included inside the text input container. Both also have a callback variant (`PrefixIconFn`, `PostfixIconFn`).
 
-For a list of avaliable icons, please see our [icons section](../../../customization/icons.md).
+For a list of available icons, see the [icons section](../../../customization/icons.md).
+
 ### Prefix Icons
 <<< @/sandbox/fields/text.go#prefix-icon{go}
 

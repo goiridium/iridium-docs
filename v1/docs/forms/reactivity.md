@@ -3,7 +3,7 @@ When you define a form with components & layouts, Iridium uses your definition t
 
 This allows you to write reactive callbacks on your form components that can navigate and mutate different form elements when a user interacts with them.
 
-Users then will see these changes *live* as they interact with your form. On a reasonably fast connection, it will appear like field validation & reactivity is happening client-side, while it actually happens
+Users see these changes *live* as they interact with your form. On a reasonably fast connection, it looks like field validation & reactivity happen client-side, while they actually happen
 server-side.
 
 :::tip Try it on this page
@@ -11,11 +11,11 @@ Every example below is a real Iridium form, answered by Iridium compiled to WebA
 :::
 
 ### Benefits
-* A server-side based reactive form requires you the developer to only write field level validation and reactivity one time (on the server in Go), rather than twice (once in JS on the client for reactivity and validation, and then once in Go for validation).
-  * Since you only write field validation on the server, there can be no mismatch between client/server side validation which helps prevent regressions & bugs.
+* With server-side reactivity you write field-level validation and reactivity once (on the server, in Go), rather than twice (once in JS on the client for reactivity and validation, and again in Go for validation).
+  * Since you only write field validation on the server, client and server validation can't drift apart, which helps prevent regressions & bugs.
 
 ### Drawbacks
-* Server-side reactivity is generally limited by how fast your network connection is. On slow connections, your form can take a bit to update after a user has interacted with it.
+* Server-side reactivity is limited by how fast your network connection is. On slow connections, your form can take a bit to update after a user has interacted with it.
 
 ### When to use Reactivity
 * Validate a field's data as a user interacts with it to immediately notify them if they have made an invalid choice.
@@ -88,7 +88,7 @@ For example, some users may type particularly slowly into a `FormInput` field an
 
 :::warning Warning
 Certain fields handle network requests differently due to their complexity. For example, a `FormSelect` manages its own network requests inside an Alpine.js component.
-For V1 of Iridium, these are not overridable using attributes and require [component overriding](../advanced/overriding/index.md).
+These can't be changed with attributes; use [component overriding](../advanced/overriding/index.md).
 :::
 
 :::details What Live adds to your field
@@ -127,9 +127,9 @@ callback and shows the user the validation error instead.
 Why do this?
 
 Imagine you're building a page to allow your users to read your app's logs. Perhaps this is an internal company tool and you want your devs to see the logs, but they aren't
-allowed ssh access to the actual box.
+allowed SSH access to the actual box.
 
-Take a look at this following setup. Imagine for a moment that `AfterStateUpdated` ran no validation what-so-ever before calling your provided method. Well-mannered users could
+Take a look at this following setup. Imagine for a moment that `AfterStateUpdated` ran no validation whatsoever before calling your provided method. Well-mannered users could
 only select a file name from your "logs/" directory, that is then appended to the log path like "logs/2025-01-01.log" and the content is read and passed back.
 
 Of course, someone could try to craft a custom form submission with the value for "file" being a completely different filename/path.
@@ -138,7 +138,7 @@ You as the developer of an Iridium app, already specified the available options 
 *whatever is in the logs/ directory* when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
 that it's one of the options you gave in `OptionsFn`.
 
-Hence this is why we always validate at the boundary before passing you a value.
+This is why Iridium always validates at the boundary before passing you a value.
 
 <<< @/sandbox/reactivity/reactivity.go#validation{go}
 
@@ -288,18 +288,18 @@ Pathing is relative, so if two elements are within the same layout, they can dir
 <IridiumDemo id="reactivity-path-relative" />
 
 ## Chains
-When using `Set`, inside one form element to set the value of another, it will also run any `AfterStateUpdated` methods attached to that form element
-(the target doesn't need to be `Live`). This chain will continue for as many fields exist with `AfterStateUpdated` methods that set each other's values.
+When you use `Set` inside one form element to set the value of another, Iridium also runs any `AfterStateUpdated` methods attached to that form element
+(the target doesn't need to be `Live`). The chain continues for as long as fields with `AfterStateUpdated` methods keep setting each other's values.
 
-In this example, if a user updates the `name` field, it will then set the `city` field to "Toronto".
-That `city` field's `AfterStateUpdated` method will then run, with the supplied value being "Toronto".
+In this example, if a user updates the `Name` field, it sets the `City` field to "Toronto".
+The `City` field's `AfterStateUpdated` method will then run, with the supplied value being "Toronto".
 
 <<< @/sandbox/reactivity/reactivity.go#chains{go}
 
 <IridiumDemo id="reactivity-chains" />
 
 ### Infinite Loops & Depth Limits
-You may question what happens if two fields continually update each other, or some cycle appears in your chain. By default, Iridium tracks
+You may wonder what happens if two fields continually update each other, or some cycle appears in your chain. By default, Iridium tracks
 visited nodes/fields during a chain, and will have your `Set` call return an error if it detects a cycle
 (`circular dependency detected! Field Name is already being updated in this chain...`). The field that closed the loop isn't set again.
 
@@ -312,7 +312,7 @@ During a live request, Iridium validates the fields the *user* has changed: the 
 until they're fixed. Fields you change with `Set` along a chain aren't validated then, so they keep whatever validation state the user last saw.
 Everything is validated when the form is submitted.
 
-Iridium does not validate the entire form during live requests to avoid blasting the users with errors, if they start editing only one field.
+Iridium doesn't validate the entire form during live requests, so a user who has only started on one field isn't shown errors for all the others.
 
 <<< @/sandbox/reactivity/live.go#touched{go}
 
@@ -321,6 +321,6 @@ Iridium does not validate the entire form during live requests to avoid blasting
 ## Client Side Reactivity
 Iridium's core focus is on server-side validation & reactivity, however client-side validation & reactivity still has its place.
 
-Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) and will support better Alpine.js hook integration in the future.
+Iridium natively supports some basic [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input).
 
-If you need access to client-side logic today, you'll need to read through our [attributes](../advanced/attributes.md) section.
+For other client-side logic, see the [attributes](../advanced/attributes.md) section.

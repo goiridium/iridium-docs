@@ -1,5 +1,5 @@
 # Columns
-Columns are where you define and configure what and how data will be displayed in your table.
+Columns define what data your table shows, and how.
 
 Iridium currently supports the following columns:
 * [Text](./text.md)
@@ -23,7 +23,7 @@ Column names must be unique within a table. Two columns of the same name in one 
 A later `Columns` call replaces the column of the same name instead.
 :::
 
-Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxdriver.Column` (the current request), cell level callbacks receive a `TableCellContext` with the row's `Model` and its `Value`.
+Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxdriver.Column` (the current request). Cell level callbacks receive a `TableCellContext` (your generated alias for `*ctxdriver.TableCell[T]`) with the row's `Model` and its `Value`.
 
 ## Label
 The `Label` method allows you to define a custom label for this column. By default, the label is the column's name.
@@ -45,13 +45,13 @@ The `Label` method allows you to define a custom label for this column. By defau
 
 <IridiumDemo id="columns-tooltips" />
 
-Both have callback versions: `TooltipFn` and `CellTooltipFn`.
+`Tooltip` has a callback version too: `TooltipFn`.
 
 ## Sortable
 The `Sortable` method indicates that this column can be sorted by your user. Columns aren't sortable by default.
 
-:::info 
-Iridium provides default implementations for sorting your data rows based on your chosen [driver](../../drivers/data/index.md)
+:::info
+Iridium's built-in [drivers](../../drivers/data/index.md) sort your rows for you.
 :::
 
 ::: code-group
@@ -62,7 +62,7 @@ Iridium provides default implementations for sorting your data rows based on you
 <IridiumDemo id="columns-sortable" />
 
 ### Custom sorting
-The default sort compares the field's values. When that's not what you want, you register your own sort for the column's name on your [driver](../../drivers/data/index.md) with `WithSort`.
+The default sort compares the field's values. When that's not what you want, register your own sort for the column's name on your [driver](../../drivers/data/index.md) with `WithSort`.
 Here we sort statuses in their workflow order (draft, active, archived) instead of alphabetically:
 
 <<< @/sandbox/columns/index.go#custom-sort{go}
@@ -77,7 +77,7 @@ If any column has the `Searchable` method applied, a search box will appear on y
 to as many columns as needed, and all will be searched at the same time.
 
 :::info
-Iridium provides default implementations for searching your data rows based on your chosen [driver](../../drivers/data/index.md)
+Iridium's built-in [drivers](../../drivers/data/index.md) search your rows for you.
 :::
 
 ::: code-group
@@ -117,7 +117,7 @@ The `State` method allows hooking into the cell value before it is rendered, all
 
 <IridiumDemo id="columns-toggleable" :min-height="300" />
 
-This happens in the browser: a hidden column is still sent with the page. To keep a column from ever reaching the browser, use [Exclude](#exclude-include).
+A hidden column isn't rendered or fetched, but your users can show it again from the columns menu (or the URL), so hiding isn't access control. To keep a column from ever reaching the browser, use [Exclude](#exclude-include).
 
 ## Resizable
 `Resizable` lets your users drag the column's right edge to change its width. Widths are saved in the URL, so they survive a reload. Double click the edge to reset it.
@@ -138,7 +138,7 @@ This happens in the browser: a hidden column is still sent with the page. To kee
 
 <IridiumDemo id="columns-click-to-copy" />
 
-The click doesn't reach the row, so it won't also trigger a [row click](../index.md). Pass `false` (`ClickToCopy(false)`) to turn it back off.
+The click doesn't reach the row, so it won't also trigger a [row click](../index.md#row-clicks). Pass `false` (`ClickToCopy(false)`) to turn it back off.
 
 ## Exclude / Include
 `Exclude` hides the column on the server: it isn't rendered, sorted, searched or sent to the browser at all. `ExcludeFn` decides per request, which makes it a good fit for permissions.
@@ -188,7 +188,7 @@ Try changing a status: it's saved through the table's driver, so it's still ther
 
 A few things to know:
 * `UpdateUsing` is required: without it the selects render disabled. It receives the chosen value and a context holding the row's `Model`, your `Driver`, and the request.
-* `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is read-only, unless your app registers an `update` policy for the model.
+* `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is read-only, unless your app registers an `update` gate or policy for the model.
 * Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
 * `MutateStateBeforeValidation` and `AfterStateUpdated` run on the value just like in a form.
 

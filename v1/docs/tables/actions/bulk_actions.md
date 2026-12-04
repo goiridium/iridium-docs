@@ -1,10 +1,10 @@
 # Bulk Actions
-Bulk actions allow you to define methods that operate over a selection of records.
+Bulk actions are actions that operate on a selection of records.
 
 Once a table has a bulk action, its rows get a checkbox. Select one or more rows and the table's bulk actions appear
 (with a count of the selected rows and a button to clear the selection).
 
-You can define a bulk action as so:
+You can define a bulk action like so:
 
 <<< @/sandbox/tableactions/bulk_actions.go#intro{go}
 

@@ -1,5 +1,5 @@
 # Grouped Row Actions
-Table row actions can be grouped into a dropdown menu apart of each table row. Instead of a row of buttons, each row gets a single trigger (a `⋮` button by default) that opens a menu of your actions.
+Table row actions can be grouped into a dropdown menu in each table row. Instead of a row of buttons, each row gets a single trigger (a `⋮` button by default) that opens a menu of your actions.
 
 Build the menu with `GroupedActions()` and fill it with `MenuAction`s:
 

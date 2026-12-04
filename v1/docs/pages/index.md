@@ -142,7 +142,7 @@ Users the page refuses don't see it: it leaves their sidebar and page tabs, alon
 
 To restrict a whole section at once, put `CanAccess` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
 
-On record pages the callback gets the record (`*ctxpanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxpanel.PanelPage`), a [standalone](#standalone-pages) `TablePage` included.
+On record pages the callback gets the record (`*ctxpanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxpanel.PanelPage`), [standalone](#standalone-pages) pages included.
 
 ## Middleware & Routes
 * `Middleware(...)` adds to the page's own middleware; calling it twice runs both lists, in order. It runs after the panel's middleware, on the page and everything beneath it.

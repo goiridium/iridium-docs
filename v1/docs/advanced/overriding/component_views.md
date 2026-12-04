@@ -40,7 +40,7 @@ Create a new `.templ` file for your component. This one takes Iridium's own inpu
 :::tip
 After you create or change a templ component, run `templ generate` to compile it.
 
-<Tooltip text="That command doesn't work..." tip="No worries. It's probably not installed. Check out the templ documentation to get yourself setup. <a target='_' href='https://templ.guide/quick-start/installation'>Link</a>"/>
+<Tooltip text="That command doesn't work..." tip="No worries. It's probably not installed. Check out the templ documentation to get set up. <a target='_' href='https://templ.guide/quick-start/installation'>Link</a>"/>
 :::
 
 ### Registering your new component

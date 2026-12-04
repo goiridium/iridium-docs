@@ -75,22 +75,22 @@ That is also the format your query receives:
 <<< @/sandbox/filters/time.go#hide-calendar{go}
 
 ## Hour & Minute Increment
-You can specify the hour and minute increments of the time selector as so:
+You can specify the hour and minute increments of the time selector like so:
 
 <<< @/sandbox/filters/time.go#increments{go}
 
 ## Show Seconds
-You can let the time selector include seconds as so:
+You can let the time selector include seconds like so:
 
 <<< @/sandbox/filters/time.go#show-seconds{go}
 
 ## Default Hour & Minute
-You can specify the hour and minute the time selector starts on as so:
+You can specify the hour and minute the time selector starts on like so:
 
 <<< @/sandbox/filters/time.go#default-hour{go}
 
 ## Week Numbers
-You can display week numbers in your calendar as so:
+You can display week numbers in your calendar like so:
 
 <<< @/sandbox/filters/time.go#week-numbers{go}
 
@@ -106,7 +106,7 @@ By default, phones get the same picker as everyone else. `NativeMobile` uses the
 <<< @/sandbox/filters/time.go#allow-input{go}
 
 ## Min & Max Date
-You can specify the earliest and latest dates your users can pick as so:
+You can specify the earliest and latest dates your users can pick like so:
 
 ::: code-group
 <<< @/sandbox/filters/time.go#min-max{go} [static]
@@ -120,7 +120,7 @@ A static bound like `time.Now()` is computed once, when your table is built. `Mi
 callback replaces it (and the other way round).
 
 :::warning Friendly Reminder
-Don't forget this, and the other methods that configure flatpickr, are client-side! If you really want to make sure users can't
+This, like every other method that configures flatpickr, only applies in the browser. To make sure users can't
 filter by particular dates, check them in your driver query.
 :::
 

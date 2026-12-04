@@ -4,7 +4,7 @@ Tables read (and, through their actions, write) their rows through a [driver](..
 * [GORM Driver](../drivers/data/gorm.md)
 * [Slice Driver](../drivers/data/slice.md) (a slice in memory)
 
-Iridium also supports you writing your own data layer adapter, a [custom driver](../drivers/data/custom.md), to further customize these. The same drivers power your [forms](../forms/index.md#driver).
+For any other data source, you can write your own [custom driver](../drivers/data/custom.md). The same drivers power your [forms](../forms/index.md#driver).
 
 ## Selecting a driver
 Hand your table a driver when you create it, or later with `Driver`:

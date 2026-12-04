@@ -1,7 +1,7 @@
 # Switch
 A switch is an on/off toggle that represents a boolean value, so it belongs on a `bool` struct field.
 
-You can create a basic switch as so:
+Create a basic switch like so:
 
 <<< @/sandbox/fields/switch.go#basic{go}
 

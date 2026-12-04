@@ -1,5 +1,5 @@
 # Relationships
-Iridium supports relationships in its form and table components based off your underlying model and the name associated with your components.
+Iridium supports relationships in its form and table components based on your underlying model and the name associated with your components.
 
 *To access data through a relationship, you can use `dot` notation in your field names*
 
@@ -43,7 +43,7 @@ the person's current `Company` for its description:
 
 <<< @/sandbox/forms/relations/relations.go#explicit{go}
 
-*Only `Relationship`'s `Name` is used for now.*
+*Only `Relationship`'s `Name` is used; its other fields are currently ignored.*
 
 ## One-to-Many
 Index into a has-many relationship to reach one of its records:

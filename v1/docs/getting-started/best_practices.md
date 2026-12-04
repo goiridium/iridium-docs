@@ -1,5 +1,5 @@
 # Best Practices for Iridium
-These are recommendations for working with and organizing an Iridium-based application. 
+These are recommendations for working with and organizing an Iridium-based application.
 
 [Want to contribute your recommendations?](https://github.com/goiridium/iridium-docs/tree/main/v1/docs/getting-started/best_practices.md)
 
@@ -17,18 +17,17 @@ If you choose to create your own custom components for Iridium, we highly recomm
 You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
 ## Complex Customization Callbacks are a code smell
-Iridium continually reuses the `Fn` variants through the application. `LabelFn`, `RequiredFn`, etc., just to name a few. These are customization callbacks
-that allow you to mutate behaviour. 
+Iridium uses `Fn` variants throughout its API (`LabelFn`, `RequiredFn`, and many more). These customization callbacks
+let you change a component's behaviour per request.
 
 *These callbacks should be simple and idempotent.*
 
-In the case of a form, for example, these methods are rerun per render (like on live requests) meaning if you perform heavy, or I/O intensive operations here
-like reading from a DB, network calls, large processing, etc. you will be re-running these costly operations each time the form re-renders. Even worse, if somehow
-running these methods produce side-effects that then influence the results of future operations, you've now created bugs that
+In the case of a form, for example, these methods are rerun on every render (including live requests), so if you perform heavy or I/O-intensive operations here,
+like reading from a database, making network calls or processing large amounts of data, you will re-run these costly operations each time the form re-renders. Worse, if
+these methods produce side effects that influence the results of future operations, you've created bugs that
 can be hard to track down.
 
-Large operations should be placed in a Form's action(s) callback(s) instead, and/or their results cached, to avoid abusing resources and/or slowing down your application's
-performance.
+Put large operations in your form's action callbacks instead, or cache their results, so they don't waste resources or slow down your application.
 
 
 ## Escape user content in templ files
@@ -39,11 +38,11 @@ Templ's HTML escaping does not protect you when manually creating JS strings and
 ```go
 // BAD!
 templ BadComponent(userValue string) {
-    <div x-init={"{ value: '" + userValue + "' }"}></div>
+    <div x-data={"{ value: '" + userValue + "' }"}></div>
 }
 ```
 
-That `userValue` is not escaped, so if you source its value from your users, and they provide the string : `' + alert(document.cookie) + '` you just got yourself pwned.
+That `userValue` is not escaped, so if you source its value from your users, and they provide the string `' + alert(document.cookie) + '`, their script runs in your other users' browsers.
 
 ```go
 // SAFE - user input passed through json.Marshal
@@ -55,17 +54,17 @@ templ GoodComponent(userValue string) {
         // Or using templ's method
         value, _ = templ.JSONString(userValue)
     }}
-    <div x-init={ fmt.Sprintf("{ value: %s }", value) }></div>
+    <div x-data={ fmt.Sprintf("{ value: %s }", value) }></div>
 }
 ```
-*Always json encode your user values if they will be evaluated by Alpine! See more [here](https://templ.guide/security/injection-attacks)*.
+*Always JSON-encode user values that Alpine will evaluate. See more [here](https://templ.guide/security/injection-attacks)*.
 
-Note: this protects against JS injection in x-data, x-on, etc. contexts, but is not sufficient if the value is later rendered as HTML via x-html. In that case, sanitize with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid x-html with user sourced content entirely. 
+Note: this protects against JS injection in `x-data`, `x-on`, etc., but is not sufficient if the value is later rendered as HTML via `x-html`. In that case, sanitize it with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid `x-html` with user-sourced content entirely.
 
 ## Project structure
-It's recommended to group together your Iridium specific files into one general section in your application.
+We recommend keeping your Iridium-specific files together in one section of your application.
 
-Here is an example of how to organize your Iridium project. The CLI's `init` and `make:resource` write this layout, and [AGENTS.md](./first_steps/agents.md) describes the same one to coding agents.
+Here is an example of how to organize your Iridium project. The CLI's `init` and `make:resource` follow this layout, and [AGENTS.md](./first_steps/agents.md) describes the same one to coding agents.
 ```sh
 my-app/
 ├── main.go                       # config; registers the panels

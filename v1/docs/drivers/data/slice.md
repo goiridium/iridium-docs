@@ -85,5 +85,5 @@ Records your sort considers equal fall back to the next sort the user picked, th
 * Should I use a slice or a GORM driver?
     * We recommend GORM every time you can. You can create an in-memory SQLite database if you want a middle ground. Databases manage joins, migrations, persistence, locking, etc. far more easily than slices in memory. If you don't have a solid reason to use a slice, we recommend a database every time.
 * Why build a slice driver then?
-    * For us, we had a set of data that needed to be scanned extremely frequently in our backend, and Go only met our performance requirements when this data was stored in an in-memory slice as opposed to a database. We still needed an interface over that data, so we needed some way to read from it into an Iridium resource.
+    * Some apps already keep data in memory, for example data the backend scans so often that a database is too slow. The slice driver gives that data an admin interface without copying it into a database.
     * It's also handy for prototypes, tests, and data that comes from somewhere else (a file read at startup, an API response) and fits in memory.

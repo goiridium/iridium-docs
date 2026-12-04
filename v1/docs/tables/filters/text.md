@@ -1,5 +1,5 @@
 # Text Filter
-A text filter will insert a text input field into your table that allows users to type characters to filter records.
+A text filter adds a text input to your table, so users can type to filter records.
 
 ### Common Methods
 For a list of common filter methods, see [here](./index.md).
@@ -9,7 +9,7 @@ The examples on this page use `AboveTable()` so the filter sits in plain sight. 
 :::
 
 ## Getting Started
-You can create a text filter as so:
+You can create a text filter like so:
 
 <<< @/sandbox/filters/text.go#intro{go}
 
@@ -72,14 +72,14 @@ which picks the keyboard a phone shows, with `ModeText()`, `ModeDecimal()`, `Mod
 <<< @/sandbox/filters/text.go#mode{go}
 
 ## Placeholder
-You can set the greyed out text shown while the filter is empty as so:
+You can set the greyed out text shown while the filter is empty like so:
 
 <<< @/sandbox/filters/text.go#placeholder{go}
 
 <IridiumDemo id="filter-text-placeholder" :min-height="300" />
 
 ## Prefix & Postfix Icons
-You can place an icon before and after your text input as so:
+You can place an icon before and after your text input like so:
 
 <<< @/sandbox/filters/text.go#icons{go}
 
@@ -101,6 +101,6 @@ A text filter has a clear (X) button by default. `Clearable(false)` removes it (
 <IridiumDemo id="filter-text-clearable" :min-height="300" />
 
 ## Autocomplete
-Text filters ask the browser not to autocomplete them. You can turn your browser's autocomplete back on as so:
+Text filters ask the browser not to autocomplete them. You can turn your browser's autocomplete back on like so:
 
 <<< @/sandbox/filters/text.go#autocomplete{go}

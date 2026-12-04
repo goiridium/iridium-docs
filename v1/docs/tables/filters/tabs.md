@@ -7,7 +7,7 @@ For a list of common filter methods, see [here](./index.md). Tab filters support
 and the [positions](./index.md#position), but not the default value methods: they have [DefaultTab](#default-tab) instead.
 
 ## Getting Started
-You can create a tab filter as so. Tabs usually sit above the table:
+You can create a tab filter like so (tabs usually sit above the table):
 
 <<< @/sandbox/filters/tabs.go#intro{go}
 
@@ -78,7 +78,7 @@ To build the tabs on each request, use `TabsFn`. Here the labels count the ticke
 
 <IridiumDemo id="filter-tabs-fn" :min-height="300" />
 
-If you already have an [ordered map](./select.md#options), pass its pairs with `Items()`:
+If you already have an ordered map (`collections.OrderedMap`), pass its pairs with `Items()`:
 
 <<< @/sandbox/filters/tabs.go#tabs-ordered-map{go}
 

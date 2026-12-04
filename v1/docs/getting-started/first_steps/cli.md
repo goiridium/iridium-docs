@@ -45,7 +45,7 @@ This records the CLI in your `go.mod` (a `tool` line) along with the few package
 go tool iridium init
 ```
 
-`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`. It won't overwrite an existing `admin_panel.go`.
+`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`, but note that `make:resource` always writes under `./iridium/resources`. It won't overwrite an existing `admin_panel.go`.
 
 `init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=true` or `--agents=false` to answer without being asked.
 
@@ -90,6 +90,8 @@ The scaffold has a function for each piece:
 | `RecordForm(d)` | `resource.go` | The form the create and edit pages share |
 | `Details(d)` | `view.go` | What the view page shows |
 | `EditButton(edit)` | `edit.go` | The view page's **Edit** button, which opens the edit page |
+
+The pages themselves are `List` (in `resource.go`) and `View`, `Create` and `Edit` (each in its own file). You'll mostly edit the functions in the table above.
 
 Running `make:resource` a second time for the same resource fails rather than overwriting your edits. Pass `--force` to replace the files.
 

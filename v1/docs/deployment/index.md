@@ -1,5 +1,5 @@
 # Deployment
-Iridium bundles all of its assets (CSS, JS, icons, ...) directly into your binary, so there's no build step before shipping your app. They're minified and pre-compressed already, and Iridium serves them for you.
+Iridium bundles all of its assets (CSS, JS, icons, ...) directly into your binary, so there's no build step before shipping your app. They're minified already, and Iridium serves them for you (gzip-compressed in production).
 
 Your own assets (a favicon, a theme, the JS a custom component needs) can live in your binary too: embed them with `//go:embed` and [register them](../customization/assets.md), and Iridium serves them alongside its own.
 Your whole app ships as a single file.
@@ -7,8 +7,8 @@ Your whole app ships as a single file.
 Want it to run with no server at all? Your app can also [run in the browser as WebAssembly](./webassembly.md), for demos and prototypes. Or [run it inside an iOS app](./mobile.md), on the phone itself.
 
 ## Security warning
-It should be apparent, but if you have not secured your application using our [auth](../authentication/index.md) flows (or one of your own), your app should never be deployed to the public internet. Iridium ships with NO security
-by default: it mounts no middleware, and doesn't make anyone sign in. If you're running this inside your own secure network or locally as a tool, this is probably fine, but never deploy an unsecured application to the internet!
+Until you secure your app with our [authentication](../authentication/index.md) (or your own), don't deploy it to the public internet. Out of the box Iridium mounts no middleware and doesn't make anyone sign in: anyone who can reach your panel can use it.
+That can be fine for a tool on your own machine or a private network, but never put an unsecured app on the internet.
 
 Read through our [security](../security.md) page before your first deployment.
 
@@ -26,7 +26,7 @@ Read through our [security](../security.md) page before your first deployment.
 Compared to development, production settings:
 * mark Iridium's cookies `Secure`;
 * send a `Strict-Transport-Security` header from `middleware.SecurityHeaders` (one year by default, see [`StrictTransportSecurity`](../getting-started/global_config.md#strict-transport-security));
-* serve Iridium's JS and CSS gzip compressed (from v0.2.0-alpha.6; brotli before);
+* serve Iridium's JS and CSS gzip compressed;
 * log [internal asserts](../getting-started/global_config.md#enable-internal-asserts) instead of panicking, so a misconfiguration doesn't take your app down;
 * throttle failed sign-ins (see [login throttle](../getting-started/global_config.md#login-throttle));
 * refuse to start when `AppPort` is taken, rather than moving to the next free port.
@@ -76,7 +76,7 @@ Unlike `Serve`, it:
 * closes the listener when it returns.
 
 ## Building a binary
-No additional steps are required. Simply build your Go binary as you traditionally would and ship it. SCP, a pipeline, copy & paste - whatever you need.
+No additional steps are required. Build your Go binary as you normally would and ship it however you like: `scp`, a CI pipeline, a container image, ...
 
 ```sh
 go build -o my_app .

@@ -31,12 +31,12 @@ Iridium is built on the open-source projects below, listed in no particular orde
 ### Used and adapted in Iridium
 | Project      | Link                                                    | Use                                                  |
 |--------------| ------------------------------------------------------- |------------------------------------------------------|
-| HTMX         | [https://htmx.org/](https://htmx.org/)                  | Server-driven interactivity                          |
+| htmx         | [https://htmx.org/](https://htmx.org/)                  | Server-driven interactivity                          |
 | Alpine.js    | [https://alpinejs.dev/](https://alpinejs.dev/)          | Client-side reactivity                               |
 | Floating UI  | [https://floating-ui.com/](https://floating-ui.com/)    | Positioning dropdowns, popovers & tooltips           |
 | DOMPurify    | [https://github.com/cure53/DOMPurify](https://github.com/cure53/DOMPurify) | Sanitizing HTML in client-side notifications |
-| Templ        | [https://templ.guide/](https://templ.guide/)            | Component-based HTML templating                      |
-| BaseCoatUI   | [https://basecoatui.com/](https://basecoatui.com/)      | Component styles, adapted from shadcn/ui             |
+| templ        | [https://templ.guide/](https://templ.guide/)            | Component-based HTML templating                      |
+| Basecoat   | [https://basecoatui.com/](https://basecoatui.com/)      | Component styles, adapted from shadcn/ui             |
 | PinesUI      | [https://devdojo.com/pines](https://devdojo.com/pines)  | Basis for the notifications and tables               |
 | Lucide Icons | [https://lucide.dev/](https://lucide.dev/)              | Icons                                                |
 | Chart.js     | [https://www.chartjs.org/](https://www.chartjs.org/)    | Charts                                               |
@@ -56,7 +56,7 @@ Iridium is built on the open-source projects below, listed in no particular orde
 
 [FilamentPHP](https://filamentphp.com/) shaped Iridium's development workflow more than any other project. Its community, plugin ecosystem and core library set the bar Iridium aims for.
 
-[BasecoatUI](https://basecoatui.com/), an adaptation of [shadcn/ui](https://ui.shadcn.com/) for plain HTML and CSS, is the foundation of Iridium's design system. Iridium's look owes most of its polish to it.
+[Basecoat](https://basecoatui.com/), an adaptation of [shadcn/ui](https://ui.shadcn.com/) for plain HTML and CSS, is the foundation of Iridium's design system. Iridium's look owes most of its polish to it.
 
 ## Licenses
 ### Iridium
@@ -68,5 +68,5 @@ Iridium is built on the open-source projects below, listed in no particular orde
 For this documentation site and the landing page. Iridium's own third-party licenses are listed in [its repository](https://github.com/goiridium/iridium).
 * [Shadcn Vue Landing Page](https://github.com/leoMirandaa/shadcn-vue-landing-page)
 * CN Tower by Amélie Lorente from <a href="https://thenounproject.com/browse/icons/term/cn-tower/" target="_blank" title="CN Tower Icons">Noun Project</a> (CC BY 3.0)
-* [LucideIcons License](https://lucide.dev/license)
+* [Lucide Icons License](https://lucide.dev/license)
 

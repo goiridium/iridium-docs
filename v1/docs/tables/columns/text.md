@@ -1,8 +1,8 @@
 # Text Columns
 
-The text column allows you to simply render some text inside a cell of your table.
+The text column renders text inside a cell of your table.
 
-You can create a text column as so:
+You can create a text column like so:
 
 <<< @/sandbox/columns/text.go#intro{go}
 

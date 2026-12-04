@@ -2,7 +2,7 @@
 Attributes are straightforward to understand, but an extremely powerful tool for shaping how Iridium behaves. They let you script and customize your components beyond the options Iridium provides, without fully [overriding them](./overriding/index.md).
 
 Fields, layouts, tables, columns, filters, actions, pages and icons have an `Attributes` method (or `CellAttributes`, `RowAttributes`, ...; most also have a `*Fn` callback version) that takes a `templ.Attributes`, which is just a `map[string]any`.
-Iridium writes each entry as an HTML attribute on the component's main tag. Combine that with [HTMX](https://htmx.org/) and [Alpine.js](https://alpinejs.dev/), which every Iridium page loads, and your components can do a lot more.
+Iridium writes each entry as an HTML attribute on the component's main tag. Combine that with [htmx](https://htmx.org/) and [Alpine.js](https://alpinejs.dev/), which every Iridium page loads, and your components can do a lot more.
 
 <<< @/sandbox/advanced/attributes.go#intro{go}
 
@@ -10,10 +10,10 @@ Iridium writes each entry as an HTML attribute on the component's main tag. Comb
 
 *Try typing a space.*
 
-Iridium uses attributes itself, too: the `Live` method on form fields works by adding the HTMX attributes that send the field to the server when it changes.
+Iridium uses attributes itself, too: the `Live` method on form fields works by adding the htmx attributes that send the field to the server when it changes.
 
 :::danger Danger! - XSS risk
-Iridium (through templ) escapes attribute values, so a value can't break out of its attribute. But Alpine (`x-*`, `@click`, `:value`, ...) and HTMX (`hx-on`, `hx-vals`, ...) attributes are **code**: if you build one from data your users control, they can run their own JavaScript on your page, a <Tooltip text="XSS" tip="Cross-site scripting attacks. <a target='_' href='https://en.wikipedia.org/wiki/Cross-site_scripting'>Read more here</a>"> </Tooltip> attack.
+Iridium (through templ) escapes attribute values, so a value can't break out of its attribute. But Alpine (`x-*`, `@click`, `:value`, ...) and htmx (`hx-on`, `hx-vals`, ...) attributes are **code**: if you build one from data your users control, they can run their own JavaScript on your page, a <Tooltip text="XSS" tip="Cross-site scripting attacks. <a target='_' href='https://en.wikipedia.org/wiki/Cross-site_scripting'>Read more here</a>"> </Tooltip> attack.
 Hardcoded attributes you write yourself are fine. To get data into a script, pass it in a plain `data-*` attribute and read it from the script ([example](#passing-data-to-your-scripts)).
 :::
 
@@ -66,11 +66,11 @@ For styling, use `style`, or a `class`: it's added to the classes Iridium gives 
 <IridiumDemo id="attributes-styling" />
 
 ### Scripting
-For scripting, if you're not familiar with [HTMX](https://htmx.org/) or [Alpine.js](https://alpinejs.dev/), reading their documentation is a good start.
+For scripting, if you're not familiar with [htmx](https://htmx.org/) or [Alpine.js](https://alpinejs.dev/), reading their documentation is a good start.
 Many of Iridium's components are already Alpine components, so an Alpine attribute works without an `x-data` of your own, and can use the component's `$refs`. A table's components share some useful Alpine variables too, see [Alpine in tables](../tables/alpine.md).
 
-:::tip What if I don't wanna/can't use HTMX or Alpine?
-You are free to [register your own scripts](../customization/assets.md#registering-javascript) and call on them through attributes.
+:::tip What if I don't want to (or can't) use htmx or Alpine?
+You are free to [register your own scripts](../customization/assets.md#javascript) and call on them through attributes.
 :::
 
 ## Examples
@@ -113,9 +113,9 @@ Your server can talk back to your attributes too. `ctx.Trigger` adds an [`HX-Tri
 ## CSP mode
 With [CSP mode](../getting-started/global_config.md#csp-mode) on:
 
-* Iridium adds the request's `hx-nonce` to any tag whose attributes include an HTMX one (`hx-*`, `data-hx-*`, or their `:`/`x-bind:` forms), yours included, so your HTMX attributes keep working.
+* Iridium adds the request's `hx-nonce` to any tag whose attributes include an htmx one (`hx-*`, `data-hx-*`, or their `:`/`x-bind:` forms), yours included, so your htmx attributes keep working.
 * Alpine's CSP build evaluates expressions itself, and refuses some: no globals (`navigator`, `window`, `crypto`, ...), arrow functions, template literals and more (see [CSP mode](../getting-started/global_config.md#csp-mode)). Every example on this page uses a global, so none of them would work.
-  Move the logic into a component registered with `Alpine.data()` in a [registered script](../customization/assets.md#registering-javascript), and only name it in your attributes, e.g. `{"x-data": "copyEmail", "data-email": ..., "@click": "copy"}` with:
+  Move the logic into a component registered with `Alpine.data()` in a [registered script](../customization/assets.md#javascript), and only name it in your attributes, e.g. `{"x-data": "copyEmail", "data-email": ..., "@click": "copy"}` with:
 
 ```js
 document.addEventListener('alpine:init', () => {

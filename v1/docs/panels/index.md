@@ -80,7 +80,7 @@ Users don't see what they can't open: a denied page, group or resource leaves th
 :::
 
 :::warning Route values in sidebar callbacks
-When the sidebar refreshes on its own (to update a badge, say), it reuses the route values of the last page the user loaded, for up to an hour. A sidebar callback (a label, a badge, `CanAccess`) that reads route values to show data should check the user can still see them itself.
+When the sidebar is refreshed without a page load (after `ctx.RefreshNavigation()`, to update a count in a label, say), it reuses the route values of the last page the user loaded, for up to an hour. A sidebar callback (a label, a badge, `CanAccess`) that reads route values to show data should check the user can still see them itself.
 :::
 
 ## Standalone Pages
@@ -115,7 +115,7 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 
 | Middleware | What it does |
 |---|---|
-| `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to HTMX requests. Without it your pages render bare. |
+| `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to htmx requests. Without it your pages render bare. |
 | `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
 | `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
 | `middleware.Recovery` | Turns a panic in a handler into a 500 instead of a dropped connection (once part of the response is sent, it aborts the connection instead). |
@@ -145,8 +145,23 @@ On phones the navigation always folds into a sidebar.
 Unless you `HideSidebarSwitcher()`, the header has a button that lets users flip between the left & top layouts, and their choice is remembered in their browser, over your `NavStyle`.
 :::
 
+## Sidebar Style
+With left navigation, the sidebar comes in two styles on a desktop. Pick one with `SidebarStyle`:
+
+```go
+panel.New(mux).
+    ID("admin").
+    Path("admin").
+    SidebarStyle(panel.SidebarTraditional)
+```
+
+* `panel.SidebarModern` (the default) keeps the sidebar collapsed to its icons until the pointer rests beside it, then opens it over the content without moving it. It closes when the pointer leaves, or on Escape. There's no top bar: the sidebar's bottom row holds a pin button that keeps the sidebar open beside the content, then your [header actions](#header-actions), the theme and sidebar position switchers and the notifications bell.
+* `panel.SidebarTraditional` keeps the sidebar beside the content, full width or collapsed to its icons, with a [top bar](#top-bar-header) above the content.
+
+`SidebarStyleFn(func(ctx *ctxbase.Context) panel.SidebarStyle)` picks the style for each request (from the signed-in user's settings, say) and takes precedence over `SidebarStyle`. Phones keep a top bar and a drawer in either style.
+
 ## Top Bar & Header
-With left navigation, your pages get a header bar along the top. It holds the sidebar collapser, your [header actions](#header-actions), and the built-in theme (light/dark) & sidebar position switchers. You can trim it down:
+With left navigation in the traditional [sidebar style](#sidebar-style), your pages get a header bar along the top. It holds the sidebar collapser, your [header actions](#header-actions), and the built-in theme (light/dark) & sidebar position switchers. You can trim it down:
 
 <<< @/sandbox/panels/panel.go#top-bar{go}
 
@@ -156,9 +171,9 @@ With left navigation, your pages get a header bar along the top. It holds the si
 
 * `HideTopBar()` removes the header entirely (along with everything in it).
 * `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxbase.Context) bool)` decides per request.
-* `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls.
+* `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls. In the modern style, `HideCollapser()` removes the pin button.
 
-Each of these takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off.
+Each of these takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off. `HideTopBar` and `RevealTopBar` only apply to the traditional style, since the modern style has no top bar on a desktop.
 
 With top navigation, these controls sit at the right of the top bar instead.
 
@@ -214,7 +229,7 @@ Panels can show an inbox of notifications kept for your signed in users. It's no
 iridium.NewApp(cfg).PersistedNotifications(centre)
 ```
 
-`PersistedNotifications(centre)` on a panel does the same for just that panel. The inbox button only appears for signed in users.
+`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
 
 ## Multiple Panels
 An app can serve as many panels as you like, each with its own path, navigation & middleware. Here's a second panel for your staff, sharing the customers resource with the admin panel:

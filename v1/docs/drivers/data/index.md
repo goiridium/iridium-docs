@@ -52,7 +52,7 @@ On a page with route values (`/teams/{team}/members`), read them with `ctx.IntPa
 * any other error answers with a 500.
 
 ## Scoping rows
-Both built-in drivers take a global query, `WithGlobalQuery`, which every operation goes through: listing, finding, updating, upserting and deleting. A record outside it is invisible: `FindByID` doesn't find it, and `Update`, `Upsert` and `Delete` refuse it with `driver.ErrNotFound` (a `Delete` skips it).
+Both built-in drivers take a global query, `WithGlobalQuery`, which every operation goes through: listing, finding, updating, upserting and deleting. A record outside it is invisible: `FindByID` doesn't find it, `Update` and `Upsert` refuse it with `driver.ErrNotFound`, and `Delete` skips it.
 
 :::warning Filters are not access control
 Users choose their table filters, so never use a filter to hide rows a user mustn't see. Scope the driver instead, with `WithGlobalQuery` inside a `DriverFn`. See [GORM](gorm.md#global-queries) and [Slice](slice.md#global-queries).
@@ -61,7 +61,7 @@ Users choose their table filters, so never use a filter to hide rows a user must
 ## IDs
 Drivers find your model's ID through `core.GetID` and `core.SetID`. By default they read a field named `ID` (or `Id`) through reflection, and integer IDs use `0` for "not saved yet", as GORM does.
 
-If your model implements `core.IDAware`, drivers call its methods instead (Iridium's comments put it at 20-30x faster than reflection):
+If your model implements `core.IDAware`, drivers call its methods instead, which is much faster than reflection:
 
 <<< @/sandbox/drivers/planet.go#id-aware{go}
 

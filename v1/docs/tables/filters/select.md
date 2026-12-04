@@ -1,5 +1,5 @@
 # Select Filter
-A select filter inserts a select box with predefined options that allows users to select one or many
+A select filter adds a select box with predefined options, letting users pick one or more
 options to filter by.
 
 ### Common Methods
@@ -10,7 +10,7 @@ The examples on this page use `AboveTable()` so the filter sits in plain sight. 
 :::
 
 ## Getting Started
-You can create a select filter as so:
+You can create a select filter like so:
 
 <<< @/sandbox/filters/select.go#intro{go}
 
@@ -21,12 +21,9 @@ The key of each option is the value the filter sends to your driver, which by de
 *Active filters* bar.
 
 ## Options
-:::info Unsorted Maps
-Go does not provide a built-in data structure for maintaining insertion order into maps.
-
-Iridium has its own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue.
-To list your options in a particular order, pass a slice of `Pair`s to `Options`, as above. If you don't care about order, you can pass in a
-simple `map[string]string` as well.
+:::info Option order
+Go maps don't keep their insertion order. To list your options in a particular order, pass a slice of `Pair`s to `Options`, as above.
+If you don't care about order, pass a plain `map[string]string` to [OptionsUnordered](#unordered-options) instead.
 :::
 
 The examples on this page spell the pairs out as `collections.Pair[string, string]` (from `github.com/goiridium/iridium/core/collections`). With your
@@ -39,7 +36,7 @@ To build the options on each request (from your data, the current user, ...), us
 <IridiumDemo id="filter-select-options-fn" :min-height="320" />
 
 ## Unordered Options
-If order is no concern in your select's available options, you can use the `OptionsUnordered` method like so:
+If the order of your options doesn't matter, pass a `map[string]string` to `OptionsUnordered`. The options are then listed in no particular order:
 
 <<< @/sandbox/filters/select.go#options-unordered{go}
 
@@ -62,7 +59,7 @@ By default, once an option is picked a single select can only be cleared from th
 <IridiumDemo id="filter-select-nullable" :min-height="320" />
 
 ## Multiple
-You can enable selecting multiple values in your options as so:
+You can enable selecting multiple values in your options like so:
 
 <<< @/sandbox/filters/select.go#multiple{go}
 

@@ -1,7 +1,7 @@
 # Card
 Cards are a layout option that encloses your form components inside a bordered area.
 
-You can create a card as so:
+You can create a card like so:
 
 <<< @/sandbox/layouts/card.go#basic{go}
 
@@ -12,7 +12,7 @@ For a list of common layout component methods, see [here](./index.md).
 
 
 ## Label
-You can specify the label displayed in the card's header as so. Without one, the card's name is shown.
+You can specify the label displayed in the card's header like so. Without one, the card's name is shown.
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#label{go} [static]
@@ -22,7 +22,7 @@ You can specify the label displayed in the card's header as so. Without one, the
 <IridiumDemo id="card-label" />
 
 ## Description
-You can specify the description for the card as so:
+You can specify the description for the card like so:
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#description{go} [static]
@@ -33,7 +33,7 @@ You can specify the description for the card as so:
 
 ## Inline
 The `Inline` option will re-orient your card to a horizontal look where the card header is inline with the content.
-On small screens, the card will revert to a top-down orientation automatically
+On small screens, the card reverts to a top-down orientation automatically.
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#inline{go} [static]
@@ -43,9 +43,8 @@ On small screens, the card will revert to a top-down orientation automatically
 <IridiumDemo id="card-inline" />
 
 ## Aside
-The `Aside` option will re-orient your card to a horizontal look where the card header is inline with the content. 
-
-`Aside` does not include the card's header inside the card itself, instead placing it outside the card.
+The `Aside` option also gives your card a horizontal look with the header beside the content, but
+places the header outside the card instead of inside it.
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#aside{go} [static]
@@ -63,7 +62,7 @@ The header sits on the left by default. You can set it explicitly with:
 <<< @/sandbox/layouts/card.go#left-header{go}
 
 ### Header Right
-To position the card's header to the right, you can do so with:
+To position the card's header on the right, use:
 
 <<< @/sandbox/layouts/card.go#right-header{go}
 
@@ -76,7 +75,7 @@ To set the card's header position from a value, or dynamically, you can use the 
 
 
 ## No Header
-You can remove the card's header entirely as so:
+You can remove the card's header entirely like so:
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#no-header{go} [static]
@@ -86,7 +85,7 @@ You can remove the card's header entirely as so:
 <IridiumDemo id="card-no-header" />
 
 ## Collapsible
-You can allow your card to be collapsible as so. Click the chevron in the header (or shift-click the header) to collapse it.
+You can make your card collapsible like so. Click the chevron in the header (or shift-click the header) to collapse it.
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#collapsible{go} [static]
@@ -101,7 +100,7 @@ You can allow your card to be collapsible as so. Click the chevron in the header
 :::
 
 ## Start Collapsed
-When [Collapsible](#collapsible) is enabled, you can choose whether your card starts collapsed as so.
+When [Collapsible](#collapsible) is enabled, you can choose whether your card starts collapsed like so.
 Try submitting the example below without a city: the card opens to show you the error.
 
 ::: code-group
@@ -112,7 +111,7 @@ Try submitting the example below without a city: the card opens to show you the 
 <IridiumDemo id="card-start-collapsed" />
 
 ## Collapse Duration
-When [Collapsible](#collapsible) is enabled, you can choose how long the collapsing animation takes, as a `time.Duration` (half a second by default), as so:
+When [Collapsible](#collapsible) is enabled, you can choose how long the collapsing animation takes, as a `time.Duration` (half a second by default), like so:
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#collapse-duration{go} [static]
@@ -121,10 +120,10 @@ When [Collapsible](#collapsible) is enabled, you can choose how long the collaps
 
 <IridiumDemo id="card-collapse-duration" />
 
-This is powered by alpine's [collapse plugin](https://alpinejs.dev/plugins/collapse)
+This is powered by Alpine.js's [collapse plugin](https://alpinejs.dev/plugins/collapse).
 
 ## Minimum Collapse Height
-When [Collapsible](#collapsible) is enabled, you can choose the minimum height of your section in pixels as so:
+When [Collapsible](#collapsible) is enabled, you can choose the minimum height of the collapsed card in pixels like so:
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#collapse-min{go} [static]
@@ -133,6 +132,6 @@ When [Collapsible](#collapsible) is enabled, you can choose the minimum height o
 
 <IridiumDemo id="card-collapse-min" />
 
-Zero pixels is the default (in other words, it completely hides your section as its default behaviour).
+The default is zero pixels, so a collapsed card's content is hidden completely.
 
-This is powered by alpine's [collapse plugin](https://alpinejs.dev/plugins/collapse)
+This is powered by Alpine.js's [collapse plugin](https://alpinejs.dev/plugins/collapse).

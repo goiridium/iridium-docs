@@ -6,9 +6,9 @@ Tabs allow you to specify multiple pages which users can switch between to view 
 <IridiumDemo id="tabs-basic" :min-height="260" />
 
 :::info
-Tabs will submit all content on all pages when posting your form to the backend. 
+Tabs submit the fields on every tab when your form is posted.
 
-Iridium currently preloads all content on each tab, and uses Alpine.js to switch tabs client side. HTMX/Server-side powered tabs will come after `V1`.
+Every tab's content is rendered up front, and Alpine.js switches between tabs client side.
 
 Tabs don't remember the active tab across reloads: a reload opens the [default tab](#default-tab) again.
 :::
@@ -37,7 +37,7 @@ If you need dynamic control over which tabs show, use [Hidden](#tab-hidden) or [
 <IridiumDemo id="tabs-label" :min-height="220" />
 
 ## Aside
-You can position your tabs to the left of your tab's content as so:
+You can position your tabs to the left of their content like so:
 
 ::: code-group
 <<< @/sandbox/layouts/tabs.go#aside{go} [static]
@@ -52,11 +52,11 @@ You're able to specify the title of your tab using the `Title` method. Without o
 <<< @/sandbox/layouts/tabs.go#title{go}
 
 ## Tab - Schema
-You can specify the form components inside each your tabs by using the `Schema` method, just like any other layout.
+You can specify the form components inside each of your tabs by using the `Schema` method, just like any other layout.
 See the [Tabs](#tabs) section above.
 
 ## Tab - Icons
-You can specify a prefix and/or postfix icon for your tab using the `PrefixIcon` & `PostfixIcon` methods as so:
+You can specify a prefix and/or postfix icon for your tab using the `PrefixIcon` & `PostfixIcon` methods like so:
 
 <<< @/sandbox/layouts/tabs.go#icons{go}
 
@@ -72,7 +72,7 @@ Both have a callback variant:
 :::
 
 ## Tab - Badges
-You can add a text badge before or after your tab's title using the `PrefixText` & `PostfixText` methods as so:
+You can add a text badge before or after your tab's title using the `PrefixText` & `PostfixText` methods like so:
 
 <<< @/sandbox/layouts/tabs.go#badges{go}
 
@@ -86,7 +86,7 @@ Both have a callback variant, handy for counts:
 :::
 
 ## Tab - Disabled
-You can decide if a tab needs to be disabled using the `Disabled` method as so:
+You can decide if a tab needs to be disabled using the `Disabled` method like so:
 
 ::: code-group
 <<< @/sandbox/layouts/tabs.go#disabled{go} [static]
@@ -96,7 +96,7 @@ You can decide if a tab needs to be disabled using the `Disabled` method as so:
 <IridiumDemo id="tabs-disabled" />
 
 :::info 
-Disabled does not apply `hidden` to your tab's content, it will remove it completely from your HTML. Please be mindful of this when submitting forms.
+A disabled tab's content isn't hidden with `hidden`: it isn't rendered at all. Its fields aren't submitted, so they keep the values the record already has.
 :::
 
 ## Tab - Hidden
@@ -129,7 +129,7 @@ Tabs are shown in the order you pass them to `Schema`, and the first one is open
 ## Default Tab
 You can specify the tab to open first using the `DefaultTab` method, by the tab's name.
 
-**If it can't find your tab by its name, or that tab is hidden or disabled, the first available tab is chosen**
+**If it can't find your tab by its name, or that tab is hidden or disabled, the first available tab is chosen.**
 
 ::: code-group
 <<< @/sandbox/layouts/tabs.go#default-tab{go} [static]
@@ -139,7 +139,7 @@ You can specify the tab to open first using the `DefaultTab` method, by the tab'
 <IridiumDemo id="tabs-default-tab" />
 
 ## Grid Columns
-Your Form Tabs operate just like normal layouts. Each `FormTab` has its own grid, so every tab can have its own columns. [See more here](index.md)
+Tabs work just like other layouts. Each `FormTab` has its own grid, so every tab can have its own columns. [See more here](./index.md).
 
 <<< @/sandbox/layouts/tabs.go#columns{go}
 

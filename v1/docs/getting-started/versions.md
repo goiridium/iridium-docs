@@ -77,6 +77,7 @@ _December 3, 2026_
 * Fixed: a select filter whose options resolved to a nil map no longer panics when its table renders.
 
 ### v0.2.0-alpha.7
+_December 2, 2026_
 
 * Charts are drawn with [Chart.js](https://www.chartjs.org/) (MIT) instead of ApexCharts. ApexCharts' licence isn't open source:
   organizations over USD 2M in revenue needed a paid licence. `ChartData` keeps the same keys and types (`area`, `line`, `bar`,
@@ -85,11 +86,13 @@ _December 3, 2026_
 * Every app serves its bundled third-party licence notices at `/static/assets/THIRD_PARTY_LICENSES.txt`.
 
 ### v0.2.0-alpha.6
+_December 2, 2026_
 
 * In production Iridium gzips its embedded JS and CSS on the first request and keeps the result, instead of shipping
   precompressed copies. Brotli is gone: clients that only accept brotli get the files uncompressed.
 
 ### v0.2.0-alpha.5
+_December 2, 2026_
 
 * <Badge type="danger" text="Breaking" /> The icons moved to `github.com/goiridium/iridium-icons` (v1.1.0), next to Iridium. They were `github.com/iridiumgo/iridium-icons`, in an organization name nobody holds any more. Iridium's APIs take the new path's `icon.Icon`, so update the icons with Iridium:
   ```sh
@@ -100,6 +103,28 @@ _December 3, 2026_
   go tool templ generate && go mod tidy
   ```
 * The logger and layout manager plugins moved too: `github.com/goiridium/iridium-logger` (v0.3.0) and `github.com/goiridium/iridium-layout-manager` (v0.8.0).
+
+### v0.2.0-alpha.4
+_November 26, 2026_
+
+* Visual fixes: when the sidebar has more links than fit, a line over its footer shows there are more below. The modern sidebar's collapsed rail no longer shows a tooltip with each link's name.
+
+### v0.2.0-alpha.3
+_November 23, 2026_
+
+* The modern sidebar keeps priority header actions and the notifications bell in sight, and its collapsed rail no longer opens flyouts.
+* A vertical mouse wheel scrolls tab strips that overflow sideways.
+* Fixes for submenu placement and pointer handling in action menus.
+
+### v0.2.0-alpha.2
+_November 20, 2026_
+
+* <Badge type="warning" text="Visual change" /> A new sidebar style, `panel.SidebarModern`, is now the default: the sidebar stays collapsed to its icons until the pointer rests beside it, and the top bar's controls move into its bottom row. To keep the old layout, call `SidebarStyle(panel.SidebarTraditional)` on your panel, or pick per request with `SidebarStyleFn`. `HideTopBar` and `RevealTopBar` only apply to the traditional style. See [Sidebar Style](../panels/index.md#sidebar-style).
+* Action menus can nest: `Submenu(items...)` on a menu action opens a panel of more items, in grouped row actions, the right-click row menu and the user menu. See [Grouped actions](../tables/actions/grouped_row_actions.md#submenus).
+* The CLI's `init` writes Iridium's agent guide (`AGENTS.md`, with a `CLAUDE.md` that imports it) into new apps, and `make:agents` writes it into an existing one. See [Building with agents](./first_steps/agents.md).
+* Charts, FilePond and flatpickr load only on pages that use them, and a page downloads only the theme it shows.
+* A language you add with `i18n.SetTranslator` now works in the browser too: the locale switcher, date picker and upload field use your catalogue's locales.
+* Fix: a copied action's routes check the copy's permissions.
 
 ### v0.2.0-alpha.1
 _November 18, 2026_
@@ -476,7 +501,7 @@ The big one: a long hardening pass over the whole framework. Read this one caref
 
 <Badge type="danger" text="Breaking" />
 
-* Iridium is secure by default. Only an `AppEnv` of `development`, `dev`, `local` or `test` relaxes the defaults; anything else,
+* Iridium defaults to production settings. Only an `AppEnv` of `development`, `dev`, `local` or `test` relaxes the defaults; anything else,
   **unset included**, gets production settings (Secure cookies, cached assets, HSTS, asserts off, login throttling). Set `AppEnv` to `"development"` for local work. See [Environment](./global_config.md#environment).
 * The app refuses to start unless `AppKey` decodes to at least 32 bytes and `AppEncryptionKey` to exactly 32. See [Keys](./global_config.md#keys).
 * The default upload folders moved from `./test_files/storage` and `./test_files/tmp` to `./storage/files` and `./storage/tmp`.

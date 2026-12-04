@@ -1,7 +1,7 @@
 # Grid
 Grids are the simplest form of the layout components. They will group particular items together on your form, but have no renderable content of their own.
 
-You can create a grid as so:
+You can create a grid like so:
 
 <<< @/sandbox/layouts/grid.go#basic{go}
 

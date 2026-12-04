@@ -5,7 +5,7 @@ instead of a database.
 
 :::info Before you begin
 * You'll need Go and a Go module with Iridium installed. See [Installation](../install.md).
-* If you'd rather skip some of the manual steps, use our [CLI](./cli.md). It writes the same layout and function names you'll type here.
+* If you'd rather skip some of the manual steps, use our [CLI](./cli.md). It writes the same layout and function names you'll type here, split across a few more files.
 * Our full-featured demo is available [here](https://github.com/goiridium/iridium-demo). Feel free to clone and run it yourself.
 :::
 

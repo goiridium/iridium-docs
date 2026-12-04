@@ -55,7 +55,7 @@ Iridium registers a few of its own components as static views, under the constan
 | `ErrorNotFoundView`, `ErrorForbiddenPageView`, `ErrorUnauthorizedView`, `ErrorBadRequestView`, `ErrorServiceUnavailableView`, `ErrorInternalServerErrorView` | The error pages (404, 403, 401, 400, 503, and 500 for every other error) |
 
 ### Error pages
-The error pages are shown by the `middleware.ErrorPages` panel middleware, in place of the body of an error response. HTMX requests don't get a page: the error's message shows as a toast instead.
+The error pages are shown by the `middleware.ErrorPages` panel middleware, in place of the body of an error response. htmx requests don't get a page: the error's message shows as a toast instead.
 
 Each error page has a button back to the root of your panel. To send it somewhere else, use `middleware.ErrorPagesWithHome("/admin/orders")` in place of `ErrorPages` (a path or a full URL). Outside a panel, that's the only way to get the button.
 

@@ -1,5 +1,5 @@
 # Chart Widgets
-Chart widgets draw a chart in a card on your page. They're rendered with [Chart.js](https://www.chartjs.org/) (MIT), which ships with Iridium (`/static/assets/js/charts.js`, loaded only on pages that have a chart), so there's nothing to install and no CDN involved.
+Chart widgets draw a chart in a card on your page. They're rendered with [Chart.js](https://www.chartjs.org/) (MIT), which ships with Iridium and is loaded only on pages that have a chart, so there's nothing to install and no CDN involved.
 
 ## Creating a chart widget
 There's no generated alias for charts yet: build one with `chart.New[*ctxwidget.Widget](slug)`, from `github.com/goiridium/iridium/core/widget/chart` (and `ctxwidget` from `github.com/goiridium/iridium/core/context/ctxwidget`):
@@ -53,4 +53,4 @@ Give `series` several entries to draw several series on one chart.
 Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`, as in the chart types example above. See [layout](index.md#layout).
 
 ## Live charts
-Chart widgets are drawn when the page renders, and `ChartDataFn` builds their data again on every render: a row action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.
+Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.

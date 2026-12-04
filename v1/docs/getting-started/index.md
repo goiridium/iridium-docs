@@ -5,9 +5,9 @@ layout: doc
 # Introducing Iridium
 
 Iridium is a server-side rendered hypermedia-driven
-UI framework for building admin panels in [Go](https://go.dev/). Built with [HTMX](https://htmx.org/), [Alpine.js](https://alpinejs.dev/), & styled like [Shadcn](https://ui.shadcn.com/).
+UI framework for building admin panels in [Go](https://go.dev/). Built with [htmx](https://htmx.org/) and [Alpine.js](https://alpinejs.dev/), and styled like [shadcn/ui](https://ui.shadcn.com/).
 
-It lets you get resources, forms, tables, widgets, etc. up and running quickly so you, the backend loving Gopher, can stay in the backend yet still produce a quality interface.
+It lets you get resources, forms, tables, widgets, etc. up and running quickly so you, the backend-loving Gopher, can stay in the backend yet still produce a quality interface.
 
 ::: warning Iridium is in alpha
 APIs are subject to change between releases, and stabilization is an ongoing process. See [Versions & Upgrading](./versions.md) for what changed in each release.
@@ -32,12 +32,12 @@ Register it with a panel, and you have a working admin panel:
 
 ## Is Iridium right for you?
 ### Who it's for
-Iridium is a package to develop admin panels rapidly that perform well & look good. It's ultimately intended for solo Go developers, small teams, and larger teams who:
+Iridium is a package for building admin panels quickly that perform well and look good. It's intended for solo Go developers, small teams, and larger teams who:
 * need straightforward admin panels built quickly,
 * would prefer to keep the entire stack in Go, and avoid writing their UIs in another JS framework,
 * are comfortable with some basics around server-side rendering.
 
-Iridium's goal is to give you intelligent defaults and options for 95% of your admin panel's UI requirements, and a smooth experience extending or overriding that last 5%.
+Iridium aims to cover most of what an admin panel's UI needs with sensible defaults, and to make extending or overriding the rest straightforward.
 
 ### Who it isn't for
 Iridium is not intended, nor is it recommended, as a general UI framework. For larger teams with dedicated front-end devs experienced with an SPA framework, or teams who need maximal flexibility for the future, Iridium is likely not a good fit.
@@ -52,14 +52,14 @@ _In other words:_
 * Enforce a particular ORM, database, logger, migration style, or router for your application
 * Require additional build steps
 * Take full control of your router
-* Have hidden, massive internal dependencies
+* Pull GORM, a database driver or other heavy dependencies into your build unless you import the packages that use them
 
 ***We do***:
 * Take control of sections of your `net/http` router, specifically the routes under, say, `/admin` where your panel lives
 * Require the use of [templ](https://templ.guide/) _when extending or overriding Iridium's components_
-* Encourage the use of HTMX, Alpine, and Tailwind when customizing Iridium
+* Encourage the use of htmx, Alpine, and Tailwind when customizing Iridium
 
-*Internally Iridium only uses `net/http` which makes integration with your preferred router easier*
+*Iridium's routing is plain `net/http`, so it mounts under whichever router you already use.*
 
 ### Buying in
 Iridium isn't perfect (and is still in alpha). Even in its final state, it will have shortcomings you should think carefully about before investing your time and energy.
@@ -75,7 +75,7 @@ That flexibility gives you a lot of power to account for unforeseen and unsuppor
 That "buy-in" takes your time and effort. We feel that within the bounds of Iridium's intended use case (admin panels) that commitment is worth the time saving you'll experience, but that is not always true, particularly if your app's requirements may vary widely in the future into areas Iridium does not have native support.
 
 ### Trade-offs
-* **Binary sizes:** Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics can inflate the size of your final binary. We encourage you to make use of our prune command bundled with Iridium's cli to prevent bloat, but Iridium does produce larger binaries than you may expect.
+* **Build times and binary sizes:** Iridium relies heavily on generics to provide type-safe callbacks, forms, tables, etc. This increases the safety of your application by relying more on compile-time checks for correctness, and speeds up your development, but it is not a free lunch: generics inflate both your build times and the size of your final binary. The CLI's [`prune:aliases`](./code_gen.md#pruning-unused-helpers) command cuts build times considerably, but Iridium still produces larger binaries than you may expect.
 * **Network round trips:** Iridium renders on the server, so live form fields, filters, table pages, etc. are requests to your app. On a reasonably fast connection that feels instant, but on a slow one your users will notice. See [reactivity](../forms/reactivity.md#drawbacks).
 
 ### Before committing
@@ -91,34 +91,33 @@ This is likely a common conclusion, particularly in Iridium's alpha phases. If y
 Just one (or a couple) things holding you back? Start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions) and say what you need.
 :::
 :::details Iridium doesn't work for me or my team.
-That is totally cool! Thanks for considering it!
+That's fine. Thanks for considering it, and see the [alternatives](#alternatives).
 
 Iridium is MIT-licensed, so if there are sections you'd like to take for your project, feel free to grab any (just include our license). Here is our [GitHub](https://github.com/goiridium/iridium).
 :::
 
 ### Alternatives
-Iridium is still in alpha, so it may not be the right fit for your production application today. <Tooltip tip="Hey! <a href='/v1/docs/contributing'>Contributions</a> are welcome to push it there!" type="bulb"> </Tooltip>
+Iridium is still in alpha, so it may not be the right fit for your production application today. <Tooltip tip="<a href='/v1/docs/contributing'>Contributions</a> are welcome." type="bulb"> </Tooltip>
 
-* Comfortable with some Laravel and need an excellent admin panel builder?
-  * 💡 [FilamentPHP](https://filamentphp.com)
+* Comfortable with Laravel and need a mature admin panel builder?
+  * [FilamentPHP](https://filamentphp.com)
 * Want to build everything yourself?
-  * Our style sheets are forked from the lovely [BasecoatUI](https://basecoatui.com)
-  * We forked some prebuilt Tailwind + Alpine components from the awesome [PinesUI](https://devdojo.com/pines)
+  * Our style sheets are forked from [Basecoat](https://basecoatui.com)
+  * We forked some prebuilt Tailwind + Alpine components from [PinesUI](https://devdojo.com/pines)
 
 ## About the project
 ### Will Iridium continue to be maintained?
-Iridium is in use today for industrial broadcast software, meaning maintenance of Iridium will continue for many years to come.
-As the creator, I hope to see new contributors bringing their own ideas and expanding the library beyond where I've taken it,
-but even if no community forms or I had chosen to keep this closed-source, Iridium will receive regular updates and bug fixes.
+Yes. Iridium runs in production in industrial broadcast software, so its upkeep doesn't depend on a community forming around it.
+I hope new contributors bring their own ideas and take the library beyond where I've taken it, but updates and bug fixes will keep coming either way.
 
 ### How is AI used in this project?
-How Iridium uses AI has changed over the course of its development, and it's worth being upfront about.
+How AI is used in building Iridium has changed over its development, so here's an upfront account.
 
-When the project started in 2025, AI models weren't reliable enough to trust with large changes, so I wrote most of Iridium by hand and used AI for help on hard problems. I designed the core architecture myself: how an app boots, and how each component is declared as a configurable *resolvable* and turned into a *concrete* value for each request.
+When the project started in 2025, I led development and used AI as support. AI models weren't reliable enough for large changes then, so I wrote most of Iridium by hand. I designed the core architecture myself: how an app boots, and how each component is declared as a configurable *resolvable* and turned into a *concrete* value for each request.
 
-That changed in 2026 with frontier models like Claude Opus 5.5, which were capable enough for me to let them lead much of the implementation work. Before release, they reviewed every line of Iridium's code, catching bugs and finding performance improvements I wouldn't have had time for. Without them, Iridium either wouldn't be releasing in 2026, or would be releasing in a rougher, buggier state.
+In 2026 the roles reversed. Frontier models like Claude Opus 5.5 became capable enough to lead much of the implementation, and my role shifted to directing and supporting that work. Before release they reviewed the whole codebase, catching bugs and finding performance improvements I wouldn't have had time for. Without them, Iridium would have released later, or in a rougher state.
 
-AI is now an integral part of how Iridium is built, and it will stay that way.
+AI is now part of how Iridium is built, and that won't change.
 
 ## Next Steps
 Ready to give it a go?
