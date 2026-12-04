@@ -5,7 +5,7 @@ instead of a database.
 
 :::info Before you begin
 * You'll need Go and a Go module with Iridium installed. See [Installation](../install.md).
-* If you'd rather skip some of the manual steps, use our [CLI](./cli.md).
+* If you'd rather skip some of the manual steps, use our [CLI](./cli.md). It writes the same layout and function names you'll type here.
 * Our full-featured demo is available [here](https://github.com/goiridium/iridium-demo). Feel free to clone and run it yourself.
 :::
 
@@ -21,9 +21,9 @@ my-app/
     ├── panels/
     │   └── admin_panel.go
     └── resources/
-        └── appointments/
-            ├── appointment_resource.go
-            └── appointment_resource_iridium.go # generated
+        └── appointments_resource/
+            ├── resource.go
+            └── resource_iridium.go # generated
 ```
 
 The examples assume your module is called `my-app`. Swap in your own module path wherever you see it.
@@ -45,23 +45,23 @@ type Appointment struct {
 ```
 
 ## 2. Create a resource file
-A [resource](../../resources/index.md) is a collection of CRUD pages for a single model type. Create a package for it:
+A [resource](../../resources/index.md) is a collection of CRUD pages for a single model type. Give it a package of its own:
 
 ```sh
-mkdir -p iridium/resources/appointments
-touch iridium/resources/appointments/appointment_resource.go
+mkdir -p iridium/resources/appointments_resource
+touch iridium/resources/appointments_resource/resource.go
 ```
 
 ## 3. Generate your type aliases
 Iridium's forms, tables, and pages are generic over your model, which gets verbose fast (`fields.NewInput[models.Appointment]("Name")`).
 A [code generator](../code_gen.md) writes short aliases for them (`FormInput("Name")`) into your resource's package.
 
-Put this at the very top of `appointment_resource.go`:
+Put this at the very top of `resource.go`:
 
 ```go
-// iridium/resources/appointments/appointment_resource.go
+// iridium/resources/appointments_resource/resource.go
 //go:generate go run github.com/goiridium/iridium/cmd/alias -type=Appointment -source=models/appointment.go
-package appointments
+package appointments_resource
 ```
 
 `-type` is your struct's name and `-source` is the file declaring it, relative to your module's root. Now run the generator from your module's root:
@@ -70,106 +70,95 @@ package appointments
 go generate ./...
 ```
 
-You should see `appointment_resource_iridium.go` appear next to your resource file. It contains the generated aliases and should not be edited by hand.
+You should see `resource_iridium.go` appear next to your resource file. It contains the generated aliases and should not be edited by hand.
 Rerun `go generate` whenever you change the `//go:generate` line or update Iridium.
 
-## 4. Create a driver
-A [driver](../../drivers/data/index.md) tells Iridium how to read and write your records. We'll use the slice driver, which stores
-records in a Go slice guarded by a mutex.
+## 4. Create a table
+Tables power the list page. Add a function returning your table to `resource.go`. It takes a [driver](../../drivers/data/index.md), which tells Iridium how to read and write your records; you'll pick one when you register the resource in step 7.
 
 ```go
-// iridium/resources/appointments/appointment_resource.go
+// iridium/resources/appointments_resource/resource.go
 //go:generate go run github.com/goiridium/iridium/cmd/alias -type=Appointment -source=models/appointment.go
-package appointments
+package appointments_resource
 
 import (
-    "sync"
-    "time"
-
     "my-app/models"
 
+    "github.com/goiridium/iridium/core/context/ctxpanel"
     "github.com/goiridium/iridium/core/driver"
-    "github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
-var (
-    appointments = []models.Appointment{
-        {ID: 1, Name: "Planning meeting", Date: time.Now()},
-        {ID: 2, Name: "Design review", Date: time.Now().Add(24 * time.Hour)},
-    }
-    appointmentsMu sync.RWMutex
-)
-
-// getDriver returns a driver over the in-memory appointments slice.
-func getDriver() driver.IDriver[models.Appointment] {
-    return slicedriver.New(&appointments, &appointmentsMu)
+// ListTable lists the appointments.
+func ListTable(d driver.IDriver[models.Appointment]) *AppointmentTable {
+    return Table(d).
+        Columns(
+            TextColumn("Name"),
+            TextColumn("Date").DateTime(),
+        )
 }
 ```
 
-:::info
-In a real application you'd likely use the [GORM driver](../../drivers/data/gorm.md) to connect to a database, or write a [custom driver](../../drivers/data/custom.md).
-The rest of this guide doesn't change when you swap drivers.
-:::
+`AppointmentTable`, `Table`, and `TextColumn` all come from the generated file. `DateTime()` formats the column's time. You can read more about tables [here](../../tables/index.md).
 
 ## 5. Create a form
-Forms power the view, create, and edit pages. Add a function returning your form definition to the same file:
+Forms power the view, create, and edit pages:
 
 ```go
-// iridium/resources/appointments/appointment_resource.go
+// iridium/resources/appointments_resource/resource.go
 
-// GetAppointmentForm has two fields, bound to the appointment's
+// RecordForm has two fields, bound to the appointment's
 // Name and Date properties.
-func GetAppointmentForm() *AppointmentForm {
-    return Form(getDriver()).
+func RecordForm(d driver.IDriver[models.Appointment]) *AppointmentForm {
+    return Form(d).
         Schema(
             FormInput("Name").Required(),
             FormTime("Date"),
         )
 }
 ```
-`AppointmentForm`, `Form`, `FormInput`, and `FormTime` all come from the generated file. You can read more about forms [here](../../forms/index.md).
 
-## 6. Create a table
-Tables power the list page:
+You can read more about forms [here](../../forms/index.md).
 
-```go
-// iridium/resources/appointments/appointment_resource.go
-
-func GetAppointmentTable() *AppointmentTable {
-    return Table(getDriver()).
-        Columns(
-            TextColumn("Name"),
-            TextColumn("Date"),
-        )
-}
-```
-
-You can read more about tables [here](../../tables/index.md).
-
-## 7. Create the resource and its pages
-The generated file also has ready-made list, create, view, and edit pages. Hand them your table and form:
+## 6. Create the resource and its pages
+The generated file also has ready-made list, create, view, and edit pages. Hand them your table and form, then link them: clicking a row in the list opens that appointment's view page, and the view page gets an **Edit** button.
 
 ```go
-// iridium/resources/appointments/appointment_resource.go
+// iridium/resources/appointments_resource/resource.go
 
-func GetAppointmentResource() AppointmentResource {
+// New is the Appointments resource, storing its records in d.
+func New(d driver.IDriver[models.Appointment]) AppointmentResource {
+    // The view page shows the form read-only; the edit page saves it.
+    view := ViewPage(RecordForm(d))
+    edit := EditPage(RecordForm(d))
+
+    view.HeaderActions(
+        RecordAction("Edit").Callback(func(ctx *ctxpanel.PanelPageRecord[models.Appointment]) error {
+            // {id} comes from the current request: on /appointments/7/view
+            // this is /appointments/7/edit.
+            url, err := edit.URL(ctx.Request)
+            if err != nil {
+                return err
+            }
+            ctx.Redirect(url)
+            return nil
+        }),
+    )
+
     return Resource("Appointments").
         Pages(
-            // The list page shows your table
-            ListPage(GetAppointmentTable()),
-
-            // The create, view, and edit pages share your form
-            CreatePage(GetAppointmentForm()),
-            ViewPage(GetAppointmentForm()),
-            EditPage(GetAppointmentForm()),
+            // The list page shows your table; clicking a row opens the view page
+            ListPage(ListTable(d).ClickRecordPage(view)),
+            CreatePage(RecordForm(d)),
+            view,
+            edit,
         )
 }
 ```
 
-The resource itself takes no driver: the table and form already have one. The create and edit pages save through it when submitted. The view page shows the same form read-only.
+The create and edit pages save through the driver when submitted.
 
-## 8. Create a panel and register your resource
-A [panel](../../panels/index.md) is a self-contained admin area mounted under a path on your router. Create one and add your resource to it:
+## 7. Create a panel and register your resource
+A [panel](../../panels/index.md) is a self-contained admin area mounted under a path on your router. Create one, and add your resource to it with a driver. We'll use the slice driver, which stores records in a Go slice guarded by a mutex:
 
 ```sh
 mkdir -p iridium/panels
@@ -182,12 +171,25 @@ package panels
 
 import (
     "net/http"
+    "sync"
+    "time"
 
-    "my-app/iridium/resources/appointments"
+    "my-app/iridium/resources/appointments_resource"
+    "my-app/models"
 
+    "github.com/goiridium/iridium/core/driver/slicedriver"
     "github.com/goiridium/iridium/core/page/example"
     "github.com/goiridium/iridium/core/panel"
     "github.com/goiridium/iridium/network/middleware"
+)
+
+// The appointments, kept in memory while the app runs.
+var (
+    appointments = []models.Appointment{
+        {ID: 1, Name: "Planning meeting", Date: time.Now()},
+        {ID: 2, Name: "Design review", Date: time.Now().Add(24 * time.Hour)},
+    }
+    appointmentsMu sync.RWMutex
 )
 
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
@@ -195,8 +197,8 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
         ID("admin").
         Path("admin"). // served under /admin
         PanelItems(
-            example.GetDefaultDashboard(),           // a starter dashboard at /admin
-            appointments.GetAppointmentResource(),   // your resource <---
+            example.GetDefaultDashboard(), // a starter dashboard at /admin
+            appointments_resource.New(slicedriver.New(&appointments, &appointmentsMu)), // your resource <---
         ).
         // Runs on every route of the panel
         Middleware(
@@ -213,6 +215,11 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 }
 ```
 
+:::info
+In a real application you'd likely use the [GORM driver](../../drivers/data/gorm.md) to connect to a database, or write a [custom driver](../../drivers/data/custom.md).
+Only the line that registers the resource changes: `appointments_resource.New(gormdriver.New[models.Appointment]())`. The [CLI guide](./cli.md#_6-open-the-database-and-serve-the-panel) shows the database setup.
+:::
+
 :::warning
 Iridium doesn't mount any middleware on its own. Keep `Recovery`, `SecurityHeaders`, and `CSRF`
 unless you are replacing them with your own equivalents. If you turn on [CSP mode](../global_config.md#csp-mode), mount
@@ -221,7 +228,7 @@ unless you are replacing them with your own equivalents. If you turn on [CSP mod
 
 This panel has no login yet: anyone who can reach `/admin` can use it. Add [authentication](../../authentication/index.md) before exposing it to a network.
 
-## 9. Launch your application
+## 8. Launch your application
 Finally, create your app in `main.go`, register the panel, and serve it.
 
 ```go
@@ -273,7 +280,7 @@ go mod tidy
 go run .
 ```
 
-Visit `http://localhost:3333/admin` and pick **Appointments** in the sidebar to see your table, then create, view, and edit a few records.
+Visit `http://localhost:3333/admin` and pick **Appointments** in the sidebar to see your table. Add an appointment from **Create**, click a row to view it, then use **Edit** to change it.
 
 :::tip
 If port 3333 is taken, Iridium picks the next free port during development and prints the address it chose.

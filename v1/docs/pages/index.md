@@ -75,14 +75,14 @@ Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a ne
 Here a building's edit page lists its rooms, and each room opens in its own edit page, nested beneath the building:
 
 ```go
-roomPage := room.PanelFormRecordPage("edit", room.GetForm()).
+roomPage := room.PanelFormRecordPage("edit", room.GetRoomForm()).
 	RecordParam("room")
 
-buildingPage := building.PanelFormRecordPage("edit", building.GetForm()).
+buildingPage := building.PanelFormRecordPage("edit", building.GetBuildingForm()).
 	RecordParam("building").
 	Route("/campuses/{campus}/buildings/{building}/edit").
 	FooterWidgets(
-		room.TableWidget("rooms", room.GetTable().ClickRecordPage(roomPage)),
+		room.TableWidget("rooms", room.GetRoomTable().ClickRecordPage(roomPage)),
 	).
 	NestedPages("rooms", roomPage)
 ```

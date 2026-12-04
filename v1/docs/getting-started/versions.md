@@ -199,7 +199,7 @@ _November 11, 2026_
      go get github.com/goiridium/iridium@v0.1.0-alpha.25
      ```
   3. Regenerate and tidy: `go generate ./...`, `templ generate` (if you have templ files), then `go mod tidy`.
-  4. While Iridium's repository is private, add the new path to `GOPRIVATE` (see [install](./install.md)).
+  4. If you set `GOPRIVATE` for the old path, you can remove that entry: the new path is public.
 
 ### v0.1.0-alpha.24
 _November 11, 2026_
@@ -396,7 +396,7 @@ Fixes from rewriting these docs: we tried every example on these pages, and we f
 <Badge type="danger" text="Breaking" />
 
 * Resources have no `Driver` or `DriverFn` any more (nothing read them, and a `DriverFn` that scoped rows scoped nothing). Delete them; each page's [table](../tables/data_source.md) and [form](../forms/index.md) takes the driver. `make:resource` no longer writes one.
-* [Policies](../authentication/permissions/policies.md) are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
+* Policies are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
 * A select or radio group's `MultipleFn` gives the field a `[]string` value, as `Multiple()` does, so typed callbacks set after it take `[]string`.
 * `Set`, `SetArr` and the generated `Set[T]` return an error, and change nothing, for a value the field can't hold. Handle the error, and regenerate your [aliases](./code_gen.md).
 * `TableDefinition.DefaultFilters()` returns `map[string]any`: a multiple filter's defaults are a `[]string`.

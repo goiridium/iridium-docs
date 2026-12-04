@@ -34,20 +34,22 @@ to show gets no trigger at all.
 A menu action can open a submenu instead of running anything. `Submenu(items...)` makes it the trigger, shown with a chevron:
 
 ```go
-GroupedActions(
-    GroupedActions().
-        MenuActions(
-            MenuAction("edit").Label("Edit").ModalForm(editForm),
-            MenuAction("status").Label("Set status").Icon(icons.Tag).Submenu(
-                MenuAction("draft").Label("Draft").Callback(setDraft),
-                MenuAction("sent").Label("Sent").Callback(setSent),
-                MenuAction("export").GroupName("More").Label("Export").Submenu(
-                    MenuAction("pdf").Label("PDF").URLFn(pdfURL).OpenInNewTab(),
-                    MenuAction("csv").Label("CSV").Callback(exportCSV),
+Table(d).
+    Columns(/* ... */).
+    GroupedActions(
+        GroupedActions().
+            MenuActions(
+                MenuAction("edit").Label("Edit").ModalForm(editForm),
+                MenuAction("status").Label("Set status").Icon(icons.Tag).Submenu(
+                    MenuAction("draft").Label("Draft").Callback(setDraft),
+                    MenuAction("sent").Label("Sent").Callback(setSent),
+                    MenuAction("export").GroupName("More").Label("Export").Submenu(
+                        MenuAction("pdf").Label("PDF").URLFn(pdfURL).OpenInNewTab(),
+                        MenuAction("csv").Label("CSV").Callback(exportCSV),
+                    ),
                 ),
             ),
-        ),
-)
+    )
 ```
 
 * The items are ordinary menu actions, with callbacks, links, modal forms, confirmations, groups and the row's record in `ctx.Model`. An item can have a submenu of its own.

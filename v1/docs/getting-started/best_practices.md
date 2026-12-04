@@ -65,52 +65,32 @@ Note: this protects against JS injection in x-data, x-on, etc. contexts, but is 
 ## Project structure
 It's recommended to group together your Iridium specific files into one general section in your application.
 
-Here is an example of how to organize your Iridium project.
+Here is an example of how to organize your Iridium project. The CLI's `init` and `make:resource` write this layout, and [AGENTS.md](./first_steps/agents.md) describes the same one to coding agents.
 ```sh
-# Root Project Dir
--- iridium/
-    -- panels/
-        -- admin_panel.go # Your administrator panel
-        -- user_panel.go # Your user panel
-
-    -- resources/
-        -- users/ # A resource for your users
-            -- user_resource.go # Create your resource + form + table
-            -- pages/ # Define your custom pages
-                -- user_list.go # Your user's list/table view
-                -- user_create.go # Your user's create page
-                -- user_edit.go # Your user's edit page
-                -- user_view.go # Your user's view page
-            -- widgets/ # Define user specific widgets
-                -- user_count.go
-        -- appointments/ # Another resource folder for appointments
-            -- ...
-
-    -- pages/ # General Pages
-        -- external/ # Manage pages outside panels
-            -- landing_page.go
-        -- custom/ # Manage custom pages inside panels
-            -- custom_page.go
-
-    -- widgets/ # General widgets
-        -- charts/ # Chart widgets
-            -- appointment_by_location.go # Example Widget
-        -- stats/ # Statistics widgets
-            -- appointment_counts.go # Example Widget
-
-    -- overrides/ # A place to house your overrides
-        -- views/ # view overrides
-            -- custom_view.go # A custom view override
-        -- resolvers/ # resolver overrides
-            -- custom_resolvers.go # A custom resolver override
-
-    -- custom/ # A place to house some custom components
-        -- fields/ # Form Fields
-            -- custom_form_field.templ # A custom form field
-        -- table/ # Table Columns
-            -- custom_column.templ # A custom table field
-    
+my-app/
+├── main.go                       # config; registers the panels
+├── models/                       # your structs
+└── iridium/
+    ├── panels/
+    │   ├── admin_panel.go        # NewAdminPanel: your administrator panel
+    │   └── user_panel.go         # one file per panel
+    ├── access/
+    │   └── access.go             # CanAccess checks your pages share
+    ├── resources/                # one package per resource
+    │   ├── users_resource/
+    │   │   ├── resource.go       # the resource, its table and form, and its go:generate line
+    │   │   ├── resource_iridium.go # generated aliases
+    │   │   ├── view.go
+    │   │   ├── create.go
+    │   │   └── edit.go
+    │   └── appointments_resource/
+    ├── pages/                    # one package per custom page
+    │   └── reports/
+    ├── widgets/                  # widgets several pages share
+    └── overrides/                # view and resolver overrides, custom templ components
 ```
+
+Each package holds one model's aliases, so give every resource and page its own package rather than grouping several in one. Two models' aliases in one package clash (both have a `Form`, a `Table`, ...).
 
 ## Reading List
 We're compiling a list of articles and blog posts that we think are relevant to Iridium and which we encourage users to read:

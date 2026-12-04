@@ -48,9 +48,9 @@ func FormTextArea(name string) *fields.TextAreaResolvable[models.User] {
 Add a `//go:generate` line to the top of the file you'll write your definitions in:
 
 ```go
-// iridium/resources/users/user_resource.go
+// iridium/resources/users_resource/resource.go
 //go:generate go run github.com/goiridium/iridium/cmd/alias -type=User -source=models/user.go
-package users
+package users_resource
 ```
 
 Then, from your module's root, run:

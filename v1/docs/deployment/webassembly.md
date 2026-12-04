@@ -6,7 +6,7 @@ The result is a handful of static files you can put on any static host (Cloudfla
 ::: warning Everything runs on your visitor's machine
 Anyone can download your `.wasm` file and read what's in it, and every request is answered by their own browser. So:
 * there are no secrets: your keys, data and logic all ship to the visitor;
-* sign-ins, gates and policies don't protect anything, since the visitor can change the app they're running;
+* sign-ins and access checks don't protect anything, since the visitor can change the app they're running;
 * each visitor has their own copy of the data, which no one else sees.
 
 That makes it a good fit for demos, prototypes, docs, and tools that work on the visitor's own data. For an app that stores shared data or needs real access control, [deploy a server](./index.md).
@@ -43,6 +43,7 @@ import (
 
 func newHandler() http.Handler {
 	cfg := config.New()
+	cfg.AppEnv = config.EnvProduction // the default, spelled out: production settings in the browser
 	cfg.AppName = "My App"
 	// The whole app runs in the visitor's browser, so these keys protect nothing.
 	// Keep them fixed: the browser restarts idle service workers, and a form

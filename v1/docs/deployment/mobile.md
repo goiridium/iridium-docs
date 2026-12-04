@@ -65,6 +65,7 @@ func Start(dataDir string) (string, error) {
 
 func start(dataDir string) (string, error) {
 	cfg := config.New()
+	cfg.AppEnv = config.EnvProduction // the default, spelled out: production settings on the device
 	cfg.AppName = "My App"
 	cfg.AppKey = randomKey(64)
 	cfg.AppEncryptionKey = randomKey(32)

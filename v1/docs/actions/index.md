@@ -158,7 +158,7 @@ Where Iridium renders the button, it asks `Can` first and leaves the button out 
 
 <<< @/sandbox/actions/index.go#can{go}
 
-`gate.Can` checks a [gate](../authentication/permissions/gates.md); any function of the request works.
+Any function of the request works. Keep the permission logic in methods on your [user type](../authentication/logins/user_auth.md), so pages and actions share it.
 
 :::info Bulk actions
 A [bulk action](../tables/actions/bulk_actions.md)'s `Can` needs the selected rows, so its button is always shown and the route refuses instead.
