@@ -54,12 +54,12 @@ The generated pages are shortcuts for the [panel page](../pages/index.md#panel-p
 | `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, `Description("View Book details.")`, the view operation, a disabled copy of your form, `TabHidden()` |
 | `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, `Description("Edit this Book.")`, the edit operation, `TabHidden()` |
 
-A form saves its record when submitted unless you give it an `Action` of its own, so the create and edit pages save without any extra setup. Each page takes its own copy of your form, so one form can build all three form pages. For a view page that reads better than a disabled form, give `ViewPage` a form of [display fields](../forms/components/display/index.md) instead. They're ordinary pages too: chain any [page method](../pages/index.md#page-configuration) to change their titles, descriptions, header actions, widgets, and so on.
+A form saves its record when submitted unless you give it an `Action` of its own, so the create and edit pages save without any extra setup. Each page takes its own copy of your form, so one form can build all three form pages. For a view page that reads better than a disabled form, give `ViewPage` a form of [display fields](../forms/components/display/index.md) instead. They're ordinary pages too: chain any [page method](../pages/common_methods.md) to change their titles, descriptions, header actions, widgets, and so on.
 
 The record pages fill `{id}` from the URL, and load that record through their form's driver before rendering. An `{id}` that doesn't match a record answers with a 404.
 
 ## Linking the Pages
-The generated pages don't link to each other on their own, that's up to you. A row click, and a couple of [header actions](../pages/index.md#header-actions) do the trick:
+The generated pages don't link to each other on their own, that's up to you. A row click, and a couple of [header actions](../pages/common_methods.md#header-actions) do the trick:
 
 <<< @/sandbox/pages/resources.go#linked{go}
 
@@ -76,7 +76,7 @@ The generated pages don't link to each other on their own, that's up to you. A r
 A form with an `Action` of its own replaces the default save, so the create page above saves the record itself, then returns to the list.
 
 :::info Record parameter
-`PanelFormRecordPage` routes are `/{id}/<name>` by default. Use `RecordParam("book")` to rename the parameter (`/{book}/edit`), and `Route(...)` for an entirely different pattern. See [nested record pages](../pages/index.md#nested-pages).
+`PanelFormRecordPage` routes are `/{id}/<name>` by default. Use `RecordParam("book")` to rename the parameter (`/{book}/edit`), and `Route(...)` for an entirely different pattern. See [nested record pages](../pages/common_methods.md#nested-pages).
 :::
 
 ## Navigation

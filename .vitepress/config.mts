@@ -78,12 +78,15 @@ export default defineConfig({
                     { text: 'Dashboard', link: '/v1/docs/panels/dashboard.md' },
                     { text: 'User Menu', link: '/v1/docs/panels/menu.md' },
                     { text: 'Resources', link: '/v1/docs/resources/index.md' },
-                    {
-                        text: 'Pages', items: [
-                            { text: 'Introduction', link: '/v1/docs/pages/index.md', },
-                            { text: 'Custom', link: '/v1/docs/pages/custom.md', },
-                        ]
-                    },
+                ]
+            },
+            {
+                text: 'Pages',
+                collapsed: true,
+                items: [
+                    { text: 'Introduction', link: '/v1/docs/pages/index.md' },
+                    { text: 'Common Methods', link: '/v1/docs/pages/common_methods.md' },
+                    { text: 'Custom', link: '/v1/docs/pages/custom.md' },
                 ]
             },
             {
@@ -138,7 +141,8 @@ export default defineConfig({
                     { text: 'Field Types', link: '/v1/docs/forms/field_types' },
                     { text: 'Relationships', link: '/v1/docs/forms/relationships' },
                     { text: 'Validation', link: '/v1/docs/forms/validation' },
-                    { text: 'SSE', link: "/v1/docs/forms/sse" }
+                    { text: 'SSE', link: "/v1/docs/forms/sse" },
+                    { text: 'How Forms Work', link: '/v1/docs/forms/advanced' },
                 ]
             },
             {

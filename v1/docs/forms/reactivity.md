@@ -138,6 +138,10 @@ You as the developer of an Iridium app, already specified the available options 
 *whatever is in the logs/ directory* when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
 that it's one of the options you gave in `OptionsFn`.
 
+That expectation holds because `OptionsFn` comes with an [implicit rule](./validation.md#implicit-rules): an `In` rule built from the
+keys of the options it returns for that request. A crafted value that isn't one of those keys fails the rule, so the user sees a validation
+error and your `AfterStateUpdated` never runs. You didn't write that rule yourself, which is why it's easy to miss.
+
 This is why Iridium always validates at the boundary before passing you a value.
 
 <<< @/sandbox/reactivity/reactivity.go#validation{go}

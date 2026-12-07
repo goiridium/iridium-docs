@@ -67,7 +67,7 @@ Groups are shown in the order they first appear, unless you pin them with `NavGr
 <IridiumDemo id="p/panels-groups/customers/list" :min-height="520" />
 
 ### Access
-A [page's `CanAccess`](../pages/index.md#access) guards that page. To restrict a whole section, call `CanAccess` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
+A [page's `CanAccess`](../pages/common_methods.md#access) guards that page. To restrict a whole section, call `CanAccess` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
 
 The checks stack like middleware: a request must pass the group's, any parent group's and the page's own. Each call adds a check.
 

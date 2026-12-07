@@ -57,9 +57,7 @@ To bind a component name to a struct's field, their names must be exact matches,
 
 *Fill in all three and submit: Go only receives `Name`.*
 
-A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error. In development, a save logs a warning (once)
-for each field whose name matches no model field (the wrong case, an unexported field, a different `form` tag), so check your logs when a value
-never reaches your model. Production stays quiet.
+A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error.
 
 ### Slice/Array Binding
 If you have a fixed number of form components that you want to bind to a slice or array in your struct, use slice/array bindings.
@@ -336,6 +334,8 @@ Different lifecycles run different hooks sequentially:
 
 
 *If any hook returns an error or fails, it short-circuits the execution and returns an error to the client. If any field fails its rules, the submit stops before `BeforeAction` and the user sees the field errors.*
+
+For what Iridium checks before any of these hooks run, see [How Forms Work](./advanced.md).
 
 
 ## Data Hooks

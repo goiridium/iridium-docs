@@ -70,7 +70,7 @@ It's useful for debugging: the message tells you whether a policy, its `Before` 
 ## Where to use them
 Anywhere you have a context. A few common places:
 
-A page's [`CanAccess`](../../pages/index.md#access):
+A page's [`CanAccess`](../../pages/common_methods.md#access):
 
 <<< @/sandbox/auth/gates.go#page{go}
 

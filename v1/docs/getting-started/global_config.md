@@ -199,7 +199,7 @@ Iridium turns this off automatically unless `AppEnv` is a development value. Unt
 
 **Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
 
-The default content width of Iridium's pages. A page without its own [content size](../pages/index.md#content-size) reads it when it renders, so it applies to pages built before `NewApp(cfg)` too.
+The default content width of Iridium's pages. A page without its own [content size](../pages/common_methods.md#content-size) reads it when it renders, so it applies to pages built before `NewApp(cfg)` too.
 
 ---
 

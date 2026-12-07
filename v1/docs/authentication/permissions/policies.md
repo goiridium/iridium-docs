@@ -14,7 +14,7 @@ account if their role isn't `admin`.
 
 :::info Policies are only checked when you ask
 Iridium doesn't check your policies on resource pages for you: a table's delete action or an edit page runs whether or not you registered a policy.
-Call them yourself, through [gates](gates.md), wherever you need them (page [`CanAccess`](../../pages/index.md#access), action [`Can`](../../actions/index.md#authorization), ...).
+Call them yourself, through [gates](gates.md), wherever you need them (page [`CanAccess`](../../pages/common_methods.md#access), action [`Can`](../../actions/index.md#authorization), ...).
 The one exception is a table's [select column](../../tables/columns/index.md#select-column), which asks your `update` policy before letting users change a row.
 :::
 

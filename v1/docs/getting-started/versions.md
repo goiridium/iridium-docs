@@ -256,7 +256,7 @@ _November 11, 2026_
 <Badge type="danger" text="Breaking" />
 
 * A [file upload](../forms/components/fields/file_upload.md) with `Multiple()` is typed `[]string`, so its typed callbacks get every file. Call `Multiple()` before setting them. See [field types](../forms/field_types.md).
-* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/index.md#access).
+* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/common_methods.md#access).
 * A panel at the root of your site (`Path("")` or `Path("/")`) [panics](../panels/index.md#path): give it a path of its own.
 * Two fields with the same name side by side in a form panic, where the second used to replace the first silently.
 
@@ -284,7 +284,7 @@ _November 10, 2026_
 
 * A view form (`Operation("view")`) refuses submits and live updates with a 400.
 * A [select or tab filter](../tables/filters/index.md#hidden) ignores a value it doesn't offer, as if it weren't set. A filter without options still takes any value.
-* A page's [sub-pages and nested pages](../pages/index.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
+* A page's [sub-pages and nested pages](../pages/common_methods.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
 * A [repeater](../forms/components/layouts/repeater.md) or [key value](../forms/components/fields/key_value.md) maximum of `0` allows no rows. Use `repeater.NoMaxCount` for no limit.
 * A [scoped GORM driver](../drivers/data/gorm.md) (`WithGlobalQuery`) no longer saves related records on `Create` and `Upsert` unless you call `WithAssociations()`.
 * Forms, uploads and actions stop reading a request body past [`MaxMultiPartFormSizeBytes`](./global_config.md#max-multipart-form-size) with a 413, with or without `MaxRequestBodySize`. Raise it if you take larger uploads.
@@ -368,7 +368,7 @@ _October 21, 2026_
 
 <Badge type="danger" text="Breaking" />
 
-* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/index.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
+* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/common_methods.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
 
 **New**
 * `CanAccess` on [navigation groups and resources](../panels/index.md#access) guards every page beneath them. The checks stack with the pages' own.

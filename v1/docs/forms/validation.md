@@ -12,8 +12,8 @@ like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `
 
 <<< @/sandbox/validation/validation.go#direct{go}
 
-:::info Looking for RequiredIf, Confirmed or UUID?
-Rules like `RequiredIf`, `RequiredWith`, `Confirmed` and `UUID` aren't coming. Their jobs are covered by `RequiredFn` (and the other `Fn` variants), `Regex`/`NotRegex`, [Same](#same), or a [custom rule](#custom-rules).
+:::info Conditional rules
+To apply a rule only some of the time, use its `Fn` variant, such as [RequiredFn](#requiredfn). For anything the built-in rules don't cover, use `Regex`/`NotRegex`, [Same](#same), or a [custom rule](#custom-rules).
 :::
 
 ### Rules List
@@ -146,8 +146,8 @@ Ensures that:
 
 It also shows the red asterisk next to the field's label. `FormInput("Name").Required()`
 
-### Required If
-There's no `RequiredIf` or `RequiredWith` rule, and there won't be. Use `RequiredFn` and read the other field with `ctx.GetAs` instead. Make the
+### RequiredFn
+To make a field required only some of the time, use `RequiredFn` and read the other field with `ctx.GetAs`. Make the
 other field `Live()` if you'd like the asterisk to follow along as the user types.
 
 <<< @/sandbox/validation/validation.go#required-fn{go}
