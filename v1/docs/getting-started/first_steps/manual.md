@@ -26,7 +26,9 @@ my-app/
             └── resource_iridium.go # generated
 ```
 
-The examples assume your module is called `my-app`. Swap in your own module path wherever you see it.
+:::warning
+The examples assume your module is called `my-app` (`go mod init my-app`). If yours is named something else, check the `module` line of your `go.mod` and use that path in place of `my-app` in every import below, including those in `main.go`. Go doesn't resolve imports by folder name: a leftover `my-app/...` import fails with `package my-app/... is not in std`.
+:::
 
 ## 1. Create a model
 Iridium builds its forms and tables from your own structs. Any struct works, and it doesn't need to be a database model.
@@ -68,10 +70,13 @@ package appointments_resource
 
 ```sh
 go generate ./...
+go mod tidy
 ```
 
 You should see `resource_iridium.go` appear next to your resource file. It contains the generated aliases and should not be edited by hand.
 Rerun `go generate` whenever you change the `//go:generate` line or update Iridium.
+
+`go mod tidy` adds the modules the generated file imports through Iridium to `go.mod` and `go.sum`. Until you run it, builds and your editor report `missing go.sum entry` for each of them. Run it again whenever you add an import.
 
 ## 4. Create a table
 Tables power the list page. Add a function returning your table to `resource.go`. It takes a [driver](../../drivers/data/index.md), which tells Iridium how to read and write your records; you'll pick one when you register the resource in step 7.

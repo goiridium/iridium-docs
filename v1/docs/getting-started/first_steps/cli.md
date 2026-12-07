@@ -31,7 +31,9 @@ my-app/
             └── edit.go
 ```
 
-The examples assume your module is called `my-app`. Swap in your own module path wherever you see it.
+:::warning
+The examples assume your module is called `my-app` (`go mod init my-app`). If yours is named something else, check the `module` line of your `go.mod` and use that path in place of `my-app` in every import below, including those in `main.go`. Go doesn't resolve imports by folder name: a leftover `my-app/...` import fails with `package my-app/... is not in std`.
+:::
 
 ## 1. Add the CLI
 ```sh
@@ -71,6 +73,7 @@ A [resource](../../resources/index.md) is a set of pages (list, view, create, an
 ```sh
 go tool iridium make:resource Appointment ./models/appointment.go appointments
 go generate ./...
+go mod tidy
 ```
 
 | Argument | Default | Meaning |
@@ -80,6 +83,8 @@ go generate ./...
 | `ResourceName` | the model name in lower case | The resource's name: its directory and package are this name followed by `_resource` (lower case letters, digits, and underscores) |
 
 `make:resource` writes `iridium/resources/appointments_resource/`, and `go generate` reads the `//go:generate` line at the top of its `resource.go` to write `resource_iridium.go`: short, typed [helpers](../code_gen.md) for your model, like `TextColumn("Name")` and `FormInput("Name")`. Rerun `go generate ./...` whenever you update Iridium, and never edit that file by hand.
+
+`go mod tidy` then adds the modules your new code imports through Iridium (templ, its icons, and a few others) to `go.mod` and `go.sum`. `go get` added only what Iridium's top package needs, so until you tidy, builds and your editor report `missing go.sum entry` for each of them. Don't reach for `go get -u` to fix these: it upgrades every dependency past the versions Iridium was tested with. Run `go mod tidy` again whenever you add an import.
 
 The scaffold has a function for each piece:
 
