@@ -9,7 +9,7 @@ You'll generally be creating actions in one of these places:
 
 * **Page header actions**: buttons in the header of a page, like a *Generate Report* action on a list page. That's what this page uses for its examples.
 * **Table actions**: [row](../tables/actions/row_actions.md), [bulk](../tables/actions/bulk_actions.md), [header](../tables/actions/header_actions.md) and [grouped row](../tables/actions/grouped_row_actions.md) actions, plus the [context menu](../tables/actions/context_menu.md).
-* **Panel header actions**: buttons in your panel's top bar, on every page (see [below](#panel-header-actions)).
+* **Panel header actions**: buttons in your panel's top bar (or the modern sidebar's bottom row), on every page (see [below](#panel-header-actions)).
 * **User menu actions**: items in the user menu, built with `panel.NewMenuAction` (see [user menu](../panels/menu.md)).
 * **Notification actions**: buttons inside a [notification](../notifications/index.md).
 
@@ -64,7 +64,7 @@ Give an action a `URL` and it becomes a link: it renders as an `<a href>` and go
 
 <IridiumDemo id="actions-links" />
 
-* The URL is used as given, so build links into your panel from `ctx.PanelPath()` (or a page's `URL` method). A `javascript:` URL is refused.
+* The URL is used as given, so start links into your panel with `ctx.PanelPath()`. A page's `URL` method returns its path within the panel, so add that to `ctx.PanelPath()` too. A `javascript:` URL is refused.
 * Links take the same styles, sizes, icons and tooltips as buttons.
 * `Hidden`, `HiddenFn` and `Can` hide a link like a button, and a disabled link has no address.
 
@@ -192,7 +192,7 @@ the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `
 If the record doesn't exist (anymore), the request fails with a 404 and your callback isn't called.
 
 ## Panel Header Actions
-Actions passed to your panel's `HeaderActions` sit in the top bar, on every page of the panel. They're built with `panel.NewHeaderAction`
+Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. They're built with `panel.NewHeaderAction`
 (from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxaction.Action`:
 
 <<< @/sandbox/actions/index.go#panel{go}

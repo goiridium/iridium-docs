@@ -21,7 +21,7 @@ The name of your step, like `step-1` or `step-2` as shown below, can be any **un
 
 <<< @/sandbox/layouts/wizard.go#schema{go}
 
-Steps are shown in the order you pass them to `Schema`, and the wizard always starts on the first visible step. There's no option to start
+Steps are shown in the order you pass them to `Schema`, and the wizard always starts on the first step that isn't hidden or [disabled](#step-disabled). There's no option to start
 on a later step.
 
 :::warning

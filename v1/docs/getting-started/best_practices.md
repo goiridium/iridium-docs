@@ -5,7 +5,7 @@ These are recommendations for working with and organizing an Iridium-based appli
 
 ## Inspect your contexts
 Frequently when using a callback like `AfterStateUpdated` or something as simple as `LabelFn` you want to use some additional
-information to set or control the behavior of the component. We make a concerted effort to document here what data and methods 
+information to set or control the behaviour of the component. We make a concerted effort to document here what data and methods 
 are available to you in your contexts, but sometimes we miss things. 
 
 We highly encourage you to inspect the contexts of your components to see what data and methods are available to you. Digging a little 
@@ -16,7 +16,7 @@ If you choose to create your own custom components for Iridium, we highly recomm
 
 You are able to inline your custom components using templ, but this is bad for maintainability and readability.
 
-## Complex Customization Callbacks are a code smell
+## Complex customization callbacks are a code smell
 Iridium uses `Fn` variants throughout its API (`LabelFn`, `RequiredFn`, and many more). These customization callbacks
 let you change a component's behaviour per request.
 
@@ -31,18 +31,18 @@ Put large operations in your form's action callbacks instead, or cache their res
 
 
 ## Escape user content in templ files
-A *very* common oversight when developing your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
+A common oversight when developing your own custom `.templ` files with `Alpine.js` is misunderstanding what HTML content is escaped by `templ` and what is not.
 
 Templ's HTML escaping does not protect you when manually creating JS strings and injecting them for use with Alpine.
 
 ```go
-// BAD!
+// UNSAFE - user input concatenated into a JS string
 templ BadComponent(userValue string) {
     <div x-data={"{ value: '" + userValue + "' }"}></div>
 }
 ```
 
-That `userValue` is not escaped, so if you source its value from your users, and they provide the string `' + alert(document.cookie) + '`, their script runs in your other users' browsers.
+Templ escapes that `userValue` for HTML, not for JavaScript, so if you source its value from your users, and they provide the string `' + alert(document.cookie) + '`, their script runs in your other users' browsers.
 
 ```go
 // SAFE - user input passed through json.Marshal
@@ -58,6 +58,8 @@ templ GoodComponent(userValue string) {
 }
 ```
 *Always JSON-encode user values that Alpine will evaluate. See more [here](https://templ.guide/security/injection-attacks)*.
+
+In [CSP mode](./global_config.md#csp-mode), encode them with `csp.AlpineJSON` instead: Alpine's CSP build can't read the `\u0026`-style escapes `json.Marshal` and `templ.JSONString` write for `&`, `<` and `>`.
 
 Note: this protects against JS injection in `x-data`, `x-on`, etc., but is not sufficient if the value is later rendered as HTML via `x-html`. In that case, sanitize it with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid `x-html` with user-sourced content entirely.
 
@@ -86,12 +88,12 @@ my-app/
     ├── pages/                    # one package per custom page
     │   └── reports/
     ├── widgets/                  # widgets several pages share
-    └── overrides/                # view and resolver overrides, custom templ components
+    └── views/                    # custom templ components, view and resolver overrides
 ```
 
 Each package holds one model's aliases, so give every resource and page its own package rather than grouping several in one. Two models' aliases in one package clash (both have a `Form`, a `Table`, ...).
 
-## Reading List
+## Reading list
 We're compiling a list of articles and blog posts that we think are relevant to Iridium and which we encourage users to read:
 * [Hypermedia-Driven Applications](https://htmx.org/essays/hypermedia-driven-applications/) - Carson Gross, 2022
 * [Web Security Basics (with htmx)](https://htmx.org/essays/web-security-basics-with-htmx/) - Alexander Petros, 2024

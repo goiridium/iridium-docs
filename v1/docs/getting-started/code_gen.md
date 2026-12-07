@@ -2,13 +2,13 @@
 ::: info Note
 Iridium's documentation assumes you are generating type aliases for your forms, resources, tables, etc.
 
-You DO NOT have to generate these type aliases for Iridium to function. If you prefer the more verbose definitions, you are free to use them. However, we highly encourage the type aliases to keep your code clean and readable.
+You don't have to generate these type aliases for Iridium to work. If you prefer the more verbose definitions, you're free to use them. We recommend the aliases, though, to keep your code clean and readable.
 :::
 Iridium statically types form, table, resource, etc. elements for you based on the underlying struct you define them for. For example, a form based on a `User` struct will define its inputs, grids, cards, etc. with `User` as their generic type.
 
 This produces a verbose DSL that is noisy to read, which is why Iridium bundles a code generator to smooth it over. The generated file is placed next to the file containing the `//go:generate` line, with the same name and an `_iridium` suffix.
 
-### Example
+## Example
 A text area definition without the generated aliases:
 ```go
 // form.go
@@ -103,7 +103,7 @@ Both build the same options: the `Key` is what's stored, the `Value` what your u
 ## Pruning unused helpers
 Every helper in a generated file instantiates Iridium's generic builders for your model, and Go compiles all of them for every package, whether you call them or not. Once an app has a few dozen generated files, that's much of its build time.
 
-The CLI can remove the helpers nothing in your module uses:
+The [CLI](./first_steps/cli.md) can remove the helpers nothing in your module uses:
 
 ```sh
 go tool iridium prune:aliases ./iridium/...
@@ -113,7 +113,7 @@ The more generated files your app has, the more of a cold `go build` this saves.
 
 A path can be a `*_iridium.go` file, the file it was generated from, a directory, or a directory followed by `/...` to include its subdirectories. Pass `--dry-run` to list what would be removed without changing anything.
 
-A helper is kept when anything in the module uses it: its own package, another package importing it (matched by the package's real name, which can differ from its path), a dot import, or another helper that's kept. The command refuses to prune while any Go file in the module fails to parse, so a half-written file can't make a used helper look unused. A pruned file starts with a comment saying so.
+A helper is kept when anything in the module uses it: its own package, another package importing it (matched by the package's real name, which can differ from its path), a dot import, or another helper that's kept. Only your module's own code is read, so another module that uses the helpers (one nested in yours, or beside it in a `go.work` workspace) can lose one it needs. The command refuses to prune while any Go file in the module fails to parse, so a half-written file can't make a used helper look unused. A pruned file starts with a comment saying so.
 
 :::warning Pruned helpers are gone
 After pruning, a helper you haven't used yet doesn't exist: your editor stops suggesting it, and using it fails with `undefined: FormSelect` (or whichever helper). Run `go generate` on that file to bring every helper back, then prune again once your code is written. Pruning suits a release build or CI better than a package you're still writing forms in.
@@ -122,7 +122,7 @@ After pruning, a helper you haven't used yet doesn't exist: your editor stops su
 ## FAQ
 
 ### Why generics here?
-Form elements, contexts, columns, etc. are statically typed so you can access the underlying struct in, say, an action, with full type support. For example, a record action for `models.User` hands your callbacks the `User` record directly, so you can customize your action's look & behaviour without type assertions.
+Form elements, contexts, columns, etc. are statically typed so you can access the underlying struct in, say, an action, with full type support. For example, a record action for `models.User` hands your callbacks the `User` record directly, so you can customize your action's look and behaviour without type assertions.
 :::info Tip
 This makes more sense once you've written a few callbacks for forms, tables and actions: each one receives your model's type, not an untyped value.
 :::

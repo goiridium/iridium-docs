@@ -112,10 +112,27 @@ Iridium ships the behavioural suite its own drivers pass, in `core/driver/driver
 
 <<< @/sandbox/drivers/mapdriver_test.go#conformance{go}
 
-The suite uses its own model, `drivertest.TestModel`, so it fits drivers that work for any model, like the map driver above (which passes it). If your driver scopes records, `drivertest.RunScopedSuite` also checks that reads, updates, upserts and deletes stay inside the scope. A driver written for one model, like the catalogue, needs tests of its own.
+The suite uses its own model, `drivertest.TestModel`, so it fits drivers that work for any model, like the map driver above (which passes it). If your driver scopes records, `drivertest.RunScopedSuite` also checks that updates, upserts and deletes (and `FindByIDs`, if your driver has one) stay inside the scope. Its factory returns your driver scoped to the records whose `Status` is `drivertest.ScopeStatus`, and one that sees every record. A driver written for one model, like the catalogue, needs tests of its own.
 
 ## Building on a built-in driver
-You don't have to start from scratch: embed a built-in driver and override only the methods you need. The [GORM page](gorm.md#saving-related-records) has an example that saves related records on `Update`.
+You don't have to start from scratch: embed a built-in driver and override only the methods you need. Here, the GORM driver does the work, and shipped orders can't be deleted:
+```go
+type OrderDriver struct {
+	*gormdriver.GormDriver[models.Order]
+}
+
+func (d OrderDriver) Delete(ctx context.Context, orders ...*models.Order) error {
+	for _, o := range orders {
+		if o.Status == "shipped" {
+			return errors.New("shipped orders can't be deleted")
+		}
+	}
+	return d.GormDriver.Delete(ctx, orders...)
+}
+
+// After gormdriver.SetGlobalDB:
+orders := OrderDriver{gormdriver.New[models.Order]()}
+```
 
 :::info
 A driver that embeds another also inherits its `FindByIDs`, the one-query lookup bulk actions use. It looks records up through the embedded driver, not through any `FindByID` you override, so Iridium notices and calls your `FindByID` for each selected row instead. Implement both `FindByIDs` and `LookupDriver` (see `driver.IFindByIDs`) if you want the single query back.

@@ -14,7 +14,7 @@ Panels don't have one by default. Give yours a menu with `UserMenu`, built from 
 * `Avatar(path)` shows an image. Without one, the button shows the first letter of the label in a circle. `NoAvatar()` leaves the image out even when a path is set.
 * `Title` adds a heading at the top of the opened menu.
 
-Each has a `...Fn` version that's resolved on every request. Its context, `*ctxpanel.PanelMenu`, carries the request, so you can show the signed in user:
+`Label`, `Description`, `Avatar` and `Title` each have a `...Fn` version that's resolved on every request. Its context, `*ctxpanel.PanelMenu`, carries the request, so you can show the signed in user:
 
 <<< @/sandbox/panels/menu.go#user{go}
 

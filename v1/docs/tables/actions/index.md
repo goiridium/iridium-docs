@@ -21,7 +21,7 @@ Each kind of action hands its callback a context with what it needs to know:
 
 `TableRequest` is the table's state when the button was clicked: its search, filters, sort and page.
 
-Every callback returns an `error`. Returning one stops the action and answers the request with an internal server error.
+Every callback returns an `error`. Returning one stops the action: the error is logged on the server, and your user gets a generic error, never its text (see [actions](../../actions/index.md)).
 
 You don't need to give table actions a driver: the table hands its own driver to every action you pass it, and row and bulk actions use it to load their rows before your callback runs.
 

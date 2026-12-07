@@ -83,13 +83,13 @@ A field with nothing to show shows its `Placeholder`, or nothing at all:
 <IridiumDemo id="display-placeholder" :min-height="260" />
 
 ## Common Methods
-Every display field has `Label`, `Tooltip`, `Description`, `Hidden` / `Visible`, `ColumnSpan...` and `Attributes` (set on the element holding the value), like the [common field methods](../fields/index.md). Most have an `...Fn` variant too (`ColumnSpanFixed` and `ColumnSpanFull` don't). `Inline()` puts the label beside the value:
+Text, badge, icon, image and colour fields have `Label`, `Tooltip`, `Description`, `Hidden` / `Visible`, `ColumnSpan...` and `Attributes` (set on the element holding the value), like the [common field methods](../fields/index.md). Most have an `...Fn` variant too (`ColumnSpanFixed` and `ColumnSpanFull` don't). `Inline()` puts the label beside the value:
 
 <<< @/sandbox/displayfields/index.go#common{go}
 
 <IridiumDemo id="display-common" :min-height="240" />
 
-[Key Value](./key_value.md) and [Repeater](./repeater.md) are built like layouts, so they take the layout subset: `Label`, `Hidden` / `Visible`, `ColumnSpan...` and `Attributes`.
+[Key Value](./key_value.md) and [Repeater](./repeater.md) take a smaller set: `Label`, `Hidden` and `Visible` (each with an `...Fn` variant), `ColumnSpan`, `ColumnSpanFixed`, `ColumnSpanFull`, `Attributes` and `Placeholder`.
 
 Text, badges and colours can also be `Copyable()`: a click copies the value.
 

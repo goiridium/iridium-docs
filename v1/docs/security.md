@@ -36,12 +36,12 @@ Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the h
 `middleware.CORS` allows cross-origin requests (with credentials) from the origins listed in [`AllowedOrigins`](./getting-started/global_config.md#allowed-origins), and from nowhere else. `null` is never allowed. Only add it if another site really needs to call your panel.
 
 ### Max Payloads
-`middleware.MaxRequestBodySize` refuses request bodies over [`MaxMultiPartFormSizeBytes`](./getting-started/global_config.md#max-multipart-form-size) (32 MB by default) with a 413, including bodies that lie about their size.
+`middleware.MaxRequestBodySize` refuses request bodies over [`MaxMultiPartFormSizeBytes`](./getting-started/global_config.md#max-multipart-form-size) (32 MB by default) with a 413, and stops reading a body that lies about its size once it reaches that limit.
 
-Iridium's own forms, uploads and actions stop at that limit with a 413 too, with or without the middleware. If your app takes larger uploads, raise `MaxMultiPartFormSizeBytes`.
+Iridium's own forms, uploads and actions stop at that limit with a 413 too, with or without the middleware. A URL-encoded body (how a form without files is usually posted) stops at 10 MB, or at your limit if it's lower. If your app takes larger uploads, raise `MaxMultiPartFormSizeBytes`.
 
 ### Panic Recovery
-`middleware.Recovery` turns a panic in a handler into a logged 500, instead of a dropped connection. Put it first.
+`middleware.Recovery` turns a panic in a handler into a logged 500. If part of the response has already been sent, it closes the connection instead, so the client sees a failed request rather than a garbled page. Put it first.
 
 ### Require User Account
 `middleware.RequireUserAccount` sends anyone who isn't signed in to your panel's login page. See [authentication](./authentication/logins/user_auth.md#securing-your-panel).
@@ -85,7 +85,7 @@ general web security best practices alongside it.
 Whatever the mode, Iridium configures htmx to only send requests to your own origin.
 
 ## Keys & Sessions
-Your [`AppKey`](./getting-started/global_config.md#app-key) signs every cookie Iridium writes (sessions, CSRF tokens, ...), and [`AppEncryptionKey`](./getting-started/global_config.md#app-encryption-key) encrypts them. Anyone who has them can sign in as any of your users. Keep them out of source control, and load them from your environment:
+Your [`AppKey`](./getting-started/global_config.md#app-key) signs Iridium's session and CSRF cookies, and [`AppEncryptionKey`](./getting-started/global_config.md#app-encryption-key) encrypts them. Anyone who has them can sign in as any of your users. Keep them out of source control, and load them from your environment:
 
 <<< @/sandbox/auth/security.go#keys{go}
 

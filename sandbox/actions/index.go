@@ -341,7 +341,7 @@ func init() {
 			Attributes(map[string]any{
 				// No Callback: the button never talks to the server.
 				// Iridium's toasts listen for a `notify` browser event.
-				"@click": "$dispatch('notify', { type: 'info', message: 'Hello from the browser!' })",
+				"@click": "$dispatch('notify', { type: 'info', message: 'Hello from the browser.' })",
 			})
 		// #endregion client
 	demo("actions-client", client)

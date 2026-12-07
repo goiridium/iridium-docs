@@ -22,13 +22,13 @@ Here's a complete resource for a `Book` struct: a table to list your books, a fo
 
 <<< @/sandbox/pages/resources.go#resource{go}
 
-Register it with a panel, and you have a working admin panel:
+Register it with a panel, along with the [recommended middleware](./first_steps/manual.md#_7-create-a-panel-and-register-your-resource), and you have a working admin panel:
 
 <<< @/sandbox/pages/resources.go#register{go}
 
 <IridiumDemo id="p/intro-books/books/list" :min-height="520" />
 
-*Go ahead and try playing with it.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
+*Try it out.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
 
 ## Is Iridium right for you?
 ### Who it's for
@@ -122,5 +122,5 @@ AI is now part of how Iridium is built, and that won't change.
 ## Next Steps
 Ready to give it a go?
 1. [Install](./install.md) Iridium.
-2. Scaffold a panel with the [CLI](./first_steps/cli.md), or build one by hand with the [manual guide](./first_steps/manual.md).
+2. Scaffold a panel with the [CLI](./first_steps/cli.md), build one by hand with the [manual guide](./first_steps/manual.md), or [build with a coding agent](./first_steps/agents.md).
 3. Read the [core concepts](./concepts.md) to see how the pieces fit together.

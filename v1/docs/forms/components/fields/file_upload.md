@@ -30,7 +30,7 @@ Files are uploaded as soon as your user picks them, into a temporary location ti
 ## Drivers
 The file upload component accepts a driver, which handles storing the files (following FilePond's server protocol).
 
-By default, the file upload component uses our local file driver, which stores files on your server's disk (under `./storage/tmp` and `./storage/files`, see `RootFileTempStoragePath` and `RootFileStoragePath` in your [global config](../../../getting-started/global_config.md)). You can pass your own configured driver as the second argument:
+By default, the file upload component uses our local file driver, which stores files on your server's disk (under `./storage/tmp` and `./storage/files`, see `RootFileTempStoragePath` and `RootFileStoragePath` in your [global config](../../../getting-started/global_config.md#file-storage-paths)). You can pass your own configured driver as the second argument:
 
 <<< @/sandbox/morefields/file_upload.go#custom-driver{go}
 

@@ -60,7 +60,7 @@ If you're looking to do some overriding, you're almost certainly interested in t
 Each of those steps is a function stored in the bootstrap registry, so each is overridable:
 
 1. A **context factory** builds a context from the request, for a *resolvable* variant (`extend.RegisterContextFactory`, from `bootstrap/extend`).
-2. A **resolver** turns the resolvable into a *concrete* variant, using that context (Iridium registers its own with `extend.RegisterContextResolver`, you override one with `bootstrap.OverrideResolver`).
+2. A **resolver** turns the resolvable into a *concrete* variant, using that context (registered with `extend.RegisterContextResolver`, overridden with `bootstrap.OverrideResolver`).
 3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`, overridden with `bootstrap.OverrideView`).
 
 Every entry is keyed by a name **and** the Go types of its function:
@@ -72,7 +72,7 @@ Every entry is keyed by a name **and** the Go types of its function:
 | `RegisterNamedView[M]` | `OverrideView[M]` | name, concrete type `M` |
 | `RegisterStaticView` | `OverrideStaticView` | name only |
 
-The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (a value instead of a pointer, another context) is a separate entry that nothing ever looks up.
+The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (an interface where Iridium uses a pointer type or the reverse, another context) is a separate entry that nothing ever looks up. A type that is neither a pointer nor an interface panics when you register it.
 
 Iridium walks the steps with its registry's `Resolve*` functions, which are internal to it. A package that adds a component of its own walks them with the `Must*` versions in `bootstrap/extend`. A form does this for each of its inputs:
 

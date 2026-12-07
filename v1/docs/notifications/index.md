@@ -172,7 +172,7 @@ To close a toast, dispatch `toast-burn` with its `id`. That's what the *Start up
 These toasts never reach your server, so don't use them to report something it needs to know about.
 
 ## Notification Inbox
-Toasts are gone once they're closed. For notifications your users should be able to come back to, Iridium has an inbox: a bell in your panel's top bar with
+Toasts are gone once they're closed. For notifications your users should be able to come back to, Iridium has an inbox: a bell in your panel's top bar (above the user menu in the modern sidebar) with
 the number of unread notifications, opening a list of the latest 50. Users can mark them read and clear them, one at a time or all at once.
 
 The inbox is only shown to signed-in users (see [authentication](../authentication/index.md)), since notifications are stored per user ID.
@@ -198,7 +198,7 @@ inbox := notification.NewPersistedCentre(store, func() *notification.DatabaseNot
 Your own model works too: embed `notification.Record` in it for the fields Iridium needs. For a store of your own, implement `notification.PersistedStore`.
 
 `PersistedNotifications` on the app turns the inbox on for all of your panels. To turn it on for a single panel, call `PersistedNotifications(inbox)` on that panel instead,
-and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
+and `notification.SetPersistedCentre(inbox)` so `Persist` can find it. Call it after `iridium.NewApp`, which clears it.
 
 ### Sending to the inbox
 `Persist(users...)` stores a notification in the inbox of each user it's given. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:

@@ -12,7 +12,7 @@ Our tables support a variety of functions, including but not limited to:
 * Runtime swappable data sources
 * Keyboard support
 
-Here's a taste, with most of the above switched on:
+Here's a table with most of the above switched on:
 
 <<< @/sandbox/tables/index.go#overview{go}
 
@@ -44,7 +44,7 @@ Drivers can also be resolved at runtime with `DriverFn`, which opens up swapping
 See [Data Source](./data_source.md) for more on `DriverFn` and scoping what your users can see.
 
 ## Title
-Give your table a heading with `Title`, plus an optional `TitleDescription` and `TitleIcon`. Without a title, no header bar is rendered.
+Give your table a heading with `Title`, plus an optional `TitleDescription` and `TitleIcon`. Without a title (or a title [view hook](#view-hooks)), no title bar is rendered.
 
 <<< @/sandbox/tables/index.go#title{go}
 
@@ -137,7 +137,7 @@ You can attach [bulk actions](./actions/bulk_actions.md) that operate over a sel
 Rows become selectable (a checkbox appears) once your table has a bulk action.
 
 ### Bulk Actions Position
-You can change the position of your bulk actions using the `BulkActionPosition` method:
+You can change the position of your bulk actions using the `BulkActionPosition` method.
 
 There are three supported positions:
 1. Header
@@ -269,7 +269,7 @@ Tables can be driven from the keyboard. With a single table on the page (or focu
 * Type to search, and `Backspace` to delete from the search.
 * `↓` from the search bar (or `↑` / `↓` anywhere) moves through the rows, and `Esc` lets go of the row.
 * `Space` selects the active row (when rows are selectable).
-* `Enter` clicks the active row (see [row clicks](#row-clicks)), or double-clicks it when the table has a `DoubleClick`.
+* `Enter` clicks the active row (see [row clicks](#row-clicks)) on a table without `ClickToSelect` or a `DoubleClick`.
 * `←` / `→` flip between pages (see [Keyboard](#keyboard) for the other paging keys).
 
 Try it on the [Click](#click) example above.
@@ -282,7 +282,7 @@ Try it on the [Click](#click) example above.
 <IridiumDemo id="tables-density" :min-height="420" />
 
 ## Row Styling
-`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and picks a readable (black or white) text colour for you:
+`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and for an opaque hex colour picks a readable (black or white) text colour for you:
 
 <<< @/sandbox/tables/index.go#row-color{go}
 

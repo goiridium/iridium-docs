@@ -29,7 +29,7 @@ Header actions are a natural fit for keyboard shortcuts. Press `Shift+R` in the 
 
 ## Client Side
 A header action without a callback is just a button, and can drive the table from the browser through its
-[Alpine data component](../alpine.md). Here we set the table's search:
+[Alpine data component](../alpine.md). Here a button searches for *Grace*, and clears the search when clicked again:
 
 <<< @/sandbox/tableactions/header_actions.go#client{go}
 

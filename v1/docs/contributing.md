@@ -39,7 +39,7 @@ npm run test:js                           # JS unit tests
 npx playwright test --project=chromium    # browser tests
 ```
 
-`npm test` runs all of it, Postgres included (`scripts/test-all.sh`). Building the `core/form` tests takes a lot of memory (11 to 14 GB), so on a smaller machine run one package at a time.
+`npm test` runs all of it, Postgres included (`scripts/test-all.sh`). Building the `core/form` tests takes a lot of memory (about 7 GB), so on a smaller machine run one package at a time.
 
 Some files are generated, so change their source and regenerate rather than editing them by hand:
 * `*_templ.go`: `go tool templ generate`

@@ -101,6 +101,7 @@ You're also able to set the mode to any string of your choosing, statically or v
 
 ## Icons
 Text inputs can have prefix or postfix icons included inside the text input container. Both also have a callback variant (`PrefixIconFn`, `PostfixIconFn`).
+On a [Password or VisualPassword](#visual-password) input, the eye button takes the postfix icon's place.
 
 For a list of available icons, see the [icons section](../../../customization/icons.md).
 

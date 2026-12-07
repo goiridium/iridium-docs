@@ -97,7 +97,7 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 		).
 		Action(func(ctx *ctxform.FormSubmit[Book]) error {
 			// ... note down the request
-			notification.New("Thanks! We'll look for it.").Success().Send(ctx)
+			notification.New("Thanks. We'll look for it.").Success().Send(ctx)
 			return nil // the form reloads, empty again
 		})).
 		ViewFn(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {

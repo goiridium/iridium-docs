@@ -11,6 +11,10 @@ Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            unlisted, and the pages assume a public repository.
            Then a full pre-public pass: every page re-read against the
            source, alpha.2-4 changelog entries added, SidebarStyle documented.
+Reviewed:  2026-12-07, the final sweep: every line of every page (hidden
+           ones included) read against the v0.2.0-alpha.9 tag, both
+           first-steps guides run from scratch, sandbox examples fixed and
+           rebuilt.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
     github.com/goiridium/iridium v0.2.0-alpha.9

@@ -84,7 +84,7 @@ package appointments_resource
 import (
     "my-app/models"
 
-    "github.com/goiridium/iridium/core/context/ctxpanel"
+    "github.com/goiridium/iridium/core/context/ctxpanel" // used in step 6
     "github.com/goiridium/iridium/core/driver"
 )
 

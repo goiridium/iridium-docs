@@ -11,6 +11,7 @@ import (
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 )
 
 // Examples for v1/docs/resources/index.md. Each region is what the page
@@ -76,7 +77,9 @@ func registerBooks(mux *http.ServeMux) *panel.Panel {
 	return panel.New(mux).
 		ID("admin").
 		Path("admin").
-		PanelItems(NewBookResource())
+		PanelItems(NewBookResource()).
+		Middleware(middleware.Recovery, middleware.SecurityHeaders, middleware.CSRF).
+		PanelMiddleware(middleware.Compression, middleware.Spa, middleware.ErrorPages)
 	// #endregion register
 }
 

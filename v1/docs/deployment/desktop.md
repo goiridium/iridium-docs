@@ -7,7 +7,7 @@ If you try this, keep in mind that:
 * production settings make cookies `Secure`, and a webview may refuse them over plain HTTP (see [deployment](./index.md#what-production-changes)).
 
 ## Tips
-* If you'll be storing data locally, it can be useful to lower the [debounce](../getting-started/global_config.md#input-debounce) on fields like inputs. It makes the UI feel much snappier, and your user's PC can likely handle the extra requests.
+* If you'll be storing data locally, consider lowering the [debounce](../getting-started/global_config.md#input-debounce) on fields like inputs. The UI responds sooner, and requests that stay on the machine are cheap.
 
 ## Future
-Post V1, additional docs and guides for running your Iridium powered applications as desktop apps will be created to better guide you through this process. Iridium likely needs a few additional features & hooks to make this experience easy.
+We plan to add guides for desktop apps after v1. Iridium may need a few more features and hooks to make this smoother.

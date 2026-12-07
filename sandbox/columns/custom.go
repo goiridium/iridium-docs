@@ -19,7 +19,7 @@ func init() {
 		// #region component
 		CustomColumn("Note").
 			Component(templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-				_, err := io.WriteString(w, `<em>Hey! This is a custom cell.</em>`)
+				_, err := io.WriteString(w, `<em>This is a custom cell.</em>`)
 				return err
 			}))
 		// #endregion component

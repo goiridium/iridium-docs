@@ -25,7 +25,9 @@ func indexSnippets(ctx context.Context) {
 		log.Println("no planet 9")
 	} else if err == nil {
 		pluto.Moons++ // astronomers found another one
-		_, err = planetDriver.Update(ctx, pluto)
+		if _, err := planetDriver.Update(ctx, pluto); err != nil {
+			log.Println(err)
+		}
 	}
 
 	page, err := planetDriver.Query(ctx, driver.Query{

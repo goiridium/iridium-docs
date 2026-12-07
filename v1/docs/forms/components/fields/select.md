@@ -1,5 +1,5 @@
 # Select
-A select lets your users search through and pick from a list of options.
+A select lets your users pick from a list of options.
 
 Create one with `FormSelect`:
 
@@ -207,9 +207,8 @@ The callback you create will fire whenever a user searches in your dropdown box.
 <IridiumDemo id="select-search" :min-height="420" />
 
 ## Search Results Using Unordered
-*Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
-
-If you don't care about the order of results, use the unordered variant. <Tooltip text="More.." tip="Go maps don't keep insertion order, so for ordered results you need an ordered collection. If you don't care about order, you can use the 'Unordered' functions. <a href='../../../other/collections/ordered_map'>See more here</a>"/>
+`SearchResultsUsingUnordered` takes a plain `map[string]string` instead of a callback, and the dropdown lists its entries in Go's random map order.
+It doesn't filter them: every search returns the whole map, whatever the user types. To search, use [SearchResultsUsing](#search-results-using) and filter in your callback.
 
 <<< @/sandbox/fields/select.go#search-results-using-unordered{go}
 
@@ -232,15 +231,6 @@ Without it, a user who searches and picks something beyond the first results fai
 If you can't look up a label, `ValidateKey` decides which keys a remote-search select accepts instead:
 
 <<< @/sandbox/fields/select.go#validate-key{go}
-
-## Remote Search Debounce
-Set the debounce of a remote search with a `time.Duration`:
-
-::: code-group
-<<< @/sandbox/fields/select.go#remote-search-debounce{go} [static]
-<<< @/sandbox/fields/select.go#remote-search-debounce-fn{go} [callback]
-:::
-
 
 ## Disabled Options
 `DisabledOptions` keeps some options visible, but stops users picking them. The keys must also be among your options.

@@ -4,7 +4,7 @@ There are generally 3 types of pages supported by Iridium:
 2. Standalone Pages
 3. External Pages
 
-Most users will only ever interact with Panel Pages. Iridium's login page is a standalone page, and there are no builtin external pages, though they exist for you to work with if required.
+Most users will only ever interact with Panel Pages. Iridium's login page is a standalone page, and there are no built-in external pages, though they exist for you to work with if required.
 
 ## Panel Pages
 Panel pages are the pages that belong to your [Panel](../panels/index.md). They're wrapped by your panel's navigation and header, and come with a title, description, header actions, header widgets, and some content. There are four kinds, by content:
@@ -65,12 +65,12 @@ Each page's tab is configured separately from its sidebar entry:
 * `TabHidden` hides the page's tab while leaving it in the sidebar, `NavHidden` does the opposite. `TabVisible` shows it again.
 * `TabShortcut("Alt+B")` opens the tab from the keyboard, `TabShortcutHidden` keeps the shortcut but hides its hint.
 
-All of them have `Fn` variants. The pages directly inside a [navigation group](../panels/index.md#panel-items) share a strip of tabs too.
+All of them except the shortcut methods have `Fn` variants (`TabLabelFn`, `TabIconFn`, ...). The pages directly inside a [navigation group](../panels/index.md#panel-items) share a strip of tabs too.
 
 ### Nested Pages
 `NestedPages("reviews", pages...)` mounts pages beneath a page too (`/books/{id}/edit/reviews/...`), but keeps them out of its tabs. It's meant for related records, like a book's reviews, while `SubPages` is for other views of the same thing.
 
-Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a nested page can have its own `{id}`), and any page can take `Route(pattern)` for a route other than its name. A page's `URL(r, ...)` method builds a link to it, filling route values from the current request.
+Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a nested page can have its own `{id}`), and any page can take `Route(pattern)` for a route other than its name. A page's `URL(r, ...)` method builds its path within the panel, filling route values from the current request.
 
 Here a building's edit page lists its rooms, and each room opens in its own edit page, nested beneath the building:
 

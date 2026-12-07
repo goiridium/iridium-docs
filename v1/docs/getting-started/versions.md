@@ -1,7 +1,7 @@
 # Versions & Upgrading
 
 ## Where Iridium is
-Iridium is in **alpha**. Releases are tagged `v0.2.0-alpha.N` (earlier ones `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of where the code is that week.
+Iridium is in **alpha**. Releases are tagged `v0.2.0-alpha.N` (earlier ones `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
 
 What that means for you:
 * APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
@@ -29,7 +29,9 @@ against that exact version, compiled to WebAssembly and running in your browser.
 4. Re-run your tests.
 5. If you [override views](../advanced/overriding/component_views.md) or write your own components, regenerate your templ files (`templ generate`)
    with the templ version Iridium's `go.mod` asks for, and check your overrides against the views they replace.
-6. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
+6. If you keep Iridium's [agent guide](./first_steps/agents.md) in your repository, refresh it with `go tool iridium make:agents --force`.
+   This replaces your `AGENTS.md` and `CLAUDE.md`, so add your own lines back afterwards.
+7. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
    Some changes are behaviour only and won't show up as compile errors.
 
 ## Changelog
@@ -46,15 +48,19 @@ _December 4, 2026_
   wrapped the driver to save relationships yourself, you can remove that.
 * Pages read [`DefaultScreenSize`](./global_config.md#default-screen-size) when they render, so a page built before `NewApp` gets your
   setting instead of the default width.
-* `make:resource` links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
+* `make:resource` writes resources ready for the [type aliases](./code_gen.md): `resource.go` starts with the `//go:generate` line, and
+  its functions are `New`, `ListTable` and `RecordForm` (they were `<Model>Resource`, `Table` and `Form`, which clashed with the
+  generated aliases). It also links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
   (`EditButton`, in `edit.go`). Resources you scaffolded earlier are unchanged; see the [CLI guide](./first_steps/cli.md) to add the same.
 * `AppDescription` defaults to empty, and the navigation shows no line under your app's name when it's empty. It used to default to
   `"v0.1.0"`, so set it if you relied on that line.
 * The starter dashboard shows the Iridium version your app was built with.
 * Startup is quieter: Iridium no longer logs every route and resolver it registers at debug level. The "Registering page" lines remain.
 * Generated edit pages describe themselves as "Edit this Order." instead of "Editing a Order." Run `go generate ./...` to pick it up.
-* Gates and policies are unlisted while their API is reconsidered. Prefer checks on your user type in `CanAccess` and `Can`; see
-  [Authorization](../authentication/index.md#authorization).
+* The [agent guide](./first_steps/agents.md) is rewritten around how apps are built with Iridium, and matches the layout `init` and
+  `make:resource` write. Refresh your app's copy with `go tool iridium make:agents --force`.
+* Gates and policies are under active development and unsupported during the alpha, so the docs and agent guide no longer list
+  them. Prefer checks on your user type in `CanAccess` and `Can`; see [Authorization](../authentication/index.md#authorization).
 
 ### v0.2.0-alpha.8
 _December 3, 2026_
@@ -70,18 +76,17 @@ _December 3, 2026_
   go generate ./... && go tool templ generate && gofmt -w . && go build ./...
   ```
   The pattern also renames any variable with one of those names, which does no harm.
-* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3).
+* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3, the layout manager to v0.8.3).
 * `TranslateText` (in `config`, off by default) shows your app's own static text (labels, titles, descriptions, tooltips, tab
   names, option labels) in the request's locale. Iridium looks each string up in the [translation catalogue](../customization/translations.md),
   using the text itself as the key. Text without an entry shows as written. See [translating your own text](../customization/translations.md#translating-your-own-text).
-* Fixed: a select filter whose options resolved to a nil map no longer panics when its table renders.
 
 ### v0.2.0-alpha.7
 _December 2, 2026_
 
 * Charts are drawn with [Chart.js](https://www.chartjs.org/) (MIT) instead of ApexCharts. ApexCharts' licence isn't open source:
   organizations over USD 2M in revenue needed a paid licence. `ChartData` keeps the same keys and types (`area`, `line`, `bar`,
-  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is smaller and loads only on pages that have a chart. If you
+  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is less than half its old size, and still loads only on pages that have a chart. If you
   wait for charts in your own scripts, the pending marker is `data-chart-pending` and the loaded event is `iridium:charts-loaded`.
 * Every app serves its bundled third-party licence notices at `/static/assets/THIRD_PARTY_LICENSES.txt`.
 
@@ -217,7 +222,7 @@ milliseconds used to be. Almost all of it shows up as compile errors. To upgrade
 * A table keeps its height while a shorter result replaces its rows.
 * The custom select works from the keyboard, one option per arrow key.
 
-### v0.1.1-alpha.1
+### v0.1.1-alpha.1 and v0.1.0-alpha.26
 _November 11, 2026_
 
 **New**

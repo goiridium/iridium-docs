@@ -64,7 +64,7 @@ The `CustomColor` method allows you to define a custom colour. Give it a bare co
 
 <IridiumDemo id="badge-custom-color" />
 
-When you set a hex background without a text `color`, Iridium picks black or white text, whichever reads better on it.
+When you set an opaque hex background without a text `color`, Iridium picks black or white text, whichever reads better on it.
 
 :::tip More control
 `CustomColor` sets the badge's `style` attribute. For anything else (classes, data attributes, Alpine directives), use [ComponentAttributes](./index.md#component-attributes), which applies its attributes to the badge too.

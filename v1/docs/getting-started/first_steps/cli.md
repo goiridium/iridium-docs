@@ -47,7 +47,7 @@ go tool iridium init
 
 `init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. The lines that add a login page and require users to sign in are there too, commented out until you have a user type (see [authentication](../../authentication/index.md)). It writes no `main.go` or models, and doesn't run `go mod init`. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`, but note that `make:resource` always writes under `./iridium/resources`. It won't overwrite an existing `admin_panel.go`.
 
-`init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module, keeping any you already have as `make:agents` does. Pass `--agents=true` or `--agents=false` to answer without being asked.
+`init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module, keeping any you already have as `make:agents` does. The answer defaults to yes, also when there's no terminal to ask in. Pass `--agents=true` or `--agents=false` to answer without being asked.
 
 ## 3. Create a model
 The CLI builds a resource from a struct, so write one first. It can't live in `package main`, because the resource has to import it:
@@ -233,7 +233,7 @@ go tool iridium make:agents
 It writes two files at the root of your module (the directory holding `go.mod`, at or above the path you pass; the current directory by default):
 
 * `AGENTS.md`: the guide for the Iridium version your `go.mod` names, headed with that version.
-* `CLAUDE.md`: the line `@AGENTS.md`, so Claude Code reads the same guide.
+* `CLAUDE.md`: imports that guide with the line `@AGENTS.md`, so Claude Code reads it too.
 
 An `AGENTS.md` or `CLAUDE.md` you already have is kept, since it may hold your own instructions. The guide goes into `iridium_agents.md` (and `iridium_claude.md`) beside it instead, and the command tells you to point your file at it. Pass `--force` to overwrite both, e.g. after upgrading Iridium. See [Building with agents](./agents.md).
 

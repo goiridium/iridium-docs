@@ -10,7 +10,7 @@ Your app serves plain HTTP on `127.0.0.1`, and any other app on the device can s
 ## How it works
 1. [`gomobile`](https://pkg.go.dev/golang.org/x/mobile/cmd/gomobile) compiles your Go package, Iridium and the Go runtime into a framework your iOS app links against. iOS doesn't let an app start other programs, so your app isn't a separate binary: it runs inside the app's own process.
 2. When the app launches, Swift calls a function you export from Go. It starts Iridium on a free port on `127.0.0.1` and returns the URL.
-3. A `WKWebView` opens that URL. From then on it talks to Iridium like any browser would, so sessions, CSRF, htmx, forms and [SSE](../forms/sse.md) all work.
+3. A `WKWebView` opens that URL. From then on it talks to Iridium like any browser would, so sessions, CSRF, htmx, forms and [SSE](../panels/index.md#sse) all work.
 
 Unlike [WebAssembly](./webassembly.md), this is a real Go server with a real disk, so cgo and SQLite work, and your data stays on the phone between launches.
 

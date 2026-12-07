@@ -155,7 +155,7 @@ panel.New(mux).
     SidebarStyle(panel.SidebarTraditional)
 ```
 
-* `panel.SidebarModern` (the default) keeps the sidebar collapsed to its icons until the pointer rests beside it, then opens it over the content without moving it. It closes when the pointer leaves, or on Escape. There's no top bar: the sidebar's bottom row holds a pin button that keeps the sidebar open beside the content, then your [header actions](#header-actions), the theme and sidebar position switchers and the notifications bell.
+* `panel.SidebarModern` (the default) keeps the sidebar collapsed to its icons until the pointer rests beside it, then opens it over the content without moving it. It closes when the pointer leaves, or on Escape. There's no top bar: the sidebar's bottom row holds a pin button that keeps the sidebar open beside the content, then your [header actions](#header-actions) and the theme and sidebar position switchers. The [notifications](#persisted-notifications) bell sits above the user menu instead, so it stays in sight while the sidebar is collapsed.
 * `panel.SidebarTraditional` keeps the sidebar beside the content, full width or collapsed to its icons, with a [top bar](#top-bar-header) above the content.
 
 `SidebarStyleFn(func(ctx *ctxbase.Context) panel.SidebarStyle)` picks the style for each request (from the signed-in user's settings, say) and takes precedence over `SidebarStyle`. Phones keep a top bar and a drawer in either style.
@@ -173,7 +173,7 @@ With left navigation in the traditional [sidebar style](#sidebar-style), your pa
 * `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxbase.Context) bool)` decides per request.
 * `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls. In the modern style, `HideCollapser()` removes the pin button.
 
-Each of these takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off. `HideTopBar` and `RevealTopBar` only apply to the traditional style, since the modern style has no top bar on a desktop.
+Each of these (apart from `RevealTopBarFn`) takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off. `HideTopBar` and `RevealTopBar` only apply to the traditional style, since the modern style has no top bar on a desktop.
 
 With top navigation, these controls sit at the right of the top bar instead.
 
@@ -185,6 +185,8 @@ With top navigation, these controls sit at the right of the top bar instead.
 <IridiumDemo id="p/panels-header-actions" :min-height="520" />
 
 An action's name is also its route (`<panel>/header-actions/new-customer`), so keep names unique within the panel. `HeaderActions` replaces the panel's header actions each time it's called.
+
+In the modern [sidebar style](#sidebar-style), header actions sit in the sidebar's bottom row. `Priority()` keeps one in sight instead: it becomes an entry above the user menu, with its icon showing while the sidebar is collapsed, so give it an `Icon`. The top bar and the traditional style ignore it.
 
 ### Branding
 The top left of your navigation shows your app's icon, name & description, taken from your [config](../getting-started/global_config.md) (`AppIcon`, `AppName` & `AppDescription`). Clicking it goes to your panel's root. Each panel can override them:
@@ -229,7 +231,7 @@ Panels can show an inbox of notifications kept for your signed in users. It's no
 iridium.NewApp(cfg).PersistedNotifications(centre)
 ```
 
-`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
+`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it, after `iridium.NewApp`, which clears it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
 
 ## Multiple Panels
 An app can serve as many panels as you like, each with its own path, navigation & middleware. Here's a second panel for your staff, sharing the customers resource with the admin panel:

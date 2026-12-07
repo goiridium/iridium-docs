@@ -8,7 +8,7 @@ Not here? Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discu
 ## Starting up
 
 ### `app_key and app_encryption_key must be set in config to secure random values`
-Or one of its friends:
+Or one of these:
 * `app_key could not be base64 decoded: ...`
 * `app_key is 5 bytes; it signs every session cookie and must be at least 32 random bytes`
 * `app_encryption_key is 5 bytes; it must be exactly 32 random bytes`
@@ -51,7 +51,7 @@ It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localho
 Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
 
 ### `Model X has a self-referential shape at X.Y[].X`
-Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks every model when your app starts, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks each model the first time you build a form, table or page for it, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
 
 A message saying your model `has an interface field` comes from the same check: tag that field `form:"-"` too, and map it to typed fields yourself.
 
@@ -122,7 +122,7 @@ Iridium's stylesheet only contains the classes its own views use. Classes like `
 ### "This form can no longer be continued. Reload it to continue."
 Your user gets this as an error toast, and the request fails with a 400.
 
-Iridium keeps each form's state in an encrypted token (encrypted with your `AppEncryptionKey`) that travels with the form. The token is tied to the browser's session cookie, the signed-in user, the form and its record, and every submit (and every [live](forms/reactivity.md) request) is checked against it, and against the fields the form rendered. When either check fails, Iridium refuses the whole request.
+Iridium keeps each form's state in an encrypted token (with a key derived from your `AppEncryptionKey`) that travels with the form. The token is tied to the browser's session cookie, the signed-in user, the form and its record, and every submit (and every [live](forms/reactivity.md) request) is checked against it, and against the fields the form rendered. When either check fails, Iridium refuses the whole request.
 
 Your log has two lines about it. The `debug` one says why:
 
@@ -153,7 +153,7 @@ Reloading the page starts the form over with a fresh token. The other two messag
 * **With GORM**, an edit form's save writes the relationships its fields read, one level deep, but calling `Update` yourself saves only the record's own columns unless you name the relationships. See [Saving related records](drivers/data/gorm.md#saving-related-records).
 
 ### "form contains duplicate data paths"
-Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it builds the form. Give each field its own name.
+Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it renders the form. Give each field its own name.
 
 ### "Invalid CSRF token"
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
@@ -219,4 +219,4 @@ Run `go generate ./...` again: the aliases are generated against the Iridium ver
 ### My binary is huge
 Mostly **generics**: every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Trade-offs](getting-started/index.md#trade-offs). Strip your builds with `go build -ldflags="-s -w"`, and reuse a model where you can rather than declaring a near-copy.
 
-If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself no longer does.
+If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself doesn't call it.

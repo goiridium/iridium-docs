@@ -35,7 +35,7 @@ Text areas are not resizable by default. You can let users resize the box by dra
 <IridiumDemo id="text-area-resizable" />
 
 ## Rows
-`Rows` sets how many lines of text are visible at once (the HTML [rows](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea#rows) attribute). Without it, the browser's default height is used.
+`Rows` sets how many lines of text are visible at once (the HTML [rows](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea#rows) attribute), and longer text scrolls inside the box. Without it, the text area grows to fit its content, in browsers that support CSS [field-sizing](https://developer.mozilla.org/en-US/docs/Web/CSS/field-sizing).
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#rows{go} [static]

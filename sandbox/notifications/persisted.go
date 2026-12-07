@@ -69,9 +69,10 @@ func OpenTaskAction() notification.IAction {
 		notification.NewAction("open-task", func(ctx *ctxnotification.Action[int]) error {
 			if ctx.Persisted {
 				// Clicked in the inbox: mark it read and close the inbox.
-				u, _ := ctx.User()
-				if err := notification.GetPersistedCentre().MarkRead(u.GetID(), ctx.NotificationID); err != nil {
-					return err
+				if u, ok := ctx.User(); ok {
+					if err := notification.GetPersistedCentre().MarkRead(u.GetID(), ctx.NotificationID); err != nil {
+						return err
+					}
 				}
 				ctx.CloseNotificationPanel()
 			}

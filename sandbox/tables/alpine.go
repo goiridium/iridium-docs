@@ -16,10 +16,9 @@ func init() {
 				TextColumn("Email").Searchable(),
 			).
 			HeaderActions(
-				// Clicking this header action updates your search to be
-				// 'grace' on the client.
-				// Since our table component has a watch set for that variable
-				// clicking will automatically perform that search for you!
+				// Clicking this header action sets the search to 'grace' on the
+				// client, or clears it if it's already set. The table watches
+				// that variable, so it searches as soon as it changes.
 				HeaderAction("find-grace").
 					Label("Find Grace").
 					Style(config.ButtonStyleGhost).

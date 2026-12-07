@@ -12,13 +12,13 @@ Name the field after the slice:
 
 <IridiumDemo id="key-value-basic" :min-height="380" />
 
-A new record's slice is empty, so the field starts with no rows and just its *Add row* button (see [Min & Max Count](#min-max-count) to start with some):
+A new record's slice is empty, so the field starts with no rows, only its *Add row* button (see [Min & Max Count](#min-max-count) to start with some):
 
 <<< @/sandbox/misc/keyvalue/keyvalue.go#empty{go}
 
 <IridiumDemo id="key-value-empty" :min-height="260" />
 
-Under the hood, the rows are a [repeater](../layouts/repeater.md)'s rows, so adding, removing and reordering them are requests the server checks, and a row is saved from the form's draft. That also means a key value field can't sit inside a repeater.
+The rows work like a [repeater](../layouts/repeater.md)'s: adding, removing and reordering them are requests the server checks. For the same reason, a key value field can't sit inside a repeater.
 
 ### Common Methods
 The key value field is built like a layout, so it takes the [common layout methods](../layouts/index.md) (`Hidden`, `Visible`, `ColumnSpan`, ...) rather than a field's. Its rows are always two columns.
@@ -63,7 +63,7 @@ A row your user adds then stays until the form is reloaded, and needs a key befo
 
 <IridiumDemo id="key-value-min-max" :min-height="300" />
 
-`MinCountFn` and `MaxCountFn` decide per request.
+`MinCountFn` and `MaxCountFn` decide per request. Their callbacks take the form's context, a `*ctxform.FormSubmit[T]`, rather than a `FieldContext`.
 
 ## Validation
 `KeyRules` adds [rules](../../validation.md) every key must pass, on top of being present and distinct. `ValueRules` does the same for every value, and is where you'd make values required:

@@ -29,7 +29,7 @@ A new record's slice is empty, so the repeater starts with no cards and just its
 The slice can also be a fixed size array (`[3]Appointment`). Use [FixedCount](#fixed-count) for those, so users can't add or remove elements the array can't hold.
 
 :::warning One repeater deep
-A repeater can't contain another repeater: Iridium panics when your form is built. Every other layout ([grids](./grid.md), [cards](./card.md), [fieldsets](./fieldset.md), [tabs](./tabs.md), ...) works inside a repeater's schema.
+A repeater can't contain another repeater, or a [key value](../fields/key_value.md) field (a repeater underneath): Iridium panics when your form is built. Every other layout ([grids](./grid.md), [cards](./card.md), [fieldsets](./fieldset.md), [tabs](./tabs.md), ...) works inside a repeater's schema.
 :::
 
 ### Common Methods
@@ -54,7 +54,7 @@ By default users can only add cards. Each of these adds a button to every card's
 
 * `Reorderable`: a drag handle, to drag the cards into a new order.
 * `Deletable`: a delete button.
-* `Duplicable`: a duplicate button, which inserts a copy of the card right after it. The copy takes the values the user can change; hidden, disabled and read-only fields start from their defaults.
+* `Duplicable`: a duplicate button, which inserts a copy of the card right after it. The copy takes the values the user can change, and those of read-only [Dehydrated](../fields/index.md#dehydrated) fields; other hidden, disabled and read-only fields start from their defaults.
 
 <<< @/sandbox/misc/repeater/repeater.go#actions{go}
 

@@ -25,7 +25,7 @@ A bulk action's callback receives a `*ctxtable.TableBulkAction[T]` context:
 
 A few things are handled for you before your callback runs:
 * A request without any selected rows is refused (400), so your callback always has at least one model.
-* Selected rows that no longer exist (deleted by someone else in the meantime) are skipped, and the user gets a warning notification saying how many were skipped.
+* Selected rows that no longer exist (deleted by someone else in the meantime) are skipped, and the user gets a warning notification saying how many were skipped. If none of them exists any more, the request fails with a 404.
 * A selection bigger than the `BulkActionMaxSelection` [config](../../getting-started/global_config.md#bulk-action-max-selection) value (1000 by default) is refused (400).
 
 ## Large Selections

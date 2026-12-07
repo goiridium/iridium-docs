@@ -16,6 +16,9 @@ Iridium renders exactly your component: there's no label, description or validat
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 
+A custom field has most of them, but no `DefaultValue`, `MutateStateBeforeValidation`, `LiveOnBlur` or `Relationship`. Its `AfterStateUpdated`, `MutateStateBeforeFill`
+and `FormatStateUsing` callbacks take the raw `[]string` state, and there are no `As` variants.
+
 
 ## Component
 `Component` takes a single templ component to render as a field on your form.

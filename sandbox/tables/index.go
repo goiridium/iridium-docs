@@ -182,7 +182,7 @@ func init() {
 				TextColumn("Name").Searchable(),
 				TextColumn("Email"),
 			).
-			EmptyMessage("Nobody here yet. Hire someone!")
+			EmptyMessage("Nobody here yet.")
 		// #endregion empty
 	demo("tables-empty", empty)
 
@@ -307,7 +307,7 @@ func clickURLExamples() {
 	viewPage := ViewPage(Form())
 
 	Table(getDriver()).
-		ClickRecordPage(viewPage) // e.g. /admin/employees/{id}/View
+		ClickRecordPage(viewPage) // e.g. /admin/employees/{id}/view
 	// #endregion click-record-page
 
 	// #region click-to-select

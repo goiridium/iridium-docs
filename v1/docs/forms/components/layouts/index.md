@@ -15,7 +15,8 @@ Additionally, layouts can be nested within each other for multiple layers of gro
 
 :::info Layouts don't change your data
 Layouts are purely visual. A field inside a layout still reads and writes the model field of the same name, so `FormInput("Email")`
-maps to your model's `Email` whether it sits on the root form or three layouts deep. A layout's name is only used to
+maps to your model's `Email` whether it sits on the root form or three layouts deep. The exception is a [repeater](./repeater.md), whose fields
+belong to each element of a slice. A layout's name is only used to
 [reach fields through it](../../reactivity.md#pathing), e.g. `./details/Email`.
 :::
 
@@ -52,6 +53,8 @@ You can allow your layout's columns to change with the viewport like so:
 
 These breakpoints are based on [tailwind's grid breakpoints](https://tailwindcss.com/docs/grid-template-columns): `xs`, `sm`, `md`, `lg`, `xl` & `2xl`, with 1 to 12 columns.
 See [grid](./grid.md#responsive-columns) for how the map is filled in.
+
+`FormTabs` and `FormWizard` lay out tabs and steps rather than fields, so their own schema columns have no effect: set the columns on each `FormTab` or `WizardStep`.
 
 ## ColumnSpanFixed
 You can set a fixed number of columns that your layout will span within the schema it sits in like so:
@@ -90,7 +93,7 @@ You can set your layout to take up an entire row of its surrounding schema like 
 ## Hidden
 `Hidden` will hide your layout, and everything inside it, from the form.
 
-*Hidden does NOT apply a `hidden` attribute to your component, it prevents it from rendering entirely.*
+*`Hidden` doesn't add a `hidden` attribute to your component: the component isn't rendered at all.*
 
 ::: code-group
 <<< @/sandbox/layouts/layouts.go#hidden{go} [static]

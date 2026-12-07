@@ -30,7 +30,7 @@ func init() {
 					Callback(func(ctx *ctxtable.Table[Invoice]) error {
 						// ... email every pending invoice
 						notification.New("Reminders sent").
-							Description("Every pending invoice got a friendly nudge.").
+							Description("A reminder was sent for every pending invoice.").
 							Success().
 							Send(ctx)
 						return nil

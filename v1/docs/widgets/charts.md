@@ -50,7 +50,7 @@ Give `series` several entries to draw several series on one chart.
 *Toggle a book's stock in the table: its row action calls `ctx.Reload()`, which re-renders the page and redraws the chart.*
 
 ## Sizing
-Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`, as in the chart types example above. See [layout](index.md#layout).
+Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`. The chart types demo above sets `HeaderColumns(map[string]int{"md": 3})` on its page. See [layout](index.md#layout).
 
 ## Live charts
 Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.

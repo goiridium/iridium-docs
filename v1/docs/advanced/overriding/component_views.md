@@ -3,7 +3,7 @@ A view is the last step of a component's journey: a function that takes the comp
 Overriding a view means registering your own function in its place.
 
 :::info Rendering Pipeline Notes
-You don't have to understand how we resolve components to start overriding views. If you need more information on how this works, read the [introduction](./index.md), and its section on [the registry](./index.md#the-registry). This all sounds more complicated than it actually is.
+You don't have to understand how we resolve components to start overriding views. If you need more information on how this works, read the [introduction](./index.md), and its section on [the registry](./index.md#the-registry).
 :::
 
 ## Overriding a View
@@ -197,7 +197,7 @@ From `github.com/goiridium/iridium/core/layout/navigation`:
 | Const | Concrete type |
 |---|---|
 | `PanelPage` | `*pages.PanelPageInstance` (`core/page/pages`): a page inside a panel |
-| `BasePage` | `*page.BasePageInstance` (`core/page`): the content of a standalone form page |
+| `BasePage` | `*page.BasePageInstance` (`core/page`): the document around a standalone form or table page |
 | `ErrorView` | `*page.ErrorPageData` (`view/root/page`): every default [error page](./static_views.md#error-pages) |
 | `Notification` | `*notification.Notification` (`core/notification`): a toast |
 

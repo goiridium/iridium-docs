@@ -86,7 +86,7 @@ The button that opens the menu can be changed with `TriggerLabel`, `TriggerIcon`
 *`blockconfig` is `github.com/goiridium/iridium/core/blocks/config`.*
 
 ## Position
-By default the menu sits at the end of the row, after any [row actions](./row_actions.md). `GroupedActionPosition(config.GroupedActionsLeft)`
+By default the menu sits at the end of the row, after any [row actions](./row_actions.md). `GroupedActionPosition(tableconfig.GroupedActionsLeft)`
 (or the `GroupedActionLeft()` shorthand) moves it to the start of the row, next to the selection checkbox:
 
 <<< @/sandbox/tableactions/grouped_actions.go#left{go}

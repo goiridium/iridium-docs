@@ -2,8 +2,8 @@
 search: false
 ---
 # Policies
-:::warning Unlisted for the alpha
-Gates and policies aren't part of Iridium's supported API during the alpha, and this page may be out of date. Prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::warning Under active development
+Gates and policies are under active development, and their API may change between releases. They aren't part of Iridium's supported API during the alpha. Until they are, prefer plain checks on your user type: see [Authorization](../index.md#authorization).
 :::
 
 Policies are a group of authorization checks that concern one model in particular. They traditionally map to CRUD
