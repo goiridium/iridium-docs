@@ -104,8 +104,6 @@ amount of content to exhaust your server's resources (Iridium also limits reques
 Form components do **not** need a matching struct field to exist. Orphaned components are very useful for [reactive](./reactivity.md) forms and for use with
 your form's hooks.
 
-Since Iridium can't tell an orphan you meant from a typo, intentional orphans get the development warning above too. That's expected.
-
 For example, orphaned components can:
 * Provide additional form data that is not directly saved to a model
 * Be used to configure other form elements
