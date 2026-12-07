@@ -1,9 +1,9 @@
 # Range
 The range is a slider: users pick a number from a range by sliding the handle to their desired choice.
 
-The range component works with one type of number in `V1`: `float64`. Its typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive a `float64`.
+The range component works with one type of number: `float64`. Its typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive a `float64`.
 
-Ranges can be created on your form as follows:
+Add a range to your form like so:
 
 <<< @/sandbox/fields/range.go#basic{go}
 
@@ -14,7 +14,7 @@ For a list of common field component methods, see [here](./index.md).
 
 
 ## Max
-The `max` number determines the highest selectable number in the range:
+`Max` sets the highest selectable number in the range:
 
 ::: code-group
 <<< @/sandbox/fields/range.go#max{go} [static]
@@ -23,10 +23,10 @@ The `max` number determines the highest selectable number in the range:
 
 <IridiumDemo id="range-max" />
 
-**If no value is provided, the default is 100**
+**Defaults to 100.**
 
 ## Min
-The `min` number determines the lowest selectable number in the range:
+`Min` sets the lowest selectable number in the range:
 
 ::: code-group
 <<< @/sandbox/fields/range.go#min{go} [static]
@@ -35,10 +35,10 @@ The `min` number determines the lowest selectable number in the range:
 
 <IridiumDemo id="range-min" />
 
-**If no value is provided, the default is 0**
+**Defaults to 0.**
 
 ## Step
-The `step` number determines the step of the slider. For example, a step of `5` means the user can increment or decrement their choice within the chosen range by 5 at a time.
+`Step` sets how far the slider moves at a time. For example, a step of `5` moves the user's choice up or down by 5.
 
 ::: code-group
 <<< @/sandbox/fields/range.go#step{go} [static]
@@ -47,7 +47,7 @@ The `step` number determines the step of the slider. For example, a step of `5` 
 
 <IridiumDemo id="range-step" />
 
-**If no value is provided, the default is 1**
+**Defaults to 1.**
 
 Steps don't have to be whole numbers:
 

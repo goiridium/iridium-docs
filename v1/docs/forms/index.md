@@ -1,11 +1,11 @@
 # Forms
-Iridium's Forms allow you to use a DSL to define different form elements, how they appear, interact, hydrate, etc.
+Iridium's forms let you define form elements in Go with typed builders: how they look, how they react to the user, where their data comes from and how it's saved.
 
 ## Getting Started
 Each form and all its dependent structs like fields, layouts, actions, etc. are typed with the struct you provide when instantiating them.
 
-Essentially, you're letting Iridium know what the underlying model your form will operate over. It will then use reflection to automatically retrieve and set those fields during
-different phases of your form's lifecycle.
+This tells Iridium which model your form operates on. Iridium then uses reflection to read and set that model's fields during
+the different phases of your form's lifecycle.
 
 An example explains this best. Here's the underlying model/struct for our form, `Order`:
 
@@ -29,7 +29,7 @@ A form's `Schema` allows you to list form components that will then be displayed
 * [Radio](./components/fields/radio.md)
 * [Range](./components/fields/range.md)
 * [Switch](./components/fields/switch.md)
-* [Color Picker](./components/fields/color.md)
+* [Colour Picker](./components/fields/color.md)
 * [Text Area](./components/fields/text_area.md)
 * [File Upload](./components/fields/file_upload.md)
 * [Custom](./components/fields/custom.md)
@@ -57,15 +57,15 @@ To bind a component name to a struct's field, their names must be exact matches,
 
 *Fill in all three and submit: Go only receives `Name`.*
 
-A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error. In development, a save logs a warning
+A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error. In development, a save logs a warning (once)
 for each field whose name matches no model field (the wrong case, an unexported field, a different `form` tag), so check your logs when a value
 never reaches your model. Production stays quiet.
 
 ### Slice/Array Binding
-If you have a fixed size amount of form components that you want to autobind to a slice/array contained within a struct, you can do that with Iridium's slice/array bindings.
+If you have a fixed number of form components that you want to bind to a slice or array in your struct, use slice/array bindings.
 
 :::tip Undefined size
-If your slice is an undefined size, you'll instead want to look at something like our [repeater](./components/layouts/repeater.md) field.
+If your slice has no fixed size, use a [repeater](./components/layouts/repeater.md) instead.
 :::
 #### Example:
 Imagine you have a configuration screen where users can enable 3 different services through toggles.
@@ -88,27 +88,27 @@ A fixed size array will also work:
 <IridiumDemo id="forms-array-binding" />
 
 :::info HTML standard exception
-HTML is designed to allow you to supply multiple of the same form elements with a `[]` appended to indicate this is an array and should be parsed as such.
+HTML lets you repeat a form element's name with `[]` appended to indicate an array.
 
-For example this should be valid
+For example, this would normally be valid:
 
 <<< @/sandbox/forms/naming/naming.go#brackets{go}
 
 **Iridium does not support this**. You are required to provide an index inside of your form name.
 This is because:
 1. Our [reactive](./reactivity.md) forms need unique form component names otherwise Iridium would not understand which component you are referencing.
-2. Listing indexes implicitly sets a size limit for slice bindings. If we allowed any number of `[]` appended fields, a malicious user could send an enormous
-amount of content and potentially DDOS your server (we also include request size limit middleware for this reason).
+2. Listing indexes implicitly sets a size limit for slice bindings. If any number of `[]` fields were allowed, a malicious user could send an enormous
+amount of content to exhaust your server's resources (Iridium also limits request sizes for this reason).
 
 :::
 
 ### Orphaned Names
-Form components do **not** need a matching struct field to exist. In fact, orphaned components are extremely useful for [reactive](./reactivity.md) forms and for use with
+Form components do **not** need a matching struct field to exist. Orphaned components are very useful for [reactive](./reactivity.md) forms and for use with
 your form's hooks.
 
 Since Iridium can't tell an orphan you meant from a typo, intentional orphans get the development warning above too. That's expected.
 
-For example orphaned components can:
+For example, orphaned components can:
 * Provide additional form data that is not directly saved to a model
 * Be used to configure other form elements
 
@@ -123,7 +123,7 @@ when it's toggled. See the [rules](./validation.md) & [reactivity](./reactivity.
 Your hooks can still read an orphaned value through `ctx.State()` (see [hooks](#form-lifecycle-hooks)).
 
 ### Relationships
-Names can also represent relationships, which allow you to source data from embedded structs, or from database relationships. Here `Person` has a `Car` field:
+Names can also represent relationships, which let you source data from embedded structs or database relationships. Here `Person` has a `Car` field:
 
 <<< @/sandbox/forms/relations/relations.go#intro{go}
 
@@ -132,7 +132,7 @@ Names can also represent relationships, which allow you to source data from embe
 *You can learn more about form relationships [here](./relationships.md)*
 
 ## Data Sources / Drivers
-Forms are often registered with Iridium drivers in order to populate and persist data automatically and to different sources.
+Forms are usually given a driver, which loads and saves their data for them.
 Drivers are bridges between Iridium and a particular data source like a database, in-memory array, file, etc.
 
 See our [drivers](../drivers/data/index.md) section for a better understanding of how to create a driver for your form.
@@ -154,7 +154,7 @@ or when the data source depends on the request.
 ```go
 Form() // This form is driverless
 ```
-Driverless forms are incredibly useful if, say, you need to update a global configuration variable or need more control than
+Driverless forms are useful if, say, you need to update a global configuration variable or need more control than
 a standard driver offers.
 
 Driverless forms often require [FillModel](#fillmodel) or [FillState](#fillstate) on the form
@@ -162,10 +162,8 @@ in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more d
 
 They also need their own [Action](#action): a form's default action saves through its driver, so submitting a driverless form without one fails.
 
-Additionally, driverless forms will never load your form's record for you into Iridium's contexts for use in configuration and callbacks.
-Auto-resolving path values (like ids) to legitimate models can only be done by Iridium with the presence of a driver. In other words, if you use a driverless
-form on a page where you need to get the model from the route like `/appointments/1/edit`, you'll need to resolve the first appointment model yourself (e.g. with `ctx.Param("id")` inside [FillModel](#fillmodel)). No driver
-means Iridium can not talk to your data sources on your behalf.
+Driverless forms also never load a record for your callbacks: only a driver lets Iridium turn a route value (like an id) into a model.
+If you use a driverless form on a page like `/appointments/1/edit`, load the appointment yourself (e.g. with `ctx.Param("id")` inside [FillModel](#fillmodel)).
 
 :::details Driverless Form Example
 In this example, we have a basic form that reads and writes to a global singleton `Process` struct called `ProcessStore`.
@@ -217,7 +215,7 @@ The keys are `xs`, `sm`, `md`, `lg`, `xl` and `2xl`. Breakpoints you leave out t
 <IridiumDemo id="forms-columns" />
 
 ## Driver
-The `Driver` method allows you to set the driver of the form
+The `Driver` method sets the form's driver:
 
 <<< @/sandbox/forms/index.go#driver-method{go}
 

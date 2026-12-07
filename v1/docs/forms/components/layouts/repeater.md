@@ -3,7 +3,7 @@ A repeater is a form layout that *repeats* a set of fields, once per element of 
 which makes it a good fit for one-to-many relationships or an embedded slice of structs.
 
 :::tip
-Just a list of string pairs (metadata, labels, headers)? The [key value](../fields/key_value.md) field is a ready made repeater for that.
+Just a list of string pairs (metadata, labels, headers)? The [key value](../fields/key_value.md) field is a ready-made repeater for that.
 :::
 
 ## Getting Started
@@ -95,7 +95,7 @@ A record that already has more elements than `MaxCount` still shows all of them 
 
 <IridiumDemo id="repeater-collapsible" :min-height="360" />
 
-Cards start open. Folding is client side only, and a folded card opens again when one of its fields shows a validation error.
+Cards start open. Folding is client-side only, and a folded card opens again when one of its fields shows a validation error.
 
 ## Disabled
 A disabled repeater disables every field inside it, and hides the add, delete, duplicate and reorder controls:
@@ -108,16 +108,15 @@ Rows are saved whole, so a disabled (or read-only) field inside a repeater still
 that break it, or users won't be able to save the form.
 
 ## Relationships
-A repeater works the same over a has-many relationship as over a plain slice. When the model comes from a database, two things need your attention with the
-[GORM driver](../../../drivers/data/gorm.md):
+A repeater works the same over a has-many relationship as over a plain slice. When the model comes from a database through the
+[GORM driver](../../../drivers/data/gorm.md), there are two things to know:
 
 * **Loading:** an edit form asks the driver to preload the relationship named after the repeater (`Appointments`), along with the relationships its fields read,
   beneath it (`Appointments.Doctor` for a `Doctor.Name` field inside). If the rows come from a relationship with another name, set it on the repeater with
   `Relationship(field.Relationship{Name: "..."})`. A repeater over a slice that isn't a relationship (a serialized column, say) isn't preloaded.
-* **Saving:** `ctx.Save()` updates the person, not their appointments, when editing. Save the rows yourself in your form's `Action`, from `ctx.FormModel()`
+* **Saving:** when editing, `ctx.Save()` saves the rows too: new cards are created under the record, edited cards are updated and removed cards are deleted.
+  It goes one level deep, and a driver with a global query leaves the rows out unless you call `WithAssociations()`
   (see [saving related records](../../../drivers/data/gorm.md#saving-related-records)).
-
-<<< @/sandbox/misc/repeater/repeater.go#gorm{go}
 
 Rows that came from the record keep their IDs (and any fields your schema doesn't show), and new rows have a zero ID, so GORM can tell them apart.
 

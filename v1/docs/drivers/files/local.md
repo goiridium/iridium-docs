@@ -70,7 +70,7 @@ There's one janitor per program. Calling `StartJanitor` again (even on another d
 <<< @/sandbox/drivers/files.go#stop-janitor{go}
 
 ## Writing your own
-To store files elsewhere (S3, Google Cloud Storage, a database), write a type that implements `files.FilePondDriver` and pass it to your `FileUpload` instead. Check our [plugins](https://goiridium.dev/plugins) first, in case someone already has.
+To store files elsewhere (S3, Google Cloud Storage, a database), write a type that implements `files.FilePondDriver` and pass it to your `FileUpload` instead. Check the [plugins](../../plugins/index.md) first, in case someone already has.
 
 ```go
 type FilePondDriver interface {

@@ -45,9 +45,9 @@ This records the CLI in your `go.mod` (a `tool` line) along with the few package
 go tool iridium init
 ```
 
-`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`. It won't overwrite an existing `admin_panel.go`.
+`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. The lines that add a login page and require users to sign in are there too, commented out until you have a user type (see [authentication](../../authentication/index.md)). It writes no `main.go` or models, and doesn't run `go mod init`. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`, but note that `make:resource` always writes under `./iridium/resources`. It won't overwrite an existing `admin_panel.go`.
 
-`init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module. Pass `--agents=true` or `--agents=false` to answer without being asked.
+`init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module, keeping any you already have as `make:agents` does. Pass `--agents=true` or `--agents=false` to answer without being asked.
 
 ## 3. Create a model
 The CLI builds a resource from a struct, so write one first. It can't live in `package main`, because the resource has to import it:
@@ -90,6 +90,8 @@ The scaffold has a function for each piece:
 | `RecordForm(d)` | `resource.go` | The form the create and edit pages share |
 | `Details(d)` | `view.go` | What the view page shows |
 | `EditButton(edit)` | `edit.go` | The view page's **Edit** button, which opens the edit page |
+
+The pages themselves are `List` (in `resource.go`) and `View`, `Create` and `Edit` (each in its own file). You'll mostly edit the functions in the table above.
 
 Running `make:resource` a second time for the same resource fails rather than overwriting your edits. Pass `--force` to replace the files.
 
@@ -216,6 +218,8 @@ go run .
 ```
 
 Visit `http://localhost:3333/admin` and pick **Appointments** in the sidebar. Add an appointment from **Create**, click its row to view it, then use **Edit** to change it. See [Configuration](../global_config.md) for the keys and the other settings.
+
+Once your tables and forms are written, `go tool iridium prune:aliases ./iridium/...` removes the generated helpers you don't use, which speeds up builds considerably. A pruned helper no longer exists, so run `go generate ./...` to get them all back before you add more fields. See [pruning unused helpers](../code_gen.md#pruning-unused-helpers).
 
 This panel has no login yet: anyone who can reach `/admin` can use it. Add [authentication](../../authentication/index.md) before exposing it to a network.
 

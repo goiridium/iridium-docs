@@ -1,7 +1,7 @@
 # Select
-Iridium provides a basic select component to allow your users to search through and select from a list of elements. 
+A select lets your users search through and pick from a list of options.
 
-You can create a select option simply using 
+Create one with `FormSelect`:
 
 <<< @/sandbox/fields/select.go#intro{go}
 
@@ -14,19 +14,19 @@ For a list of common field component methods, see [here](./index.md).
 :::info Unsorted Maps
 Go does not provide a built-in data structure for maintaining insertion order into maps.
 
-Iridium has its own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. To populate a list of dropdown items with a particular order, pass a slice of `Pair`s, or an ordered map's pairs with `Items()`. If you don't care about order, you can pass in a simple `map[string]string` as well.
+Iridium has its own [ordered map](../../../other/collections/ordered_map.md) collection to solve this issue. To populate a list of dropdown items with a particular order, pass a slice of `Pair`s, or an ordered map's pairs with `Items()`. If you don't care about order, you can pass in a simple `map[string]string` as well.
 :::
 
 ### Creating an ordered map
-Singularly create your ordered map:
+Create your ordered map one entry at a time:
 
 <<< @/sandbox/fields/select.go#ordered-map{go}
 
-Bulk insert ordered map:
+Or insert many entries at once:
 
 <<< @/sandbox/fields/select.go#ordered-map-pairs{go}
 
-(Also supports spreading via `NewOrderedMapFromVPairs`)
+(`NewOrderedMapFromVPairs` does the same with variadic pairs.)
 
 
 ## Options
@@ -49,18 +49,20 @@ If you already have an ordered map (see above), pass its pairs with `Items()`:
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
+Keys are always strings, even for a numeric field: to pick a related record by its ID, key each option by the ID as a string (`"42"`), and Iridium saves it into your `uint` field. See [Picking the related record](../../relationships.md#picking-the-related-record).
+
 A stored value that is no longer one of your options (your options changed, or an `OptionsFn` depends on another field) stays selected
 and is shown, so your user sees it. Saving is refused until they pick one of the options, rather than silently dropping the value.
 
 :::warning Preloading Considerations
 By default, when using any of the `Options` methods, all options are sent directly to the client and searched client side.
 
-This is nice for reasonably sized options, but is not recommended for very large number of records. To preload a few items,
-and then allow users to search server side, see our [SearchResultsUsing](#search-results-using) method.
+This works well for a reasonable number of options, but isn't recommended for a very large number of records. To preload a few items
+and let users search server side, see [SearchResultsUsing](#search-results-using).
 :::
 
 ## Options Unordered
-As discussed above, you are able to provide a basic `map[string]string` if the order of elements is no concern: <Tooltip tip="Iridium wraps the map in an ordered collection, so the order is Go's random map order."/>
+As discussed above, you can provide a plain `map[string]string` if the order of options doesn't matter: <Tooltip tip="Iridium wraps the map in an ordered collection, so the order is Go's random map order."/>
 
 ::: code-group
 <<< @/sandbox/fields/select.go#options-unordered{go} [static]
@@ -70,7 +72,7 @@ As discussed above, you are able to provide a basic `map[string]string` if the o
 <IridiumDemo id="select-options-unordered" :min-height="240" />
 
 ## Multiple
-You can allow users to select multiple options using the `Multiple` method as so:
+Allow users to select multiple options with `Multiple`:
 
 ::: code-group
 <<< @/sandbox/fields/select.go#multiple{go} [static]
@@ -114,7 +116,7 @@ The `Max` method allows you to specify the maximum number of options a user can 
 <IridiumDemo id="select-array-count-between" :min-height="300" />
 
 ### Setting up Multiple
-Keep in mind, your targeted struct field should be `[]string` to properly deserialize your multiple options properly.
+Your struct field should be a `[]string` to hold multiple options.
 With `Multiple()` or `MultipleFn`, read the field's state with the `As` builders and a `[]string` (`DefaultValueAs`, `AfterStateUpdatedAs`, ...): a builder that reads one value makes the form's `Schema` panic.
 With `MultipleFn` that's the case even on a request where it returns `false`: the value is then a `[]string` holding one element, and the struct field stays a `[]string`.
 
@@ -126,7 +128,7 @@ If you're using a `GORM` driver, keep in mind it does not natively support `[]st
 * Clicking a selected option in the dropdown deselects it. You can also click a selection's `X` icon, `shift+click` its badge, or clear every selection at once.
 
 ## Searchable
-Searchable allows you to search your dropdown by providing an input box in your popover:
+`Searchable` adds a search box to your dropdown's popover:
 
 ::: code-group
 <<< @/sandbox/fields/select.go#searchable{go} [static]
@@ -136,12 +138,12 @@ Searchable allows you to search your dropdown by providing an input box in your 
 <IridiumDemo id="select-searchable" :min-height="340" />
 
 ### Searchable Notes
-* If you've enabled `SearchResultsUsing`, your search box will perform a backend searching using HTMX.
-* If you've provided `Options` instead, your search box will perform a client side search using Alpine.Js
+* If you've set `SearchResultsUsing`, your search box searches on the server.
+* If you've provided `Options` instead, your search box searches in the browser.
 
 ## Scrollable
-Scrollable caps the height of your select options popover and makes it a scrollable area, rather than showing all your options on the screen.
-This is the default, and highly recommended if your options will be longer than a handful.
+`Scrollable` caps the height of your select options popover and makes it a scrollable area, rather than showing all your options on the screen.
+This is the default, and recommended if you have more than a handful of options.
 
 ::: code-group
 <<< @/sandbox/fields/select.go#scrollable{go} [static]
@@ -157,9 +159,9 @@ This is the default, and highly recommended if your options will be longer than 
 <IridiumDemo id="select-no-scroll" :min-height="380" />
 
 ## Nullable
-Nullable will allow users to deselect options once they've been selected.
+`Nullable` lets users deselect an option once it's selected.
 
-Users can deselect an option by click on their selection in the dropdown, or by clicking the `X` icon in the dropdown button
+Users can deselect an option by clicking their selection in the dropdown, or by clicking the `X` icon in the dropdown button.
 
 Users can always deselect options of a [multiple](#multiple) select, but the server still requires at least one selection. `Nullable` lowers that minimum to zero.
 
@@ -170,8 +172,8 @@ Users can always deselect options of a [multiple](#multiple) select, but the ser
 
 <IridiumDemo id="select-nullable" :min-height="300" />
 
-## PlaceHolder Message
-You can provide a placeholder message to display in your dropdown if a user has not made any selections as so:
+## Placeholder Message
+You can provide a placeholder message to show in your dropdown while nothing is selected:
 
 ::: code-group
 <<< @/sandbox/fields/select.go#placeholder{go} [static]
@@ -181,7 +183,7 @@ You can provide a placeholder message to display in your dropdown if a user has 
 <IridiumDemo id="select-placeholder" :min-height="300" />
 
 ## No Results Message
-You can provide a message to display if a no options are present in your select dropdown (either due to no options, or a search returning no options):
+You can provide a message to show when your dropdown has no options to list (either due to no options, or a search returning no options):
 
 ::: code-group
 <<< @/sandbox/fields/select.go#no-results{go} [static]
@@ -194,7 +196,7 @@ You can provide a message to display if a no options are present in your select 
 ## Search Results Using
 *Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
 
-The `SearchResultsUsing` method allows your user to search in your dropdown on the server side. This is excellent for a large number of records. 
+`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records.
 
 The callback you create will fire whenever a user searches in your dropdown box. The results for an empty search are the options the dropdown opens with.
 
@@ -207,7 +209,7 @@ The callback you create will fire whenever a user searches in your dropdown box.
 ## Search Results Using Unordered
 *Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
 
-If you do not care about the ordering of elements, you can also use the unordered method variant. <Tooltip text="More.." tip="Golang does not respect insertion order in maps, so for ordered elements you need to use or satisfy our ordered collection struct/interface. If you don't care about order, you can use our 'Unordered' functions. <a href='../../../other/collections/ordered_map'>See more here</a>"/>
+If you don't care about the order of results, use the unordered variant. <Tooltip text="More.." tip="Go maps don't keep insertion order, so for ordered results you need an ordered collection. If you don't care about order, you can use the 'Unordered' functions. <a href='../../../other/collections/ordered_map'>See more here</a>"/>
 
 <<< @/sandbox/fields/select.go#search-results-using-unordered{go}
 
@@ -219,7 +221,7 @@ This is not required when using an `Options` method as you already provide all t
 
 <<< @/sandbox/fields/select.go#option-label-from-value{go}
 
-In the example above, you can see we map a user's ID to a user's name. Therefore the options for your dropdown have a key of User Ids, and labels of User Names.
+In the example above, each option's key is a user's ID and its label is the user's name.
 
 :::warning It also decides which keys are valid
 A remote-search select only accepts keys found in its first results, or keys `OptionLabelFromValue` can find (it returns no error).
@@ -232,7 +234,7 @@ If you can't look up a label, `ValidateKey` decides which keys a remote-search s
 <<< @/sandbox/fields/select.go#validate-key{go}
 
 ## Remote Search Debounce
-You can specify the search debounce, a `time.Duration`, when performing a remote search as so:
+Set the debounce of a remote search with a `time.Duration`:
 
 ::: code-group
 <<< @/sandbox/fields/select.go#remote-search-debounce{go} [static]
@@ -260,9 +262,9 @@ Like [text inputs](./text.md#icons), selects can show an icon before or after th
 <IridiumDemo id="select-icons" :min-height="300" />
 
 ## Native
-By default, Iridium renders a custom, styled, dropdown as part of your views.
+By default, Iridium renders its own styled dropdown.
 
-If you'd rather render your browser's native dropdown, you can do so as follows:
+To render your browser's native dropdown instead, use `Native`:
 
 <<< @/sandbox/fields/select.go#native{go}
 

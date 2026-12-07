@@ -1,8 +1,8 @@
 # Header Actions
-A table's header actions are simply actions that sit within the header of your table, next to the search bar. They act on the table as a whole rather than on a row: think *New invoice*, *Export*, or *Send reminders*.
+Header actions are actions that sit in the header of your table, next to the search bar. They act on the table as a whole rather than on a row: think *New invoice*, *Export*, or *Send reminders*.
 
 ## Getting Started
-A table definition can accept a list of header actions as so:
+A table definition can accept a list of header actions like so:
 
 <<< @/sandbox/tableactions/header_actions.go#intro{go}
 
@@ -10,7 +10,7 @@ A table definition can accept a list of header actions as so:
 
 ## Methods
 Header actions support the common action configuration methods (labels, icons, styles, confirmation, shortcuts, attributes, ...), which you can learn more about [here](../../actions/index.md).
-Like a [row action](./row_actions.md#authorization)'s, a header action's button is hidden when its `Can` refuses the request.
+As with a [row action](./row_actions.md#authorization), a header action's button is hidden when its `Can` refuses the request.
 
 ## Creating Records
 Header actions can open a [modal form](./row_actions.md#modal-forms) too. There's no row in a header action's route, so a form

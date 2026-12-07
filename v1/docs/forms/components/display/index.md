@@ -6,7 +6,7 @@ Iridium includes the following for you:
 * [Badge](./badge.md)
 * [Icon](./icon.md)
 * [Image](./image.md)
-* [Color](./color.md)
+* [Colour](./color.md)
 * [Key Value](./key_value.md)
 * [Repeater](./repeater.md)
 
@@ -37,7 +37,7 @@ A form can hold display fields and inputs together, say a status badge above the
 ## Read-only
 A display field is filled from the record like a field, and never saved. The browser sends nothing for it, so a form holding display fields saves only its inputs.
 
-- A submission carrying a value for a display field is refused, and the record keeps its value. Underneath, it's a read-only [custom field](../fields/custom.md).
+- A submission that changes a display field's value is rejected as a whole (a 400 asking the user to reload the form), so nothing is saved and the record keeps its value. Underneath, it's a read-only [custom field](../fields/custom.md).
 - [Key Value](./key_value.md) and [Repeater](./repeater.md) are a disabled key value field and a disabled repeater underneath, so the server refuses adding, removing or reordering their rows.
 - A save never writes to a related record through a display field.
 
@@ -83,7 +83,7 @@ A field with nothing to show shows its `Placeholder`, or nothing at all:
 <IridiumDemo id="display-placeholder" :min-height="260" />
 
 ## Common Methods
-Every display field has `Label`, `Tooltip`, `Description`, `Hidden` / `Visible`, `ColumnSpan...` and `Attributes` (set on the element holding the value), like the [common field methods](../fields/index.md), along with their `...Fn` variants. `Inline()` puts the label beside the value:
+Every display field has `Label`, `Tooltip`, `Description`, `Hidden` / `Visible`, `ColumnSpan...` and `Attributes` (set on the element holding the value), like the [common field methods](../fields/index.md). Most have an `...Fn` variant too (`ColumnSpanFixed` and `ColumnSpanFull` don't). `Inline()` puts the label beside the value:
 
 <<< @/sandbox/displayfields/index.go#common{go}
 

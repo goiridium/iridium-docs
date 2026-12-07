@@ -122,5 +122,4 @@ For example, while it's true most components have a three-step journey, some, li
 3. Some other content is completely static, like the theme switcher button in the header. You can override these as [static views](./static_views.md), but with no concrete or resolvable variants, you're just swapping the templ component.
 :::
 
-Most apps never need more than overriding views. If yours does, the tools are there,
-but we recommend you question, if at a certain point, you just need to fork our repository. That is your choice :)
+Most apps never need more than overriding views. If yours does, the tools are there, but past a certain point it's worth asking whether forking Iridium would be simpler.

@@ -1,7 +1,7 @@
 # Image Columns
 Image columns allow you to render an image of your choice within the table. By default, the image column uses the value stored in the underlying struct field as the image's URL.
 
-You can create an image column as so:
+You can create an image column like so:
 
 <<< @/sandbox/columns/image.go#intro{go}
 

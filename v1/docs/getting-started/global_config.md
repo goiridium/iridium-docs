@@ -73,6 +73,8 @@ Leaving it unset gives you production settings. For local work, set it to `confi
 * Skips the `Strict-Transport-Security` header
 * Moves the server to the next free port when `AppPort` is taken
 * Turns [login throttling](#login-throttle) off
+* Shows the cause of a failed table request instead of a generic error message
+* Logs a warning when a form save includes a field whose name matches no field of your model
 
 Iridium logs a warning at startup while it runs with development settings, so a deployment can't use them by accident.
 
@@ -245,7 +247,7 @@ How long (in milliseconds) Iridium waits after a user stops typing before refres
 
 **Field:** `HTMXPreload` · **Default:** `false`
 
-Enables HTMX's preload extension on every link, so a page starts loading on `mousedown` and navigation feels faster.
+Enables htmx's preload extension on every link, so a page starts loading on `mousedown` and navigation feels faster.
 
 :::warning
 This increases backend and network load, as preloaded pages aren't always viewed.
@@ -407,7 +409,7 @@ The maximum amount of multipart form data (in bytes) held in memory while parsin
 
 **Field:** `MaxMultiPartFormSizeBytes` · **Default:** 32 MB
 
-A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely, protecting you from oversized payloads.
+A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely (413), protecting you from oversized payloads. A file upload's maximum file size can't exceed it, so raise it if you accept larger uploads.
 
 ---
 

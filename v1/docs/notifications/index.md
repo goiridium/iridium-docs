@@ -157,7 +157,7 @@ The event's `detail` takes:
 | `message`         |                             | The title.                                                                                                      |
 | `description`     |                             | The line under the title.                                                                                       |
 | `type`            | `'default'` (no icon)       | `'success'`, `'info'`, `'warning'`, or `'danger'` (or `'error'`).                                               |
-| `timeout`         | `5000`                      | Milliseconds before it goes. Note it's `timeout` here, not `timeoutMs`, and `0` closes it straight away (unlike the server's `Timeout(0)`).            |
+| `timeout`         | `5000`                      | Milliseconds before it goes. `0` closes it straight away (unlike the server's `Timeout(0)`, which keeps it on screen). |
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
 | `position`        | the user's or your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |

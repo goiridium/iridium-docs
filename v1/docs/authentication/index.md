@@ -27,6 +27,6 @@ Put those checks in methods on your user type (`u.Can(models.PermRefunds)`, `u.I
 
 ## FAQ
 * Can I use my own User model?
-  * Yes! In fact, it's required. Iridium works with a `user.IUser` interface, and you define your own user type that implements it. See [Get Started](logins/user_auth.md).
+  * Yes, and it's required. Iridium works with a `user.IUser` interface, and you define your own user type that implements it. See [Get Started](logins/user_auth.md).
 * Can a user be signed out everywhere at once?
   * Not one user on their own: sessions aren't stored on the server. See [signing out](logins/user_auth.md#signing-out).

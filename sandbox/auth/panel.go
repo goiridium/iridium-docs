@@ -59,7 +59,7 @@ func welcomePage() *pages.CustomPanelPage {
 		NavIcon(icons.House).
 		NavOrder(-1). // first in the sidebar
 		TitleFn(func(ctx *ctxpanel.PanelPage) string {
-			// user.As gives you your own type back.
+			// ctx.UserAs gives you your own type back.
 			if u, ok := ctx.UserAs[*User](); ok {
 				return "Welcome, " + u.Name
 			}

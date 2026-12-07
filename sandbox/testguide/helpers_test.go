@@ -2,6 +2,7 @@ package testguide
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"html"
 	"io"
@@ -15,6 +16,8 @@ import (
 	"time"
 
 	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/user"
+	"github.com/goiridium/iridium/core/context/ctxkeys"
 )
 
 // #region config
@@ -196,3 +199,20 @@ func fieldError(body, field string) string {
 }
 
 // #endregion form
+
+// #region signed-in
+// signedInAs stands in for RequireUserAccount: it puts u on each request's
+// context where RequireUserAccount puts the user it loads, so pages see u
+// through ctx.User() and ctx.UserAs.
+func signedInAs(u *User) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := context.WithValue(r.Context(), ctxkeys.User, user.IUser(u))
+			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+// #endregion signed-in
+
+var editor = &User{ID: 1, Email: "editor@example.com"}

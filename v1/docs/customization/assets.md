@@ -82,8 +82,8 @@ For anything else your app needs at a fixed URL (`robots.txt`, a web app manifes
 To also link it from the `<head>` (e.g. `<link rel="manifest">`), use [`RegisterHead`](#per-request-head-tags) or the [`RootTags`](../getting-started/global_config.md#root-tags) config.
 
 :::info Caching
-Each registered file gets a version from its content, and the URLs Iridium links (`StyleHref`, `ScriptSrc`, the `<head>` tags, the theme list) end in `?v=<hash>`. In production
-a URL with the current version is cached for a year, so a deploy reaches browsers on their next page load, and the plain path without `?v=` is cached for an hour. While `AppEnv` is a development value, nothing is cached.
+Each registered file gets a version from its content, and the URLs Iridium links (`StyleHref`, `ScriptSrc`, the `<head>` tags, the theme list) end in `?v=<hash>`. A URL with the current version is cached for a year: a changed file gets a new version, so a deploy still reaches browsers on their next page load.
+The plain path without `?v=` is cached for an hour in production, and not at all while `AppEnv` is a development value.
 
 Link your files with `StyleHref`/`ScriptSrc` rather than writing their paths by hand, so the version is on the URL.
 :::

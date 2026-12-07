@@ -8,7 +8,7 @@ export default defineConfig({
     lastUpdated: true,
     // Hidden until there's a tested desktop guide (no Wails integration yet).
     // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
-    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**'],
+    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'address_me.md'],
     // Light by default, like goiridium.dev; the toggle switches to dark.
     appearance: { initialValue: 'light' },
     markdown: {
@@ -27,7 +27,7 @@ export default defineConfig({
             { text: 'Docs', link: '/v1/docs/getting-started/', activeMatch: '/v1/docs/' },
             { text: 'Site', link: 'https://goiridium.dev' },
             { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
-            { text: 'Plugins', link: "https://goiridium.dev/plugins" },
+            { text: 'Plugins', link: '/v1/docs/plugins/' },
             {
                 text: 'Version',
                 items: [
@@ -101,7 +101,7 @@ export default defineConfig({
                                     { text: 'Radio', link: '/v1/docs/forms/components/fields/radio' },
                                     { text: 'Range', link: '/v1/docs/forms/components/fields/range' },
                                     { text: 'Switch', link: '/v1/docs/forms/components/fields/switch' },
-                                    { text: 'Color Picker', link: '/v1/docs/forms/components/fields/color' },
+                                    { text: 'Colour Picker', link: '/v1/docs/forms/components/fields/color' },
                                     { text: 'Text Area', link: '/v1/docs/forms/components/fields/text_area' },
                                     { text: 'File Upload', link: '/v1/docs/forms/components/fields/file_upload' },
                                     { text: 'Key Value', link: '/v1/docs/forms/components/fields/key_value' },
@@ -115,7 +115,7 @@ export default defineConfig({
                                     { text: 'Badge', link: '/v1/docs/forms/components/display/badge' },
                                     { text: 'Icon', link: '/v1/docs/forms/components/display/icon' },
                                     { text: 'Image', link: '/v1/docs/forms/components/display/image' },
-                                    { text: 'Color', link: '/v1/docs/forms/components/display/color' },
+                                    { text: 'Colour', link: '/v1/docs/forms/components/display/color' },
                                     { text: 'Key Value', link: '/v1/docs/forms/components/display/key_value' },
                                     { text: 'Repeater', link: '/v1/docs/forms/components/display/repeater' },
                                 ]

@@ -2,7 +2,7 @@
 Iridium's GORM driver is our pre-built translation layer to quickly talk to a database with minimal setup. It works with any database [GORM](https://gorm.io) supports.
 
 :::info
-The examples on this page need a database, so unlike most pages they have no live demos. The code has been checked by hand against Iridium's GORM driver (and run against SQLite).
+The examples on this page need a database, so unlike most pages they have no live demos.
 :::
 
 ## Getting started
@@ -33,6 +33,8 @@ func main() {
 
 `New` panics if `SetGlobalDB` hasn't been called yet.
 
+The driver doesn't hand the database back, so keep your own `*gorm.DB` (a package variable, say) for queries of your own, like the `db` in the examples below.
+
 Each call to `New` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
 
 For a database other than the global one, use `NewWithDB`:
@@ -54,7 +56,7 @@ A record outside the global query is invisible: `FindByID` doesn't find it, `Upd
 A driver with a global query also leaves related records out of `Create` and `Upsert`, since GORM would save them by their own keys, possibly outside your scope.
 Save them through their own scoped drivers, or call `WithAssociations()` when your scope covers them too.
 
-This makes it the place to scope records per user or tenant. Build the driver per request in a table's `DriverFn` (a form's and an action's `DriverFn` take a `*ctxdriver.Resolve` instead):
+This makes it the place to scope records per user or tenant. Build the driver per request in a `DriverFn`:
 ```go
 Table().
 	DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[models.Order], error) {
@@ -69,7 +71,7 @@ Table().
 	})
 ```
 
-Tables use `ctxdriver.TableResolve` in their `DriverFn` instead, which also carries the table's request. See [Data Source](../../tables/data_source.md).
+A table's `DriverFn` receives a `*ctxdriver.TableResolve`, which also carries the table's request; a form's and an action's receive a `*ctxdriver.Resolve`. See [Data Source](../../tables/data_source.md).
 
 A global query can also `Joins` a relationship, to narrow the records by it in SQL:
 ```go
@@ -150,6 +152,8 @@ orders := gormdriver.New[models.Order]().
 		return q.Order("(SELECT name FROM customers WHERE customers.id = orders.customer_id) " + s.Direction.String())
 	})
 ```
+
+A pair of relationships that point at each other (`Book.Reviews` and `Review.Book`) needs one side tagged `form:"-"`, or your app panics when it starts. See [Relationships that point back](../../forms/relationships.md#relationships-that-point-back).
 
 See [Relationships](../../forms/relationships.md) for forms.
 

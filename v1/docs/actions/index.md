@@ -182,8 +182,8 @@ A `class` you set joins the button's own classes. Other attributes win if the sa
 
 ## Record Actions
 Record pages (`EditPage`, `ViewPage`, `PanelFormRecordPage`) show a single record, so their header actions are `RecordAction`s: their callbacks (and `*Fn` methods)
-get a `*ctxpanel.PanelPageRecord[T]` with the page's record loaded in `ctx.Model`. Give the action a driver to load it with, either as
-`RecordAction(name, driver)`, with `.Driver(d)`, or with `.DriverFn(...)` when the driver depends on the request.
+get a `*ctxpanel.PanelPageRecord[T]` with the page's record loaded in `ctx.Model`. The record is loaded through the page's form driver, unless you give
+the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `.DriverFn(...)` when the driver depends on the request.
 
 <<< @/sandbox/actions/record.go#record{go}
 

@@ -1,5 +1,5 @@
 # Table Actions
-Table actions allow you to create actions on your table that act on individual rows, the table itself, or a selection of rows.
+Table actions act on individual rows, on a selection of rows, or on the table as a whole.
 
 Iridium supports the following table actions:
 
@@ -7,7 +7,7 @@ Iridium supports the following table actions:
 * [Bulk Actions](./bulk_actions.md): buttons that act on the rows your users have selected.
 * [Header Actions](./header_actions.md): buttons in the table's header.
 * [Grouped Row Actions](./grouped_row_actions.md): a dropdown menu of actions inside each row.
-* [Context Menu](./context_menu.md): the same menu, opened by right clicking a row.
+* [Context Menu](./context_menu.md): the same menu, opened by right-clicking a row.
 
 ## Contexts
 Each kind of action hands its callback a context with what it needs to know:

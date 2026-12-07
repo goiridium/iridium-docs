@@ -2,7 +2,6 @@ package repeater
 
 import (
 	"github.com/goiridium/iridium/core/context/ctxform"
-	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/field"
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
@@ -215,36 +214,3 @@ func init() {
 		// #endregion path-outward
 	)
 }
-
-// The snippets below need a database, so they're compiled but never served.
-
-func withDriver(personDriver driver.IDriver[relations.Person]) *PersonForm {
-	return Form(personDriver).
-		// #region gorm
-		Schema(
-			FormInput("Name"),
-			// Loads the person's Appointments with the record
-			FormRepeater("Appointments").
-				Schema(
-					FormInput("Name"),
-					FormInput("At"),
-				),
-		).
-		Action(func(ctx *ctxform.FormSubmit[relations.Person]) error {
-			// What the user submitted, appointments included
-			submitted, err := ctx.FormModel()
-			if err != nil {
-				return err
-			}
-			// Updates the person's own columns only
-			person, err := ctx.Save()
-			if err != nil {
-				return err
-			}
-			// e.g. db.Model(person).Association("Appointments").Replace(submitted.Appointments)
-			return replaceAppointments(person, submitted.Appointments)
-		})
-	// #endregion gorm
-}
-
-func replaceAppointments(*relations.Person, []relations.Appointment) error { return nil }

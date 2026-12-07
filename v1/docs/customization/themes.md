@@ -2,7 +2,7 @@
 Iridium's look comes from a set of [shadcn](https://ui.shadcn.com/docs/theming) style CSS variables (`--primary`, `--background`, `--radius`, ...). Every component reads them, so a theme is just a stylesheet that sets them to your values.
 
 ## Finding a theme
-Any shadcn compatible theme works. There are a variety of websites to generate one. Here are a few options after a quick google search:
+Any shadcn compatible theme works, and plenty of websites generate one. A few options:
 1. [tweakcn](https://tweakcn.com)
 2. [shadcn studio](https://shadcnstudio.com/theme-generator)
 3. [jln](https://ui.jln.dev)

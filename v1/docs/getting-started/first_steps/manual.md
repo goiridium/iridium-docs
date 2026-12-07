@@ -5,7 +5,7 @@ instead of a database.
 
 :::info Before you begin
 * You'll need Go and a Go module with Iridium installed. See [Installation](../install.md).
-* If you'd rather skip some of the manual steps, use our [CLI](./cli.md). It writes the same layout and function names you'll type here.
+* If you'd rather skip some of the manual steps, use our [CLI](./cli.md). It writes the same layout and function names you'll type here, split across a few more files.
 * Our full-featured demo is available [here](https://github.com/goiridium/iridium-demo). Feel free to clone and run it yourself.
 :::
 
@@ -155,7 +155,7 @@ func New(d driver.IDriver[models.Appointment]) AppointmentResource {
 }
 ```
 
-The create and edit pages save through the driver when submitted.
+The create and edit pages save through the driver when submitted. Handed the edit form, the view page shows it as disabled inputs. That's fine to start with; for a page that reads better, give `ViewPage` a form of [display fields](../../forms/components/display/index.md) instead, as the [CLI guide](./cli.md) does.
 
 ## 7. Create a panel and register your resource
 A [panel](../../panels/index.md) is a self-contained admin area mounted under a path on your router. Create one, and add your resource to it with a driver. We'll use the slice driver, which stores records in a Go slice guarded by a mutex:

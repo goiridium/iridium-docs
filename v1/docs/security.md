@@ -1,7 +1,7 @@
 # Security
-Security for your Iridium application is important when deploying a production application. HTMX and Alpine.js can unintentionally allow for malicious actions if not properly handled / understood.
+Securing your Iridium app is up to you: Iridium mounts no middleware and doesn't make anyone sign in until you set it up. And because htmx and Alpine.js run code from HTML attributes, your own markup can open holes if you don't know how they handle it.
 
-We recommend reading through this section prior to deploying your Iridium application, and if you start writing custom components or your own plugins.
+Read this page before you deploy your Iridium application, and again when you start writing custom components or plugins.
 
 ## Secure Middleware
 Iridium doesn't mount any middleware by itself: your panels get what you give them. This is the stack we recommend (the [iridium CLI](./getting-started/first_steps/cli.md)'s admin panel starts with most of it):
@@ -16,6 +16,7 @@ See [panel middleware](./panels/index.md#middleware) for the order the tiers run
 `middleware.SecurityHeaders` sends, on every response:
 * `X-Frame-Options: SAMEORIGIN`: only your own site can frame your panel (against clickjacking),
 * `X-Content-Type-Options: nosniff`,
+* `X-XSS-Protection: 0` (turns off legacy browser XSS filters),
 * `Referrer-Policy: strict-origin-when-cross-origin`,
 * `Cross-Origin-Opener-Policy: same-origin`,
 * `Permissions-Policy: camera=(), microphone=(), geolocation=()`,
@@ -24,11 +25,11 @@ See [panel middleware](./panels/index.md#middleware) for the order the tiers run
 It sends no `Content-Security-Policy`: that's `SecurityHeadersCSP`'s job, see [CSP mode](#csp-mode).
 
 ### CSRF
-`middleware.CSRF` gives each browser a random token (kept in a cookie) and refuses any `POST`, `PUT`, `PATCH` or `DELETE` that doesn't carry it in an `X-CSRF-Token` header, with a 403.
-Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the header to every HTMX request to your own origin, so your forms and actions are covered.
+`middleware.CSRF` gives each browser a random token (kept in a signed, encrypted cookie) and refuses, with a 403, any request other than a `GET`, `HEAD`, `OPTIONS` or `TRACE` that doesn't carry it in an `X-CSRF-Token` header.
+Iridium's pages put the token in a `<meta name="csrf-token">` tag, and add the header to every htmx request to your own origin, so your forms and actions are covered.
 
-* Your own `fetch` calls must send the header themselves (read the token from the meta tag). Plain HTML forms can't send headers, so post them with HTMX.
-* `GET` requests aren't checked, so never change anything in a `GET` handler (in a page's `CustomRoutes`, say).
+* Your own `fetch` calls must send the header themselves (read the token from the meta tag). Plain HTML forms can't send headers, so post them with htmx.
+* `GET` (and `HEAD`, `OPTIONS`, `TRACE`) requests aren't checked, so never change anything in a `GET` handler (in a page's `CustomRoutes`, say).
 * The token is replaced when a user signs in and out.
 
 ### CORS
@@ -93,16 +94,16 @@ Leave [`AppEnv`](./getting-started/global_config.md#environment) unset (or set i
 Sign-ins are protected against password guessing with [login throttling](./authentication/logins/login_page.md#login-throttling). Behind a proxy or load balancer, set [`TrustedProxies`](./getting-started/global_config.md#trusted-proxies) so it counts your users rather than your proxy.
 
 ## Logging Users out
-Use the base context's `LogoutUser` method to log users out. It clears the session cookie in that browser, replaces the CSRF token, and (for an HTMX request) clears what the panel saved in the browser for the user, like each table's search and filters.
+Use the base context's `LogoutUser` method to log users out. It clears the session cookie in that browser, replaces the CSRF token, and (for an htmx request) clears what the panel saved in the browser for the user, like each table's search and filters.
 
 It doesn't revoke the session: sessions live only in the cookie, so a copy of it taken earlier keeps working until it expires. Keep [`SessionMaxAge`](./getting-started/global_config.md#session-lifetime) short, and rotate your `AppKey` to sign everyone out after a suspected leak. See [signing out](./authentication/logins/user_auth.md#signing-out).
 
-## Recommended Readings
-* HTMX's security section. [Link](https://htmx.org/docs/#security)
+## Recommended Reading
+* htmx's security section. [Link](https://htmx.org/docs/#security)
 * Alpine.js CSP docs. [Link](https://alpinejs.dev/advanced/csp)
-* Web Security Basics with HTMX - Alexander Petros. [Link](https://htmx.org/essays/web-security-basics-with-htmx/)
+* Web Security Basics with htmx - Alexander Petros. [Link](https://htmx.org/essays/web-security-basics-with-htmx/)
 
 ## Reporting Security Vulnerabilities
-Did you find a vulnerability? Please report it privately to the project maintainers through GitHub.
-* We ask you don't share your finding(s) publicly until after we've pushed a fix.
-* We do kindly ask you put in some leg work on how you uncovered the issue and how we can replicate it.
+Did you find a vulnerability? Please report it privately to the maintainers through GitHub's private vulnerability reporting, on the [Iridium repository's Security tab](https://github.com/goiridium/iridium/security), rather than in a public issue.
+* Please don't share your findings publicly until we've released a fix.
+* Tell us how you found the issue and how we can reproduce it.

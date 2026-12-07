@@ -9,6 +9,8 @@ Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            release; the inline snippets were checked against the API; the
            Versions page has the alpha.9 changelog. Gates and policies are
            unlisted, and the pages assume a public repository.
+           Then a full pre-public pass: every page re-read against the
+           source, alpha.2-4 changelog entries added, SidebarStyle documented.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
     github.com/goiridium/iridium v0.2.0-alpha.9

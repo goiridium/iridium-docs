@@ -1,9 +1,9 @@
-# Color Picker
+# Colour Picker
 The colour picker lets users choose a colour with the browser's native [`<input type="color">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color). The chosen value is shown in hex next to it.
 
 It works with a `string` struct field, and its typed callbacks (like [AfterStateUpdated](./index.md#afterstateupdated)) receive a `string`.
 
-You can create a colour picker as so:
+Create a colour picker like so:
 
 <<< @/sandbox/fields/color.go#basic{go}
 
@@ -74,4 +74,4 @@ A [ReadOnly](./index.md#readonly) picker shows its colour but doesn't open, by m
 Like any read-only field, its value isn't written to your model unless it's also [Dehydrated](./index.md#dehydrated).
 
 ## Showing Colours in Tables
-To show a saved colour in a table, give it to a [badge column's `CustomColorFn`](../../../tables/columns/badge.md#custom-color), or colour whole rows with [RowBackgroundColorFn](../../../tables/index.md#row-styling).
+To show a saved colour in a table, give it to a [badge column's `CustomColorFn`](../../../tables/columns/badge.md#custom-colour), or colour whole rows with [RowBackgroundColorFn](../../../tables/index.md#row-styling).

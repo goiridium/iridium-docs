@@ -1,11 +1,11 @@
 # Validation
-Iridium is a SSR UI framework, meaning validation is typically written once on the backend and validated on certain requests, like when saving your form to a model or performing a live request.
+Iridium renders on the server, so validation is written once, in Go, and runs on the server for requests like submitting your form or a live request.
 
 When a rule fails, its message is shown under the field and the form isn't submitted. Every demo on this page is
 live, so go ahead and try to break them.
 
 ### Directly Accessible
-Some form elements have specific rules directly attached to them, which can be called directly.
+Many rules are methods on the form elements themselves.
 
 Some rules are [General](#general) and are shared by all form components, while others are more specific. String rules
 like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `FormSelect`):
@@ -17,7 +17,7 @@ Rules like `RequiredIf`, `RequiredWith`, `Confirmed` and `UUID` aren't coming. T
 :::
 
 ### Rules List
-All form elements also contain a `Rules` method, that allows you to directly list different rules for greater control:
+All form elements also have a `Rules` method, which takes a list of rules for greater control:
 
 <<< @/sandbox/validation/validation.go#rules-list{go}
 
@@ -53,7 +53,7 @@ If you need to swap out a field's whole set of rules, `RulesFn` builds them per 
 All field values are held behind the scenes as `[]string`. For example, a form input set to the word "Hello" will
 have its value contained as `[]string{"Hello"}`.
 
-Rules iterate through these string arrays and apply their rules to each individual string value. 
+Rules iterate through these string arrays and check each individual string value.
 
 ### Example
 Imagine the form submission data as:
@@ -73,8 +73,8 @@ value has to be there.
 :::
 
 ## Implicit Rules
-When customizing your form inputs, Iridium will often apply a server-side rule on your behalf. This is done to prevent
-mistakes when creating your form where you forget to apply a relevant rule for a particular configuration.
+When you configure a form input, Iridium often applies a matching server-side rule on your behalf, so you can't forget
+to validate what that configuration allows.
 
 ### Integer Example
 `Integer` not only sets the `<input/>` type to `number` (with a step of 1), but automatically applies both
@@ -97,8 +97,7 @@ absolute `http` and `https` links.
 <IridiumDemo id="validation-implicit" :min-height="300" />
 
 ### Which methods have implicit rules?
-In our documentation, you'll find references to implicit rules, to know which methods apply relevant rules and which do not.
-Here's what each field adds on its own:
+The field pages mention implicit rules where they apply. Here's what each field adds on its own:
 
 | Field | Implicit rules |
 |---|---|
@@ -120,11 +119,11 @@ Here's what each field adds on its own:
 | `FormFileUpload` | `ArrayMaxCount(StorageMaxFileCount)`, plus the upload limits on the [file upload](./components/fields/file_upload.md) page |
 
 :::danger No Implicit Rules
-If a field is not marked as *implicit*, it is your responsibility as the developer to write a [custom rule](#custom-rules) to ensure it's server-side validated.
+If a check isn't listed above as implicit, it is your responsibility as the developer to write a [custom rule](#custom-rules) to ensure it's server-side validated.
 :::
 
 ### Disable Implicit Rules
-If you wish to disable these implicit rules, you can apply `NoImplicitRules` to your form element. 
+To disable these implicit rules, call `NoImplicitRules` on your form element.
 
 Your rules and custom rules will still be applied, but all *implicit* rules will be skipped.
 
@@ -133,7 +132,7 @@ Your rules and custom rules will still be applied, but all *implicit* rules will
 It works wherever you call it in the chain, before or after the methods that add implicit rules.
 
 ## General
-General rules are rules which are shared by all form components and are directly accessible on (nearly) them all.
+General rules are shared by all form components, and are methods on nearly all of them.
 `FormFileUpload` has `Required`, `Prohibited`, `Prohibits`, `In`, `NotIn` and `Same`, `FormCustom` only has `Required`,
 `Rules` and `ValidateFn`, and on `FormTime`, `Single()` picks the picker's mode rather than adding a rule.
 
@@ -198,7 +197,7 @@ Ensures all values are between `N` & `M` inclusive.
 ### Bail
 When validating, all rules are run sequentially, and then all errors are reported back.
 
-If you'd prefer to early terminate if a single rule fails, you can use `Bail`:
+To stop at the first rule that fails, use `Bail`:
 
 <<< @/sandbox/validation/validation.go#bail{go}
 
@@ -456,7 +455,7 @@ error, say), log it and return a message written for them with `rules.NewValidat
 ### Tips
 Field level validation can run multiple times from multiple different areas of your form. You have no control over how often these hooks run, since they are dependent on your user interacting with the form. Therefore:
 1. *Validation should be pure*:
-    You really don't want your custom validation hooks to start mutating random state in your application (beyond other form fields). That's what form hooks are for.
+    Your custom validation hooks shouldn't change state in your application (beyond other form fields). That's what form hooks are for.
 2. *Validation should be relatively quick*:
     If field level validation requires a long or resource intensive check (like multiple table joins, etc.), it's better to place those in a form hook like `BeforeAction` and return an error, while issuing a notification to let users
     know a field or the form in general could not pass validation.
@@ -475,9 +474,9 @@ Rules often depend on another field. You have a few ways to do this:
 `MaxGuests` check here. See [reactivity](./reactivity.md) for more on `GetAs`.
 
 ## Client-side validation
-Iridium supports basic client side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). <Tooltip tip="More complex client-side validation, through Alpine.js hooks, is planned for after v1."/>
+Iridium supports basic client-side validation based on [HTML input rules](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input).
 
-You are also able to utilize our [attributes](../advanced/attributes.md) system for client side validation with [Alpine.js](https://alpinejs.dev/).
+You can also use the [attributes](../advanced/attributes.md) system for client-side validation with [Alpine.js](https://alpinejs.dev/).
 :::warning
-Please remember when using client side validation to include the same rule(s) on the backend. It is trivial for an attacker to skip your client side validation.
+If you add client-side validation, always include the same rules on the server. It is trivial for an attacker to skip client-side checks.
 :::

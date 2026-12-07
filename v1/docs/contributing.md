@@ -3,29 +3,27 @@ There are two ways to contribute:
 1. Working on Iridium directly
 2. Creating an Iridium plugin
 
-Iridium keeps an internal roadmap for v1 and beyond, not yet public. To work on the core or suggest a feature, open an issue on [GitHub](https://github.com/goiridium/iridium) or start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
+To work on the core or suggest a feature, open an issue on [GitHub](https://github.com/goiridium/iridium) or start a thread in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
-An idea that suits a plugin better than the core is just as welcome: share it with the community, or start building it.
-Community plugins will have their own showcase on our website [here](https://goiridium.dev/plugins).
+An idea that suits a plugin better than the core is just as welcome: share it with the community, or start building it (see [plugins](./plugins/index.md)).
 
 ## Contributing Recommendations
 Some areas where help goes furthest:
-* Want to work on CSS/tailwind? 
-    * Our style sheets could likely be cleaned up & streamlined. Adding in new data-attributes for different display options for forms, resources, and tables would be a huge help as well.
+* Want to work on CSS/Tailwind?
+    * Our stylesheets could be cleaned up and streamlined. New data attributes for different display options for forms, resources and tables would be a huge help as well.
 * Do you speak a language other than English fluently?
     * Reviewing our auto-translated language files to make sure Iridium is clear in your native language would be a big help.
 * Want to work on a core feature?
     * Open an issue or a Discussions thread first, so we can agree on the approach.
 * Want to help test Iridium?
-    * Iridium is currently under tested in its alpha phase. Writing more unit, integration, & UI tests is always appreciated.
-* Want to help with Iridium's design, docs website, or landing page?
-    * Right now our docs (VitePress, [here](https://github.com/goiridium/iridium-docs)) & landing page are written in Vue. Moving these to a go + templ site with consistent styling with Iridium itself is likely too large a project to get started with Iridium's development. It is something in the roadmap way off in the future.
+    * Iridium is in alpha, and more tests always help: unit, integration and browser tests are all appreciated.
+* Want to help with Iridium's design or these docs?
+    * The docs are a [VitePress](https://vitepress.dev) site. Fixes and clearer explanations are always welcome.
 
 ### Contribution Rules
-Please treat all contributors & maintainers with respect.
-Hold your conduct here to the standard of a professional workplace.
+Please treat all contributors & maintainers with respect, and hold your conduct to the standard of a professional workplace. See our [Code of Conduct](https://github.com/goiridium/iridium/blob/main/CODE_OF_CONDUCT.md).
 
-100% of your contributions will be credited to you.
+Your contributions will always be credited to you.
 
 ## Working on Iridium
 Iridium lives at [github.com/goiridium/iridium](https://github.com/goiridium/iridium), and these docs at [github.com/goiridium/iridium-docs](https://github.com/goiridium/iridium-docs)
@@ -49,4 +47,4 @@ Some files are generated, so change their source and regenerate rather than edit
 * the builder methods between `// GENERATED METHODS` markers: `go run internal/cmd/genbuilders/main.go`
 * the CSS & JS bundle in `static/assets`: `npm run build`
 
-Each fix should come with a test that fails without it. Found a security issue? Please report it privately through GitHub rather than in a public issue.
+Each fix should come with a test that fails without it. Found a security issue? Please [report it privately](./security.md#reporting-security-vulnerabilities) rather than in a public issue.

@@ -1,7 +1,7 @@
 # Badge Columns
-A badge column allows you to render a `badge` within your table
+A badge column renders a badge in each cell of your table.
 
-You can create a badge column as so:
+You can create a badge column like so:
 
 <<< @/sandbox/columns/badge.go#intro{go}
 
@@ -54,7 +54,7 @@ There are 8 supported variants, found in `github.com/goiridium/iridium/core/tabl
 
 <IridiumDemo id="badge-variant" />
 
-## Custom Color
+## Custom Colour
 The `CustomColor` method allows you to define a custom colour. Give it a bare colour (like `#2563eb`) to paint the whole badge, or a list of CSS declarations for full control:
 
 ::: code-group

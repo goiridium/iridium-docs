@@ -59,7 +59,7 @@ Then, from your module's root, run:
 go generate ./...
 ```
 
-This writes `user_resource_iridium.go` next to `user_resource.go`. Rerun it whenever you change the `//go:generate` line or update Iridium, so the aliases match the version you're using.
+This writes `resource_iridium.go` next to `resource.go`. Rerun it whenever you change the `//go:generate` line or update Iridium, so the aliases match the version you're using.
 
 :::warning
 Don't edit the generated file by hand. Your changes are lost the next time it's generated.
@@ -72,7 +72,7 @@ Don't edit the generated file by hand. Your changes are lost the next time it's 
 | `-type` | *(required)* The struct to generate aliases for. Use `any` for aliases that aren't tied to a model. |
 | `-source` | The file declaring the struct, relative to your module's root. Leave it out when the struct is declared in the file you are generating for. |
 | `-group` | The set of templates to generate. Defaults to `resource`, which includes every template. |
-| `-templates` | A comma-separated list of templates to generate instead of a group: `form`, `table`, `filter`, `action`, `resource`, `page`, `general`, `widget`. |
+| `-templates` | A comma-separated list of templates to generate instead of a group: `form`, `table`, `filter`, `action`, `resource`, `page`, `general`, `widget`. `general` is always included. |
 
 Pass either `-group` or `-templates`, not both.
 
@@ -109,7 +109,7 @@ The CLI can remove the helpers nothing in your module uses:
 go tool iridium prune:aliases ./iridium/...
 ```
 
-On one real app with 41 generated files, this took a cold `go build ./...` from about 143s to 55s.
+The more generated files your app has, the more of a cold `go build` this saves.
 
 A path can be a `*_iridium.go` file, the file it was generated from, a directory, or a directory followed by `/...` to include its subdirectories. Pass `--dry-run` to list what would be removed without changing anything.
 
@@ -124,7 +124,7 @@ After pruning, a helper you haven't used yet doesn't exist: your editor stops su
 ### Why generics here?
 Form elements, contexts, columns, etc. are statically typed so you can access the underlying struct in, say, an action, with full type support. For example, a record action for `models.User` hands your callbacks the `User` record directly, so you can customize your action's look & behaviour without type assertions.
 :::info Tip
-If this doesn't make sense, it doesn't have to! Experiment a little with forms, tables, resources, actions, etc. callback functions, and you'll understand the power of having a typed model within your request contexts.
+This makes more sense once you've written a few callbacks for forms, tables and actions: each one receives your model's type, not an untyped value.
 :::
 
 ### Are these underlying structs GORM models?

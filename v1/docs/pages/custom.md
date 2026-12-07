@@ -27,7 +27,7 @@ Custom panel pages support the same shared page API as table and form panel page
 Functions ending in `Fn` receive a `*ctxpanel.PanelPage`, allowing the value to be resolved for the current request.
 
 ## Custom Routes
-Custom content often needs a bit of backend: a button loading something with HTMX, a download, a form posting somewhere. `CustomRoutes` hands you a mux to register routes beneath the page's own route, behind its middleware (and its `CanAccess` checks). Above, `GET /pick` is served at `<panel>/reports/pick`, and answers with another templ component:
+Custom content often needs a bit of backend: a button loading something with htmx, a download, a form posting somewhere. `CustomRoutes` hands you a mux to register routes beneath the page's own route, behind its middleware (and its `CanAccess` checks). Above, `GET /pick` is served at `<panel>/reports/pick`, and answers with another templ component:
 
 <<< @/sandbox/pages/custom.templ#pick-templ{templ}
 

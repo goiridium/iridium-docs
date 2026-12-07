@@ -4,7 +4,7 @@ Iridium translates the text its own components show (buttons, validation message
 It ships with English (`en`), French (`fr`), Spanish (`es`), German (`de`), Portuguese (`pt`), Japanese (`ja`), Korean (`ko`), Chinese (`zh`) and Arabic (`ar`). Regional tags fall back to their language (`fr-CA` uses `fr`), and Arabic pages are laid out right-to-left.
 
 :::info Do I have to use your translation hooks?
-Not at all! Your own labels, titles and notifications are just strings, so translate them however you like. If you want to, you can also [add your keys](#adding-or-changing-text) to Iridium's catalogue and use the same function we do.
+No. Your own labels, titles and notifications are just strings, so translate them however you like. If you want to, you can also [add your keys](#adding-or-changing-text) to Iridium's catalogue and use the same function we do.
 :::
 
 ## Setting your language

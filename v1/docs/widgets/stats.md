@@ -13,7 +13,7 @@ Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](ind
 The stats sit side by side in one row and share its width, so a handful (two to four) reads best. `Label` adds a heading above the row.
 
 ## Stat options
-* `Stat(name)`: the name is shown as the small caption under the value, so use it for context ("up 12% on last month", "this week"). It's also the stat's identifier.
+* `Stat(name)`: the name is shown as the small caption under the value, so use it for context ("up 12% on last month", "this week"). Pass `""` for no caption.
 * `Title`: the label above the value.
 * `Description`: the value itself. It's a string, so format it as you like (`"$12,480"`, `"98.5%"`). A plain number (`"342"`, `"98.5"`) counts up from zero when the page loads.
 * `Icon`: an icon on the stat's right, from [Iridium Icons](../customization/icons.md).

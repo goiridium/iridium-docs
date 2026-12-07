@@ -1,7 +1,7 @@
 # Row Actions
 Row actions are buttons that sit at the end of every row of your table. When clicked, they run a callback on the server with that row's record.
 
-You can define row actions on your table as so:
+You can define row actions on your table like so:
 
 <<< @/sandbox/tableactions/row_actions.go#intro{go}
 

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/iridium"
@@ -94,13 +95,14 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 
 // #region app
 // NewApp builds the whole app on a fresh mux. main serves it, and the tests
-// call it too, with a test config and an in-memory driver.
-func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book]) http.Handler {
+// call it too, with a test config, an in-memory driver and their own auth.
+func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book], auth func(http.Handler) http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	admin := panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(NewBookResource(books)).
+		AuthMiddleware(auth).
 		Middleware(
 			middleware.Recovery,
 			middleware.SecurityHeaders,
@@ -124,7 +126,8 @@ func runApp(books driver.IDriver[Book]) error {
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-	return http.ListenAndServe(":8080", NewApp(cfg, books))
+	user.RegisterType[*User]()
+	return http.ListenAndServe(":8080", NewApp(cfg, books, middleware.RequireUserAccount))
 	// #endregion main
 }
 

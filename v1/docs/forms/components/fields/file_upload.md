@@ -1,7 +1,7 @@
 # File Upload
-The file upload component allows users to select files and then upload them to your server.
+The file upload component lets users pick files and upload them to your server.
 
-You can include a file upload component as so:
+Add one to your form like so:
 
 <<< @/sandbox/morefields/file_upload.go#default-driver{go}
 
@@ -13,36 +13,33 @@ For a list of common field component methods, see [here](./index.md).
 
 ## Getting started
 :::danger Security
-Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent. 
-Attackers often will try to upload files that are executable,
-like `.php` files, 'fake' files, files with pathing, etc. etc.. 
-They then will attempt to run those malicious files by exploiting various parts of your application.
+Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent.
+Attackers often try to upload executable files (like `.php` files), files disguised as another type, or file names containing paths,
+and then try to run those files by exploiting other parts of your application.
 
-Iridium's pre-built file driver and its configuration options are designed to mitigate common security risks. However, this is not the 
-end of securing your application. Introducing additional security measures like our [auth](../../../authentication/index.md), placing
-your application behind a firewall, etc. are all recommended.
+Iridium's built-in file driver and its configuration options are designed to mitigate common risks, but they aren't the whole job.
+Additional measures, like [authentication](../../../authentication/index.md) and placing your application behind a firewall, are recommended.
 
-We recommend taking your time in the following steps to make every effort to secure your application where applicable.
+Take your time with the options below, and restrict uploads as tightly as your use case allows.
 :::
 
-Iridium's file upload component is powered by [filepond](https://pqina.nl/filepond/). 
+Iridium's file upload component is powered by [FilePond](https://pqina.nl/filepond/).
 
 Files are uploaded as soon as your user picks them, into a temporary location tied to their form. When the form is saved, Iridium moves the form's files into permanent storage. If the user abandons the form, their temporary files never make it into storage.
 
 ## Drivers
-The file upload component accepts a
-driver that handles the actual storing of files, in accordance with filepond's server requirements.
+The file upload component accepts a driver, which handles storing the files (following FilePond's server protocol).
 
-By default, the file upload component uses our local file driver, which stores files on your server's disk (under `./storage/tmp` and `./storage/files`, see `RootFileTempStoragePath` and `RootFileStoragePath` in your [global config](../../../getting-started/global_config.md)). You can pass your own configured driver as so:
+By default, the file upload component uses our local file driver, which stores files on your server's disk (under `./storage/tmp` and `./storage/files`, see `RootFileTempStoragePath` and `RootFileStoragePath` in your [global config](../../../getting-started/global_config.md)). You can pass your own configured driver as the second argument:
 
 <<< @/sandbox/morefields/file_upload.go#custom-driver{go}
 
 You can also write
-your own driver (any `files.FilePondDriver`) to handle uploads to any other storage location
-(e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://goiridium.dev/plugins)
+your own driver (any `files.FilePondDriver`, from `github.com/goiridium/iridium/core/files`) to store uploads anywhere else,
+like AWS S3 or Google Cloud Storage. It's worth checking the [plugins](../../../plugins/index.md) page
 to see if someone has already written a driver for your use case.
 
-*Learn more about the local file driver [here](../../../drivers/files/local.md)*
+*Learn more about the [local file driver](../../../drivers/files/local.md).*
 
 :::info About the live examples
 The live examples on this page run entirely in your browser, which has no disk for the local driver to write to. They pass `uploads`, a small in-memory driver, as the second argument. Your uploads go nowhere but your own browser tab.
@@ -63,7 +60,7 @@ The `Path` option sets the folder, inside your driver's storage, that this field
 Every field, form and record using the same path shares that folder.
 
 ## Multiple
-You can define if your `FileUpload` component allows multiple files as so:
+`Multiple` lets your field hold several files:
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#multiple{go} [static]
@@ -81,8 +78,8 @@ When several files are picked or dropped together, the browser uploads two at a 
 
 Uploads still stay within the field's [temporary limits](#temp-max-file-count).
 
-## Draggable 
-The `Draggable` option will allow users to drag file(s) into your input box. The default behaviour requires users to click on the box and then select their files with their system's file manager.
+## Draggable
+The `Draggable` option lets users drag files onto your input box. Without it, users click the box and pick their files with their system's file picker.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#draggable{go} [static]
@@ -104,7 +101,7 @@ The `Accept` method defines which types of files are accepted in your upload. It
 `Accept` is another name for [AllowedMIMETypes](#allowed-mime-types). Both set the same list, so use one or the other.
 
 ## Capture
-The `Capture` method is (generally) a mobile specific option that allows users to open their device's camera to generate an image file to upload. It will respect your [Accept](#accept) options. Read more [here](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture).
+The `Capture` method is (mostly) a mobile option that lets users take a photo with their device's camera and upload it. It respects your [Accept](#accept) options. Read more on [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture).
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#capture{go} [static]
@@ -134,7 +131,7 @@ Files the user uploaded since opening the form can always be taken back. `Deleta
 A file the user can't see is still listed by name in the uploader, and a save keeps it.
 
 ## Max Size Bytes
-The `MaxSizeBytes` option will specify the maximum size of each file in bytes. It defaults to 10 MB.
+The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB.
 Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default), so raise that too if you allow larger files.
 
 ::: code-group
@@ -147,7 +144,7 @@ Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../gett
 *Checked on every upload.*
 
 ## Storage Max File Count
-The `StorageMaxFileCount` option will specify the maximum number of files your field can hold. There's no limit by default.
+The `StorageMaxFileCount` option sets the maximum number of files your field can hold. There's no limit by default.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#storage-max-file-count{go} [static]
@@ -158,12 +155,12 @@ The `StorageMaxFileCount` option will specify the maximum number of files your f
 
 On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted.
 
-*If you don't specify a [TempMaxFileCount](#temp-max-file-count), its value will be 3 times the StorageMaxFileCount value.*
+*If you don't set a [TempMaxFileCount](#temp-max-file-count), it's 3 times the StorageMaxFileCount.*
 
 *Checked on every upload, and [applies an implicit rule](../../validation.md#which-methods-have-implicit-rules) when the form is saved.*
 
 ## Temp Max File Count
-The `TempMaxFileCount` option will specify the maximum number of files one form can have waiting in temporary storage before it's saved.
+The `TempMaxFileCount` option sets the maximum number of files one form can have waiting in temporary storage before it's saved.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#temp-max-file-count{go} [static]
@@ -173,19 +170,19 @@ The `TempMaxFileCount` option will specify the maximum number of files one form 
 *Checked on every upload.*
 
 ## Storage Max Dir Size
-The `StorageMaxDirSize` option will specify the maximum total size, in bytes, of the storage folder for your field's [Path](#path). That folder is shared by every record using the path, so think of this as an app-wide quota: once it's full, every upload to the path is refused. There's no limit by default.
+The `StorageMaxDirSize` option sets the maximum total size, in bytes, of the storage folder for your field's [Path](#path). That folder is shared by every record using the path, so think of this as an app-wide quota: once it's full, every upload to the path is refused. There's no limit by default.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#storage-max-dir-size{go} [static]
 <<< @/sandbox/morefields/file_upload.go#storage-max-dir-size-fn{go} [callback]
 :::
 
-*If you don't specify a [TempMaxDirSize](#temp-max-dir-size) value, its value will be 2 times the StorageMaxDirSize value.*
+*If you don't set a [TempMaxDirSize](#temp-max-dir-size), it's 2 times the StorageMaxDirSize.*
 
 *Checked on every upload.*
 
 ## Temp Max Dir Size
-The `TempMaxDirSize` option will specify the maximum total size, in bytes, of the files one form can have waiting in temporary storage. It defaults to 100 MB.
+The `TempMaxDirSize` option sets the maximum total size, in bytes, of the files one form can have waiting in temporary storage. It defaults to 100 MB.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#temp-max-dir-size{go} [static]
@@ -195,7 +192,7 @@ The `TempMaxDirSize` option will specify the maximum total size, in bytes, of th
 *Checked on every upload.*
 
 ## Max Filename Length
-The `MaxFilenameLength` option will specify the maximum length (in characters) of the file name allowed. It defaults to 250.
+The `MaxFilenameLength` option sets the maximum length of a file name, in characters. It defaults to 250.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#max-filename-length{go} [static]
@@ -207,7 +204,7 @@ The `MaxFilenameLength` option will specify the maximum length (in characters) o
 *Checked on every upload.*
 
 ## Blocked Extensions
-The `BlockedExtensions` option will specify the file extensions that are blocked from being uploaded. You can write them with or without the leading `.`.
+The `BlockedExtensions` option sets the file extensions that can't be uploaded. You can write them with or without the leading `.`.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#blocked-extensions{go} [static]
@@ -216,7 +213,7 @@ The `BlockedExtensions` option will specify the file extensions that are blocked
 
 <IridiumDemo id="file-upload-blocked-extensions" :min-height="160" />
 
-:::warning Unsafe 
+:::warning Unsafe
 Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
 accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
 
@@ -224,7 +221,7 @@ For this reason, prefer [AllowedMIMETypes](#allowed-mime-types) instead.
 :::
 
 ## Allowed Extensions
-The `AllowedExtensions` option will specify the file extensions that are allowed to be uploaded.
+The `AllowedExtensions` option sets the only file extensions that can be uploaded.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#allowed-extensions{go} [static]
@@ -241,7 +238,7 @@ For this reason, prefer [AllowedMIMETypes](#allowed-mime-types) instead.
 :::
 
 ## Allowed MIME Types
-The `AllowedMIMETypes` option will specify the MIME types that are allowed to be uploaded. Wildcards like `image/*` work too.
+The `AllowedMIMETypes` option sets the MIME types that can be uploaded. Wildcards like `image/*` work too.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#allowed-mime-types{go} [static]
@@ -250,7 +247,7 @@ The `AllowedMIMETypes` option will specify the MIME types that are allowed to be
 
 <IridiumDemo id="file-upload-mime-types" :min-height="160" />
 
-The MIME type is detected server-side from the file's contents using `http.DetectContentType`. For this reason it is preferred to use this option over file extension rules that can
+The server detects the MIME type from the file's contents (with Go's `http.DetectContentType`), so prefer this option over extension rules, which can
 be spoofed.
 
 Content sniffing can't tell every format apart, so a few types also allow what they sniff as: text formats like `text/csv` or `application/json` allow plain text, XML formats like `image/svg+xml` allow XML, and Office documents allow zip archives (or any binary data, for the legacy formats). A file matched that way must also carry one of the type's usual extensions (`.csv`, `.json`, `.svg`, `.docx`, `.doc`, ...): `application/msword` takes `letter.doc`, but not a program named `setup.exe`. To take any file of the generic kind whatever its name, list the generic type itself (`text/plain`, `application/zip`, `application/octet-stream`).
@@ -279,5 +276,5 @@ Your field's ordinary rules (`Required`, `Rules`, `ValidateFn`, ...) check the f
 <IridiumDemo id="file-upload-required" :min-height="160" />
 
 ### Client side
-Filepond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
+FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
 file upload component yourself.

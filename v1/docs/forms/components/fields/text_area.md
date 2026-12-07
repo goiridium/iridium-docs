@@ -1,7 +1,7 @@
 # Text Area
-The text area component allows users to enter in multi-line text into a `<textarea>` box.
+The text area component lets users enter multi-line text into a `<textarea>` box.
 
-You can create a text area component as so:
+Create one like so:
 
 <<< @/sandbox/fields/text_area.go#basic{go}
 
@@ -15,7 +15,7 @@ For a list of common field component methods, see [here](./index.md).
 
 
 ## Placeholder
-You can define the placeholder text inside your form text area using the `Placeholder` method. (This is not a default value and is never submitted with your form. For default values see [DefaultValue](./index.md#defaultvalue))
+`Placeholder` sets the placeholder text inside your text area. It isn't a default value and is never submitted with your form; for that, see [DefaultValue](./index.md#defaultvalue).
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#placeholder{go} [static]
@@ -25,7 +25,7 @@ You can define the placeholder text inside your form text area using the `Placeh
 <IridiumDemo id="text-area-placeholder" />
 
 ## Resizable
-Text areas are not resizable by default. You can let users resize the box by dragging its corner as so:
+Text areas are not resizable by default. You can let users resize the box by dragging its corner:
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#resizable{go} [static]
@@ -45,7 +45,7 @@ Text areas are not resizable by default. You can let users resize the box by dra
 <IridiumDemo id="text-area-rows" />
 
 ## Max Length
-You can define the maximum length requirement for your text area as so:
+You can set a maximum length for your text area:
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#max-length{go} [static]
@@ -59,7 +59,7 @@ Text areas have no maximum length by default. `MaxLength` sets the browser's [ma
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Min Length
-You can define the minimum length requirement for your text area as so:
+You can set a minimum length for your text area:
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#min-length{go} [static]
@@ -73,7 +73,7 @@ Like `MaxLength`, this sets the browser's [minlength](https://developer.mozilla.
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## SpellCheck
-You can turn on the browser's [spellchecking](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area as so:
+You can turn on the browser's [spellchecking](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) for your text area:
 
 ::: code-group
 <<< @/sandbox/fields/text_area.go#spell-check{go} [static]

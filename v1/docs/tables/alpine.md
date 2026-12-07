@@ -1,8 +1,8 @@
 # Alpine
-Iridium's table component maintains some client side state via an Alpine data component. 
+Iridium's table component maintains some client side state via an Alpine data component.
 
-## Common Alpine state 
-Here is a selection of some common alpine variables you can access via [attributes](../advanced/attributes.md) throughout many of the components you'll use as part of your table:
+## Common Alpine state
+Here is a selection of common Alpine variables you can access via [attributes](../advanced/attributes.md) throughout many of the components you'll use as part of your table:
 
 ```js
 selectedRows: [],   // ids of the selected rows
@@ -21,10 +21,10 @@ loading: false,     // true while the table is fetching
 Changing `search`, `page`, `perPage`, `sorts` or `filters` refreshes the table for you. There are helpers too, such as `setSearch(value)`, `setPage(page)`, `setPerPage(size)` and `setFilter(name, value)`.
 
 ## More Table State
-For everything you can hook into, read the table component's JavaScript: [table.js](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js)
+For everything you can hook into, read the table component's JavaScript: [table.js](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js).
 
 ## Custom actions + Alpine Example
-When working with custom actions, like [header actions](./actions/header_actions.md), you're able to tie into our alpine state client side to take more control of your table.
+When working with custom actions, like [header actions](./actions/header_actions.md), you can tie into the table's Alpine state client side to take more control of your table.
 
 For example, here we're creating a header action that when clicked will set the search field of your table to a default:
 
@@ -32,7 +32,7 @@ For example, here we're creating a header action that when clicked will set the 
 
 <IridiumDemo id="alpine-search-action" :min-height="460" />
 
-The action has no `Callback`, so clicking it never reaches your server: Alpine does all the work. Delicious and useful 🍬
+The action has no `Callback`, so clicking it never reaches your server: Alpine does all the work.
 
 Attributes can bind state as well as react to clicks. This button shows every employee, and hides itself once they're all on screen:
 

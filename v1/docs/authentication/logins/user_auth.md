@@ -57,6 +57,8 @@ Register your type when your app starts, so Iridium can recreate your users and 
 
 There's one user type per application. Forget to register it and every sign-in fails with `user.ErrNoUserType`.
 
+Register the type your lookups return. Ours return `*User`, so we register `*User` and read the user back with `ctx.UserAs[*User]()`. `UserAs` is a type assertion: if `GetByID` returned a `User` value instead, `ctx.UserAs[*User]()` would report no user.
+
 ### Passwords
 Store a bcrypt hash, never the password. `HashPassword` (from `github.com/goiridium/iridium/core/context/ctxbase`) makes one, at cost 12:
 
@@ -80,7 +82,7 @@ Put `middleware.RequireUserAccount` in your panel's `AuthMiddleware`:
 
 `RequireUserAccount` runs on every route of the panel, except pages marked `SkipAuth()` (like the login page). For each request it:
 * reads the session cookie, and checks it hasn't expired and its user still exists (through your `GetByID`),
-* sends anyone else to `<panel>/login` (a redirect, or an `HX-Redirect` for HTMX requests),
+* sends anyone else to `<panel>/login` (a redirect, or an `HX-Redirect` for htmx requests),
 * stops browsers caching the page (`Cache-Control: no-store`), so the back button can't show it after signing out.
 
 See [panel middleware](../../panels/index.md#middleware) for the other tiers, and the middleware we recommend around it ([security](../../security.md)).
@@ -103,7 +105,7 @@ For checks you reuse, put them in methods on your user type: see [Authorization]
 
 <<< @/sandbox/auth/panel.go#user-menu{go}
 
-It clears the session cookie in that browser, rotates the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an HTMX request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the `iridium:table-state:` keys from `localStorage` itself.
+It clears the session cookie in that browser, rotates the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an htmx request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the `iridium:table-state:` keys from `localStorage` itself.
 
 :::warning Signing out doesn't revoke the session
 Sessions are only stored in the cookie. A copy of the cookie taken before signing out (from a stolen laptop, a backup, ...) keeps working until it expires.

@@ -21,7 +21,7 @@ Name the field after the value to show. A slice shows a badge per item:
 
 <IridiumDemo id="display-badge-variant-fn" :min-height="160" />
 
-## Color
+## Colour
 `Color` paints every badge a colour (`"#16a34a"`), or gives it CSS declarations (`"background: #16a34a; color: white"`). A hex background without a text colour gets black or white text, whichever reads better. `ColorFn` picks each badge's colour from its value, and an empty colour keeps the badge's variant:
 
 <<< @/sandbox/displayfields/badge.go#badge-color{go}

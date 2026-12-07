@@ -29,6 +29,7 @@ Use the `As` builders instead, and your callbacks get and return `int` values. T
 | `FormFileUpload` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
 
 The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: `Number()` on a `float64` field keeps its decimals when it's saved, whatever type your callbacks read it as.
+A model field of your own string type (`type Genre string`) works like a `string` one, in fields and in [table filters](../tables/filters/index.md). Columns and [display fields](./components/display/text.md) show its stored value, so map it to a label with `StateFn` (see [formatting text](../tables/columns/text.md#formatting-values)).
 
 :::warning Number limits
 The checks on a number input are narrower than some model fields. `Integer()` and `NullableInteger()` check the input as Go's `int`, so a `uint64` field refuses values above `math.MaxInt64` (and an `int64` field values above 2,147,483,647 on 32-bit platforms). `Float()` checks as a `float32`, so a `float64` field refuses values beyond about 3.4e38. `MinValue`, `MaxValue`, `NumberBetween` and `Step` are `float64`, which is exact only up to 2^53. For larger numbers or exact decimals, use a text input with a pattern rule.
@@ -54,7 +55,7 @@ Each has an `As` twin (`AfterStateUpdatedAs`, `DefaultValueAs`, `DefaultValueFnA
 A plain builder reads the field's own type, and an `As` builder the type you name, wherever they sit.
 
 ## Blank values
-Iridium can struggle to understand when a user input should be considered `null` or the type's default value.
+A blank entry is ambiguous: it could mean `null` or the type's zero value.
 
 For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdatedAs` on blank entries and hands it the type's zero value. If you return the state, the blank entry becomes `0` on your form. In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
 
@@ -97,8 +98,8 @@ And a `Multiple()` select takes a `[]string`:
 <IridiumDemo id="reactivity-set-array" :min-height="300" />
 
 :::info Type Targets at Compile Time
-Without more advanced code generation (that may come in the future), Iridium can not enforce correct type targets at compile time.
-Please keep this in mind when changing what a targeted field holds. If a `FormInput` is marked as `Integer`, or `Float`,
+Iridium can't check `Set`'s type against the target field at compile time.
+Keep this in mind when changing what a targeted field holds. If a `FormInput` is marked as `Integer`, or `Float`,
 you should update `Set` calls targeting it to correctly match its type, and so on for other fields.
 
 `Set` does catch a mismatch when it runs, though: a value the target can't hold (`"abc"` for an `Integer()` input, a value its model field would refuse, a time a

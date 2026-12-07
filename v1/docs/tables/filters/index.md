@@ -82,7 +82,7 @@ The filter button shows how many of the popover's filters are set, and the popov
 
 ## Active Filters
 Every filter that has a value shows up as a chip in the *Active filters* bar, labelled with the filter's [label](#label) and the picked value
-(for select and tab filters, the option's label). Clicking a chip removes that filter, *Clear all* removes them all along with the search.
+(for select and tab filters, the option's label). Clicking a chip removes that filter, and *Clear all* removes them all along with the search.
 
 You can move the bar to the table's footer, or hide it, with the table's [ActiveFilterPosition](../index.md#active-filters-position) method.
 
@@ -131,8 +131,8 @@ elsewhere on the page that broadcasts its value.
 <<< @/sandbox/filters/index.go#hidden{go}
 
 :::warning Filters are not access control
-A select or tab filter ignores a value it doesn't offer (a disabled option included), as if it weren't set. But a request can still leave
-any filter that isn't disabled out, and a filter without options takes any value. If your users may only see some records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
+A select or tab filter ignores a value it doesn't offer (a disabled option included), as if it weren't set. But a request can always leave
+out a filter that isn't disabled, and a filter without options takes any value. If your users may only see some records, scope them in the driver (`DriverFn`, or the driver's `WithGlobalQuery`), not with a hidden filter.
 
 A disabled filter only locks the table's own listing to its default. Table actions and inline column edits read the filters as the browser sent them, so they don't keep a user to one scope either.
 :::

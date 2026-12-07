@@ -1,7 +1,7 @@
 # Live
-`Live` tables use [server-sent events (SSE)](https://en.wikipedia.org/wiki/Server-sent_events) to automatically update your table content for any user viewing your table based on server side state.
+`Live` tables use [server-sent events (SSE)](https://en.wikipedia.org/wiki/Server-sent_events) to update for every user viewing them when your server says their data changed.
 
-This means you could, for example, have your user's tables almost immediately update if a model's data changes server side, without relying on polling.
+For example, your users' tables can update almost immediately when a model changes on the server, without polling.
 
 :::tip
 Iridium also supports basic [polling](./index.md#polling) options for a simpler approach.
@@ -25,7 +25,7 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 <<< @/sandbox/tables/live.go#live-fn{go}
 
 ## Triggering an update request
-Anywhere in your application you can call upon Iridium's sse package (`github.com/goiridium/iridium/network/sse`) to issue a sse broadcast to all clients telling them that if
+Anywhere in your application you can call Iridium's sse package (`github.com/goiridium/iridium/network/sse`) to send an SSE broadcast to all clients telling them that if
 a component with a specific `FEID` is on their page, they need to trigger its update method.
 
 Here a background job records a sale every couple of seconds, and tells the table each time:
@@ -76,6 +76,5 @@ and refresh them all with `UpdateByFEIDPrefix`:
 `UpdateByFEID` and friends broadcast to every connection that passed your panel's auth (of one panel, with `ForPanel`), not only the users allowed to see that table.
 The broadcast itself only carries the `FEID`. The refresh it triggers is an ordinary request from each browser, so users only ever see rows their own requests are allowed to render.
 
-Still, every signed in user receives every `FEID` you broadcast, whether that table is on their page or not. That's a very minor leak of information, and won't expose much unless you
-name your table something like \<\<Insert Joe Smith's social security number\>\>, but it's worth keeping in mind. Keep identifying details out of your `FEID`s, e.g. use a constant
+Still, every signed-in user receives every `FEID` you broadcast, whether that table is on their page or not. That leaks very little on its own, so long as an `FEID` says nothing sensitive. Keep identifying details out of your `FEID`s: use a constant
 like `"sales-feed"` rather than an id built from a customer's name.

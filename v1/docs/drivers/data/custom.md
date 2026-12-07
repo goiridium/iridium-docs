@@ -122,4 +122,4 @@ A driver that embeds another also inherits its `FindByIDs`, the one-query lookup
 :::
 
 ## Sharing your custom driver
-Did you create a useful driver? If you feel so inclined, please share it with the community. You can create a plugin and we'll list it publicly on our [website](https://goiridium.dev/plugins)!
+Did you create a useful driver? Please share it with the community as a [plugin](../../plugins/index.md).

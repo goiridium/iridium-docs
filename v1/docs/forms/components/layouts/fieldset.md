@@ -1,9 +1,9 @@
 # FieldSet
-A fieldset is a layout type that directly maps to HTML's \<fieldset\> type [see more](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset).
+A fieldset is a layout type that directly maps to HTML's \<fieldset\> element ([see more](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset)).
 
 It behaves identically to other layouts like a [grid](./grid.md), but all content is wrapped inside a bordered area with a label present in the top left.
 
-You can create a fieldset as so:
+You can create a fieldset like so:
 
 <<< @/sandbox/layouts/fieldset.go#basic{go}
 
@@ -13,7 +13,7 @@ You can create a fieldset as so:
 For a list of common layout component methods, see [here](./index.md).
 
 ## Label
-You can specify the label present in your fieldset (its `<legend>`) as so. Without one, the fieldset's name is shown.
+You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset's name is shown.
 
 ::: code-group
 <<< @/sandbox/layouts/fieldset.go#label{go} [static]
@@ -23,7 +23,7 @@ You can specify the label present in your fieldset (its `<legend>`) as so. Witho
 <IridiumDemo id="fieldset-label" />
 
 ## Hide Border
-You can hide the border of your field set as so (though perhaps just use a [grid](./grid.md)?):
+You can hide the border of your fieldset like so (though a [grid](./grid.md) may be simpler):
 
 ::: code-group
 <<< @/sandbox/layouts/fieldset.go#hide-border{go} [static]
