@@ -46,8 +46,8 @@ func init() {
 				}
 				return options
 			}).
-			// Iridium ALWAYS makes sure `state` passes whatever rules are attached to this FormSelect
-			// before running this function. It just straight up skips it if it doesnt.
+			// Iridium only runs this function once `state` passes the rules attached to this
+			// FormSelect. If it fails them, the function is skipped.
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				if state == "" {
 					return "", nil
@@ -382,13 +382,10 @@ func reactivityExamples(ctx FieldContext) {
 	// #endregion no-casting
 
 	// #region set-types
-	// Explicit
-	ctx.Set("LastName", "Smith")                                                     // Accepts a string
-	ctx.Set("Age", 25)                                                                  // Accepts an int
-	ctx.Set("DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // Accepts []time.Time
-
-	// Example of inferred type
-	ctx.Set("Statues", []bool{true, false, true})
+	ctx.Set[string]("LastName", "Smith")                                        // the type parameter spelled out
+	ctx.Set("Age", 25)                                                          // inferred: int
+	ctx.Set("DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // inferred: []time.Time
+	ctx.Set("Statues", []string{"joe", "miranda"})                              // a multiple select takes a []string
 	// #endregion set-types
 
 	// #region get-raw

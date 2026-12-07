@@ -55,6 +55,35 @@ Every page was read in full by a reviewer agent and checked against the Iridium 
 - [ ] Card/tabs/wizard/repeater drop an `x-data` you pass (or panic with `EnableInternalAsserts`). Documented as is in
       forms/components/layouts/index.md; decide if that's the behaviour you want long term.
 
+Found in the final sweep (2026-12-07). Where a page now documents the alpha.9 behaviour, update it once fixed:
+
+- [x] (Fixed in alpha.10, 8a0d39c2a.) **Tabs show no content on a record's view page**, or when the tabs (or a layout or form around them) are disabled:
+      `tab_container.templ` only renders panels for tabs that aren't disabled, and the view operation disables the whole
+      form. The wizard handles this case (`stepUnvisitable`); tabs don't. Documented in layouts/tabs.md.
+- [ ] **Enter on a table row does nothing when the table has a `DoubleClick`** (or `ClickToSelect`): `table.js` looks for
+      `row-double-click` on the row's `hx-trigger`, but `table_row.templ` puts it on a hidden button. Documented in tables/index.md.
+- [ ] `SearchResultsUsingUnordered` ignores the search text and returns the whole map on every search. Documented as is in
+      fields/select.md.
+- [ ] `iridium.NewApp` calls `notification.SetPersistedCentre(nil)`, so a centre set before it is lost. Documented as
+      "call it after NewApp" in panels/index.md and notifications/index.md.
+- [ ] Forms read `RequiresConfirmationFn` / `ConfirmationTitleFn` / `ConfirmationMessageFn` with `GetStatic()` when
+      rendering, so the `Fn` variants only apply on submit.
+- [ ] `text_area.templ` and `range.templ` spread `Attributes` without `blocks.MergeClass`: a `class` you pass becomes a
+      duplicate attribute the browser ignores. The custom select spreads `Attributes` onto its hidden input.
+- [ ] `FormTabs` / `FormWizard` accept `SchemaColumns*` and ignore them silently. Documented in layouts/index.md.
+- [ ] Card `RightHeader()` on a stacked card (not aside or inline) probably renders the header beside the content
+      (`[data-header-position="right"]` sets `flex-row-reverse` over the card's `flex-col`). Not checked in a browser.
+- [ ] `DefineGate` with a duplicate name only panics after `NewApp` (asserts are off before it); in `init()` the second
+      gate silently replaces the first. Documented in gates.md.
+- [ ] alpha.9's `AGENTS.md` tells agents to `ls "$IRIDIUM/docs"`; there's no `docs/` directory any more.
+- [ ] `init` asks the agents question before checking whether `admin_panel.go` exists, then fails with "already exists".
+- [ ] Doc comments that disagree with the code: `RulesFn` ("full rule set"; it adds a rule alongside the others),
+      `AnimationMode` ("None preserves the no-motion default"; the default is Full), `AppIcon` (garbled), `RootTags` (the
+      nonce also goes on `<style>`), `LocalAssetsPath` (only read with the internal `network.DebugLocalFiles`),
+      `Panel.SidebarStyle` (the bell isn't in the bottom row), `ActionResolvable.URL` (a page's `URL` is panel-relative),
+      `gormdriver.GlobalRegistry`/`SetGlobalDB` (mention a `Get` that is `New`), `panel.NewHeaderAction` (names are
+      slugified), and the development-mode startup warning ("assets are not cached": only registered assets).
+
 ## 3. Document when the next alpha is tagged (unreleased on Iridium `main`)
 
 These come from 7 commits on local `main` after v0.2.0-alpha.9 (`1713a7c72`..`7607760f0`, not pushed or tagged).

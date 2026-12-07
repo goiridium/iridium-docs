@@ -2,8 +2,8 @@
 search: false
 ---
 # Special Notes on Permissions
-:::warning Unlisted for the alpha
-Gates and policies aren't part of Iridium's supported API during the alpha, and this page may be out of date. Prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::warning Under active development
+Gates and policies are under active development, and their API may change between releases. They aren't part of Iridium's supported API during the alpha. Until they are, prefer plain checks on your user type: see [Authorization](../index.md#authorization).
 :::
 
 Here are some notes and considerations when working with Iridium's authorization system.
@@ -43,4 +43,4 @@ This is worth repeating. The first argument of a gate is special: Iridium always
 
 For example, if you call a gate with an `Account` (or a `*Account`) as the first argument, Iridium checks whether you registered a policy for `Account`.
 That is how policies are matched. All arguments, the first included, are then passed to the policy (an `AbilityResponse` check gets the ones after the record) or to your gate's callback.
-A `nil` first argument skips the policy lookup.
+An untyped `nil` first argument skips the policy lookup. A typed one (a `nil` `*Account`) doesn't: the policy for `Account` still decides.

@@ -22,9 +22,9 @@ func securePanel(mux *http.ServeMux) *corepanel.Panel {
 		Path("admin").
 		// Every route of the panel, the login page included.
 		Middleware(
-			middleware.Recovery, // a panic becomes a 500, not a dropped connection
+			middleware.Recovery,           // a panic becomes a 500, not a dropped connection
 			middleware.SecurityHeaders,    // no framing by other sites, no sniffing, HSTS, ...
-			middleware.CSRF,     // POST, PUT, ... must carry the page's token
+			middleware.CSRF,               // POST, PUT, ... must carry the page's token
 			middleware.MaxRequestBodySize, // refuses bodies over MaxMultiPartFormSizeBytes
 		).
 		PanelMiddleware(

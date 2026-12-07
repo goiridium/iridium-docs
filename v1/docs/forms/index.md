@@ -57,9 +57,7 @@ To bind a component name to a struct's field, their names must be exact matches,
 
 *Fill in all three and submit: Go only receives `Name`.*
 
-A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error. In development, a save logs a warning (once)
-for each field whose name matches no model field (the wrong case, an unexported field, a different `form` tag), so check your logs when a value
-never reaches your model. Production stays quiet.
+A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error.
 
 ### Slice/Array Binding
 If you have a fixed number of form components that you want to bind to a slice or array in your struct, use slice/array bindings.
@@ -105,8 +103,6 @@ amount of content to exhaust your server's resources (Iridium also limits reques
 ### Orphaned Names
 Form components do **not** need a matching struct field to exist. Orphaned components are very useful for [reactive](./reactivity.md) forms and for use with
 your form's hooks.
-
-Since Iridium can't tell an orphan you meant from a typo, intentional orphans get the development warning above too. That's expected.
 
 For example, orphaned components can:
 * Provide additional form data that is not directly saved to a model
@@ -260,7 +256,7 @@ That goes for Iridium's own button block too: it renders `type="button"` unless 
 
 ### HideFooter
 `HideFooter` removes the form's footer, submit button included. Handy for display-only forms. `HideFooterFn` is the callback variant.
-It only hides the button: the server still accepts a submit. For a form that must refuse saves, use `Operation("view")` (see [Other options](#other-options)).
+It only hides the button: the server still accepts a submit. For a form that must refuse saves, use [Disabled](#disabled) or `Operation("view")` (see [Other options](#other-options)).
 
 <<< @/sandbox/forms/index.go#hide-footer{go}
 
@@ -297,7 +293,7 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 ## Other options
 * `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field, and the server refuses a view form's submits and live updates (a `400`). Iridium's generated pages already set it.
 * `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
-* `ID`, `IDPrefix` & `WarnOnRecordChange` give the form an id the server can address, see [SSE](./sse.md).
+* `ID` and `IDPrefix` give the form an id the server can address, and `WarnOnRecordChange` warns editors when someone else saves the record, see [SSE](./sse.md).
 
 <br/>
 
@@ -314,7 +310,7 @@ Every hook receives the form's context, a `*ctxform.FormSubmit[T]` (from `github
 |--------|--------------|
 | `ctx.FormModel()` | Builds a fresh `*T` from the form's current values (on top of the loaded record, if there is one) |
 | `ctx.Save()` | Saves `FormModel()` through the form's driver: updates when editing a record, creates otherwise. Returns the driver's model |
-| `ctx.Record()` | The record the form is editing, loaded by the driver or [FillModel](#fillmodel). `nil` on a create form |
+| `ctx.Record()` | The record the form is editing, loaded by the driver or [FillModel](#fillmodel). `nil` on a create form, unless `FillModel` returns one |
 | `ctx.State()` | A read-only snapshot of the form's values, by path: `ctx.State().Get("Email")` |
 | `ctx.SetStateValue(path, value)` | Sets a field's value, e.g. `ctx.SetStateValue("Quantity", formstate.Present("1"))` |
 | `ctx.ClearState(path)` / `ctx.ResetState(paths...)` | Empties a field / forgets fields' values |
@@ -336,6 +332,8 @@ Different lifecycles run different hooks sequentially:
 
 
 *If any hook returns an error or fails, it short-circuits the execution and returns an error to the client. If any field fails its rules, the submit stops before `BeforeAction` and the user sees the field errors.*
+
+For what Iridium checks before any of these hooks run, see [How Forms Work](./advanced.md).
 
 
 ## Data Hooks

@@ -54,7 +54,7 @@ places the header outside the card instead of inside it.
 <IridiumDemo id="card-aside" />
 
 ## Header Position
-*These methods only apply when the card is set to [aside](#aside), or [inline](#inline)*
+*These methods are for cards set to [aside](#aside) or [inline](#inline).*
 
 ### Header Left
 The header sits on the left by default. You can set it explicitly with:

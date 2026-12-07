@@ -19,14 +19,14 @@ cat "$IRIDIUM/AGENTS.md"
 
 To read it in your browser, it's [on GitHub](https://github.com/goiridium/iridium/blob/main/AGENTS.md). That's the copy on `main`, which can be ahead of the release you use.
 
-It opens with a short guide (keys, panels, one resource per model, drivers, access control, validation errors, saving, testing, upgrading), walks through each part of Iridium, and ends with the mistakes to avoid. Next to it in the module are `test/e2e/server/resources` (a working app that uses nearly every feature) and `MIGRATING.md` (the breaking changes in each release, for upgrades).
+It opens with a short guide (keys, app layout, generated helpers, drivers, access control, saving, errors users see, live updates, middleware and testing, upgrading), walks through each part of Iridium, and ends with the mistakes to avoid. Next to it in the module are `test/e2e/server/resources` (a working app that uses nearly every feature) and `MIGRATING.md` (the breaking changes in each release, for upgrades).
 
 ## Point your agent at it
 Agents don't go looking in the Go module cache on their own. Tell them about the guide in the instructions file your agent loads at the start of every session: `CLAUDE.md` for Claude Code, `AGENTS.md` for the agents that read that one. To keep a single copy, write it in `AGENTS.md` and give Claude Code a `CLAUDE.md` holding just the line `@AGENTS.md`.
 
 The [CLI](./cli.md#the-agent-guide) does this for you: `make:agents` copies the guide into your module as `AGENTS.md`, beside a `CLAUDE.md` that imports it, and `init` does the same for a new project. Rerun `make:agents --force` after upgrading Iridium to refresh the copy. `--force` replaces both files, so add your own lines (like the ones below) back afterwards.
 
-A few lines are enough:
+If you write the instructions yourself, a few lines are enough:
 
 ```md
 ## The interface

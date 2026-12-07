@@ -122,6 +122,8 @@ A hidden column isn't rendered or fetched, but your users can show it again from
 ## Resizable
 `Resizable` lets your users drag the column's right edge to change its width. Widths are saved in the URL, so they survive a reload. Double click the edge to reset it.
 
+A table's columns share its width by their content, so a wide table has no empty strip on one side. A column your user resizes keeps exactly the width they gave it, and the columns they haven't touched take up the difference: they grow when a column is narrowed and give room up when one is widened. The table only scrolls sideways once those columns are down to their content. If every column has been resized, the space left over sits after the last one.
+
 <<< @/sandbox/columns/index.go#resizable{go}
 
 ## Max Text Width
@@ -188,7 +190,7 @@ Try changing a status: it's saved through the table's driver, so it's still ther
 
 A few things to know:
 * `UpdateUsing` is required: without it the selects render disabled. It receives the chosen value and a context holding the row's `Model`, your `Driver`, and the request.
-* `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is read-only, unless your app registers an `update` gate or policy for the model.
+* `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is disabled, unless your app registers an `update` gate or policy for the model.
 * Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
 * `MutateStateBeforeValidation` and `AfterStateUpdated` run on the value just like in a form.
 

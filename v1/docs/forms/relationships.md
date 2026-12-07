@@ -121,15 +121,20 @@ and write back yourself:
 
 <<< @/sandbox/forms/relations/relations.go#pick-languages{go}
 
+The select's name, `LanguageIDs`, doesn't name a relationship, so it sets `Relationship` to have the driver load `person.Languages` for `FillState`
+(see [Naming the relationship yourself](#naming-the-relationship-yourself)). Without it, the GORM driver leaves `person.Languages` empty and no languages start ticked.
+
 ## Saving relationships
 The form hands your [Action](./index.md#action) the whole model, related structs included: `ctx.FormModel()` starts from the loaded record, so related
 records keep their IDs and any fields your form doesn't show.
 
 What happens next is up to the driver. With the GORM driver, `ctx.Save()`:
-* **creates** related records along with a new record (GORM's default association handling; a driver with a [global query](../drivers/data/gorm.md#global-queries) skips them unless you call `WithAssociations()`), and
+* **creates** related records along with a new record (GORM's default association handling), and
 * **updates** them when editing: changing `Car.Make` saves the car, and repeater rows are created, updated and deleted to match the form. Only what changed is written, one level deep. See [Saving related records](../drivers/data/gorm.md#saving-related-records) for the details.
 
-The model `Save` returns (and `ctx.Record()` after it) is reloaded with the relationships the form uses. To write related records the form doesn't bind (such as the languages above), do it in your form's [Action](./index.md#action) after `ctx.Save()`.
+A driver with a [global query](../drivers/data/gorm.md#global-queries) skips related records in both cases unless you call `WithAssociations()`.
+
+After an update, the model `Save` returns (and `ctx.Record()` after it) is reloaded with the relationships the form uses. To write related records the form doesn't bind (such as the languages above), do it in your form's [Action](./index.md#action) after `ctx.Save()`.
 
 ## Relationships that point back
 Iridium turns your model into form values (and a table's rows into cells) by walking its fields, so it refuses a model whose fields lead back to

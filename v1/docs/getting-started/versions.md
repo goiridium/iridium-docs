@@ -1,22 +1,22 @@
 # Versions & Upgrading
 
 ## Where Iridium is
-Iridium is in **alpha**. Releases are tagged `v0.2.0-alpha.N` (earlier ones `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of where the code is that week.
+Iridium is in **alpha**. Releases are tagged `v0.2.0-alpha.N` (earlier ones `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
 
 What that means for you:
 * APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.2.0-alpha.9
-Everything here is written and checked against **v0.2.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.10
+Everything here is written and checked against **v0.2.0-alpha.10**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.2.0-alpha.9
+   go get github.com/goiridium/iridium@v0.2.0-alpha.10
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -29,13 +29,34 @@ against that exact version, compiled to WebAssembly and running in your browser.
 4. Re-run your tests.
 5. If you [override views](../advanced/overriding/component_views.md) or write your own components, regenerate your templ files (`templ generate`)
    with the templ version Iridium's `go.mod` asks for, and check your overrides against the views they replace.
-6. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
+6. If you keep Iridium's [agent guide](./first_steps/agents.md) in your repository, refresh it with `go tool iridium make:agents --force`.
+   This replaces your `AGENTS.md` and `CLAUDE.md`, so add your own lines back afterwards.
+7. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
    Some changes are behaviour only and won't show up as compile errors.
 
 ## Changelog
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.10
+_December 7, 2026_
+
+* `ListPage` is served at its resource's own path (`/admin/books`) instead of `/admin/books/list`, matching the pages `make:resource`
+  writes. Update any links or bookmarks to the old path. See [Generated Pages](../resources/index.md#generated-pages).
+* Tables take a [default sort](../tables/index.md#default-sort): `DefaultSort("CreatedAt", driver.Descending)` orders the rows until
+  the user sorts by a column.
+* A table's columns share its width, so a wide table no longer leaves an empty strip, and resizing a column keeps the table filled.
+  Clicking anywhere along a sortable column's header sorts it. See [Resizable](../tables/columns/index.md#resizable).
+* Tabs on a record's view page (or in any disabled form or layout) show their fields. They used to show no content.
+* Iridium logs at the `info` level by default, so a new app no longer prints its internal diagnostics. Set
+  [`InternalLogLevel`](./global_config.md#internal-log-level) to `config.LogLevelDebug` to see why a request was refused.
+* A form field whose name matches no model field is no longer warned about in development: it's an
+  [orphaned name](../forms/index.md#orphaned-names), and that's intended.
+* The [agent guide](./first_steps/agents.md) fills in the gaps an agent hit building an app from it. Refresh your app's copy with
+  `go tool iridium make:agents --force`.
+* Smaller ones: a select shows the pointer cursor; a compact or mini table has no empty strip after its last column; an app with a
+  user menu no longer logs a resolver warning at every start.
 
 ### v0.2.0-alpha.9
 _December 4, 2026_
@@ -46,15 +67,19 @@ _December 4, 2026_
   wrapped the driver to save relationships yourself, you can remove that.
 * Pages read [`DefaultScreenSize`](./global_config.md#default-screen-size) when they render, so a page built before `NewApp` gets your
   setting instead of the default width.
-* `make:resource` links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
+* `make:resource` writes resources ready for the [type aliases](./code_gen.md): `resource.go` starts with the `//go:generate` line, and
+  its functions are `New`, `ListTable` and `RecordForm` (they were `<Model>Resource`, `Table` and `Form`, which clashed with the
+  generated aliases). It also links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
   (`EditButton`, in `edit.go`). Resources you scaffolded earlier are unchanged; see the [CLI guide](./first_steps/cli.md) to add the same.
 * `AppDescription` defaults to empty, and the navigation shows no line under your app's name when it's empty. It used to default to
   `"v0.1.0"`, so set it if you relied on that line.
 * The starter dashboard shows the Iridium version your app was built with.
 * Startup is quieter: Iridium no longer logs every route and resolver it registers at debug level. The "Registering page" lines remain.
 * Generated edit pages describe themselves as "Edit this Order." instead of "Editing a Order." Run `go generate ./...` to pick it up.
-* Gates and policies are unlisted while their API is reconsidered. Prefer checks on your user type in `CanAccess` and `Can`; see
-  [Authorization](../authentication/index.md#authorization).
+* The [agent guide](./first_steps/agents.md) is rewritten around how apps are built with Iridium, and matches the layout `init` and
+  `make:resource` write. Refresh your app's copy with `go tool iridium make:agents --force`.
+* Gates and policies are under active development and unsupported during the alpha, so the docs and agent guide no longer list
+  them. Prefer checks on your user type in `CanAccess` and `Can`; see [Authorization](../authentication/index.md#authorization).
 
 ### v0.2.0-alpha.8
 _December 3, 2026_
@@ -70,18 +95,17 @@ _December 3, 2026_
   go generate ./... && go tool templ generate && gofmt -w . && go build ./...
   ```
   The pattern also renames any variable with one of those names, which does no harm.
-* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3).
+* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3, the layout manager to v0.8.3).
 * `TranslateText` (in `config`, off by default) shows your app's own static text (labels, titles, descriptions, tooltips, tab
   names, option labels) in the request's locale. Iridium looks each string up in the [translation catalogue](../customization/translations.md),
   using the text itself as the key. Text without an entry shows as written. See [translating your own text](../customization/translations.md#translating-your-own-text).
-* Fixed: a select filter whose options resolved to a nil map no longer panics when its table renders.
 
 ### v0.2.0-alpha.7
 _December 2, 2026_
 
 * Charts are drawn with [Chart.js](https://www.chartjs.org/) (MIT) instead of ApexCharts. ApexCharts' licence isn't open source:
   organizations over USD 2M in revenue needed a paid licence. `ChartData` keeps the same keys and types (`area`, `line`, `bar`,
-  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is smaller and loads only on pages that have a chart. If you
+  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is less than half its old size, and still loads only on pages that have a chart. If you
   wait for charts in your own scripts, the pending marker is `data-chart-pending` and the loaded event is `iridium:charts-loaded`.
 * Every app serves its bundled third-party licence notices at `/static/assets/THIRD_PARTY_LICENSES.txt`.
 
@@ -217,7 +241,7 @@ milliseconds used to be. Almost all of it shows up as compile errors. To upgrade
 * A table keeps its height while a shorter result replaces its rows.
 * The custom select works from the keyboard, one option per arrow key.
 
-### v0.1.1-alpha.1
+### v0.1.1-alpha.1 and v0.1.0-alpha.26
 _November 11, 2026_
 
 **New**
@@ -251,7 +275,7 @@ _November 11, 2026_
 <Badge type="danger" text="Breaking" />
 
 * A [file upload](../forms/components/fields/file_upload.md) with `Multiple()` is typed `[]string`, so its typed callbacks get every file. Call `Multiple()` before setting them. See [field types](../forms/field_types.md).
-* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/index.md#access).
+* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/common_methods.md#access).
 * A panel at the root of your site (`Path("")` or `Path("/")`) [panics](../panels/index.md#path): give it a path of its own.
 * Two fields with the same name side by side in a form panic, where the second used to replace the first silently.
 
@@ -279,7 +303,7 @@ _November 10, 2026_
 
 * A view form (`Operation("view")`) refuses submits and live updates with a 400.
 * A [select or tab filter](../tables/filters/index.md#hidden) ignores a value it doesn't offer, as if it weren't set. A filter without options still takes any value.
-* A page's [sub-pages and nested pages](../pages/index.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
+* A page's [sub-pages and nested pages](../pages/common_methods.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
 * A [repeater](../forms/components/layouts/repeater.md) or [key value](../forms/components/fields/key_value.md) maximum of `0` allows no rows. Use `repeater.NoMaxCount` for no limit.
 * A [scoped GORM driver](../drivers/data/gorm.md) (`WithGlobalQuery`) no longer saves related records on `Create` and `Upsert` unless you call `WithAssociations()`.
 * Forms, uploads and actions stop reading a request body past [`MaxMultiPartFormSizeBytes`](./global_config.md#max-multipart-form-size) with a 413, with or without `MaxRequestBodySize`. Raise it if you take larger uploads.
@@ -363,7 +387,7 @@ _October 21, 2026_
 
 <Badge type="danger" text="Breaking" />
 
-* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/index.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
+* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/common_methods.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
 
 **New**
 * `CanAccess` on [navigation groups and resources](../panels/index.md#access) guards every page beneath them. The checks stack with the pages' own.

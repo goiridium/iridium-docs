@@ -13,7 +13,7 @@ func init() {
 	placeholder :=
 		// #region placeholder
 		FormTextArea("Notes").
-			Placeholder("Please write your notes here!")
+			Placeholder("Write your notes here")
 		// #endregion placeholder
 	demo("text-area-placeholder", placeholder)
 
@@ -59,7 +59,7 @@ func textAreaCallbacks() {
 	// #region placeholder-fn
 	FormTextArea("Notes").
 		PlaceholderFn(func(ctx FieldContext) string {
-			return "Please write your notes here!"
+			return "Write your notes here"
 		})
 	// #endregion placeholder-fn
 

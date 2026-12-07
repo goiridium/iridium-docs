@@ -1,8 +1,8 @@
 The last Iridium version these docs were reviewed against.
 Update this whenever the docs are checked against a newer release.
 
-Version:   v0.2.0-alpha.9
-Commit:    cc6fcafc4 (2026-12-04)
+Version:   v0.2.0-alpha.10
+Commit:    f947e7b6b (2026-12-07)
 Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            agents) was followed from an empty folder and its app clicked
            through; the sandbox builds and renders every example against this
@@ -11,9 +11,17 @@ Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            unlisted, and the pages assume a public repository.
            Then a full pre-public pass: every page re-read against the
            source, alpha.2-4 changelog entries added, SidebarStyle documented.
+Reviewed:  2026-12-07, the final sweep: every line of every page (hidden
+           ones included) read against the v0.2.0-alpha.9 tag, both
+           first-steps guides run from scratch, sandbox examples fixed and
+           rebuilt.
+Reviewed:  2026-12-07, bumped to v0.2.0-alpha.10: each change since alpha.9
+           documented (ListPage path, DefaultSort, column widths, tabs on view
+           pages, info logging, no orphaned-name warning), aliases
+           regenerated, the sandbox tests pass and the bundle is rebuilt.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
-    github.com/goiridium/iridium v0.2.0-alpha.9
+    github.com/goiridium/iridium v0.2.0-alpha.10
 
 The committed live-example build (public/sandbox/rt/, public/static/assets/)
 is built from it: run `npm run sandbox` again after changing sandbox/.
@@ -23,4 +31,4 @@ github.com/goiridium/iridium in alpha.25, and iridium-icons from github.com/irid
 github.com/goiridium/iridium-icons in v1.1.0 (Iridium v0.2.0-alpha.5).
 
 To see what's changed since, in the Iridium repo:
-    git log --oneline v0.2.0-alpha.9..main
+    git log --oneline v0.2.0-alpha.10..main

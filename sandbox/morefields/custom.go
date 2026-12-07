@@ -17,7 +17,7 @@ func init() {
 		// #region component
 		FormCustom("Banner").
 			Component(templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-				_, err := io.WriteString(w, `<p class="ir-card" style="padding: 1rem;">Hey! This is a custom field.</p>`)
+				_, err := io.WriteString(w, `<p class="ir-card" style="padding: 1rem;">This is a custom field.</p>`)
 				return err
 			})).
 			ReadOnly() // it only shows something: no input of its own
@@ -32,7 +32,7 @@ func init() {
 				if name == "" {
 					name = "stranger"
 				}
-				return templ.Raw(fmt.Sprintf(`<p>Hello, %s!</p>`, templ.EscapeString(name)))
+				return templ.Raw(fmt.Sprintf(`<p>Hello, %s.</p>`, templ.EscapeString(name)))
 			}).
 			ReadOnly()
 		// #endregion component-fn

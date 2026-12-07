@@ -2,8 +2,8 @@
 search: false
 ---
 # Policies
-:::warning Unlisted for the alpha
-Gates and policies aren't part of Iridium's supported API during the alpha, and this page may be out of date. Prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::warning Under active development
+Gates and policies are under active development, and their API may change between releases. They aren't part of Iridium's supported API during the alpha. Until they are, prefer plain checks on your user type: see [Authorization](../index.md#authorization).
 :::
 
 Policies are a group of authorization checks that concern one model in particular. They traditionally map to CRUD
@@ -14,7 +14,7 @@ account if their role isn't `admin`.
 
 :::info Policies are only checked when you ask
 Iridium doesn't check your policies on resource pages for you: a table's delete action or an edit page runs whether or not you registered a policy.
-Call them yourself, through [gates](gates.md), wherever you need them (page [`CanAccess`](../../pages/index.md#access), action [`Can`](../../actions/index.md#authorization), ...).
+Call them yourself, through [gates](gates.md), wherever you need them (page [`CanAccess`](../../pages/common_methods.md#access), action [`Can`](../../actions/index.md#authorization), ...).
 The one exception is a table's [select column](../../tables/columns/index.md#select-column), which asks your `update` policy before letting users change a row.
 :::
 

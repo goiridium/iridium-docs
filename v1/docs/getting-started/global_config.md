@@ -69,14 +69,14 @@ Leaving it unset gives you production settings. For local work, set it to `confi
 
 * Sends session cookies without the `Secure` flag, so you can sign in over plain HTTP
 * Makes [internal asserts](#enable-internal-asserts) panic
-* Stops Iridium's assets from being cached
+* Stops the [assets you register](../customization/assets.md) from being cached when they're requested without their `?v=` version
 * Skips the `Strict-Transport-Security` header
 * Moves the server to the next free port when `AppPort` is taken
 * Turns [login throttling](#login-throttle) off
 * Shows the cause of a failed table request instead of a generic error message
 * Logs a warning when a form save includes a field whose name matches no field of your model
 
-Iridium logs a warning at startup while it runs with development settings, so a deployment can't use them by accident.
+Iridium logs a warning at startup while it runs with development settings, so a deployment that uses them by accident is easy to spot.
 
 ## Application
 
@@ -84,7 +84,7 @@ Iridium logs a warning at startup while it runs with development settings, so a 
 
 **Field:** `AppName` · **Default:** `"Iridium"`
 
-The name of your application, shown on the login screen and in the navigation header.
+The name of your application, shown on the login screen, in the navigation header and in the browser tab's title. A panel can show its own name, description and icon in its navigation instead; see [Branding](../panels/index.md#branding).
 
 ---
 
@@ -100,7 +100,7 @@ The text shown under your app's name in the navigation header.
 
 **Field:** `AppIcon` · **Default:** `config.IridiumMark`
 
-The icon used for your application. The default is an "Ir" tile that follows light & dark mode and your theme. See [Icons](../customization/icons.md).
+The icon shown beside your app's name on the login screen and in the navigation header. The default is an "Ir" tile that follows light and dark mode and your theme. See [Icons](../customization/icons.md).
 
 ---
 
@@ -124,11 +124,11 @@ Translates your app's own static text (labels, titles, descriptions, tooltips, t
 
 **Field:** `TimeZone` · **Default:** `time.Local`
 
-The time zone Iridium uses internally. It's a good idea to match your database's time zone.
+The time zone Iridium shows and reads dates and times in, including in [time fields](../forms/components/fields/time.md) that don't set a zone of their own. It's a good idea to match your database's time zone.
 
 ## Serving
 
-These only apply when Iridium serves your application through `Serve`.
+These only apply when Iridium serves your application through `Serve`. `ServeListener`, which serves on a listener you've opened yourself, uses `ReadTimeout` only.
 
 ### App Host
 
@@ -174,9 +174,9 @@ Whether Iridium emits its own logs.
 
 ### Internal Log Level
 
-**Field:** `InternalLogLevel` · **Default:** `config.LogLevelDebug`
+**Field:** `InternalLogLevel` · **Default:** `config.LogLevelInfo`
 
-The verbosity of Iridium's internal logger: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production. `config.ParseLogLevel` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`, in any case), for one you keep in an environment variable.
+The verbosity of Iridium's internal logger: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. Set `config.LogLevelDebug` while you're working out why Iridium refused a request: those reasons are logged at `debug`. `config.ParseLogLevel` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`, in any case), for one you keep in an environment variable.
 
 The level applies to a logger of your own installed with `logger.SetLogger` too: it only gets messages at or above it.
 
@@ -191,7 +191,7 @@ Controls whether Iridium panics when one of its internal invariants is violated,
 * When `true`, Iridium panics so you catch the mistake before shipping
 * When `false`, Iridium logs the error instead
 
-Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewApp` runs, asserts are off too, so one hit while your app is being built (a theme or asset registered before it, say) is logged rather than panicking in production.
+Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewApp` runs, asserts are off too, even in development: one hit while your app is being built (a theme or asset registered before `NewApp`, say) is logged rather than panicking.
 
 ## Interface
 
@@ -199,7 +199,7 @@ Iridium turns this off automatically unless `AppEnv` is a development value. Unt
 
 **Field:** `DefaultScreenSize` · **Default:** `enum.PageSize8Xl`
 
-The default content width of Iridium's pages. A page without its own [content size](../pages/index.md#content-size) reads it when it renders, so it applies to pages built before `NewApp(cfg)` too.
+The default content width of Iridium's pages. A page without its own [content size](../pages/common_methods.md#content-size) reads it when it renders, so it applies to pages built before `NewApp(cfg)` too.
 
 ---
 
@@ -207,7 +207,7 @@ The default content width of Iridium's pages. A page without its own [content si
 
 **Field:** `AnimationMode` · **Default:** `enum.AnimationModeFull`
 
-How much motion Iridium's interface uses. A user's `prefers-reduced-motion` setting always takes precedence.
+How much motion Iridium's interface uses: `enum.AnimationModeFull`, `AnimationModeReduced` or `AnimationModeNone`. A user's `prefers-reduced-motion` setting always takes precedence.
 
 ---
 
@@ -215,7 +215,7 @@ How much motion Iridium's interface uses. A user's `prefers-reduced-motion` sett
 
 **Field:** `NotificationPosition` · **Default:** `notification.TopRight`
 
-Where toasts appear when they don't set a position of their own: the [notifications](../notifications/index.md) your app sends, and the ones the browser shows by itself (request errors, a lost connection, a copied value). Takes any of the `notification` package's positions: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `Top` or `Bottom` (the centre of the top or bottom edge). An unknown value falls back to `TopRight`, with a warning at startup.
+Where toasts appear when they don't set a position of their own: the [notifications](../notifications/index.md) your app sends, and the ones the browser shows by itself (request errors, a lost connection, a copied value). Takes any of the `notification` package's positions: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `Top` or `Bottom` (the centre of the top or bottom edge). An unknown value falls back to `TopRight`, with a warning at startup. A user model that implements `user.NotificationPositionProvider` overrides it for that user; see [Position](../notifications/index.md#position).
 
 ---
 
@@ -295,7 +295,7 @@ if err != nil {
 attrs := templ.Attributes{"x-data": "profile(" + data + ")"}
 ```
 
-It's meant for ids, names and similar text: control characters other than line breaks still come out escaped.
+It's meant for ids, names and similar text: control characters other than `\n`, `\t` and `\r` keep their `\u` escapes, which the CSP build can't read.
 
 :::warning
 CSP mode needs `middleware.SecurityHeadersCSP` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.
@@ -333,7 +333,7 @@ The `Strict-Transport-Security` header sent in production. Only add `includeSubD
 
 **Field:** `LoginThrottle`
 
-Limits failed sign-ins and concurrent password checks. The zero value uses Iridium's defaults. None of these limits apply when `AppEnv` is a development value.
+Limits failed sign-ins and concurrent password checks. The zero value uses Iridium's defaults. None of these limits apply when `AppEnv` is a development value. See [Login Throttling](../authentication/logins/login_page.md#login-throttling) for each limit and its default.
 
 ---
 
@@ -343,7 +343,7 @@ Limits failed sign-ins and concurrent password checks. The zero value uses Iridi
 
 The most rows a single [bulk action](../tables/actions/bulk_actions.md) may select. Larger selections are rejected (400) before any records are looked up.
 
-The selected records are loaded with one `IN` query holding one bind parameter per row, with no batching, so this value must stay under your database's bind-parameter limit (2,100 on SQL Server, 32,766 on SQLite, 65,535 on PostgreSQL and MySQL). See [Large Selections](../tables/actions/bulk_actions.md#large-selections).
+With the GORM driver, the selected records are loaded with one `IN` query holding one bind parameter per row, with no batching, so this value must stay under your database's bind-parameter limit (2,100 on SQL Server, 32,766 on SQLite, 65,535 on PostgreSQL and MySQL). See [Large Selections](../tables/actions/bulk_actions.md#large-selections).
 
 ## Sessions & Cookies
 
@@ -375,7 +375,7 @@ Starts the name of every cookie Iridium writes: `<prefix>session`, `<prefix>csrf
 cfg.CookiePrefix = "billing-" // billing-session, billing-csrf, billing-anon-id
 ```
 
-Use letters, digits, `-`, `_` and `.`; `Set` refuses anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
+Use letters, digits, `-`, `_` and `.`; `NewApp` panics on anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
 
 ---
 

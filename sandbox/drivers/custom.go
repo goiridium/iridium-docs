@@ -27,7 +27,7 @@ func init() {
 		// #endregion catalogue-table
 	demo("custom-driver-catalogue", catalogue)
 
-	examples.Panel("custom-driver", "planets/list", func(mux *http.ServeMux, path string) *panel.Panel {
+	examples.Panel("custom-driver", "planets", func(mux *http.ServeMux, path string) *panel.Panel {
 		return panel.New(mux).
 			ID("custom-driver").
 			Path(path).

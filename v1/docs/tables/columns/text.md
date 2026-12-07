@@ -12,7 +12,7 @@ You can create a text column like so:
 For a list of common column component methods, see [here](./index.md).
 
 ## Numeric
-`Numeric` marks the column as holding numbers. Values are right-aligned, use tabular figures so the digits line up down the column, and whole numbers get the thousands separator of your user's locale (`4300` becomes `4,300`).
+`Numeric` marks the column as holding numbers. Values are right-aligned, use tabular figures so the digits line up down the column, and plain decimal numbers get the thousands and decimal separators of your user's locale (`4300.5` becomes `4,300.5`).
 
 <<< @/sandbox/columns/text.go#numeric{go}
 

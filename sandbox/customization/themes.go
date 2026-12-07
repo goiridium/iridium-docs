@@ -18,7 +18,7 @@ import (
 func init() {
 	// A panel's ThemePath only styles that panel, so this one is served. The
 	// app-wide and switchable themes below would restyle every example.
-	examples.Panel("themes-panel", "books/list", func(mux *http.ServeMux, path string) *panel.Panel {
+	examples.Panel("themes-panel", "books", func(mux *http.ServeMux, path string) *panel.Panel {
 		return themedPanel(mux, "/"+path).ID("themes-panel")
 	})
 }

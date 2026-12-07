@@ -8,7 +8,8 @@ export default defineConfig({
     lastUpdated: true,
     // Hidden until there's a tested desktop guide (no Wails integration yet).
     // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
-    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'address_me.md'],
+    // README.md is the repository's readme (how to build this site), not a docs page.
+    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'address_me.md', 'README.md'],
     // Light by default, like goiridium.dev; the toggle switches to dark.
     appearance: { initialValue: 'light' },
     markdown: {
@@ -77,12 +78,15 @@ export default defineConfig({
                     { text: 'Dashboard', link: '/v1/docs/panels/dashboard.md' },
                     { text: 'User Menu', link: '/v1/docs/panels/menu.md' },
                     { text: 'Resources', link: '/v1/docs/resources/index.md' },
-                    {
-                        text: 'Pages', items: [
-                            { text: 'Introduction', link: '/v1/docs/pages/index.md', },
-                            { text: 'Custom', link: '/v1/docs/pages/custom.md', },
-                        ]
-                    },
+                ]
+            },
+            {
+                text: 'Pages',
+                collapsed: true,
+                items: [
+                    { text: 'Introduction', link: '/v1/docs/pages/index.md' },
+                    { text: 'Common Methods', link: '/v1/docs/pages/common_methods.md' },
+                    { text: 'Custom', link: '/v1/docs/pages/custom.md' },
                 ]
             },
             {
@@ -137,7 +141,8 @@ export default defineConfig({
                     { text: 'Field Types', link: '/v1/docs/forms/field_types' },
                     { text: 'Relationships', link: '/v1/docs/forms/relationships' },
                     { text: 'Validation', link: '/v1/docs/forms/validation' },
-                    { text: 'SSE', link: "/v1/docs/forms/sse" }
+                    { text: 'SSE', link: "/v1/docs/forms/sse" },
+                    { text: 'How Forms Work', link: '/v1/docs/forms/advanced' },
                 ]
             },
             {

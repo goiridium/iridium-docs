@@ -3,7 +3,6 @@ package fields
 import (
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
@@ -119,7 +118,7 @@ func init() {
 		// #region placeholder
 		FormSelect("City").
 			Options(myOrderedMap.Items()).
-			Placeholder("Please make your selection!")
+			Placeholder("Pick a city")
 		// #endregion placeholder
 	demo("select-placeholder", placeholder)
 
@@ -128,7 +127,7 @@ func init() {
 		FormSelect("City").
 			Options(myOrderedMap.Items()).
 			Searchable().
-			NoResults("Hey! No results were found. Sorry!")
+			NoResults("No matching cities")
 		// #endregion no-results
 	demo("select-no-results", noResults)
 
@@ -294,7 +293,7 @@ func selectCallbacks() {
 	// #region no-results-fn
 	FormSelect("City").
 		NoResultsFn(func(ctx FieldContext) string {
-			return "Nothing here!"
+			return "No matching cities"
 		})
 	// #endregion no-results-fn
 
@@ -305,12 +304,11 @@ func selectCallbacks() {
 	// #endregion search-results-using-unordered
 
 	// #region option-label-from-value
-	// Here, please assume we're working on a form for a `User` model.
-	// While the key of your dropdown options is the `User` ID,
-	// Iridium still needs to be told how that value maps to a label.
-	FormSelect("City").
+	// Each option's key is a user's ID, and its label is the user's name.
+	FormSelect("AssigneeID").
+		Label("Assignee").
 		OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
-			return labelForKey(value)
+			return userNameByID(value)
 		})
 	// #endregion option-label-from-value
 
@@ -332,21 +330,9 @@ func selectCallbacks() {
 			return []string{"montreal"}
 		})
 	// #endregion disabled-options-fn
-
-	// #region remote-search-debounce
-	FormSelect("City").
-		RemoteSearchDebounce(1000 * time.Millisecond)
-	// #endregion remote-search-debounce
-
-	// #region remote-search-debounce-fn
-	FormSelect("City").
-		RemoteSearchDebounceFn(func(ctx FieldContext) time.Duration {
-			return 235 * time.Millisecond
-		})
-	// #endregion remote-search-debounce-fn
 }
 
 var _ = selectCallbacks
 
-// labelForKey stands in for a lookup such as loading a user by ID.
-func labelForKey(key string) (string, error) { return key, nil }
+// userNameByID stands in for loading a user by ID and returning their name.
+func userNameByID(id string) (string, error) { return id, nil }

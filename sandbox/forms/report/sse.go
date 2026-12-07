@@ -58,7 +58,7 @@ func runReport(ctx *ctxform.FormSubmit[Report], name string) {
 		appendLog(fmt.Sprintf("Week %d of 4 done", week))
 		sse.GlobalBroker.UpdateByFEID("weekly-report")
 	}
-	appendLog("Finished!")
+	appendLog("Finished.")
 	sse.GlobalBroker.UpdateByFEID("weekly-report")
 
 	// The request is long gone, but its context still reaches

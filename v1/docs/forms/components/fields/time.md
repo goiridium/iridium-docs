@@ -99,7 +99,7 @@ A time only value is a wall clock: Iridium keeps the hour and minute exactly as 
 :::
 
 ## Timezone
-Iridium reads and displays your time component's values in your application's timezone, the `TimeZone` of your [global config](../../../getting-started/global_config.md) (which defaults to `time.Local`, your server's zone).
+Iridium reads and displays your time component's values in your application's timezone, the `TimeZone` of your [global config](../../../getting-started/global_config.md#time-zone) (which defaults to `time.Local`, your server's zone).
 
 You can give a field its own timezone instead. Your user picks a wall clock in that zone, and your model receives that instant:
 

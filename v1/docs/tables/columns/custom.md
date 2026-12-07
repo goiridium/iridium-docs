@@ -4,7 +4,7 @@ The Custom Column allows you to provide your own templ component to be rendered 
 You create a custom column with `CustomColumn("my-custom-column")`, then give it a component with `Component` or `ComponentFn` (see below).
 
 :::tip Creating your component
-It's best to freshen up on [templ's documentation](https://templ.guide/core-concepts/components) for how to create a custom component.
+See [templ's documentation](https://templ.guide/core-concepts/components) for how to create a custom component.
 
 Here, for the purposes of illustration, we're using templ component functions to inline our first custom components. For larger components, we [recommend](../../getting-started/best_practices.md) giving them their own `.templ` file, like our [stock meter](#using-a-templ-file) below.
 :::
@@ -45,9 +45,9 @@ A custom column can still be [sortable](./index.md#sortable) or [searchable](./i
 
 ## Tips
 ### Handling Click Events
-You absolutely can include custom buttons or other click handling into your custom components.
+You can include custom buttons or other click handling in your custom components.
 
-Please be aware though that when your table has a row click (say, to open a view page), a click on your button also counts as a click on its row. To stop that, add Alpine's `@click.stop` to your element:
+Be aware that when your table has a row click (say, to open a view page), a click on your button also counts as a click on its row. To stop that, add Alpine's `@click.stop` to your element:
 
 <<< @/sandbox/columns/custom.templ#click-buttons{templ}
 

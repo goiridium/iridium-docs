@@ -94,7 +94,7 @@ func init() {
 		FormRepeater("Appointments").
 			// Only allow deleting while the person has a name
 			DeletableFn(func(ctx FieldContext) bool {
-				name, _ := ctx.GetAs[string]("../Name")
+				name, _ := ctx.GetAs[string]("Name")
 				return name != ""
 			}).
 			Schema(

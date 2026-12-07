@@ -1,14 +1,14 @@
 # Troubleshooting
 Something's not working? Find the message you got (or what you're seeing) below. Each entry says why it happens and how to fix it, and links to the page that explains more.
 
-Most of these start in your server's log, so keep an eye on it. Iridium logs at the `debug` level unless you change [`InternalLogLevel`](getting-started/global_config.md#internal-log-level), which is what you want while you're figuring something out.
+Most of these start in your server's log, so keep an eye on it. Iridium logs at the `info` level by default. While you're figuring something out, set [`InternalLogLevel`](getting-started/global_config.md#internal-log-level) to `config.LogLevelDebug`: several of the reasons below are only logged at `debug`.
 
 Not here? Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
 ## Starting up
 
 ### `app_key and app_encryption_key must be set in config to secure random values`
-Or one of its friends:
+Or one of these:
 * `app_key could not be base64 decoded: ...`
 * `app_key is 5 bytes; it signs every session cookie and must be at least 32 random bytes`
 * `app_encryption_key is 5 bytes; it must be exactly 32 random bytes`
@@ -51,7 +51,7 @@ It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localho
 Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
 
 ### `Model X has a self-referential shape at X.Y[].X`
-Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks every model when your app starts, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks each model the first time you build a form, table or page for it, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
 
 A message saying your model `has an interface field` comes from the same check: tag that field `form:"-"` too, and map it to typed fields yourself.
 
@@ -122,9 +122,9 @@ Iridium's stylesheet only contains the classes its own views use. Classes like `
 ### "This form can no longer be continued. Reload it to continue."
 Your user gets this as an error toast, and the request fails with a 400.
 
-Iridium keeps each form's state in an encrypted token (encrypted with your `AppEncryptionKey`) that travels with the form. The token is tied to the browser's session cookie, the signed-in user, the form and its record, and every submit (and every [live](forms/reactivity.md) request) is checked against it, and against the fields the form rendered. When either check fails, Iridium refuses the whole request.
+Iridium keeps each form's state in an encrypted token (with a key derived from your `AppEncryptionKey`) that travels with the form. The token is tied to the browser's session cookie, the signed-in user, the form and its record, and every submit (and every [live](forms/reactivity.md) request) is checked against it, and against the fields the form rendered. When either check fails, Iridium refuses the whole request.
 
-Your log has two lines about it. The `debug` one says why:
+Your log has two lines about it. The `debug` one, shown once you set `InternalLogLevel` to `config.LogLevelDebug`, says why:
 
 ```text
 [DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control ...
@@ -148,12 +148,12 @@ Your log has two lines about it. The `debug` one says why:
 Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form went over `FormStateLimits`) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
 
 ### A field stays empty, or its value never reaches my model
-* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields and fields tagged `form:"-"` are skipped, and a field with a `form:"other"` tag is named `other` instead (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match saves without an error and the field just stays empty, but in development each save logs a warning naming the field. Check your log.
+* **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields and fields tagged `form:"-"` are skipped, and a field with a `form:"other"` tag is named `other` instead (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match is an [orphaned name](./forms/index.md#orphaned-names): it saves without an error and the field stays empty.
 * **Disabled, hidden and read-only fields are never written to your model.** A read-only field is, once it's also [Dehydrated](forms/components/fields/index.md#dehydrated). See [Disabled](forms/components/fields/index.md#disabled).
 * **With GORM**, an edit form's save writes the relationships its fields read, one level deep, but calling `Update` yourself saves only the record's own columns unless you name the relationships. See [Saving related records](drivers/data/gorm.md#saving-related-records).
 
 ### "form contains duplicate data paths"
-Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it builds the form. Give each field its own name.
+Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it renders the form. Give each field its own name.
 
 ### "Invalid CSRF token"
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
@@ -219,4 +219,4 @@ Run `go generate ./...` again: the aliases are generated against the Iridium ver
 ### My binary is huge
 Mostly **generics**: every model you build forms and tables for gets its own copy of Iridium's generic code. That's the price of the type safety, see [Trade-offs](getting-started/index.md#trade-offs). Strip your builds with `go build -ldflags="-s -w"`, and reuse a model where you can rather than declaring a near-copy.
 
-If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself no longer does.
+If your own code (or a library) calls `reflect.Value.MethodByName` with a name it only knows at run time, Go's linker has to keep every exported method of every type, which can add tens of megabytes. Build without `-s -w` and run `go tool nm ./yourapp | grep MethodByName` to check. Iridium itself doesn't call it.

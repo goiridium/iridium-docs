@@ -105,9 +105,8 @@ func translateInCode() {
 	// #endregion t
 	_ = func(ctx *ctxaction.Action) error {
 		// #region t-format
-		notification.New(i18n.T(ctx, "books.imported", 12)). // "%d books imported"
-									Success().
-									Send(ctx)
+		// books.imported is "%d books imported"
+		notification.New(i18n.T(ctx, "books.imported", 12)).Success().Send(ctx)
 		// #endregion t-format
 		return nil
 	}

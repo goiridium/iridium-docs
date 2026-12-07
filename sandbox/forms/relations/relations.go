@@ -114,7 +114,9 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 				FormSelect("LanguageIDs").
 					Label("Languages").
 					Multiple().
-					OptionsFn(languageOptions),
+					OptionsFn(languageOptions).
+					// Load person.Languages for FillState below
+					Relationship(field.Relationship{Name: "Languages"}),
 			).
 			FillState(func(ctx *ctxform.FormSubmit[Person]) error {
 				// Tick the languages the person already speaks

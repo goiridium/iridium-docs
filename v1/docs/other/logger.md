@@ -1,7 +1,7 @@
 # Logging
 Iridium has its own basic internal logger. It logs things like warnings about your configuration, failed requests, and debugging information for development, so you get some insight into how Iridium is working without forking our library to add your own log statements.
 
-You can easily replace our logger with your own custom or third-party logger: satisfy our interface and register it during start up.
+You can replace our logger with your own or a third-party one: satisfy our interface and register it during start up.
 
 :::info Do I need log outputs from Iridium at all?
 **No, they're not required and can be silenced.**
@@ -15,7 +15,7 @@ Two [config](../getting-started/global_config.md#logging) fields control our log
 <<< @/sandbox/customization/logger.go#config{go}
 
 * `EnableInternalLogging` (default `true`) turns Iridium's logs on or off.
-* `InternalLogLevel` (default `config.LogLevelDebug`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production.
+* `InternalLogLevel` (default `config.LogLevelInfo`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. Set `config.LogLevelDebug` to see why Iridium refused a request.
 
 Both are applied when you create your app (`iridium.NewApp(cfg)`). Before that, Iridium logs errors only.
 
@@ -29,9 +29,9 @@ We have four levels:
 * Error
 
 ### Assert
-We have a special additional level called `Assert`, for when you critically misconfigure part of your application (passing the wrong types into one of our components, say) and need to be stopped until it's fixed. We use `Assert` religiously inside Iridium.
+We have a special additional level called `Assert`, for when you critically misconfigure part of your application (passing the wrong types into one of our components, say) and need to be stopped until it's fixed. Iridium uses `Assert` throughout.
 
-An assert **panics** while [`EnableInternalAsserts`](../getting-started/global_config.md#enable-internal-asserts) is on, which Iridium only allows when `AppEnv` is a development value. Otherwise it's logged as an error and your app keeps running.
+An assert **panics** while [`EnableInternalAsserts`](../getting-started/global_config.md#enable-internal-asserts) is on, which Iridium only allows when `AppEnv` is `config.EnvDevelopment` or `config.EnvTest`. Otherwise it's logged as an error and your app keeps running.
 
 You're welcome to use the same functions in your own code:
 

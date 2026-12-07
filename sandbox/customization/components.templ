@@ -1,6 +1,9 @@
 package customization
 
-import "github.com/goiridium/iridium/core/context/helper"
+import (
+	"github.com/goiridium/iridium/core/context/helper"
+	"github.com/goiridium/iridium/core/security/csp"
+)
 
 // Components for v1/docs/customization/using_our_components.md.
 
@@ -11,6 +14,7 @@ templ newsletter() {
 		style="padding: 1.5rem; display: grid; gap: 1rem; max-width: 28rem;"
 		hx-post={ helper.PanelPath(ctx) + "/components-custom-page/subscribe" }
 		hx-target="#newsletter-result"
+		{ csp.HTMXNonceAttrs(ctx)... }
 	>
 		@emailInput()
 		@topicSelect()

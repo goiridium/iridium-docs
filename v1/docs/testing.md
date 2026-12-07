@@ -29,7 +29,7 @@ Pages are just a GET away, but forms take a little more. Iridium binds each rend
 
 <<< @/sandbox/testguide/helpers_test.go#browser{go}
 
-`CSRF` sends the session's token in an `X-CSRF-Token` header on every response, so we pick it up there. If your panel doesn't mount `CSRF`, the header is simply never set.
+`CSRF` sends the session's token in an `X-CSRF-Token` header on every response, so we pick it up there. If your panel doesn't mount `CSRF`, the header is never set.
 
 ## Testing a page
 With that, testing a page is a GET and a look at the HTML:
@@ -56,7 +56,7 @@ Here's what a browser sends when someone submits an Iridium form:
 
 * It posts to the form's action route: `<page>/form/action?feid=<form id>`. The rendered `<form>` has it in its `hx-post`.
 * It sends every field, plus a hidden `_iridium_state`: the form's state, sealed with your keys and bound to the session, the form and the record. Send it back untouched.
-* Iridium's JS adds `HX-Request: true` and `HX-Current-URL` (the page's URL, which Iridium uses to reload or redirect). It also sends `_iridium_meta` (which fields were touched, repeater moves), but that one is optional, so we leave it out.
+* htmx adds `HX-Request: true` and `HX-Current-URL` (the page's URL, which Iridium uses to reload or redirect). Iridium's JS also sends `_iridium_meta` (which fields were touched, repeater moves), but that one is optional, so we leave it out.
 
 So `submit` opens the page, reads the form, changes the fields you name and posts the rest as rendered. `live` does the same against `<page>/form/live`, with an `X-Iridium-Field` header naming the field that changed, just like a [live field](./forms/reactivity.md#live) does:
 

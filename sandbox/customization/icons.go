@@ -92,7 +92,7 @@ func attributes() []iconSample {
 	bell := icons.Bell.Size("lg").Attributes(templ.Attributes{
 		"role":       "img",
 		"aria-label": "Notifications",
-		"@click":     "alert('Ding!')",
+		"@click":     "alert('Ding')",
 	})
 	// #endregion attributes
 	return []iconSample{{"click me", bell}}

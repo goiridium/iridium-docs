@@ -21,7 +21,7 @@ Sessions live entirely in a signed, encrypted cookie (with [gorilla/sessions](ht
 * [Custom Login Page](logins/login_page.md)
 
 ## Authorization
-Once users are signed in, you decide what each of them can do. The simplest checks are plain Go functions of the user: a page's [`CanAccess`](../pages/index.md#access), an action's [`Can`](../actions/index.md#authorization), a field's `HiddenFn`, ...
+Once users are signed in, you decide what each of them can do. The simplest checks are plain Go functions of the user: a page's [`CanAccess`](../pages/common_methods.md#access), an action's [`Can`](../actions/index.md#authorization), a field's `HiddenFn`, ...
 
 Put those checks in methods on your user type (`u.Can(models.PermRefunds)`, `u.IsAdmin()`), and call them from each page's `CanAccess` and each action's `Can`. One method then answers for every place that asks.
 

@@ -1,8 +1,10 @@
 package pages
 
 import (
+	"encoding/csv"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -18,6 +20,7 @@ import (
 	"github.com/goiridium/iridium/core/page/pages"
 	corepanel "github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
+	"github.com/goiridium/iridium/network/wrapper"
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
@@ -97,7 +100,7 @@ func NewContactPanel(mux *http.ServeMux) *corepanel.Panel {
 		).
 		Action(func(ctx *ctxform.FormSubmit[Book]) error {
 			// ... note down the request
-			notification.New("Thanks! We'll look for it.").Success().Send(ctx)
+			notification.New("Thanks. We'll look for it.").Success().Send(ctx)
 			return nil // the form reloads, empty again
 		})).
 		ViewFn(func(w http.ResponseWriter, r *http.Request, f *form.FormConcrete) (templ.Component, error) {
@@ -147,3 +150,31 @@ func ExternalPages(app *iridium.IridiumApp) {
 	app.RegisterStandalonePages(feedback) // served at /feedback
 	// #endregion external
 }
+
+// NewCatalogueExportPage is shown in the docs only.
+// #region custom-routes
+func NewCatalogueExportPage() *pages.PanelTablePage[Book] {
+	return PanelTablePage("Catalogue", GetBookTable(booksDriver)).
+		HeaderActions(
+			Action("Export CSV").
+				Icon(icons.Download).
+				URLFn(func(ctx *ctxpanel.PanelPage) string {
+					return ctx.PanelPath() + "/catalogue/export.csv"
+				}),
+		).
+		// Served at <panel>/catalogue/export.csv, behind the page's middleware and CanAccess.
+		CustomRoutes(func(mux wrapper.IMux) {
+			mux.HandleFunc("GET /export.csv", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/csv")
+				w.Header().Set("Content-Disposition", `attachment; filename="catalogue.csv"`)
+				out := csv.NewWriter(w)
+				_ = out.Write([]string{"Title", "Author", "Year"})
+				for _, b := range allBooks(r.Context()) {
+					_ = out.Write([]string{b.Title, b.Author, strconv.Itoa(b.Year)})
+				}
+				out.Flush()
+			})
+		})
+}
+
+// #endregion custom-routes

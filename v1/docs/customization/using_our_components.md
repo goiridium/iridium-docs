@@ -14,6 +14,8 @@ Here's a custom page with a small form built from Iridium's input, select, switc
 
 <IridiumDemo id="components-custom-page" :min-height="380" />
 
+The form spreads `{ csp.HTMXNonceAttrs(ctx)... }` (from `github.com/goiridium/iridium/core/security/csp`) because, under [CSP mode](../security.md#csp-mode), htmx ignores hand-written htmx attributes like its `hx-post` on an element without them. Outside CSP mode it adds nothing.
+
 ## Configuring a concrete
 The setters look like the ones you use in your forms, with a few differences:
 

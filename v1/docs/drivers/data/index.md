@@ -47,7 +47,7 @@ A record that doesn't exist (or is outside the driver's [scope](#scoping-rows)) 
 ## Picking a driver per request
 `Driver(d)` gives a table, form or action the same driver on every request. When the driver depends on the request (the signed-in user, their team, a route parameter, a filter the user picked), use `DriverFn` instead. It's called on each request and returns the driver to use, or an error to refuse it. See [Data Source](../../tables/data_source.md) for a live example.
 
-On a page with route values (`/teams/{team}/members`), read them with `ctx.IntParam(name, min, max)`, which errors when a value is missing or out of range. See [nested pages](../../pages/index.md#nested-pages). The error you return decides the answer:
+On a page with route values (`/teams/{team}/members`), read them with `ctx.IntParam(name, min, max)`, which errors when a value is missing or out of range. See [nested pages](../../pages/common_methods.md#nested-pages). The error you return decides the answer:
 * the `IntParam` error (returned as it is, or wrapped with `%w`) answers with a 404, as a record page whose record doesn't exist does;
 * any other error answers with a 500.
 

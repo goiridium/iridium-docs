@@ -65,4 +65,4 @@ The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates 
 ## Live widgets
 Widgets render with the page, they don't poll or stream. To refresh them after a change, re-render the page from your action (`ctx.Reload()`, as above).
 
-Want to help build more widgets? [See here](../contributing.md).
+To help build more widgets, see [contributing](../contributing.md).

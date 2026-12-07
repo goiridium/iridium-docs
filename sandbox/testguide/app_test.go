@@ -16,7 +16,7 @@ func TestBookList(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
 	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
 
-	res := b.get("/admin/books/list")
+	res := b.get("/admin/books")
 	if res.Code != http.StatusOK {
 		t.Fatalf("status %d", res.Code)
 	}
@@ -43,7 +43,7 @@ func TestCreateBook(t *testing.T) {
 		t.Fatalf("status %d: %s", res.Code, res.Body)
 	}
 	// ctx.Redirect answers with HX-Location: htmx swaps the list in.
-	if got := res.Header.Get("HX-Location"); !strings.Contains(got, `"path":"/admin/books/list"`) {
+	if got := res.Header.Get("HX-Location"); !strings.Contains(got, `"path":"/admin/books"`) {
 		t.Errorf("HX-Location %q, want the list", got)
 	}
 	if len(books) != 2 || books[1].Title != "The Hobbit" || books[1].Year != 1937 {
@@ -110,7 +110,7 @@ func TestSignedOutVisitorsGoToTheLoginPage(t *testing.T) {
 	app := NewApp(testConfig(), slicedriver.New(&books, nil), middleware.RequireUserAccount)
 
 	res := httptest.NewRecorder()
-	app.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/admin/books/list", nil))
+	app.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/admin/books", nil))
 
 	if res.Code < 300 || res.Code > 399 || res.Header().Get("Location") != "/admin/login" {
 		t.Fatalf("got %d to %q, want a redirect to /admin/login", res.Code, res.Header().Get("Location"))

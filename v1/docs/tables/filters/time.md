@@ -69,7 +69,7 @@ That is also the format your query receives:
 
 <IridiumDemo id="filter-time-display-format" :min-height="420" />
 
-## HideCalendar / TimeOnly
+## Hide Calendar / Time Only
 `HideCalendar` turns the filter into a *time only* selector. Its value is written as `15:04` (`15:04:05` with [ShowSeconds](#show-seconds)):
 
 <<< @/sandbox/filters/time.go#hide-calendar{go}

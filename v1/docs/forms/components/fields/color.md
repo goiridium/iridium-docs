@@ -44,7 +44,7 @@ The picker has no swatches or presets: users can pick any colour. To only accept
 
 Pick anything other than the four colours and submit: the server rejects it. If users should only ever choose from a short list, a [Radio](./radio.md) or [Select](./select.md) keyed by hex values is friendlier.
 
-`In`, `NotIn`, `Regex` and the starts/ends with rules are the string rules a colour picker offers. The ones that can't tell two colours apart, like `Alpha`, `Uppercase` or `ExactLength`, aren't available on it.
+`In`, `NotIn`, `Regex`, `NotRegex` and the starts/ends with rules are the string rules a colour picker offers. The ones that can't tell two colours apart, like `Alpha`, `Uppercase` or `ExactLength`, aren't available on it.
 
 ## Live
 A [Live](./index.md#live) colour picker sends its request when the user commits a colour (the input's `change` event, usually when the picker closes), not while they drag around the palette, so [Debounce](./index.md#debounce) has no effect on it.

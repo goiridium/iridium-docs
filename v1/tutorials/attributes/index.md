@@ -99,4 +99,4 @@ Here's the shelf with all three:
 
 ## Where to next
 * The same `open-modal` event works from any [attribute](../../docs/advanced/attributes.md): a [header action](../../docs/actions/index.md#attributes-client-side), an icon on a form field, or your own templ components.
-* `CustomRoutes` can also answer `POST`s, so the content of your modal can be a small htmx form of its own. For anything bigger, a [modal form](../../docs/actions/index.md#modal-forms) gets you validation and saving for free.
+* `CustomRoutes` can also answer `POST`s, so the content of your modal can be a small htmx form of its own. For anything bigger, a [modal form](../../docs/actions/index.md#modal-forms) gives you validation and saving built in.

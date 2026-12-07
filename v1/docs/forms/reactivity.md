@@ -138,6 +138,10 @@ You as the developer of an Iridium app, already specified the available options 
 *whatever is in the logs/ directory* when you used `OptionsFn`, and so you probably expect whenever you use that `state` value passed into your `AfterStateUpdated` method to actually read the file,
 that it's one of the options you gave in `OptionsFn`.
 
+That expectation holds because `OptionsFn` comes with an [implicit rule](./validation.md#implicit-rules): an `In` rule built from the
+keys of the options it returns for that request. A crafted value that isn't one of those keys fails the rule, so the user sees a validation
+error and your `AfterStateUpdated` never runs. You didn't write that rule yourself, which is why it's easy to miss.
+
 This is why Iridium always validates at the boundary before passing you a value.
 
 <<< @/sandbox/reactivity/reactivity.go#validation{go}
@@ -190,8 +194,8 @@ accepted values are the keys of the map. The server will verify that for you.
 
 *Answer:*
 
-Just because the client and server verify that "folder A" and "folder B" are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
-"folderC" as the value of "folder". That would fail validation for the "folder" field and warn the user, but your `GetAs` call would still return "folderC" and end up
+Just because the client and server verify that `folderA` and `folderB` are the only valid options doesn't mean a user couldn't submit their own custom form values with, for example,
+`folderC` as the value of "Folder". That would fail validation for the "Folder" field and warn the user, but your `GetAs` call would still return `folderC` and end up
 uploading a file to a folder you didn't intend. You would (reasonably) assume when developing that if you said only 2 options are available, you'll only ever get one of the two when using `GetAs`.
 That is why `GetAs` validates the value before returning it.
 
@@ -207,7 +211,7 @@ TL;DR: If you trust your users, feel free to use `GetRawAs` to retrieve the raw 
 
 Setting a field also runs that field's own `AfterStateUpdated`, see [Chains](#chains).
 
-`Set` returns an `error`, and changes nothing, if the target can't hold the value (`"abc"` for an `Integer()` input, say), or if the [chain](#chains) it starts runs into a problem, like a cycle.
+`Set` returns an `error`, and changes nothing, if the target can't hold the value (`"abc"` for an `Integer()` input, say). It also returns one if the [chain](#chains) it starts runs into a problem, like a cycle; the target keeps its new value then.
 So check it when the value comes from the user:
 
 <<< @/sandbox/reactivity/reactivity.go#set-refused{go}

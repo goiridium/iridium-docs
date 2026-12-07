@@ -17,8 +17,8 @@ Iridium includes the following for you:
 To show a value rather than edit it, see [Display Fields](../display/index.md).
 
 # Common Methods
-Every field shares the methods below. Almost every method has a callback variant ending in `Fn`,
-which receives the field's context (`FieldContext`) and is resolved on every request.
+Every field shares the methods below, except the [Custom](./custom.md#common-methods) and [Key Value](./key_value.md#common-methods) fields, which have a subset.
+Almost every method has a callback variant ending in `Fn`, which receives the field's context (`FieldContext`) and is resolved on every request.
 
 ## Label
 Set the label of your component.
@@ -148,7 +148,7 @@ Forms have a single column by default, so spans only matter once your form (or [
 You can customize the sizing of your elements by providing a map of columns to your component. This lets Tailwind resize your component based on your user's viewport. Spans of up to 12 columns are supported.
 
 :::info
-The column span applies Tailwind's `col-span-X` class to a div containing your element. A `col-span-X` div only takes effect inside a parent with a matching `grid-cols-X` class. [Tailwind reference](https://tailwindcss.com/docs/grid-column)
+The column span applies Tailwind's `col-span-X` class to a div containing your element, so it only takes effect inside a grid. Iridium caps each span at the column count of the surrounding form or layout. [Tailwind reference](https://tailwindcss.com/docs/grid-column)
 :::
 
 ::: code-group
@@ -159,7 +159,7 @@ The column span applies Tailwind's `col-span-X` class to a div containing your e
 This applies the matching Tailwind classes, like `col-span-2 sm:col-span-3`, to your component's grid div.
 
 ### ColumnSpanFull
-You can easily expand your components to take an entire grid row using `ColumnSpanFull`.
+`ColumnSpanFull` makes your component take an entire grid row.
 
 <<< @/sandbox/fields/common.go#column-span-full{go}
 
@@ -227,7 +227,7 @@ Most rules are also methods on the fields themselves (`FormInput("Username").Asc
 
 <IridiumDemo id="fields-rules" />
 
-*`rules.Required()` given to `Rules` validates the same as [Required](#required), but doesn't show the asterisk.*
+*`rules.Required()` given to `Rules` validates the same as [Required](#required), but the asterisk only appears once the field has been validated (after a failed submit, for example). Use `Required()` to show it from the start.*
 
 Fields also have `NoImplicitRules` to [turn off implicit rules](../../validation.md#disable-implicit-rules), and `ValidateFn` for [custom rules](../../validation.md#custom-rules).
 

@@ -22,7 +22,7 @@ Register the page with your panel's `PanelItems`, like any [panel page](index.md
 The generated `PanelCustomPage(name)` alias is a shortcut for `pages.NewCustomPanelPage(name, name)`: the slug comes from the name (`PanelCustomPage("Reports")` is served at `/reports`). Use `Route("/somewhere/else")` to serve a page elsewhere.
 
 ## Page configuration
-Custom panel pages support the same shared page API as table and form panel pages: titles & descriptions, header actions, header & footer widgets, content size, navigation, page tabs, access checks and middleware. See [page configuration](index.md#page-configuration).
+Custom panel pages support the same shared page API as table and form panel pages: titles & descriptions, header actions, header & footer widgets, content size, navigation, page tabs, access checks and middleware. See [Common Methods](common_methods.md).
 
 Functions ending in `Fn` receive a `*ctxpanel.PanelPage`, allowing the value to be resolved for the current request.
 

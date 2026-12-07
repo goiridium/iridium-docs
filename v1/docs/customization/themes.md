@@ -37,7 +37,7 @@ Here's a small theme that turns Iridium green:
 
 <<< @/sandbox/customization/themes.go#panel{go}
 
-<IridiumDemo id="p/themes-panel/books/list" :min-height="520" />
+<IridiumDemo id="p/themes-panel/books" :min-height="520" />
 
 The stylesheet is linked after Iridium's and your registered assets, so its values win. Other panels are untouched.
 

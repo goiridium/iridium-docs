@@ -8,7 +8,7 @@ Name the field after the slice, and give it a schema of display fields. Their na
 
 <IridiumDemo id="display-repeater-basic" :min-height="560" />
 
-Underneath, it's a disabled repeater: its items come from the record, and the server refuses adding, removing or reordering them.
+Underneath, it's a disabled repeater: its items come from the record, and the server refuses adding, removing or reordering them. As with a [repeater](../layouts/repeater.md), its schema can't hold another repeater or a key value field (a display one included): Iridium panics when your form is built.
 
 ## Columns
 `SchemaColumnsFixed` lays each item's fields out side by side, and `SchemaColumns` takes a column count per screen size, as a [grid](../layouts/grid.md) does:

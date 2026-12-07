@@ -1,5 +1,5 @@
 # Customizing your Login Page
-Your login page is a regular standalone page: register any page at `<panel>/login` with your panel's `StandalonePages`, and it replaces Iridium's example page.
+Your login page is a regular standalone page: register any page at `<panel>/login` with your panel's `StandalonePages`, in place of Iridium's example page.
 
 <<< @/sandbox/auth/panel.go#panel{go}
 

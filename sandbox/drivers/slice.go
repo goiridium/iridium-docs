@@ -8,7 +8,7 @@ import (
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
-// Examples for v1/docs/drivers/data/arrays.md (the slice driver). Each region
+// Examples for v1/docs/drivers/data/slice.md (the slice driver). Each region
 // is what the page shows, and the live example below it runs that exact code.
 
 // #region new

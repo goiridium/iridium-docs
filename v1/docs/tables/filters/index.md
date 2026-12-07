@@ -23,23 +23,23 @@ When a user sets a filter, its name and the value(s) they picked are handed to y
 as a `driver.Filter`.
 
 Out of the box, both built-in drivers match the **field of the same name**, exactly, compared in the field's type:
-- text must be equal (`"Ada"` doesn't match `"Ada Lovelace"`, and the match is case-sensitive)
+- text must be equal (`"Ada"` doesn't match `"Ada Lovelace"`). The slice driver's match is case-sensitive; with GORM, your database compares the text, so its collation decides (MySQL's default ignores case)
 - numbers are compared by value, booleans in their `strconv.ParseBool` forms (the `"true"` a switch filter sends)
 - a filter with several values (a multi-select, multiple tabs) matches a record holding any one of them
 
 That's why `SelectFilter("Status")` and `SwitchFilter("Active")` above needed no extra code.
 
-The default match refuses a filter whose name isn't a field of your model, and a filter on a time field
+The default match refuses a filter whose name isn't a field of your model (or, with GORM, is a field through a relation), and a filter on a time field
 (a [time filter](./time.md) sends the picker's text, which can't be compared to a `time.Time`). A table given its driver with `Driver` (rather than
 `DriverFn`) checks each of its filters when your app starts: one its driver can't apply stops the app in development, and is logged in production.
-Otherwise the table renders an error instead of its rows once the filter is used (in development, the error says why).
+Otherwise the table's request fails once the filter is used, and your user sees an error (in development, the error notification says why; see [DriverFn](../data_source.md#driverfn)).
 
 ### Custom queries
 For anything else (a partial or case-insensitive match, a date range, a filter that doesn't map to one field), register
 a query for the filter's name on your driver with `WithFilter`. It replaces the default match for that name.
 
 For the [slice driver](../../drivers/data/slice.md), your callback is handed each record and returns whether to keep it
-(`getDriver()` in these examples returns `slicedriver.New(&rows, &mu)`):
+(`getDriver()` in these examples returns `slicedriver.New(&rows, &rowsMu)`):
 
 <<< @/sandbox/filters/index.go#custom-query{go}
 

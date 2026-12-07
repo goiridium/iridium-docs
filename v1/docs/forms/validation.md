@@ -12,8 +12,8 @@ like `Ascii` only exist on fields that hold text (`FormInput`, `FormTextArea`, `
 
 <<< @/sandbox/validation/validation.go#direct{go}
 
-:::info Looking for RequiredIf, Confirmed or UUID?
-Rules like `RequiredIf`, `RequiredWith`, `Confirmed` and `UUID` aren't coming. Their jobs are covered by `RequiredFn` (and the other `Fn` variants), `Regex`/`NotRegex`, [Same](#same), or a [custom rule](#custom-rules).
+:::info Conditional rules
+To apply a rule only some of the time, use its `Fn` variant, such as [RequiredFn](#requiredfn). For anything the built-in rules don't cover, use `Regex`/`NotRegex`, [Same](#same), or a [custom rule](#custom-rules).
 :::
 
 ### Rules List
@@ -43,7 +43,7 @@ An example illustrates this best:
 <IridiumDemo id="validation-rule-callbacks" />
 
 ### Dynamic Rule Sets
-If you need to swap out a field's whole set of rules, `RulesFn` builds them per request:
+If the rules a field needs depend on the request, `RulesFn` builds them per request. They run alongside the field's other rules:
 
 <<< @/sandbox/validation/validation.go#rules-fn{go}
 
@@ -68,7 +68,7 @@ If you have a multi-value input that expects many values (like a Select box), it
 any value fails, it fails validation for that field.
 
 :::tip Empty values
-Most rules skip empty values, so `Email()` on its own happily accepts an empty field. Add [Required](#required) when a
+Most rules skip empty values, so `Email()` on its own accepts an empty field. Add [Required](#required) when a
 value has to be there.
 :::
 
@@ -89,7 +89,7 @@ server-side are either `engineer` or `lawyer`.
 <<< @/sandbox/validation/validation.go#implicit-options{go}
 
 ### URL Example
-Browsers happily accept `javascript:` and `data:` links in a `url` input. `URL` adds the `URL` rule, which only accepts
+Browsers accept `javascript:` and `data:` links in a `url` input. `URL` adds the `URL` rule, which only accepts
 absolute `http` and `https` links.
 
 <<< @/sandbox/validation/validation.go#implicit-url{go}
@@ -125,7 +125,7 @@ If a check isn't listed above as implicit, it is your responsibility as the deve
 ### Disable Implicit Rules
 To disable these implicit rules, call `NoImplicitRules` on your form element.
 
-Your rules and custom rules will still be applied, but all *implicit* rules will be skipped.
+Your rules and custom rules will still be applied, but all *implicit* rules will be skipped. `Required()` and `RequiredFn` still apply, since they add a rule of their own.
 
 <<< @/sandbox/validation/snippets.go#no-implicit{go}
 
@@ -134,10 +134,10 @@ It works wherever you call it in the chain, before or after the methods that add
 ## General
 General rules are shared by all form components, and are methods on nearly all of them.
 `FormFileUpload` has `Required`, `Prohibited`, `Prohibits`, `In`, `NotIn` and `Same`, `FormCustom` only has `Required`,
-`Rules` and `ValidateFn`, and on `FormTime`, `Single()` picks the picker's mode rather than adding a rule.
+`Rules`, `RulesFn` and `ValidateFn`, and on `FormTime`, `Single()` picks the picker's mode rather than adding a rule.
 
-Disabled and read-only fields skip their rules, since users can't edit them (repeater rows are the exception: their
-locked fields still run their rules when the row is saved).
+Disabled and read-only fields skip their rules, since users can't edit them. The exceptions are a read-only field marked `Dehydrated`, whose value is saved,
+and the locked fields of repeater rows, which still run their rules when the row is saved.
 
 ### Required
 Ensures that:
@@ -146,8 +146,8 @@ Ensures that:
 
 It also shows the red asterisk next to the field's label. `FormInput("Name").Required()`
 
-### Required If
-There's no `RequiredIf` or `RequiredWith` rule, and there won't be. Use `RequiredFn` and read the other field with `ctx.GetAs` instead. Make the
+### RequiredFn
+To make a field required only some of the time, use `RequiredFn` and read the other field with `ctx.GetAs`. Make the
 other field `Live()` if you'd like the asterisk to follow along as the user types.
 
 <<< @/sandbox/validation/validation.go#required-fn{go}
@@ -257,7 +257,7 @@ There's no `AcceptedIf`. Use `AcceptedFn`, like `Taxed` in the example above.
 Every non-empty value must be one of: true, false, 1, 0, on, off, yes, no (case-insensitive). `FormSwitch` already applies it implicitly.
 
 ### Declined
-Every value must be one of: no, off, 0, false (case-insensitive). An empty value fails too.
+Every value must be one of: no, off, 0, false (case-insensitive). An empty value fails too, and the field is marked as required.
 
 ### Declined If
 There's no `DeclinedIf`. Use `DeclinedFn`, which runs `Declined` only when your function returns `true`.
@@ -457,8 +457,8 @@ Field level validation can run multiple times from multiple different areas of y
 1. *Validation should be pure*:
     Your custom validation hooks shouldn't change state in your application (beyond other form fields). That's what form hooks are for.
 2. *Validation should be relatively quick*:
-    If field level validation requires a long or resource intensive check (like multiple table joins, etc.), it's better to place those in a form hook like `BeforeAction` and return an error, while issuing a notification to let users
-    know a field or the form in general could not pass validation.
+    If field level validation requires a long or resource intensive check (like multiple table joins, etc.), it's better to place those in a form hook like `BeforeAction` and stop the submit with [ctx.Halt](./index.md#halt), which shows users your message
+    so they know a field or the form in general could not pass validation.
 
 ## Cross-field Validation
 Rules often depend on another field. You have a few ways to do this:
@@ -470,7 +470,7 @@ Rules often depend on another field. You have a few ways to do this:
 
 <IridiumDemo id="validation-cross-field" />
 
-`GetAs` runs the other field's rules first and returns an error if they fail, so a broken `MinGuests` simply skips the
+`GetAs` runs the other field's rules first and returns an error if they fail, so a broken `MinGuests` skips the
 `MaxGuests` check here. See [reactivity](./reactivity.md) for more on `GetAs`.
 
 ## Client-side validation

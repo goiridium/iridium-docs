@@ -1,5 +1,5 @@
 # Attributes
-Attributes are straightforward to understand, but an extremely powerful tool for shaping how Iridium behaves. They let you script and customize your components beyond the options Iridium provides, without fully [overriding them](./overriding/index.md).
+Attributes are a simple way to shape how Iridium behaves. They let you script and customize your components beyond the options Iridium provides, without fully [overriding them](./overriding/index.md).
 
 Fields, layouts, tables, columns, filters, actions, pages and icons have an `Attributes` method (or `CellAttributes`, `RowAttributes`, ...; most also have a `*Fn` callback version) that takes a `templ.Attributes`, which is just a `map[string]any`.
 Iridium writes each entry as an HTML attribute on the component's main tag. Combine that with [htmx](https://htmx.org/) and [Alpine.js](https://alpinejs.dev/), which every Iridium page loads, and your components can do a lot more.
@@ -114,7 +114,7 @@ Your server can talk back to your attributes too. `ctx.Trigger` adds an [`HX-Tri
 With [CSP mode](../getting-started/global_config.md#csp-mode) on:
 
 * Iridium adds the request's `hx-nonce` to any tag whose attributes include an htmx one (`hx-*`, `data-hx-*`, or their `:`/`x-bind:` forms), yours included, so your htmx attributes keep working.
-* Alpine's CSP build evaluates expressions itself, and refuses some: no globals (`navigator`, `window`, `crypto`, ...), arrow functions, template literals and more (see [CSP mode](../getting-started/global_config.md#csp-mode)). Every example on this page uses a global, so none of them would work.
+* Alpine's CSP build evaluates expressions itself, and refuses some: no globals (`navigator`, `window`, `crypto`, ...), arrow functions, template literals and more (see [CSP mode](../getting-started/global_config.md#csp-mode)). The copy and clipboard examples on this page call `navigator` or `crypto`, so they wouldn't work.
   Move the logic into a component registered with `Alpine.data()` in a [registered script](../customization/assets.md#javascript), and only name it in your attributes, e.g. `{"x-data": "copyEmail", "data-email": ..., "@click": "copy"}` with:
 
 ```js

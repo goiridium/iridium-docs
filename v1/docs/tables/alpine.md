@@ -26,7 +26,7 @@ For everything you can hook into, read the table component's JavaScript: [table.
 ## Custom actions + Alpine Example
 When working with custom actions, like [header actions](./actions/header_actions.md), you can tie into the table's Alpine state client side to take more control of your table.
 
-For example, here we're creating a header action that when clicked will set the search field of your table to a default:
+For example, here we're creating a header action that when clicked will set the search field of your table to `grace` (or clear it, if there's already a search):
 
 <<< @/sandbox/tables/alpine.go#search-action{go}
 

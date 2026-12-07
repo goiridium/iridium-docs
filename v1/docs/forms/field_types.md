@@ -59,7 +59,7 @@ A blank entry is ambiguous: it could mean `null` or the type's zero value.
 
 For example, for a `FormInput` marked as `Integer`, does a blank string represent `0` or `null`? Iridium always runs a typed `AfterStateUpdatedAs` on blank entries and hands it the type's zero value. If you return the state, the blank entry becomes `0` on your form. In the [example above](#field-types), clear the Age field and the callback receives `0`, so the field comes back as `1`.
 
-`string` and array types aren't ambiguous: they are simply passed blank strings or arrays with lengths of 0.
+`string` and slice types aren't ambiguous: they get blank strings or empty slices.
 
 You have two ways to tell a blank entry apart from a real `0`:
 

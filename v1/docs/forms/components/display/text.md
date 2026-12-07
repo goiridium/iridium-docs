@@ -75,4 +75,4 @@ Unsafe schemes such as `javascript:` are refused, and a new tab's link gets `rel
 
 <IridiumDemo id="display-text-copyable" :min-height="200" />
 
-`CopyableFn` decides per request. For the methods every display field shares, see [Display Fields](./index.md#common-methods).
+A value that [`URLFn`](#links) links isn't copyable: clicking it follows the link. `CopyableFn` decides per request. For the methods every display field shares, see [Display Fields](./index.md#common-methods).
