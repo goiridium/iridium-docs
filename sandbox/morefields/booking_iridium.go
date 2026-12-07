@@ -345,16 +345,19 @@ func RecordAction(name string, drivers ...driver.IDriver[Booking]) *page.HeaderR
 	return page.NewHeaderRecordAction[Booking](name, drivers...)
 }
 
-// ListPage is a preconfigured "List" page for a table. Used as scaffolding for the end user.
+// ListPage is a preconfigured "List" page for a table, served at its
+// resource's own path (/admin/order), as a resource's first page should be.
 func ListPage(t *table.TableDefinition[Booking]) *pages.PanelTablePage[Booking] {
-	return PanelTablePage("List", t).
+	return pages.NewPanelTablePage[Booking]("List", "", t).
 		Title("Booking").
 		Description("List of Bookings").
 		ContentSize(enum.PageSize6Xl)
 }
 
-// ViewPage is a preconfigured read-only detail page for a single record. It
-// disables its own copy of f, so f can also build the edit and create pages.
+// ViewPage is a preconfigured read-only detail page for a single record, at
+// {id}/View. Pass a form of display fields (DisplayText, DisplayBadge, ...).
+// It disables its own copy of f, so an edit form passed here shows as
+// disabled inputs; prefer display fields.
 func ViewPage(f *form.FormDefinitionResolvable[Booking]) *pages.PanelFormRecordPage[Booking] {
 	return PanelFormRecordPage("View", f.Copy().Disabled()).
 		Title("Booking").
@@ -404,7 +407,9 @@ func PanelNavLink(name string, url string) *pages.PanelNavLink {
 	return pages.NewPanelNavLink(name, url)
 }
 
-// PanelTablePage is a table page apart of a panel.
+// PanelTablePage is a table page in a panel, served at name beneath its
+// parent (/admin/order/name). A resource's first page uses ListPage instead,
+// which is served at the resource's own path.
 func PanelTablePage(name string, t *table.TableDefinition[Booking]) *pages.PanelTablePage[Booking] {
 	return pages.NewPanelTablePage[Booking](name, name, t)
 }

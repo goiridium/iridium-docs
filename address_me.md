@@ -57,7 +57,7 @@ Every page was read in full by a reviewer agent and checked against the Iridium 
 
 Found in the final sweep (2026-12-07). Where a page now documents the alpha.9 behaviour, update it once fixed:
 
-- [ ] **Tabs show no content on a record's view page**, or when the tabs (or a layout or form around them) are disabled:
+- [x] (Fixed in alpha.10, 8a0d39c2a.) **Tabs show no content on a record's view page**, or when the tabs (or a layout or form around them) are disabled:
       `tab_container.templ` only renders panels for tabs that aren't disabled, and the view operation disables the whole
       form. The wizard handles this case (`stepUnvisitable`); tabs don't. Documented in layouts/tabs.md.
 - [ ] **Enter on a table row does nothing when the table has a `DoubleClick`** (or `ClickToSelect`): `table.js` looks for

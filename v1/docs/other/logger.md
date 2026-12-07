@@ -15,7 +15,7 @@ Two [config](../getting-started/global_config.md#logging) fields control our log
 <<< @/sandbox/customization/logger.go#config{go}
 
 * `EnableInternalLogging` (default `true`) turns Iridium's logs on or off.
-* `InternalLogLevel` (default `config.LogLevelDebug`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production.
+* `InternalLogLevel` (default `config.LogLevelInfo`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. Set `config.LogLevelDebug` to see why Iridium refused a request.
 
 Both are applied when you create your app (`iridium.NewApp(cfg)`). Before that, Iridium logs errors only.
 

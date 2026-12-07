@@ -174,9 +174,9 @@ Whether Iridium emits its own logs.
 
 ### Internal Log Level
 
-**Field:** `InternalLogLevel` · **Default:** `config.LogLevelDebug`
+**Field:** `InternalLogLevel` · **Default:** `config.LogLevelInfo`
 
-The verbosity of Iridium's internal logger: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. You'll likely want `LogLevelInfo` or higher in production. `config.ParseLogLevel` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`, in any case), for one you keep in an environment variable.
+The verbosity of Iridium's internal logger: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. Set `config.LogLevelDebug` while you're working out why Iridium refused a request: those reasons are logged at `debug`. `config.ParseLogLevel` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`, in any case), for one you keep in an environment variable.
 
 The level applies to a logger of your own installed with `logger.SetLogger` too: it only gets messages at or above it.
 

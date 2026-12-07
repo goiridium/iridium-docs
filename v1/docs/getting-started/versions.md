@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.2.0-alpha.9
-Everything here is written and checked against **v0.2.0-alpha.9**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.2.0-alpha.10
+Everything here is written and checked against **v0.2.0-alpha.10**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.2.0-alpha.9
+   go get github.com/goiridium/iridium@v0.2.0-alpha.10
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,25 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.2.0-alpha.10
+_December 7, 2026_
+
+* `ListPage` is served at its resource's own path (`/admin/books`) instead of `/admin/books/list`, matching the pages `make:resource`
+  writes. Update any links or bookmarks to the old path. See [Generated Pages](../resources/index.md#generated-pages).
+* Tables take a [default sort](../tables/index.md#default-sort): `DefaultSort("CreatedAt", driver.Descending)` orders the rows until
+  the user sorts by a column.
+* A table's columns share its width, so a wide table no longer leaves an empty strip, and resizing a column keeps the table filled.
+  Clicking anywhere along a sortable column's header sorts it. See [Resizable](../tables/columns/index.md#resizable).
+* Tabs on a record's view page (or in any disabled form or layout) show their fields. They used to show no content.
+* Iridium logs at the `info` level by default, so a new app no longer prints its internal diagnostics. Set
+  [`InternalLogLevel`](./global_config.md#internal-log-level) to `config.LogLevelDebug` to see why a request was refused.
+* A form field whose name matches no model field is no longer warned about in development: it's an
+  [orphaned name](../forms/index.md#orphaned-names), and that's intended.
+* The [agent guide](./first_steps/agents.md) fills in the gaps an agent hit building an app from it. Refresh your app's copy with
+  `go tool iridium make:agents --force`.
+* Smaller ones: a select shows the pointer cursor; a compact or mini table has no empty strip after its last column; an app with a
+  user menu no longer logs a resolver warning at every start.
 
 ### v0.2.0-alpha.9
 _December 4, 2026_

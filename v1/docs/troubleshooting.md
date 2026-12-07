@@ -1,7 +1,7 @@
 # Troubleshooting
 Something's not working? Find the message you got (or what you're seeing) below. Each entry says why it happens and how to fix it, and links to the page that explains more.
 
-Most of these start in your server's log, so keep an eye on it. Iridium logs at the `debug` level unless you change [`InternalLogLevel`](getting-started/global_config.md#internal-log-level), which is what you want while you're figuring something out.
+Most of these start in your server's log, so keep an eye on it. Iridium logs at the `info` level by default. While you're figuring something out, set [`InternalLogLevel`](getting-started/global_config.md#internal-log-level) to `config.LogLevelDebug`: several of the reasons below are only logged at `debug`.
 
 Not here? Ask in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
@@ -124,7 +124,7 @@ Your user gets this as an error toast, and the request fails with a 400.
 
 Iridium keeps each form's state in an encrypted token (with a key derived from your `AppEncryptionKey`) that travels with the form. The token is tied to the browser's session cookie, the signed-in user, the form and its record, and every submit (and every [live](forms/reactivity.md) request) is checked against it, and against the fields the form rendered. When either check fails, Iridium refuses the whole request.
 
-Your log has two lines about it. The `debug` one says why:
+Your log has two lines about it. The `debug` one, shown once you set `InternalLogLevel` to `config.LogLevelDebug`, says why:
 
 ```text
 [DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control ...

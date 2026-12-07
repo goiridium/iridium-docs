@@ -64,7 +64,7 @@ Groups are shown in the order they first appear, unless you pin them with `NavGr
 
 <<< @/sandbox/panels/panel.go#groups{go}
 
-<IridiumDemo id="p/panels-groups/customers/list" :min-height="520" />
+<IridiumDemo id="p/panels-groups/customers" :min-height="520" />
 
 ### Access
 A [page's `CanAccess`](../pages/common_methods.md#access) guards that page. To restrict a whole section, call `CanAccess` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
@@ -165,7 +165,7 @@ With left navigation in the traditional [sidebar style](#sidebar-style), your pa
 
 <<< @/sandbox/panels/panel.go#top-bar{go}
 
-<IridiumDemo id="p/panels-top-bar/customers/list" :min-height="520" />
+<IridiumDemo id="p/panels-top-bar/customers" :min-height="520" />
 
 *Move your pointer to the top of the example to bring the header in.*
 

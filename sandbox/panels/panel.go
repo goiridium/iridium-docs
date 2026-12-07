@@ -30,9 +30,9 @@ func mount(slug, start string, build func(mux *http.ServeMux) *panel.Panel) {
 func init() {
 	mount("panels-basic", "", NewAdminPanel)
 	mount("panels-items", "", itemsPanel)
-	mount("panels-groups", "customers/list", groupsPanel)
+	mount("panels-groups", "customers", groupsPanel)
 	mount("panels-nav-top", "", navTopPanel)
-	mount("panels-top-bar", "customers/list", topBarPanel)
+	mount("panels-top-bar", "customers", topBarPanel)
 	mount("panels-header-actions", "", headerActionsPanel)
 	mount("panels-brand", "", brandPanel)
 }

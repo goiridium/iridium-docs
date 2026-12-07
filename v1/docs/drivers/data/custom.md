@@ -64,7 +64,7 @@ That's it. Here it is behind a whole resource: a table, plus create and edit for
 
 <<< @/sandbox/drivers/custom.go#resource{go}
 
-<IridiumDemo id="p/custom-driver/planets/list" :min-height="620" />
+<IridiumDemo id="p/custom-driver/planets" :min-height="620" />
 
 ## Answering a query yourself
 Most drivers translate the `driver.Query` into a query for their source instead: SQL, an API's query parameters, a search engine's request. Here's what a table sends:

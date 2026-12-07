@@ -26,7 +26,7 @@ Register it with a panel, along with the [recommended middleware](./first_steps/
 
 <<< @/sandbox/pages/resources.go#register{go}
 
-<IridiumDemo id="p/intro-books/books/list" :min-height="520" />
+<IridiumDemo id="p/intro-books/books" :min-height="520" />
 
 *Try it out.* The [manual guide](./first_steps/manual.md) builds one of these from scratch.
 

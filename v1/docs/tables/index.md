@@ -87,6 +87,15 @@ Turn either off with `MultiSort(false)` and `ActiveSortingLabels(false)` (or the
 
 <IridiumDemo id="tables-single-sort" :min-height="460" />
 
+### Default Sort
+`DefaultSort` picks the rows' order before the user sorts by a column. It takes a model field (which doesn't have to be a column) and a direction, `driver.Ascending` or `driver.Descending`:
+
+<<< @/sandbox/tables/index.go#default-sort{go}
+
+<IridiumDemo id="tables-default-sort" :min-height="460" />
+
+Call it again to add a tie-breaker. Once the user sorts by a column, their sort replaces the default ones.
+
 ## Hideable, resizable, and reorderable columns
 Your users can rearrange your table to their liking:
 * `Toggleable()` on a column lets users hide and show it from the columns menu.

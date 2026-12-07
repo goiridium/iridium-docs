@@ -42,14 +42,14 @@ Then register the resource with your panel's `PanelItems`:
 
 <<< @/sandbox/pages/resources.go#register{go}
 
-The resource's sidebar entry links to its first page (there's no page at `/books` itself), and its pages are listed beneath it. The record pages (view & edit) are left out of the sidebar, as they need a record to show.
+The resource's sidebar entry links to its first page the user may open (with `ListPage` first, that's `/books` itself), and its pages are listed beneath it. The record pages (view & edit) are left out of the sidebar, as they need a record to show.
 
 ## Generated Pages
 The generated pages are shortcuts for the [panel page](../pages/index.md#panel-pages) constructors, preconfigured for each job. They're served beneath the resource's slug:
 
 | Alias | Builds a | Route | Preconfigured with |
 | --- | --- | --- | --- |
-| `ListPage(table)` | `PanelTablePage` | `/books/list` | `Title("Book")`, `Description("List of Books")`, `ContentSize(enum.PageSize6Xl)` |
+| `ListPage(table)` | `PanelTablePage` | `/books` | `Title("Book")`, `Description("List of Books")`, `ContentSize(enum.PageSize6Xl)` |
 | `CreatePage(form)` | `PanelFormPage` | `/books/create` | `Title("Create Book")`, `Description("Define a new Book.")`, the create operation |
 | `ViewPage(form)` | `PanelFormRecordPage` | `/books/{id}/view` | `Title("Book")`, `Description("View Book details.")`, the view operation, a disabled copy of your form, `TabHidden()` |
 | `EditPage(form)` | `PanelFormRecordPage` | `/books/{id}/edit` | `Title("Edit Book")`, `Description("Edit this Book.")`, the edit operation, `TabHidden()` |
@@ -63,7 +63,7 @@ The generated pages don't link to each other on their own, that's up to you. A r
 
 <<< @/sandbox/pages/resources.go#linked{go}
 
-<IridiumDemo id="p/resources-books/books/list" :min-height="520" />
+<IridiumDemo id="p/resources-books/books" :min-height="520" />
 
 *Click **New book** to add a book, a row to view it, then **Edit** to change it.*
 
@@ -93,7 +93,7 @@ Each has an `Fn` variant, resolved every time the sidebar is rendered, which rec
 
 <<< @/sandbox/pages/resources.go#nav{go}
 
-<IridiumDemo id="p/resources-nav/books/list" :min-height="520" />
+<IridiumDemo id="p/resources-nav/books" :min-height="520" />
 
 There's no navigation badge yet: `NavLabelFn` above puts a count in the label instead.
 

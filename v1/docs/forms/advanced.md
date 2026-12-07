@@ -43,7 +43,7 @@ A live request and a submit go through the same steps before any of your code ru
 
 Only then does the lifecycle run: your hooks, the [validation](./validation.md) rules, and on a submit, your action. The response carries the re-rendered form (or a redirect) and the next token.
 
-When a check fails, Iridium refuses the whole request, and the user sees "This form can no longer be continued. Reload it to continue." Your `debug` log names the reason; [Troubleshooting](../troubleshooting.md#this-form-can-no-longer-be-continued-reload-it-to-continue) explains each one.
+When a check fails, Iridium refuses the whole request, and the user sees "This form can no longer be continued. Reload it to continue." Iridium logs the reason at the `debug` level; [Troubleshooting](../troubleshooting.md#this-form-can-no-longer-be-continued-reload-it-to-continue) explains each one.
 
 ## Configuration
 These [config](../getting-started/global_config.md) fields tune form state. The defaults suit most apps.

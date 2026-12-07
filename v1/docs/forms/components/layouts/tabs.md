@@ -98,7 +98,7 @@ You can decide if a tab needs to be disabled using the `Disabled` method like so
 :::info 
 A disabled tab's content isn't hidden with `hidden`: it isn't rendered at all. Its fields aren't submitted, so they keep the values the record already has.
 
-Disabling the `FormTabs` itself, or a layout or form around it, disables every tab, so none of their content is shown. A record's view page disables its whole form, so tabs there show no content either.
+Disabling the `FormTabs` itself, or a layout or form around it, disables the fields in every tab, but each tab can still be opened and shows its fields. That's what a record's view page does, since it disables its whole form.
 :::
 
 ## Tab - Hidden

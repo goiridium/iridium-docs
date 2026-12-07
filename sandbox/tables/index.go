@@ -125,6 +125,19 @@ func init() {
 		// #endregion single-sort
 	demo("tables-single-sort", singleSort)
 
+	defaultSort :=
+		// #region default-sort
+		Table(getDriver()).
+			Columns(
+				TextColumn("Name").Sortable(),
+				BadgeColumn("Status").Sortable(),
+				TextColumn("Amount").Label("Sales").Numeric().Sortable(),
+			).
+			// Biggest sales first, until the user sorts by a column
+			DefaultSort("Amount", driver.Descending)
+		// #endregion default-sort
+	demo("tables-default-sort", defaultSort)
+
 	layout :=
 		// #region column-layout
 		Table(getDriver()).

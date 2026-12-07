@@ -20,13 +20,13 @@ import (
 func init() {
 	// The quick look on v1/docs/getting-started/index.md runs exactly the
 	// definitions and resource shown there.
-	demoPanel("intro-books", "books/list", func() []pages.IPanelItem {
+	demoPanel("intro-books", "books", func() []pages.IPanelItem {
 		return []pages.IPanelItem{NewBookResource()}
 	})
-	demoPanel("resources-books", "books/list", func() []pages.IPanelItem {
+	demoPanel("resources-books", "books", func() []pages.IPanelItem {
 		return []pages.IPanelItem{NewLinkedBookResource()}
 	})
-	demoPanel("resources-nav", "books/list", func() []pages.IPanelItem {
+	demoPanel("resources-nav", "books", func() []pages.IPanelItem {
 		return []pages.IPanelItem{navBooks(), navOutOfStock(), navPicks()}
 	})
 }
