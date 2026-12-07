@@ -13,6 +13,16 @@ For illustration, the first examples below inline their components as templ comp
 
 Iridium renders exactly your component: there's no label, description or validation message wrapped around it like our other fields have, and no live wiring. That's by design: your component draws whatever it needs itself.
 
+:::warning Input names
+A form only accepts the inputs it rendered, and it knows your component's inputs by their `name`:
+* **Name an input after its field.** `FormCustom("Note")` accepts an `<input name="Note">` from its component.
+* **Any other name makes the whole submit fail.** A second named input in your component, or one rendered outside a field, is refused, and your action never runs. See [troubleshooting](../../../troubleshooting.md#this-form-can-no-longer-be-continued-reload-it-to-continue). To post a second value, add a second `FormCustom` with that name.
+* **Leave helper inputs without a `name`.** Browsers don't submit an input without one, so a search box or toggle that only drives your component is never checked.
+* **One value per field.** A custom field accepts a single value, so several inputs (a group of checkboxes, say) all posting under the field's name are refused.
+
+The name doesn't need a matching field on your model. Without one, it's an [orphaned name](../../index.md#orphaned-names): it isn't saved, and your hooks read it with `ctx.State().Get("Note")`.
+:::
+
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 
