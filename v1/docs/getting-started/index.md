@@ -115,7 +115,7 @@ How AI is used in building Iridium has changed over its development, so here's a
 
 When the project started in 2025, I led development and used AI as support. AI models weren't reliable enough for large changes then, so I wrote most of Iridium by hand. I designed the core architecture myself: how an app boots, and how each component is declared as a configurable *resolvable* and turned into a *concrete* value for each request.
 
-In 2026 the roles reversed. Frontier models like Claude Opus 5.5 became capable enough to lead much of the implementation, and my role shifted to directing and supporting that work. Before release they reviewed the whole codebase, catching bugs and finding performance improvements I wouldn't have had time for. Without them, Iridium would have released later, or in a rougher state.
+In mid-2026 the roles reversed. Frontier models like Claude Opus 5.5 became capable enough to lead much of the implementation, and my role shifted to directing and supporting that work. Before release they reviewed the whole codebase, catching bugs and finding performance improvements I wouldn't have had time for. Without them, Iridium would have released later, or in a rougher state.
 
 AI is now part of how Iridium is built, and that won't change.
 
