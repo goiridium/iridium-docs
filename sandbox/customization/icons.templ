@@ -1,0 +1,33 @@
+package customization
+
+import "github.com/goiridium/iridium-icons/icon/icons"
+
+// Components for v1/docs/customization/icons.md.
+
+templ iconGallery(rows []iconRow) {
+	<div class="ir-card" style="padding: 1.25rem; display: grid; gap: 1.25rem;">
+		for _, row := range rows {
+			<div style="display: grid; gap: 0.5rem;">
+				<h3 style="font-weight: 600; font-size: 0.875rem;">{ row.Title }</h3>
+				<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.25rem;">
+					for _, s := range row.Samples {
+						<div style="display: grid; justify-items: center; gap: 0.35rem;">
+							@s.Icon.Component()
+							<code class="text-muted-foreground" style="font-size: 0.7rem;">{ s.Label }</code>
+						</div>
+					}
+				</div>
+			</div>
+		}
+	</div>
+}
+
+// #region component
+templ saveHint() {
+	<p class="text-muted-foreground" style="display: flex; gap: 0.5rem; align-items: center;">
+		@icons.Save.Class("text-primary").Component()
+		Changes save automatically.
+	</p>
+}
+
+// #endregion component

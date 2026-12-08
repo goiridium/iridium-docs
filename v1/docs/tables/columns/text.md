@@ -1,10 +1,66 @@
 # Text Columns
 
-The text column allows you simple to render some text inside a cell of your table.
+The text column renders text inside a cell of your table.
 
-You can create a text column as so:
-```go
-TextColumn("name")
-```
+You can create a text column like so:
+
+<<< @/sandbox/columns/text.go#intro{go}
+
+<IridiumDemo id="text-column-intro" />
+
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).
+
+## Numeric
+`Numeric` marks the column as holding numbers. Values are right-aligned, use tabular figures so the digits line up down the column, and plain decimal numbers get the thousands and decimal separators of your user's locale (`4300.5` becomes `4,300.5`).
+
+<<< @/sandbox/columns/text.go#numeric{go}
+
+<IridiumDemo id="text-column-numeric" />
+
+Only plain numbers (like `1250` or `-12.5`) are regrouped. Anything else, say `$49.99`, is shown as is, but still right-aligned.
+
+Leave `Numeric` off numbers that aren't amounts, such as years, IDs and codes: `2024` would show as `2,024`.
+
+## Formatting values
+A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, booleans read `true`/`false`, and times look like `2026-01-05T09:00:00.000`.
+
+`Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder` format a column as they do a [display text field](../../forms/components/display/text.md):
+
+```go
+TextColumn("CreatedAt").Date(),         // 5 Jan 2026 (or Date("Jan 2, 2006"))
+TextColumn("Price").Money("USD"),       // $1,250.00, in your user's locale
+TextColumn("Description").Limit(40),    // cut to 40 characters, the full text in its title
+TextColumn("Stock").Suffix(" left").Placeholder("-"),
+```
+
+A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`. Map it to a label in `StateFn`:
+
+```go
+var genreLabels = map[string]string{"sci_fi": "Science fiction", "fantasy": "Fantasy"}
+
+TextColumn("Genre").StateFn(func(value string, ctx TableCellContext) string {
+	return genreLabels[value]
+})
+```
+
+For anything else, use [StateFn](./index.md#state). The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
+
+::: code-group
+<<< @/sandbox/columns/text.go#format-price{go} [price]
+<<< @/sandbox/columns/text.go#format-date{go} [date]
+<<< @/sandbox/columns/text.go#format-bool{go} [boolean]
+:::
+
+<IridiumDemo id="text-column-formatting" />
+
+`StateFn` and the formats above only change what's displayed. Sorting and searching still use the field's real value.
+
+## Computed columns
+A text column doesn't need a matching field. Give it any name and build its value in `StateFn`:
+
+<<< @/sandbox/columns/text.go#computed{go}
+
+<IridiumDemo id="text-column-computed" />
+
+Since there's no field behind it, such a column can't use the default [sorting](./index.md#sortable) or [searching](./index.md#searchable). Register your own with `WithSort` / `WithSearch` on your driver if you need them.

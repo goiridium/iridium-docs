@@ -1,11 +1,11 @@
 # File Upload
-The file upload component allows users to select files and then upload them to your server.
+The file upload component lets users pick files and upload them to your server.
 
+Add one to your form like so:
 
-You can include a file upload component as so:
-```go
-FormFileUpload("spreadsheets")
-```
+<<< @/sandbox/morefields/file_upload.go#default-driver{go}
+
+The field's value is the ID of the uploaded file, so back it with a `string` field on your model (or a `[]string` for [Multiple](#multiple)).
 
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
@@ -13,320 +13,268 @@ For a list of common field component methods, see [here](./index.md).
 
 ## Getting started
 :::danger Security
-Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent. 
-Attackers often will try to upload files that are executable,
-like `.php` files, 'fake' files, files with pathing, etc. etc.. 
-They then will attempt to run those malicious files by exploiting various parts of your application.
+Accepting file uploads from your users can expose your application and its server to security risks that may not be immediately apparent.
+Attackers often try to upload executable files (like `.php` files), files disguised as another type, or file names containing paths,
+and then try to run those files by exploiting other parts of your application.
 
-Iridium's pre-built file driver and its configuration options are designed to mitigate common security risks. However, this is not the 
-end of securing your application. Introducing additional security measures like our [auth](../../../authentication/index.md), placing
-your application behind a firewall, etc. are all recommended.
+Iridium's built-in file driver and its configuration options are designed to mitigate common risks, but they aren't the whole job.
+Additional measures, like [authentication](../../../authentication/index.md) and placing your application behind a firewall, are recommended.
 
-We recommend taking your time in the following steps to make every effort to secure your application where applicable.
+Take your time with the options below, and restrict uploads as tightly as your use case allows.
 :::
 
-Iridium's file upload component is powered by [filepond](https://pqina.nl/filepond/). 
+Iridium's file upload component is powered by [FilePond](https://pqina.nl/filepond/).
 
-## Local File Driver
-The file upload component accepts a
-driver that handles the actual uploading of files to your server, in accordance with filepond's server requirements.
+Files are uploaded as soon as your user picks them, into a temporary location tied to their form. When the form is saved, Iridium moves the form's files into permanent storage. If the user abandons the form, their temporary files never make it into storage.
 
-By default, the file upload component uses our local file driver, but you can also write
-your own driver to handle uploads to any other storage location
-(e.g. cloud storage services like AWS S3, Google Cloud Storage, etc.). It's worth checking our [plugins](https://goiridium.dev/plugins)
+## Drivers
+The file upload component accepts a driver, which handles storing the files (following FilePond's server protocol).
+
+By default, the file upload component uses our local file driver, which stores files on your server's disk (under `./storage/tmp` and `./storage/files`, see `RootFileTempStoragePath` and `RootFileStoragePath` in your [global config](../../../getting-started/global_config.md#file-storage-paths)). You can pass your own configured driver as the second argument:
+
+<<< @/sandbox/morefields/file_upload.go#custom-driver{go}
+
+You can also write
+your own driver (any `files.FilePondDriver`, from `github.com/goiridium/iridium/core/files`) to store uploads anywhere else,
+like AWS S3 or Google Cloud Storage. It's worth checking the [plugins](../../../plugins/index.md) page
 to see if someone has already written a driver for your use case.
 
-*Learn more about the local file driver [here](../../../drivers/files/local.md)*
+*Learn more about the [local file driver](../../../drivers/files/local.md).*
 
-## Path
-
-## Multiple
-You can define if your `FileUpload` component allows multi files as so:
-
-```go
-// static
-FormFileUpload("spreadsheets").
-    Multiple()
-
-
-// callback
-FormFileUpload("spreadsheets").
-    MultipleFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
-
-## Draggable 
-The `Draggable` option will allow users to drag file(s) into your input box. The default behaviour requires users to click on the box and then select their files with their system's file manager.
-
-```go
-// static
-FormFileUpload("spreadsheets").
-    Draggable()
-
-// callback
-FormFileUpload("spreadsheets").
-    DraggableFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
-
-## Accept
-The accepted method will define which types of files are accepted in your upload. This applies the following HTML input tag as seen [here](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept).
-
-```go
-// static
-FormFileUpload("images").
-    Accept([]string{
-        "image/png", "image/jpeg"
-    })
-
-// callback
-FormFileUpload("images").
-    Accept(
-        func (ctx FieldContext) []string {
-            return []string{
-                "video/*",
-            }
-        }
-    )
-```
-
-## Capture
-The Capture method is (generally) a mobile specific option that allows users to open specific device camera to generate a image file to upload. It will respect your [Accept](#accept) options. Read more [here](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture).
-
-```go
-// static
-FormFileUpload("images").
-    Capture(config.UserCapture). // for front facing camera
-    Caputre(config.EnvironmentCapture) // for back facing camera
-
-// callback
-FormFileUpload("images").
-    CaptureFn(
-        func (ctx FieldContext) config.FileUploadCapture {
-            return config.UserCapture
-        }
-    )
-```
-
-
-
-## Max Size Bytes
-The `MaxSizeBytes` option will specify the maximum file sizes allowed in bytes.
-
-
-```go
-// static
-FormFileUpload("images").
-    MaxSizeBytes(1024 << 32)
-
-// callback
-FormFileUpload("images").
-    MaxSizeBytesFn(func (ctx FieldContext) int64 {
-        return 2048  << 32
-    })
-```
-*[Applies Rule](../../validation.md)*
-
-## Storage Max File Count
-The `StorageMaxFileCount` option will specify the maximum number of files allowed in your storage location.
-
-```go
-// static
-FormFileUpload("images".
-    StorageMaxFileCount(10)
-
-// callback
-FormFileUpload("images").
-    StorageMaxFileCountFn(func (ctx FieldContext) int {
-        return 5
-    })
-```
-
-*If you don't specify a [TempMaxFileCount](#temp-max-file-count), its value will be 3 times the StorageMaxFileCount value.*
-
-*[Applies Rule](../../validation.md)*
-
-## Temp Max File Count
-The `TempMaxFileCount` option will specify the maximum number of files allowed in your temporary storage location.
-
-```go
-// static
-FormFileUpload("images").
-    TempMaxFileCount(10)
-    
-// callback
-FormFileUpload("images").
-    TempMaxFileCountFn(func (ctx FieldContext) int {
-        return 3
-    })
-```
-
-*[Applies Rule](../../validation.md)*
-
-## Storage Max Dir Size Bytes
-The `StorageMaxDirSizeBytes` option will specify the maximum size of the storage directory in bytes.
-
-```go
-// static
-FormFileUpload("images").
-    StorageMaxDirSizeBytes(1024 << 32)
-    
-// callback
-FormFileUpload("images").
-    StorageMaxDirSizeBytesFn(func (ctx FieldContext) int64 {
-        return 2048 << 32
-    })
-```
-
-*If you don't specify a [TempMaxDirSizeBytes](#storage-max-dir-size-bytes) value, its value will be 3 times the StorageMaxDirSizeBytes value.*
-
-*[Applies Rule](../../validation.md)*
-
-## Temp Max Dir Size Bytes
-The `TempMaxDirSizeBytes` option will specify the maximum size of the temporary directory in bytes.
-
-```go
-// static
-FormFileUpload("images").
-    TempMaxDirSizeBytes(1024 << 32)
-    
-// callback
-FormFileUpload("images").
-    TempMaxDirSizeBytesFn(func (ctx FieldContext) int64 {
-        return 2048 << 32
-    })
-```
-
-*[Applies Rule](../../validation.md)*
-
-## Max File Name Length
-The `MaxFileNameLength` option will specify the maximum length of the file name allowed.
-
-```go
-// static
-FormFileUpload("images").
-    MaxFilenameLength(100)
-    
-// callback
-FormFileUpload("images").
-    MaxFilenameLengthFn(func (ctx FieldContext) int {
-        return 100
-    })
-```
-
-*[Applied Rule](../../validation.md)*
-
-*Keep in mind that the file's UUID is prefix to the name when stored on your server.*
-
-## Blocked Extensions
-The `BlockedExtensions` option will specify the file extensions that are blocked from being uploaded.
-
-```go
-// static
-FormFileUpload("files").
-    BlockedExtensions([]string{"exe", "php"})
-    
-//callback
-FormFileUpload("files").
-    BlockedExtensionsFn(func (ctx FieldContext) []string {
-        return []string{"php"}
-    })
-```
-
-:::warning Unsafe 
-Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
-accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
-
-For this reason, prefer [AllowedMimeTypes]() instead.
+:::info About the live examples
+The live examples on this page run entirely in your browser, which has no disk for the local driver to write to. They pass `uploads`, a small in-memory driver, as the second argument. Your uploads go nowhere but your own browser tab.
 :::
 
-## Allowed Extensions
-The `AllowedExtensions` option will specify the file extensions that are allowed to be uploaded.
+<<< @/sandbox/morefields/file_upload.go#basic{go}
 
-```go
-// static
-FormFileUpload("files").
-    AllowedExtensions([]string{"png","txt"})
-    
-//callback
-FormFileUpload("files").
-    AllowedExtensionsFn(func (ctx FieldContext) []string {
-        return []string{"png"}
-    })
-```
+<IridiumDemo id="file-upload-basic" :min-height="160" />
+
+## Path
+The `Path` option sets the folder, inside your driver's storage, that this field's files are stored in.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#path{go} [static]
+<<< @/sandbox/morefields/file_upload.go#path-fn{go} [callback]
+:::
+
+Every field, form and record using the same path shares that folder.
+
+## Multiple
+`Multiple` lets your field hold several files:
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#multiple{go} [static]
+<<< @/sandbox/morefields/file_upload.go#multiple-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-multiple" :min-height="220" />
+
+A multiple upload's value is a `[]string` of file IDs. Its callbacks read it with the `As` builders and a `[]string` (see [Field Types](../../field_types.md#multiple-values)).
+
+### Max Parallel Uploads
+When several files are picked or dropped together, the browser uploads two at a time. `MaxParallelUploads` (or `MaxParallelUploadsFn`) changes that:
+
+<<< @/sandbox/morefields/file_upload.go#max-parallel-uploads{go}
+
+Uploads still stay within the field's [temporary limits](#temp-max-file-count).
+
+## Draggable
+The `Draggable` option lets users drag files onto your input box. Without it, users click the box and pick their files with their system's file picker.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#draggable{go} [static]
+<<< @/sandbox/morefields/file_upload.go#draggable-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-draggable" :min-height="160" />
+
+## Accept
+The `Accept` method defines which types of files are accepted in your upload. It sets the input's [accept](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept) attribute, so your user's file picker only offers matching files, and the server checks every upload against it too.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#accept{go} [static]
+<<< @/sandbox/morefields/file_upload.go#accept-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-accept" :min-height="160" />
+
+`Accept` is another name for [AllowedMIMETypes](#allowed-mime-types). Both set the same list, so use one or the other.
+
+## Capture
+The `Capture` method is (mostly) a mobile option that lets users take a photo with their device's camera and upload it. It respects your [Accept](#accept) options. Read more on [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture).
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#capture{go} [static]
+<<< @/sandbox/morefields/file_upload.go#capture-fn{go} [callback]
+:::
+
+With `Capture` the browser picks the camera. To pick it yourself, use `CaptureMode` (or `CaptureModeFn`) with `config.UserCapture` (the camera facing
+the user) or `config.EnvironmentCapture` (the one facing away), from `github.com/goiridium/iridium/core/field/fields/config`:
+
+<<< @/sandbox/morefields/file_upload.go#capture-mode{go}
+
+`NoCapture()` and `NoCaptureFn(...)` turn it back off.
+
+## Deletable
+By default users can remove (or replace) the files a record already has. Call `Deletable(false)`, or return `false` from `DeletableFn`, to keep them: the uploader then offers
+no remove or replace button for stored files, and the server refuses a save that drops one.
+
+<<< @/sandbox/morefields/file_upload.go#deletable-fn{go}
+
+Files the user uploaded since opening the form can always be taken back. `Deletable()` is the default.
+
+## Visibility
+`Visibility` decides, per file, whether the current user may open or download a stored file. The server answers `403` for a file it turns down.
+
+<<< @/sandbox/morefields/file_upload.go#visibility{go}
+
+A file the user can't see is still listed by name in the uploader, and a save keeps it.
+
+## Max Size Bytes
+The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB.
+Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default), so raise that too if you allow larger files.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#max-size{go} [static]
+<<< @/sandbox/morefields/file_upload.go#max-size-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-max-size" :min-height="160" />
+
+*Checked on every upload.*
+
+## Storage Max File Count
+The `StorageMaxFileCount` option sets the maximum number of files your field can hold. There's no limit by default.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#storage-max-file-count{go} [static]
+<<< @/sandbox/morefields/file_upload.go#storage-max-file-count-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-max-count" :min-height="220" />
+
+On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted.
+
+*If you don't set a [TempMaxFileCount](#temp-max-file-count), it's 3 times the StorageMaxFileCount.*
+
+*Checked on every upload, and [applies an implicit rule](../../validation.md#which-methods-have-implicit-rules) when the form is saved.*
+
+## Temp Max File Count
+The `TempMaxFileCount` option sets the maximum number of files one form can have waiting in temporary storage before it's saved.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#temp-max-file-count{go} [static]
+<<< @/sandbox/morefields/file_upload.go#temp-max-file-count-fn{go} [callback]
+:::
+
+*Checked on every upload.*
+
+## Storage Max Dir Size
+The `StorageMaxDirSize` option sets the maximum total size, in bytes, of the storage folder for your field's [Path](#path). That folder is shared by every record using the path, so think of this as an app-wide quota: once it's full, every upload to the path is refused. There's no limit by default.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#storage-max-dir-size{go} [static]
+<<< @/sandbox/morefields/file_upload.go#storage-max-dir-size-fn{go} [callback]
+:::
+
+*If you don't set a [TempMaxDirSize](#temp-max-dir-size), it's 2 times the StorageMaxDirSize.*
+
+*Checked on every upload.*
+
+## Temp Max Dir Size
+The `TempMaxDirSize` option sets the maximum total size, in bytes, of the files one form can have waiting in temporary storage. It defaults to 100 MB.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#temp-max-dir-size{go} [static]
+<<< @/sandbox/morefields/file_upload.go#temp-max-dir-size-fn{go} [callback]
+:::
+
+*Checked on every upload.*
+
+## Max Filename Length
+The `MaxFilenameLength` option sets the maximum length of a file name, in characters. It defaults to 250.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#max-filename-length{go} [static]
+<<< @/sandbox/morefields/file_upload.go#max-filename-length-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-filename-length" :min-height="160" />
+
+*Checked on every upload.*
+
+## Blocked Extensions
+The `BlockedExtensions` option sets the file extensions that can't be uploaded. You can write them with or without the leading `.`.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#blocked-extensions{go} [static]
+<<< @/sandbox/morefields/file_upload.go#blocked-extensions-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-blocked-extensions" :min-height="160" />
 
 :::warning Unsafe
 Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
 accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
 
-For this reason, prefer [AllowedMimeTypes]() instead.
+For this reason, prefer [AllowedMIMETypes](#allowed-mime-types) instead.
 :::
 
-## Allowed Mime Types
-The `AllowedMimeTypes` option will specify the mime types that are allowed to be uploaded.
+## Allowed Extensions
+The `AllowedExtensions` option sets the only file extensions that can be uploaded.
 
-```go
-// static
-FormFileUpload("files").
-    AllowedMimeTypes([]string{"image/png", "image/jpeg"})
-    
-// callback
-FormFileUpload("files").
-    AllowedMimeTypesFn(func (ctx FieldContext) []string {
-        return []string{"image/png"}
-    })
-```
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#allowed-extensions{go} [static]
+<<< @/sandbox/morefields/file_upload.go#allowed-extensions-fn{go} [callback]
+:::
 
+<IridiumDemo id="file-upload-allowed-extensions" :min-height="160" />
 
-The `MimeType` is generated server-side using `http.DetectContentType`. For this reason it is preferred to use this option over file extension rules that can
+:::warning Unsafe
+Checking a file's extension is not a foolproof way to prevent malicious files from being uploaded. An honest user will be warned that their file is not
+accepted due to their extension, but an attacker could simply rename a `.php` file to `.txt` and upload it.
+
+For this reason, prefer [AllowedMIMETypes](#allowed-mime-types) instead.
+:::
+
+## Allowed MIME Types
+The `AllowedMIMETypes` option sets the MIME types that can be uploaded. Wildcards like `image/*` work too.
+
+::: code-group
+<<< @/sandbox/morefields/file_upload.go#allowed-mime-types{go} [static]
+<<< @/sandbox/morefields/file_upload.go#allowed-mime-types-fn{go} [callback]
+:::
+
+<IridiumDemo id="file-upload-mime-types" :min-height="160" />
+
+The server detects the MIME type from the file's contents (with Go's `http.DetectContentType`), so prefer this option over extension rules, which can
 be spoofed.
 
-## Rules
-The `Rules` option allows you to specify custom validation rules for your file uploads.
+Content sniffing can't tell every format apart, so a few types also allow what they sniff as: text formats like `text/csv` or `application/json` allow plain text, XML formats like `image/svg+xml` allow XML, and Office documents allow zip archives (or any binary data, for the legacy formats). A file matched that way must also carry one of the type's usual extensions (`.csv`, `.json`, `.svg`, `.docx`, `.doc`, ...): `application/msword` takes `letter.doc`, but not a program named `setup.exe`. To take any file of the generic kind whatever its name, list the generic type itself (`text/plain`, `application/zip`, `application/octet-stream`).
 
-```go
-import"github.com/goiridium/iridium/core/rules"
+## File Rules
+The `FileRules` option allows you to add your own validation rules for your file uploads. They run on every upload, alongside the options above, and a failing rule refuses the upload with your message. They run again when the form is saved, along with the size and count limits (and [StorageMaxDirSize](#storage-max-dir-size)), so a save can't get around them.
 
-FormFileUpload("files").
-    Rules(
-        rules.MaxFileNameLength(24),
-    ),
-```
+<<< @/sandbox/morefields/file_upload.go#file-rules{go}
 
+<IridiumDemo id="file-upload-file-rules" :min-height="160" />
 
-## Async
-The `Async` method allows you to immediantly upload a user's chosen file as soon as it is selected. The default file upload box will wait till the user submits their form to post their files.
+A rule with `PerFile: true` only sees the file being uploaded. Any other rule sees your field's stored files plus the new one, which is handy for counting.
 
-```go
-// static
-FormFileUpload("images").
-    Async()
+The `rules` package has the built-in file rules ready to use as well:
 
-// callback
-FormFileUpload("images").
-    AsyncFn(
-        func (ctx FieldContext) bool {
-            return true
-        }
-    }
-```
+<<< @/sandbox/morefields/file_upload.go#built-in-file-rules{go}
 
 ## Validation & Rules
 ### Server Side
-Unlike similar form components, Iridium does not bundle in [rules](../../validation.md) for your file upload components. Instead, Iridium passes in a `UploadConfig` struct to the [StoreFilesUsing](#storeusing)
-method. This allows you to take full control of your validation for file uploads.
+Every upload is checked by Iridium against your field's options and [file rules](#file-rules) **before** your driver ever sees it. This happens for custom drivers too, so you don't need to re-implement these checks in your own driver.
 
-Iridium still resolves your file upload's configuration (which includes things like the max file size, max count of files, etc.)
-from your file uploads `*Fn` methods for you, but their enforcement is not handled for you when you write a custom store method. You'll need to do that on your own.
+Your field's ordinary rules (`Required`, `Rules`, `ValidateFn`, ...) check the field's value, the list of file IDs, when the form is submitted:
 
-Our default `StoreFilesUsing` method has its own implementation of enforcing these rules however, so if you rely on our implementation, your files will be validated.
+<<< @/sandbox/morefields/file_upload.go#required{go}
+
+<IridiumDemo id="file-upload-required" :min-height="160" />
 
 ### Client side
-Client side validation occurs using our file upload component based on the rules you apply to your component, so you don't need to worry about these. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
-file upload component yourself
+FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
+file upload component yourself.

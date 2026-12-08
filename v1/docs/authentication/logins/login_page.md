@@ -1,19 +1,70 @@
 # Customizing your Login Page
-Your login page can be overridden by providing an alternative base page to your panel.
+Your login page is a regular standalone page: register any page at `<panel>/login` with your panel's `StandalonePages`, in place of Iridium's example page.
 
-```go
-// where yourLoginPage implements pages.BasePage
-NewPanel(mux).
-    LoginPage(yourLoginPage)
-```
+<<< @/sandbox/auth/panel.go#panel{go}
 
-## Rate Limiter
-Iridium's default login page bundles in a basic IP-based rate limiter that is auto-applied to your login page's
-middleware callback.
+<IridiumDemo id="p/auth-login/login" :min-height="520" />
 
-Our rate limiter is intended as a basic security catch if you choose not to include your own, but it is 
-unsophisticated in the sense it will fail if for example, a large number of users connect from the same network IP
-(like a university or corporate proxy) at the same time. It also could trip up if placed behind a proxy if all request ips are the same. 
+*Sign in with **demo@example.com** / **password**, or get it wrong to see the error.*
 
-*Point is, you should write your own, and introduce redis and a more sophisticated login rate limiter if you feel you need it*
+:::info The path is fixed
+`RequireUserAccount` always sends signed out users to `<panel>/login`, and `LogoutUser` back there, so your page must be served at `login`.
+:::
 
+## The page
+A [form page](../../pages/index.md#standalone-pages) is a good fit:
+
+<<< @/sandbox/auth/login.go#login-page{go}
+
+* `SkipAuth()` serves the page without your panel's `AuthMiddleware`, so users who aren't signed in can reach it. (`RequireUserAccount` always lets the `login` route through, but any other check you add to `AuthMiddleware` wouldn't.)
+* Standalone pages render without the panel's sidebar and top bar. Your panel's `PanelMiddleware` still runs (`Spa` leaves the page as it is), unless you also call `SkipPanel()`.
+* `ViewFn` wraps the form in your own document.
+
+## Signing in
+The form's action passes what the user typed to `ctx.LoginUser(identifier, password)`:
+
+<<< @/sandbox/auth/login.go#login-form{go}
+
+`LoginUser` finds the account through your user type's `GetByIdentifier`, checks the password against its hash, and writes the [session cookie](user_auth.md#sessions). It returns:
+* the user, when the password matches,
+* `ErrInvalidCredentials` for an unknown identifier and a wrong password alike, so the answer doesn't reveal which accounts exist,
+* `ErrTooManyAttempts` when [login throttling](#login-throttling) refuses the attempt,
+* any other error (writing the cookie, say) as it is.
+
+Every call takes at least half a second, whatever the outcome, so its timing reveals as little as possible about the account. Signing in also replaces the visitor's anonymous session and CSRF token.
+
+Once signed in, send the user on with `ctx.HardRedirect("/")`: a full page load of your panel's home page (the path is relative to the panel).
+
+## The view
+`ViewFn` returns the whole document:
+
+<<< @/sandbox/auth/views.templ#login-templ{templ}
+
+`root.Root()` (from `github.com/goiridium/iridium/view/root`) adds Iridium's `<html>`, `<head>`, scripts and styles around your content. `root.StandaloneShell()` gives your page what the panel gives its own pages: the notification stream, so the form's toasts show, and the `#content` element a form reloads after a submit. Leave it out and your toasts won't show.
+
+## Login Throttling
+Outside development, `LoginUser` counts failed sign-ins in memory and refuses further ones once a limit is reached, with `ErrTooManyAttempts`. It refuses before checking any password, the same way for accounts that exist and ones that don't.
+
+| `config.LoginThrottle` | Default | Counts |
+|---|---|---|
+| `MaxFailures` | 5 | one identifier from one client address. A successful sign-in clears it. |
+| `MaxFailuresPerIdentifier` | 50 | one identifier from every address |
+| `MaxFailuresPerAddress` | 100 | one client address, every identifier |
+| `Window` | 15 minutes | how long a failure counts |
+| `BlockDuration` | 15 minutes | how long a reached limit refuses sign-ins |
+| `MaxEntries` | 10000 | identifiers, addresses and pairs tracked at once |
+| `MaxConcurrentChecks` | `GOMAXPROCS` | password checks running at once (others wait up to 10 seconds) |
+
+A setting left at zero takes its default, and a negative limit turns it off. `Disabled: true` turns the failure limits off (but not `MaxConcurrentChecks`):
+
+<<< @/sandbox/auth/security.go#throttle{go}
+
+A few things to keep in mind:
+* Throttling is off when [`AppEnv`](../../getting-started/global_config.md#environment) is a development value, so you're never locked out while working locally.
+* `MaxFailuresPerIdentifier` stops someone guessing one account's password from many addresses. When it's reached, that account can't sign in from anywhere until the block ends, so anyone able to send 50 failures can lock an account out for a while. Raise it, or turn it off, if that matters more to you.
+* The counts live in your process's memory: they start over when your app restarts, and each instance behind a load balancer counts on its own. If you need more, put your own (shared) rate limiting in front of your login page's route.
+* Behind a reverse proxy or load balancer, every request comes from the proxy, so all your users would share one address. List your proxies in [`TrustedProxies`](../../getting-started/global_config.md#trusted-proxies): requests from them are counted against the rightmost `X-Forwarded-For` address that isn't itself a trusted proxy.
+* An IPv6 client is counted by its `/64`.
+* A sign-in can also get `ErrTooManyAttempts` when the server is too busy checking other passwords (`MaxConcurrentChecks`) to take it within 10 seconds.
+
+*The demo above runs with production settings: get the password wrong five times and it locks you out for 15 minutes (or until your browser restarts the docs' service worker).*

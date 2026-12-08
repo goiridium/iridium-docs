@@ -1,62 +1,46 @@
+---
+search: false
+---
 # Special Notes on Permissions
+:::warning Under active development
+Gates and policies are under active development, and their API may change between releases. They aren't part of Iridium's supported API during the alpha. Until they are, prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::
+
 Here are some notes and considerations when working with Iridium's authorization system.
 
 ## Type safety is not guaranteed
-Gates are not statically typed behind the scenes to allow maximal flexibility in what arguments you provide.
+Gates aren't statically typed behind the scenes, to allow maximal flexibility in what arguments you provide.
 
-Iridium has some methods to fake static typing using
-callback methods that auto-cast based on your provided generics for your gate's definition, but Iridium cannot enforce
-you call a specific gate with the same types it was defined with. <Tooltip text="Why?" tip="This is beyond the scope of what generics can do in Go. How can go understand based on a string what function signature to accept in the Can method? And this includes you the user providing your own user model that'd we'd statically type for your in our context. We'd probably need code generation here and that's too much hassle. Feel differently or see another approach we don't? Let us know!"/>
+Iridium's [typed gates](gates.md#typed-gates) fake static typing by casting to the types of your gate's definition, but Iridium cannot enforce
+that you call a gate with the types it was defined with. <Tooltip text="Why?" tip="Go's generics can't do it: from an ability name (a string), Go can't know which signature Can should accept, or type your own user model into the context. It would take code generation. If you see another approach, suggest it in GitHub Discussions."/>
 
 **This means you *MUST* call your gate with the *EXACT* types you provided in the definition.**
 
-That is obvious, but Iridium itself cannot enforce this for you. Your application will purposely panic (in development mode) if you do not match your definition to
-allow you to catch this before you ship.
+That is obvious, but Iridium itself cannot enforce this for you. A typed gate called with the wrong types fails the check. With [internal asserts](../../getting-started/global_config.md#enable-internal-asserts) on (in development), `gate.Inspect`'s message names the mismatch; with them off, the mismatch is logged as an error.
+
+Plain gates are your own code: a failed cast without `, ok` panics, and the check fails. Policy checks built with `policy.For` get the record as the model's type: a record of another type fails the check too.
 
 ## Gates & Policy Ordering
-When calling a gate with a particular ability, Iridium will always check if a relevant policy file exists first, before searching for your gate.
+When you call a gate with an argument, Iridium always checks whether a policy is registered for the first argument's type, before searching for your gate.
+If there is one, **the policy decides**, even when it has no check for that ability. Your gate is never reached.
 
 ### Example
-Say you define a gate called `edit` as so:
+Say you define a gate called `archive`, and also register `accountPolicy` (which has no `archive` check) for your `Account` model:
 
-```go
-gate.DefineGate("edit", func(ctx context.CustomContext, args ...interface{}) bool {
-    // This gate always takes a single appointment argument, so lets cast that
-    appointment := args[0].(*Appointment)
-    // If the owner of this appointment is the current user, then they can edit it.
-    return appointment.Owner.Id == ctx.User().GetId()
-}
-```
+<<< @/sandbox/auth/policies.go#collision{go}
 
-And you have an Appointment Policy defined like so:
+Called with an account, the check finds `accountPolicy` and asks it about `archive`. It has no check for it, so it fails with "Policy found but ability 'archive' not defined". Called without an argument, there's no policy to look up, and your gate runs.
 
-```go
-type AppointmentPolicy struct {}
-
-func (_ AppointmentPolicy) Edit(ctx context.CustomContext, appointment *Appointment) bool {
-    // If the appointment's owner is the current user, & the current user's ID is `1`
-    return appointment.Owner.Id == ctx.User().GetId() && ctx.User().GetId() == 1 
-}
-```
-
-There is a name collision here, and since policy files are searched before gates for a particular name, if you call your gate as 
-
-```go
-var appointment Appointment // Imagine this is instantiated elsewhere with values
-
-gate.Can(ctx, "edit", appointment)
-```
-That gate call will only return true if the appointment's owner is the current user, and the current user's Id is 1.
-
-In other-words, it found a matching policy first and hence used that, rather than using your gate.
+The same goes for a gate named after an ability the policy *does* have: `gate.Can(ctx, "update", account)` always runs the policy's `update` check, never an `update` gate.
 
 ### Avoiding this
-It's easy to avoid this. For example, you could have named your gate `edit-appointment`. Since there is no `EditAppointment` method in your policy
-file, it would skip it, and then find your registered gate.
+* Anything about a model that has a policy belongs in its policy: add an `archive` ability to `accountPolicy`.
+* Or give your gate a first argument that isn't the model (an ID, or a struct of your own).
+* A policy's `AfterFn` (or `After` method) can also allow abilities it has no check for.
 
 ## Special behaviour of the first argument
-This is worth repeating. The first argument of a gate is special. Iridium will always inspect your first argument as a way to match a related policy.
+This is worth repeating. The first argument of a gate is special: Iridium always inspects it to find a related policy.
 
-For example, if you call a gate and provide an `Appointment` struct as the first argument, Iridium will check to see if you defined a policy related to that struct.
-
-That is how policy files are matched. All further arguments are just provided to the final callback, and have no special properties.
+For example, if you call a gate with an `Account` (or a `*Account`) as the first argument, Iridium checks whether you registered a policy for `Account`.
+That is how policies are matched. All arguments, the first included, are then passed to the policy (an `AbilityResponse` check gets the ones after the record) or to your gate's callback.
+An untyped `nil` first argument skips the policy lookup. A typed one (a `nil` `*Account`) doesn't: the policy for `Account` still decides.

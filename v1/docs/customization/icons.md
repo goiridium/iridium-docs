@@ -1,129 +1,70 @@
 # Icons
-
-[//]: # (Iridium uses a separate package called [iridium-icons]&#40;https://github.com/goiridium/iridium-icons&#41; to provide icon support. That package has a dump of all [lucideicons]&#40;https://lucide.dev&#41; stored as templ components. )
-Iridium uses [lucideicons](https://lucide.dev) to provide icons. A dump of all icons is stored as templ components you can call throughout your application. 
-This is tree-shaken based on your includes to keep the binary size down.
+Iridium's icons come from [Lucide](https://lucide.dev), through our separate [iridium-icons](https://github.com/goiridium/iridium-icons) package. Every Lucide icon is a ready to use Go value in `github.com/goiridium/iridium-icons/icon/icons`.
 
 #### Icon list
-Please refer to [lucideicons](https://lucide.dev) to search for the icon of your choice. 
+Search [lucide.dev/icons](https://lucide.dev/icons) for the icon of your choice. Its Go name is the icon's name in PascalCase: `circle-user` is `icons.CircleUser`, `book-open` is `icons.BookOpen`.
 
-## Icons
-Iridium's icons are stored globally to allow you to call on them directly without a method call. For example:
+<IridiumDemo id="icons-gallery" :min-height="430" />
 
-```go
-import "github.com/goiridium/iridium/view/icon/icons"
+## Using icons
+Anywhere Iridium takes an icon (a field's `PrefixIcon`, an action's `Icon`, a resource's `NavIcon`, a notification, ...) it takes an `*icon.Icon`, so pass one in directly:
 
-icons.Anvil // This is a global ptr to the anvil icon
-```
+<<< @/sandbox/customization/icons.go#use{go}
 
-## Customizing Icons
-Icons have a series of methods that allow you to customize them.
+## Customizing icons
+Icons have a series of methods to customize them. Each returns a **copy**, so the shared `icons.X` value is never changed.
 
 ### Size
-```go
-icons.Anvil.Size("xs")
+`Size` sets the icon's width & height. Icons are `sm` (16px) by default.
 
-// There is also an enum for you to use:
-icons.Anvil.Size(icons.SizeXS)
-```
-The supported sizes are:
-- `xxs`
-- `xs`
-- `sm`
-- `md`
-- `lg`
-- `xl`
-- `xxl`
+<<< @/sandbox/customization/icons.go#size{go}
+
+| Size | `xxs` | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Pixels | 6 | 12 | 16 | 24 | 32 | 48 | 64 |
+
+The constants (`icon.SizeXS`, ...) live in `github.com/goiridium/iridium-icons/icon`. `Size` takes a plain string, so convert them with `string(...)`. An unknown size gives 24px.
 
 ### Stroke
-`Stroke` applies the stroke color to the icon.
+`Stroke` sets the icon's stroke colour. It defaults to `currentColor`, so an icon normally takes the colour of the text around it.
 
-```go
-icons.Anvil.Stroke("red")
-```
+<<< @/sandbox/customization/icons.go#stroke{go}
 
 ### StrokeWidth
-`StrokeWidth` applies the stroke width to the icon.
+`StrokeWidth` sets the width of the icon's lines (default `"2"`).
 
-```go
-icons.Anvil.StrokeWidth("2")
-```
-
-### Attributes
-`Attributes` allows you to add custom [attributes](../advanced/attributes.md) to the icon.
-```go
-icons.Anvil.Attributes(map[string]any{
-    "@click" : "alert('You just clicked this anvil!'),
-})
-```
+<<< @/sandbox/customization/icons.go#stroke-width{go}
 
 ### Class
-`Class` is a convience method to apply a `class` [attribute](../advanced/attributes.md) to the icon.
-```go
-icons.Anvil.Class("text-red-500")
-```
+`Class` adds to the icon's `class` [attribute](../advanced/attributes.md).
+
+<<< @/sandbox/customization/icons.go#class{go}
+
+:::warning Only classes in a stylesheet do anything
+Iridium's stylesheet only contains the classes its own views use. Theme colours like `text-primary`, `text-destructive` and `text-muted-foreground` are there; arbitrary Tailwind classes (`text-red-500`, `size-6`, ...) are not, unless you [compile your own Tailwind CSS](./assets.md#compiling-your-own-tailwind-css). Use `Stroke` & `Size` when you just need a colour or size.
+:::
+
+### Attributes
+`Attributes` sets the icon's [attributes](../advanced/attributes.md). It **replaces** any it had, including a `class` from `Class`, so call `Class` after it.
+
+<<< @/sandbox/customization/icons.go#attributes{go}
 
 ### Component
-`Component` returns the underlying templ component for this icon. This is useful when creating your own templ files
-where you want access to Iridium's icons.
+`Component` returns the icon as a templ component, for your own templ files:
 
-```go
-templ MyComponent() {
-    @icons.Anvil.Component()
-}
-```
+<<< @/sandbox/customization/icons.templ#component{templ}
+
+## Your own icons
+`icon.New` turns any SVG markup into an icon with all of the methods above. Pass the content of the `<svg>` element (its paths, circles, ...): Iridium adds the `<svg>` itself, with a `0 0 24 24` view box, no fill and a `currentColor` stroke, like Lucide's.
+
+<<< @/sandbox/customization/icons.go#custom{go}
 
 ## Global customization
-Because icons are stored globally, you can directly mutate them to affect *all* instances of that specific icon.
-For example, if you want a specific icon to always be a different size, you can do the following:
+Each `icons.X` is a single shared value. The `Global` methods change it in place, so **every** use of that icon changes, including the ones inside Iridium (for example `icons.Trash2` on delete buttons).
 
-```go
-icons.Anvil.GlobalSize("xs")
+<<< @/sandbox/customization/icons.go#global{go}
 
-// Elsewhere...
-icons.Anvil // a call here will also have it size set to xs
-```
+`GlobalSize` takes an `icon.Size`; `GlobalClass` & `GlobalAttributes` add to what the icon has. Call these once during start up, before your app serves requests: they aren't safe to call while pages render.
 
-### Global Size
-`GlobalSize` sets the global size for this icon:
-
-```go
-icons.Anvil.GlobalSize("xs")
-```
-
-### GlobalStroke
-`GlobalStroke` sets the global stroke for this icon:
-
-```go
-icons.Anvil.GlobalStroke("red")
-```
-
-### GlobalStrokeWidth
-`GlobalStrokeWidth` sets the global stroke width for this icon:
-
-```go
-icons.Anvil.GlobalStrokeWidth("2")
-```
-
-### GlobalAttributes
-
-`GlobalAttributes` sets the global attributes for this icon:
-
-```go
-icons.Anvil.GlobalAttributes(map[string]any{
-    "@click" : "alert('You just clicked this anvil!')",
-})
-```
-
-### Global Class
-`GlobalClass` is a convience method to apply a `class` [attribute](../advanced/attributes.md) to the icon globally.
-```go
-icons.Anvil.GlobalClass("text-red-500")
-```
-
-
-### Future
-Iridium will support different icon packs & allow you to drop in your own in the future. For now, you are limited our templ components derived from [lucideicons](https://lucide.dev).
-
-
-
+## Binary size
+The `icons` package holds every Lucide icon (around 1,700, a few hundred KB of SVG data). Each is a package-level variable, so all of them are linked into your binary, and Iridium imports the package itself: using fewer icons doesn't make your binary smaller.

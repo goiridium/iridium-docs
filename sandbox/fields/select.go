@@ -1,10 +1,12 @@
 package fields
 
 import (
+	"slices"
 	"strings"
 
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/select.md. Each region is what
@@ -34,7 +36,7 @@ func init() {
 	options :=
 		// #region options
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap) // <- see above for creating one
+			Options(myOrderedMap.Items()) // <- see above for creating one
 		// #endregion options
 	demo("select-options", options)
 
@@ -48,15 +50,24 @@ func init() {
 	multiple :=
 		// #region multiple
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple()
 		// #endregion multiple
 	demo("select-multiple", multiple)
 
+	singleLine :=
+		// #region single-line
+		FormSelect("Cities").
+			Options(myOrderedMap.Items()).
+			Multiple().
+			SingleLine()
+		// #endregion single-line
+	demo("select-single-line", singleLine)
+
 	minimum :=
 		// #region min
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			Min(2)
 		// #endregion min
@@ -65,7 +76,7 @@ func init() {
 	maximum :=
 		// #region max
 		FormSelect("Cities").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Multiple().
 			Max(2)
 		// #endregion max
@@ -74,7 +85,7 @@ func init() {
 	searchable :=
 		// #region searchable
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Searchable()
 		// #endregion searchable
 	demo("select-searchable", searchable)
@@ -87,10 +98,18 @@ func init() {
 		// #endregion scrollable
 	demo("select-scrollable", scrollable)
 
+	noScroll :=
+		// #region no-scroll
+		FormSelect("Country").
+			Options(countries).
+			NoScroll() // the dropdown grows to fit every option
+		// #endregion no-scroll
+	demo("select-no-scroll", noScroll)
+
 	nullable :=
 		// #region nullable
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Nullable()
 		// #endregion nullable
 	demo("select-nullable", nullable)
@@ -98,17 +117,17 @@ func init() {
 	placeholder :=
 		// #region placeholder
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
-			Placeholder("Please make your selection!")
+			Options(myOrderedMap.Items()).
+			Placeholder("Pick a city")
 		// #endregion placeholder
 	demo("select-placeholder", placeholder)
 
 	noResults :=
 		// #region no-results
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Searchable().
-			NoResults("Hey! No results were found. Sorry!")
+			NoResults("No matching cities")
 		// #endregion no-results
 	demo("select-no-results", noResults)
 
@@ -116,7 +135,7 @@ func init() {
 		// #region search-results-using
 		FormSelect("City").
 			Searchable().
-			SearchResultsUsing(func(ctx *ctxForm.SelectSearch) ([]Pair, error) {
+			SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 				return searchCities(ctx.Search), nil
 			}).
 			OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
@@ -125,10 +144,46 @@ func init() {
 		// #endregion search-results-using
 	demo("select-search", search)
 
+	pairsExample :=
+		// #region options-pairs
+		FormSelect("City").
+			Options([]Pair{
+				{Key: "toronto", Value: "Toronto"},
+				{Key: "vancouver", Value: "Vancouver"},
+				{Key: "montreal", Value: "Montreal"},
+			})
+		// #endregion options-pairs
+	demo("select-options-pairs", pairsExample)
+
+	disabledOptions :=
+		// #region disabled-options
+		FormSelect("City").
+			Options(myOrderedMap.Items()).
+			DisabledOptions([]string{"montreal"})
+		// #endregion disabled-options
+	demo("select-disabled-options", disabledOptions)
+
+	betweenExample :=
+		// #region array-count-between
+		FormSelect("Cities").
+			Options(myOrderedMap.Items()).
+			Multiple().
+			ArrayCountBetween(2, 3)
+		// #endregion array-count-between
+	demo("select-array-count-between", betweenExample)
+
+	selectIcons :=
+		// #region icons
+		FormSelect("City").
+			Options(myOrderedMap.Items()).
+			PrefixIcon(icons.MapPin)
+		// #endregion icons
+	demo("select-icons", selectIcons)
+
 	native :=
 		// #region native
 		FormSelect("City").
-			OptionsOrderedMap(myOrderedMap).
+			Options(myOrderedMap.Items()).
 			Native()
 		// #endregion native
 	demo("select-native", native)
@@ -179,8 +234,15 @@ func selectCallbacks() {
 
 	// #region multiple-fn
 	FormSelect("Cities").
+		Options([]Pair{
+			{Key: "toronto", Value: "Toronto"},
+			{Key: "calgary", Value: "Calgary"},
+		}).
 		MultipleFn(func(ctx FieldContext) bool {
 			return true
+		}).
+		AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
+			return state, nil // every selection, as with Multiple()
 		})
 	// #endregion multiple-fn
 
@@ -231,7 +293,7 @@ func selectCallbacks() {
 	// #region no-results-fn
 	FormSelect("City").
 		NoResultsFn(func(ctx FieldContext) string {
-			return "Nothing here!"
+			return "No matching cities"
 		})
 	// #endregion no-results-fn
 
@@ -242,29 +304,35 @@ func selectCallbacks() {
 	// #endregion search-results-using-unordered
 
 	// #region option-label-from-value
-	// Here, please assume we're working on a form for a `User` model.
-	// While the key of your dropdown options is the `User` ID,
-	// Iridium still needs to be told how that value maps to a label.
-	FormSelect("City").
+	// Each option's key is a user's ID, and its label is the user's name.
+	FormSelect("AssigneeID").
+		Label("Assignee").
 		OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
-			return labelForKey(value)
+			return userNameByID(value)
 		})
 	// #endregion option-label-from-value
 
-	// #region remote-search-debounce
+	// #region validate-key
 	FormSelect("City").
-		RemoteSearchDebounceMs(1000)
-	// #endregion remote-search-debounce
-
-	// #region remote-search-debounce-fn
-	FormSelect("City").
-		RemoteSearchDebounceMsFn(func(ctx FieldContext) uint {
-			return 235
+		Searchable().
+		SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
+			return searchCities(ctx.Search), nil
+		}).
+		ValidateKey(func(ctx FieldContext, value string) bool {
+			// accept any city we know about, even beyond the first results
+			return slices.Contains(worldCities, value)
 		})
-	// #endregion remote-search-debounce-fn
+	// #endregion validate-key
+
+	// #region disabled-options-fn
+	FormSelect("City").
+		DisabledOptionsFn(func(ctx FieldContext) []string {
+			return []string{"montreal"}
+		})
+	// #endregion disabled-options-fn
 }
 
 var _ = selectCallbacks
 
-// labelForKey stands in for a lookup such as loading a user by ID.
-func labelForKey(key string) (string, error) { return key, nil }
+// userNameByID stands in for loading a user by ID and returning their name.
+func userNameByID(id string) (string, error) { return id, nil }

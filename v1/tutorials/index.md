@@ -1,16 +1,17 @@
 # Tutorials & Showcases
-This part of Iridium's documention is for showcasing advanced techniques and tutorial information that would not naturally fit into your traditional documentation.
+This part of the documentation covers advanced techniques and tutorials that don't fit naturally into the regular pages.
 
-Browsing throught these sections will showcase Iridium's flexbility. Some of the techniques used to customize Iridium may make you question why the desired functionality isn't a dedicated
-pathway or API in the library, and perhaps one day it will be, but the intention is to highlight what you can do when you feel boxed in as UI frameworks can often make you feel when clients
-begin to ask for non-standard UI requests. Generally, telling clients "No, our UI library doesn't natively support that" isn't reply conducive with long-term business success. 
+## Tutorials
+* [Modals](./attributes/index.md): open your own HTML in Iridium's modal with a few attributes, alongside the modal forms and confirmations Iridium gives you.
 
-Iridium does not claim to be unlimited in
-its customization (and if you require that level of freedom, Iridium is not for you), but it does aspire you to get down into HTMX and Alpine yourself to get a working UI change in that isn't natively
-supported. Otherwise, it would be a pretty poor UI library.
+## Why these exist
+These pages show how far you can take Iridium. Some techniques may make you wonder why the feature isn't a dedicated API in the library, and one day it may be. Until then, they show what you can do when a client asks for UI that Iridium doesn't support out of the box.
 
-It important to remember when digging into customization, that Iridium's front-end is not powered by any magic custom SSR framework or library. Its HTMX and Alpine, both of which love locality of behaviour and are designed to easily allow you to ask-for and perform client-side state through events and data stores. 
+Iridium isn't unlimited in its customization (if you need that level of freedom, it may not be the right fit), but it does let you work with htmx and Alpine directly to get a change working that it doesn't support natively.
 
-For example, if you create a custom component within your table, and you'd like to have it interact with your table's state, then you can! Just take a look at the `table.js` and find the alpine data you'd like to read or mutate, and you're free to access it in a similar way to your own alpine components. 
+Iridium's front-end isn't a custom SSR framework: it's htmx and Alpine, both built around locality of behaviour, with events and data stores for client-side state.
 
-Essentinally, we want you remind you that there is no magic here and you should dig into Iridium's internal to customize things as you see fit and are likely to have pretty good success at doing so. Often times when working with frameworks there is a hestitation to touch the machine directly, but we highly encourage you to do so. There's nothing going on in Iridium you will not have seen if you've build an HTMX or Alpine powered app before. Our routes use net/http as well.
+For example, if you create a custom component within your table and want it to interact with your table's state, look at
+[`table.js`](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js), find the Alpine data you'd like to read or change, and access it the same way you would in your own Alpine components (see [Alpine & tables](../docs/tables/alpine.md)).
+
+Don't hesitate to dig into Iridium's internals to customize things. If you've built an htmx or Alpine app before, its front-end will look familiar, and its routes use `net/http`.

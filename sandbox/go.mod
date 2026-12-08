@@ -1,11 +1,11 @@
-module github.com/goiridium/iridium-specs/sandbox
+module github.com/goiridium/iridium-docs/sandbox
 
-go 1.27.0
+go 1.27.2
 
 require (
-	github.com/a-h/templ v0.3.1020
-	github.com/iridiumgo/iridium v0.1.0-alpha.3.0.20261003122558-a227f6a3185e
-	github.com/iridiumgo/iridium-icons v1.0.9
+	github.com/a-h/templ v0.3.1118
+	github.com/goiridium/iridium v0.3.0-alpha.3
+	github.com/goiridium/iridium-icons v1.2.0
 )
 
 require (
@@ -13,7 +13,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/securecookie v1.1.2 // indirect
 	github.com/gorilla/sessions v1.4.0 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.58.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 )

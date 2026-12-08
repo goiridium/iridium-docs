@@ -1,173 +1,124 @@
+---
+search: false
+---
 # Policies
-Policies are a group of authorization checks that concern one model or struct in particular. They traditionally map directly to CRUD
-actions, meaning you generally should define policies for all of your particular models/resources. They can be extended
-beyond traditional CRUD operations as well.
+:::warning Under active development
+Gates and policies are under active development, and their API may change between releases. They aren't part of Iridium's supported API during the alpha. Until they are, prefer plain checks on your user type: see [Authorization](../index.md#authorization).
+:::
 
-When you define a form or table page apart of a resource, those pages will check for your model's policy file to understand 
-what the currently logged in user can perform. *If none are registered, it will allow all operations.*
+Policies are a group of authorization checks that concern one model in particular. They traditionally map to CRUD
+operations (who can create, update, delete, ... a model), and can be extended beyond those as well.
 
-For example, you can set certain conditions based on the currently logged in user
-to prevent them from, say, deleting a certain model like Appointments if their role is not `admin`.
+For example, you can set conditions based on the currently signed in user to prevent them from, say, deleting an
+account if their role isn't `admin`.
+
+:::info Policies are only checked when you ask
+Iridium doesn't check your policies on resource pages for you: a table's delete action or an edit page runs whether or not you registered a policy.
+Call them yourself, through [gates](gates.md), wherever you need them (page [`CanAccess`](../../pages/common_methods.md#access), action [`Can`](../../actions/index.md#authorization), ...).
+The one exception is a table's [select column](../../tables/columns/index.md#select-column), which asks your `update` policy before letting users change a row.
+:::
+
+Here's the policy below at work. Sign in as **demo@example.com** (an admin) and you can change every account's plan and delete accounts. Sign in as **viewer@example.com** and you can only change your own plan, and the delete buttons are gone. Both use the password **password**.
+
+<IridiumDemo id="p/auth-permissions/login" :min-height="520" />
+
+*Sign out from the menu at the bottom of the sidebar to switch accounts. The **Reports** page is behind a [gate](gates.md#where-to-use-them).*
 
 ## Defining a policy
-To create a new policy, we recommend creating a `policy` directory in your application. [Best Practicies](../../getting-started/best_practices.md).
+We recommend one policy per model, in a `policies` directory of your application (see [best practices](../../getting-started/best_practices.md)): an `Account` model gets an `account_policy.go` file.
 
-Each policy file direclty relates to one particular model. As an example, if your application has an appointment model (with a list of appointments, create/edit/view page, etc.) 
-you'll want to create a `appointment_policy.go` file.
+The quickest way to build one is `policy.For[Model]()` (from `github.com/goiridium/iridium/bootstrap/auth/policy`), with a check for each ability. Each check takes Iridium's `ctxbase.CustomContext` and the record the check was called with, as a pointer.
 
-```sh
-# create a policy directory inside your Iridium directory 
-mkdir iridium/policies
+Below, we define a policy for an `Account` model. <Tooltip tip="Account is a stand-in for any model in your application. It's not an Iridium type, just an example."/>
 
-# create a new policy file
-touch user_policy.go
-```
+<<< @/sandbox/auth/policies.go#policy{go}
 
-Inside your policy file, you can define any number of functions attached to a policy struct to control certain permissions.
+* `Ability(name, check)` takes a check that returns a `bool`.
+* `AbilityResponse(name, check)` takes one that returns `auth.Allow()` or `auth.Deny(message, code)` (from `github.com/goiridium/iridium/bootstrap/auth`), to say why it refused. Read it with [`gate.Inspect`](gates.md#inspect). Its check also gets any arguments given to the gate after the record.
+* Ability names are matched exactly: `"view-any"` and `"viewAny"` are two different abilities. Use the same spelling everywhere you check it.
+* The check gets the record as `*Account` whether the gate was given an `Account` or a `*Account`. Called with a `nil` `*Account`, it gets `nil`, so check for it if you allow that.
+* A record of another type, or a check that panics, fails the check (the panic is logged as an error).
 
-Each policy method must at a minimum accept Iridium's `context.CustomContext` interface.
+### Before & After
+`BeforeFn` runs ahead of every ability on the policy. Return a pointer to `true` or `false` to decide right away, or `nil` to carry on to the ability's check. It's handy for super-admins.
 
-Below, we'll show an example of defining & registering a policy for a custom appointment model defined in the`Appointment` struct. <Tooltip tip="Please keep in mind models.Appointment is a stand-in for any custom model/struct you need in your application. It's not an Iridium type - just an example."/>
+`AfterFn` is only asked about abilities the policy has no check for (with `result` always `false`). Return `true` to allow one anyway. It doesn't run after the policy's own checks.
+
+<<< @/sandbox/auth/policies.go#hooks{go}
+
+### Implementing Policy yourself
+A policy is anything that implements `policy.Policy`:
 
 ```go
-
-// Your policy struct has no content, it's solely used to organize
-// related methods
-type AppointmentPolicy struct {}
-
-// A function that defines whether users can create a particular appointment
-func (_ AppointmentPolicy) Create(ctx context.CustomContext) bool {
-    // As an example, only users with an id of `1` can create apppointments.
-    return ctx.User().GetId() == 1
+type Policy interface {
+    Authorize(ctx ctxbase.CustomContext, ability string, args ...any) (response auth.Response, defined bool)
 }
 ```
 
-Policy methods also allow any number of arguments. This is particularly useful when defining permission checks like `edit`.
+`args` are the arguments the gate was given, the record first. Return `defined` as `false` for an ability the policy has no check for. A `switch` on the ability does the job:
 
-```go
+<<< @/sandbox/auth/policies.go#authorize{go}
 
-func (_ AppointmentPolicy) Edit(ctx context.CustomContext, appointment *Appointment) bool {
-    // Users can only edit an appointment if they are the owner of that appointment
-    if appointment.User.Id == ctx.User().GetId() {
-        return true
-    }
-    return false
-}
-```
-
-Additionally, you can provide information about the policy check if you want greater insight why it passed or failed elsewhere in your application
-
-```go
-func (_ AppointmentPolicy) Delete(ctx context.CustomContext, appointment *Appointment) auth.Response {
-    if appointment.User.Id == ctx.User().GetId() {
-        return auth.Allow()
-    }
-    return auth.Deny("You must be an appointment's owner to delete it")
-}
-```
+Give your type a `Before(ctx, ability string) *bool` or an `After(ctx, ability string, result bool) bool` method (`policy.PolicyWithBefore`, `policy.PolicyWithAfter`) for the hooks above.
 
 ## Registering Policies
-You'll need to register all of your policy files with their underlying type when booting iridium.
+Register each policy with its model when your app starts. You can do this all together, in a function called from your `main`, or in an `init` in each policy file. The choice is yours.
 
-You can do this by creating a method in your main statement to organize each policy registration and calling that before serving Iridium. 
-If you'd prefer, you can also include `init` statements in each policy file to register them as they are used. The choice is yours.
+`RegisterPolicy` takes an instance of the model (a pointer or not) and the policy:
 
+<<< @/sandbox/auth/policies.go#register{go}
 
-:::info
-All three of these methods are functionally equivalent. Whatever you prefer
-:::
-### Register a policy
-You can register a new policy as using the `RegisterPolicy` method as so:
+`RegisterTypedPolicy` names the model as a type parameter instead:
 
-```go
-import "github.com/goiridium/iridium/bootstrap/auth/policy"
+<<< @/sandbox/auth/policies.go#register-typed{go}
 
-policy.RegisterPolicy(&Appointment, &AppointmentPolicy{})
-```
+`RegisterPolicies` registers several at once:
 
+<<< @/sandbox/auth/policies.go#register-many{go}
 
-### Register multiple policies
-You can register multiple policies at once using `RegisterPolicies`
+Use pointers as the map's keys: a model with a slice or map field can't be a map key, and panics.
 
-```go
-import "github.com/goiridium/iridium/bootstrap/auth/policy"
+## Common Abilities
+Here is a list of abilities commonly found in policies. None of them are required: name your abilities as you like, and check them throughout Iridium.
 
-policy.RegisterPolicies(map[interface{}]policy.Policy{
-    models.Post{}:    &policies.PostPolicy{},
-    models.Comment{}: &policies.CommentPolicy{},
-    models.User{}:    &policies.UserPolicy{},
-})
-```
-
-### Register a typed policy
-If you'd prefer to register a policy using types rather than passing empty instantiations, you can do so as:
-
-```go
-import "github.com/goiridium/iridium/bootstrap/auth/policy"
-
-policy.RegisterTypedPolicy[Appointment, AppointmentPolicy]()
-```
-
-## Common Authorization Methods
-Here is a list of common methods generally found in policy files. Please note, none of these are required - you can create policy methods with your own names
-and implementation and call them throughout Iridium
-
-* `View` <- Determine if a user can view a particular model
-* `ViewAny` <- Authorize a user view any of a particular model
-* `Create` <- Authorize a user to create a model
-* `Edit` <- Authorize a user to edit a model
-* `Delete` <- Authorize a user to delete a model. Using `ForceDelete` can let you distinguish between soft and hard deletes.
-* `Restore` <- Authorize a user to restore a soft-deleted model
-* `ForceDelete` <- Authorize a user to permanently delete a model 
+* `viewAny`: can the user list this model at all?
+* `view`: can they see this record?
+* `create`: can they create one?
+* `update`: can they edit this record? This is what [select columns](../../tables/columns/index.md#select-column) ask by default.
+* `delete`: can they delete it?
+* `restore`: can they restore a soft-deleted record?
+* `forceDelete`: can they permanently delete it?
 
 ## Calling a policy
-You can call a policy directly or through your [gate](gates.md) syntax.
+Policies are called through the [gate](gates.md) functions: `Can`, `Cannot`, `Inspect`, ... The first argument picks the policy: if a policy is registered for its type, the policy decides the ability.
 
-### Via Gates
-By default, whenever you call a gate with a particular name, Iridium first checks if a policy exists for your target model with the same name. If one does, it will use that policy
-check instead of your gate. If a policy file doesn't exist, no target is provided, or your policy does not have a matching name, it will then search for a matching gate.
+<<< @/sandbox/auth/policies.go#call{go}
 
-Gate calls rely on the first argument to determine which policy to match. So if you have an `appointment` policy and you provide an `appointment` model as your gate's first argument,
-it will search if a policy exists for that appointment.
-```go
-// create takes an empty &Appointment to match to your appointment policy
-gate.Call(ctx, "create", &Appointment{}) // Check if you can create an appointment
+When the model's policy has no check for the ability (and its `After` doesn't allow it), the check fails. It doesn't fall back to a gate of the same name, see [special notes](special_notes.md).
 
-// Here you're providing an appointment with values to your appointment policy's 
-// edit method. 
-gate.Call(ctx, "edit", &Appointment{
-    Id : 1,
-    Name : "My Appointment",
-})
-```
+From a table row, as in the example above:
 
-### Call Policies Directly
-If you'd prefer not to use the `gate` syntax to call your policies in order to be more explicit, you can call your policy file methods directly via  `CallPolicyMethod`:
+<<< @/sandbox/auth/policies.go#row-action{go}
 
-```go
-// Here we're calling the "create" method on the Appointment Policy. 
-// We need to provide the current ctx, and then can provide a list of arguments.
-policy.CallPolicyMethod(&AppointmentPolicy{}, "create", ctx, arguments...)
-```
+From a [select column](../../tables/columns/index.md#select-column), whose default is the `update` ability:
 
-### Instantiate policies
-Of course, you can also directly instantiate your policy struct and call its methods as well:
+<<< @/sandbox/auth/policies.go#select-column{go}
 
-```go
-passed := new(AppointmentPolicy).Create(ctx, arguments....)
-```
+The example's accounts page puts both together:
 
-:::info If I can directly instantiate policies, why use the other methods that rely on reflection?
-To be clear this is a completely reasonable take for interacting with policies.
+<<< @/sandbox/auth/permissions.go#accounts-page{go}
 
-However, the power of policy files most comes from getting authentication for free, and having them work with gates.
-1. Iridium's default page hooks like CreatePage, EditPage, etc. attempt to call your policies for you behind the scences to save you work and avoid forgetting to add authorization hooks everywhere.
-2. Policies and gates are supposed to work together. When you use a gate hook, to check if a user can perform an action, you're also checking their policies for free in a single call.
+### Call your policy directly
+`policy.Check` runs a policy's check for an ability, without the registry or the `Before` and `After` hooks:
 
-However, how you use policies and gates is your own choice to make. Iridium's policies and gates are inspired by Laravel's authentication workflow, but it's your own choice whether 
-to use them at all.
+<<< @/sandbox/auth/policies.go#direct{go}
+
+:::info If I can call policies directly, why go through gates?
+To be clear, this is a completely reasonable way to use policies.
+
+Going through gates gives you one way of checking everything (`gate.Can(ctx, ability, model)`), whether a model has a policy or not, `Before` and `After` hooks, `Inspect` for debugging, and the select column's default.
+
+Iridium's policies and gates are inspired by Laravel's authorization workflow, but whether to use them at all is your choice. Plain Go functions of the user work just as well.
 :::
 
-## Policy Methods
-Iridium's policies have a few additional methods for controlling and interacting with your authorization system:
-
+`policy.HasPolicy(model)`, `policy.GetPolicyFor(model)` and `policy.GetRegisteredPolicies()` let you look at what's registered.

@@ -1,39 +1,49 @@
 # Logging
-Iridium has its own basic internal logger. This allows you log out which routes are registered, debugging information for development, and assert on failed conditionals in development mode. This offers you some optional insights into how Iridium is working without requiring you to fork our library and add your own log statements.
+Iridium has its own basic internal logger. It logs things like warnings about your configuration, failed requests, and debugging information for development, so you get some insight into how Iridium is working without forking our library to add your own log statements.
 
-You can easily override our logger with your own custom or third-party logger. Satisfy our interface and register your logger in your initilization logic
+You can replace our logger with your own or a third-party one: satisfy our interface and register it during start up.
 
-:::info
-Do I need log outputs from Iridium at all?
-
-**No it's not required and can be silenced**
-*  If you'd prefer to keep your logs clear of our debugging or initilization logs, you can set the logger level to 0 and all logs produced by Iridium will be ignored. 
-* Our logger is only really useful if you need to understand more about how Iridium is working. Logging out all bootstrapping calls can be useful if you're doing advanced [overriding](../advanced/overriding/component_views.md) for example. Or if you need a better picture at all routes Iridium registered for you during initlization.
+:::info Do I need log outputs from Iridium at all?
+**No, they're not required and can be silenced.**
+* If you'd prefer to keep your logs clear of our output, set `EnableInternalLogging` to `false` and Iridium logs nothing (asserts still panic in development, see [below](#assert)).
+* Our logs are only really useful if you need to understand more about how Iridium is working, e.g. when doing advanced [overriding](../advanced/overriding/component_views.md).
 :::
 
+## Configuration
+Two [config](../getting-started/global_config.md#logging) fields control our logger:
+
+<<< @/sandbox/customization/logger.go#config{go}
+
+* `EnableInternalLogging` (default `true`) turns Iridium's logs on or off.
+* `InternalLogLevel` (default `config.LogLevelInfo`) is the least severe level that's printed: `config.LogLevelDebug`, `LogLevelInfo`, `LogLevelWarn` or `LogLevelError`. Set `config.LogLevelDebug` to see why Iridium refused a request.
+
+Both are applied when you create your app (`iridium.NewApp(cfg)`). Before that, Iridium logs errors only.
+
 ## Our Logger
-You can see the source code for our basic logger (which just wraps the go `log` library), [here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go).
+Our basic logger wraps Go's `log` package, and prefixes each line with its level. You can see its source [here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go).
 
 We have four levels:
 * Debug
-* Info 
+* Info
 * Warn
 * Error
 
-We have a special additional level called `Assert` that will log and panic your application in *development* mode, and log errors in production mode. This is used when for example, you critically misconfigure a part of your application and need to be warned/prevented from running your app unless this error is resolved. We use `Assert` religiously inside Iridium.
+### Assert
+We have a special additional level called `Assert`, for when you critically misconfigure part of your application (passing the wrong types into one of our components, say) and need to be stopped until it's fixed. Iridium uses `Assert` throughout.
+
+An assert **panics** while [`EnableInternalAsserts`](../getting-started/global_config.md#enable-internal-asserts) is on, which Iridium only allows when `AppEnv` is `config.EnvDevelopment` or `config.EnvTest`. Otherwise it's logged as an error and your app keeps running.
+
+You're welcome to use the same functions in your own code:
+
+<<< @/sandbox/customization/logger.go#use{go}
 
 ## Bringing your own logger
-Take a look at our `ILogger` interface ([here](https://github.com/goiridium/iridium/blob/main/core/logger/logging.go)), create a basic `logger_adapter.go` <Tooltip tip="Suggested name. Anything will do."/> file in your application and satisfy the interface while calling out to your own custom logger.
+Implement our `ILogger` interface, in a `logger_adapter.go` <Tooltip tip="A suggested name: any name works."/> file for example, calling out to your own logger. Each method receives a `printf` style format and its arguments, so format them together:
 
-You can then register your logger in place of ours via:
+<<< @/sandbox/customization/logger.go#adapter{go}
 
-```go
-import "github.com/goiridium/iridium/core/logger"
+Then register it in place of ours, during start up:
 
-// some method during initilization
-func InitLogger() {
-    logger.SetLogger(myCustomLogger)
-    // myCustomLogger is a struct that implements our
-    // basic ILogger interface
-}
-```
+<<< @/sandbox/customization/logger.go#set{go}
+
+Your logger only receives messages at or above `InternalLogLevel`: Iridium filters them before calling it. `EnableInternalLogging: false` silences everything. `logger.GetLevel()` tells you the current level, and `config.ParseLogLevel(name)` reads a level's name (`debug`, `info`, `warn` or `warning`, `error`).

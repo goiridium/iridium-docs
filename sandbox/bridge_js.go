@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -18,9 +19,13 @@ import (
 //
 // body is a Uint8Array, or a ReadableStream once the handler flushes (SSE).
 // Responses a service worker builds can't set cookies, so a jar stands in for
-// the browser's.
+// the browser's. The browser stops an idle worker (a reader on another tab),
+// which would lose the jar and with it the session every rendered form is tied
+// to, so the jar is saved through the worker (irSaveCookies) and restored from
+// irCookieState when Iridium starts again.
 func serve(h http.Handler) {
 	jar, _ := cookiejar.New(nil)
+	restoreCookies(jar)
 	js.Global().Set("irHandle", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		method, rawURL, hdrs, body := args[0].String(), args[1].String(), args[2], args[3]
 		var payload []byte
@@ -117,7 +122,10 @@ func (w *jsWriter) finish() {
 }
 
 func (w *jsWriter) result(body js.Value) js.Value {
-	w.jar.SetCookies(w.url, (&http.Response{Header: w.header}).Cookies())
+	if set := (&http.Response{Header: w.header}).Cookies(); len(set) > 0 {
+		w.jar.SetCookies(w.url, set)
+		saveCookies(w.jar, w.url)
+	}
 	headers := js.Global().Get("Array").New()
 	for k, vs := range w.header {
 		if k == "Set-Cookie" {
@@ -138,4 +146,44 @@ func toJS(b []byte) js.Value {
 	arr := js.Global().Get("Uint8Array").New(len(b))
 	js.CopyBytesToJS(arr, b)
 	return arr
+}
+
+// savedCookies is the jar as the worker stores it: an origin's cookies. Iridium
+// writes its cookies with Path "/" (config.CookiePath), so that's how they're
+// restored.
+type savedCookies struct {
+	Origin  string         `json:"origin"`
+	Cookies []*http.Cookie `json:"cookies"`
+}
+
+func saveCookies(jar *cookiejar.Jar, u *url.URL) {
+	save := js.Global().Get("irSaveCookies")
+	if save.Type() != js.TypeFunction {
+		return
+	}
+	origin := u.Scheme + "://" + u.Host
+	root, _ := url.Parse(origin + "/")
+	state, err := json.Marshal(savedCookies{Origin: origin, Cookies: jar.Cookies(root)})
+	if err == nil {
+		save.Invoke(string(state))
+	}
+}
+
+func restoreCookies(jar *cookiejar.Jar) {
+	state := js.Global().Get("irCookieState")
+	if state.Type() != js.TypeString || state.String() == "" {
+		return
+	}
+	var saved savedCookies
+	if json.Unmarshal([]byte(state.String()), &saved) != nil {
+		return
+	}
+	root, err := url.Parse(saved.Origin + "/")
+	if err != nil {
+		return
+	}
+	for _, c := range saved.Cookies {
+		c.Path = "/"
+	}
+	jar.SetCookies(root, saved.Cookies)
 }

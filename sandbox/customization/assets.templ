@@ -1,0 +1,26 @@
+package customization
+
+import (
+	"github.com/goiridium/iridium/core/asset"
+	"github.com/goiridium/iridium/core/security/csp"
+)
+
+// Components for v1/docs/customization/assets.md (compiled, not served).
+
+// #region stylesheet
+templ stylesheet(href string) {
+	<link rel="stylesheet" href={ href } nonce={ csp.Nonce(ctx) }/>
+}
+
+// #endregion stylesheet
+
+// #region lazy-templ
+templ editorPanel() {
+	// Only pages that render this component load editor.css.
+	<link rel="stylesheet" href={ asset.StyleHref("editor") } nonce={ csp.Nonce(ctx) }/>
+	<div class="editor ir-card">
+		// ...
+	</div>
+}
+
+// #endregion lazy-templ

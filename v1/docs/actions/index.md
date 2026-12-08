@@ -1,293 +1,212 @@
 # Actions
 Iridium actions are points on your application's page(s) where a user can interact with your server (and sometimes the client) to perform certain operations.
 
-The most common forms of actions are buttons that perform a network request to the server to run a user-defined callback with some 
+The most common forms of actions are buttons that send a request to the server to run a user-defined callback with some
 functionality that will, as an example, launch a process, delete a record, log out the current user, etc.
 
-Generally, you'll be creating actions in one of three places:
-* Table Actions
-  * These are actions that interact directly with your table, or a row on your table.
-* Page Actions
-  * These include header actions on your pages. An example might be a *Generate Report* action on a model's view page
-* User Menu Actions
-  * These actions allow users to interact with their specific account in their user menu.
+Every action in Iridium is built from the same pieces, so the methods on this page (labels, icons, styles, confirmation, shortcuts, visibility, ...) work wherever you put one.
+You'll generally be creating actions in one of these places:
 
-<br/>
+* **Page header actions**: buttons in the header of a page, like a *Generate Report* action on a list page. That's what this page uses for its examples.
+* **Table actions**: [row](../tables/actions/row_actions.md), [bulk](../tables/actions/bulk_actions.md), [header](../tables/actions/header_actions.md) and [grouped row](../tables/actions/grouped_row_actions.md) actions, plus the [context menu](../tables/actions/context_menu.md).
+* **Panel header actions**: buttons in your panel's top bar (or the modern sidebar's bottom row), on every page (see [below](#panel-header-actions)).
+* **User menu actions**: items in the user menu, built with `panel.NewMenuAction` (see [user menu](../panels/menu.md)).
+* **Notification actions**: buttons inside a [notification](../notifications/index.md).
 
-## Routing
-Actions with a defined [callback](#callback) are registered with your panel's mux with a unique route based on where the action is defined in your app.
+## Getting Started
+Page header actions are created with the `Action` function your [generated aliases](../getting-started/code_gen.md) give you, and passed to a page's `HeaderActions`:
 
-For example, a header action called `Generate Report` on a page called `Appointments` in your `Admin` panel will register a route
-like `/admin/appointments/header-actions/generate-report` with your mux. This is done for you, but it's important to remind you that the action name must be unique for that
-page's header actions. As it goes with elsewhere in Iridium.
+<<< @/sandbox/actions/index.go#intro{go}
 
-*Each action registered to a panel is wrapped in the overall panel's middleware as well.*
+<IridiumDemo id="p/actions-intro/tasks" :min-height="420" />
 
-<br/>
+Table pages (`PanelTablePage`, `ListPage`) and form pages (`PanelFormPage`, `CreatePage`) take `Action`s. Record pages (`EditPage`, `ViewPage`) take [record actions](#record-actions) instead, and custom pages (`PanelCustomPage`) take actions built with `page.NewHeaderAction[any](name)` (from `github.com/goiridium/iridium/core/page`).
 
-# Common methods
+A page's `HeaderActions` accept any action, so another kind (a table's `HeaderAction`, say) compiles there too. It can't render with the page's context though:
+in development rendering the page panics with an error naming both contexts, and in production the action is left out (and logged).
 
 ## Callback
-The Callback method provides a location to write a user-defined function to execute server-side logic when a user clicks your button.
+`Callback` is the function that runs on the server when a user clicks your button. Iridium registers a route for it and builds the
+context your callback receives. For page header actions that's a `*ctxpanel.PanelPage`, with the request (`ctx.Request`, `ctx.User()`, `ctx.Param(...)`, ...) and the response writer.
 
-The displayed action button will call its associated action route when clicked, and Iridium will generate the relevant context and inject it for you into your callback on the server.
+Every callback returns an `error`. Returning one stops the action: the error is logged on the server, and the user gets a generic *Something went wrong* error toast. The underlying error is never shown to them.
 
+Calling `Callback` again replaces the function, so you can build a base action and give each copy its own callback.
 
+An action without a callback (or [modal form](#modal-forms)) is just a button, see [client side](#attributes-client-side). An action with a [URL](#links) is a link.
 
-```go
-Action("generate_report").
-  Callback(func (ctx *context.PanelPage) {
-      reports.GenerateMonthly()
-  })
-```
+### Notifications
+Let your users know what happened by sending a [notification](../notifications/index.md) from your callback:
 
-## Hidden
-The Hidden method allows you to hide the action from displaying on your page:
+<<< @/sandbox/actions/index.go#notify{go}
 
-```go
-// static
-Action("my-action").
-  Hidden()
+<IridiumDemo id="actions-notify" />
 
-// callback
-Action("my-action").
-  HiddenFn(func (ctx context.PanelPage) bool {
-      return false
-  })
-```
+### Redirects & Responses
+The context has helpers to tell the browser what to do once your callback is done:
 
-:::warning Route is still registered!
-Keep in mind that hidden does not unregister your action's route. This means skilled users could still trigger your action even if it is visually hidden from them.
+* `ctx.Redirect("/tasks")`: go to a page of your panel (the path is relative to the panel), swapping only the page's content.
+* `ctx.RedirectRaw(url)`: the same, with the full path.
+* `ctx.HardRedirect("/tasks")` / `ctx.HardRedirectRaw(url)`: a full page load, also for links to other sites.
+* `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page. Both reload the page the action was clicked on.
+* `ctx.Trigger("refresh-table", nil)`: redraw the tables on the page.
+* `ctx.RefreshNavigation()`: re-render the sidebar.
 
-Make sure to secure your actions if you feel it necessary. See our [auth](../authentication/index.md) for Iridium's own authorization methods.
-:::
+<<< @/sandbox/actions/index.go#respond{go}
 
-## Disabled
-The Disabled method will disable the button on your form, preventing user interaction.
+<IridiumDemo id="actions-respond" />
 
-```go
-// static
-Action("my-action").
-  Disabled()
-  
-// callback
-Action("my-action").
-  DisabledFn(func (ctx context.PanelContext) bool {
-    return false
-  })
-```
+## Links
+Give an action a `URL` and it becomes a link: it renders as an `<a href>` and goes to that address when clicked, instead of running a callback or opening a modal form.
+`URLFn` works the address out per request (per row, for a [row action](../tables/actions/row_actions.md#links)), and `OpenInNewTab()` opens it in a new tab.
 
-:::warning Route is still registered!
-Keep in mind that Disabled does not unregister your action's route. This means skilled users could still trigger your action even if it is visually disabled for them.
+<<< @/sandbox/actions/index.go#links{go}
 
-Make sure to secure your actions if you feel it necessary. See our [auth](../authentication/index.md) for Iridium's own authorization methods.
-:::
+<IridiumDemo id="actions-links" />
 
-## Requires Confirmation
-The RequiresConfirmation message will display a modal asking the user to confirm their choice prior to sending the action's request to the server.
+* The URL is used as given, so start links into your panel with `ctx.PanelPath()`. A page's `URL` method returns its path within the panel, so add that to `ctx.PanelPath()` too. A `javascript:` URL is refused.
+* Links take the same styles, sizes, icons and tooltips as buttons.
+* `Hidden`, `HiddenFn` and `Can` hide a link like a button, and a disabled link has no address.
 
-```go
-// static
-Action("my-action").
-  RequireConfirmation()
-  
-// callback
-Action("my-action").
-  RequiresConfirmationFn(func (ctx context.PanelPage) bool {
-     return true
-  })
-```
+## Label, Icon & Tooltip
+An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix icon, and `Tooltip` shows some help text on hover.
 
-## Confirmation Title
-*[Requires Confirmation](#requires-confirmation) must be enabled.*
+<<< @/sandbox/actions/index.go#label{go}
 
-The confirmation title allows you to define a custom title to display in your confirmation modal:
+<IridiumDemo id="actions-label" />
 
-```go
-// static
-Action("my-action").
-  RequiresConfirmation().
-  ConfirmationTitle("Delete record?")
-  
-// callback
-Action("my-action").
-  RequiresConfirmation().
-  ConfirmationTitleFn(func (ctx context.PanelPage) string {
-    if time.Now().Hour() >= 17 {
-      return "Delete record? It's getting late..."
-    }
-    return "Delete record?"
-  })
-```
-
-
-## Confirmation Message
-*[Requires Confirmation](#requires-confirmation) must be enabled.*
-
-The confirmation message allows you to define a custom message to display in your confirmation modal:
-
-```go
-// static
-Action("my-action").
-  RequiresConfirmation().
-  ConfirmationMessage("Hey! You really sure you wanna do this?")
-  
-// callback
-Action("my-action").
-  RequiresConfirmation().
-  ConfirmationMessageFn(func (ctx context.PanelPage) string {
-    if time.Now().Hour() >= 17 {
-      return "Hey it's past working hours. Clock out friend!"
-    }
-    return "This action cannot be undone"
-  })
-```
-
-## Label
-The Label method allows you to define a label for your action's button:
-
-```go
-// static
-Action("my-action").
-  Label("Run an action")
-  
-// callback
-Action("my-action").
-  LabelFn(func (ctx context.PanelPage) string {
-    return "Run an action"
-  })
-```
-
-## Icon
-The Icon method allows you to specify a prefix icon for you action's button:
-
-```go
-// static
-Action("my-action").
-  Icon(icons.Anvil)
-
-// callback
-Action("my-action").
-  IconFn(func (ctx context.PanelPage) *icon.Icon {
-    return icons.Anvil
-  })
-```
-
-## Shortcut
-The Shortcut method allows you to define an alpine shortcut/keyboard-event to trigger your action.
-
-See more about alpine shortcuts/keyboard-events [here](https://alpinejs.dev/directives/on#keyboard-events).
-
-```go
-// static
-Action("my-action").
-  Shortcut("Ctrl+K")
-
-// callback
-Action("my-action").
-  ShortcutFn(func (ctx context.PanelContext) string {
-    return "Cmd+Shift+P"
-  })
-```
-
-## Hide Shortcut
-The HideShortcut method will not display the shortcut as part of the label of your button.
-
-```go
-// static
-Action("my-action").
-  HideShortcut()
-  
-// callback
-Action("my-action").
-  HideShortcutFn(func (ctx context.PanelPage) bool {
-    return true
-  })
-```
+Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxpanel.PanelPage) string { ... })`.
 
 ## Style
-The Style method allows you to specify a style for your action button.
+Actions come in six styles: `Primary` (the default), `Secondary`, `Outline`, `Ghost`, `Link` and `Destructive`. `Link` only makes the button look like a link: it still runs its callback. To go to an address, see [links](#links).
 
-The available styles are:
-* Primary 
-* Secondary
-* Destructive
-* Outlink
-* Ghost
-* Link
+<<< @/sandbox/actions/index.go#styles{go}
 
-```go
-Action("my-action").
-  Primary(). // Default
-  Secondary().
-  Destructive().
-  Outline().
-  Ghost().
-  Link().
-  
-//# You can also directly define the style based on our style enum #//
-// static
-Action("my-action").
-  Style(config.ButtonStyleOutline)
-  
-// callback
-Action("my-action").
-  StyleFn(func (ctx context.PanelPage) config.ButtonStyle {
-    return config.ButtonStyleOutline
-  })
+<IridiumDemo id="actions-styles" />
 
-```
+You can also pass a `config.ButtonStyle` (from `github.com/goiridium/iridium/core/blocks/config`) to `Style`, or pick one per request with `StyleFn`:
+
+<<< @/sandbox/actions/index.go#stylefn{go}
 
 ## Size
-The Size method allows you to specify the size for your action button.
+Actions come in three sizes: `Small`, `Medium` (the default) and `Large`, or `Size(config.ButtonSize...)` and `SizeFn`.
+Clearing the label (`Label("")`) gives you an icon-only button; add a `Tooltip` so your users still know what it does.
 
-The available sizes are:
-* Small
-* Medium
-* Large
+<<< @/sandbox/actions/index.go#sizes{go}
 
-```go
-Action("my-action").
-  Small().
-  Medium(). // Default
-  Large()
-  
-//# You can also directly define the size based on our size enum #//
-// static
-Action("my-action").
-  Size(config.ButtonSizeSmall)
-  
-// callback
-Action("my-action").
-  SizeFn(func (ctx context.PanelPage) config.ButtonStyle {
-    return config.ButtonSizeLarge
-  })
-```
+<IridiumDemo id="actions-sizes" />
 
-## Attributes / Client side
-You can apply [attributes](../advanced/attributes.md) to the actions `<button/>` tag directly using the Attributes method.
+## Shortcut
+`Shortcut` binds a keyboard shortcut to your action, so pressing it is the same as clicking the button. Write it as modifiers and a key joined by `+`:
+`Ctrl`, `Alt` (or `Option`), `Shift`, `Meta` (or `Win`), and `Cmd` (or `Mod`), which is ⌘ on a Mac and Ctrl everywhere else.
 
-:::tip Client Side
-Using attributes without a defined [Callback](#callback) is how you can define a client-side action.
-You can use alpine.js attributes to interact with other components on the page ([example](../tables/alpine.md#custom-actions-alpine-example)), or fire off 
-your own client side JS methods.
+The shortcut is printed on the button. `HideShortcut` leaves it off while keeping it working. A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users are typing in a field, and while a modal is open only the buttons inside it answer.
+
+<<< @/sandbox/actions/index.go#shortcut{go}
+
+<IridiumDemo id="actions-shortcut" />
+
+*Click inside the example, then press `Shift+R` or `Shift+P`.*
+
+`ShortcutFn` and `HideShortcutFn` decide per request.
+
+## Requires Confirmation
+`RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. `ConfirmationTitle` and `ConfirmationMessage`
+change its text (the defaults are *Please confirm* and *Are you sure you want to continue?*), and their `*Fn` variants build it per request:
+
+<<< @/sandbox/actions/index.go#confirm{go}
+
+<IridiumDemo id="actions-confirm" :min-height="300" />
+
+*Deleted tasks stay deleted until you reload this page.*
+
+`RequiresConfirmationFn` decides per request whether to ask at all.
+
+The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels.
+
+## Modal Forms
+Pass a form to `ModalForm` and clicking the action opens it in a modal instead of running a callback. The form's own `Action` runs
+when it's submitted. A successful submit closes the modal and redraws the tables on the page.
+
+<<< @/sandbox/actions/index.go#modal{go}
+
+<IridiumDemo id="actions-modal" :min-height="460" />
+
+*Try a title with "Friday" in it.*
+
+`ModalTitle`, `ModalDescription` and `ModalSubmitLabel` (or their `*Fn` variants, per request) dress up the modal, and `ModalSize` (or `ModalSM`, `ModalMD`, `ModalLG`, `ModalXL`, `ModalFull`) sets its width.
+
+* `ctx.Halt("...")` stops the form with a danger notification and keeps the modal open, for problems your users can't fix by editing the form. Use [validation](../forms/validation.md) for the ones they can.
+* If the form changes something that isn't in a table (say, on a record page), call `ReloadModalParentAfterSubmit()` on the form to reload the page instead.
+
+See [forms](../forms/index.md) for everything a form can do, and [row actions](../tables/actions/row_actions.md#modal-forms) for modal forms that edit a table's rows.
+
+## Hidden & Disabled
+A hidden action is left out of the page, a disabled one is shown greyed out and can't be clicked. Both have a static version
+(`Hidden()`, `Disabled()`) and a `*Fn` version that decides per request:
+
+<<< @/sandbox/actions/index.go#visibility{go}
+
+<IridiumDemo id="actions-visibility" />
+
+Both are checked again on the server whenever the action is used: a request for a hidden or disabled action (its callback or its modal form) is refused with a 403.
+So a hand-crafted request can't run an action your users can't see or click either.
+
+## Authorization
+To guard who can run an action, use `Can`. It runs on every request to the action (its callback, and its modal form when it opens and when it's submitted) and refuses with a 403 when it returns `false`.
+Where Iridium renders the button, it asks `Can` first and leaves the button out if the answer is no.
+
+<<< @/sandbox/actions/index.go#can{go}
+
+Any function of the request works. Keep the permission logic in methods on your [user type](../authentication/logins/user_auth.md), so pages and actions share it.
+
+:::info Bulk actions
+A [bulk action](../tables/actions/bulk_actions.md)'s `Can` needs the selected rows, so its button is always shown and the route refuses instead.
 :::
 
-```go
-// static
-Action("my-action").
-  Attributes(map[string]any{
-    "@click": "alert('Hey you clicked me!')",
-  })
+## Attributes / Client side
+You can put [attributes](../advanced/attributes.md) on the action's `<button/>` tag directly using the `Attributes` method, which takes a `templ.Attributes` (or `AttributesFn`, which returns one).
 
-// callback
-Action("my-action").
-  Label("Visit documentation").
-  AttributesFn(func (ctx context.PanelPage) map[string]any{
-    // Prefer server-side redirects if possible.
-    // It's your application however!
-    return map[string]any{
-      "@click": "window.location.href='https://goiridium.dev'",
-    }
-  })
-```
+:::tip Client Side
+An action without a `Callback` (or `ModalForm`) never talks to the server: it's just a button carrying your attributes.
+Use [Alpine.js](https://alpinejs.dev/) attributes to interact with other components on the page ([example](../tables/alpine.md)), or fire off your own client side JS.
+:::
+
+<<< @/sandbox/actions/index.go#client{go}
+
+<IridiumDemo id="actions-client" />
+
+See [client side notifications](../notifications/index.md#client-side) for everything the `notify` event takes.
+
+A `class` you set joins the button's own classes. Other attributes win if the same name is set twice, even over the ones Iridium uses to run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so don't replace those by accident. Prefer server side redirects (see [above](#redirects-responses)) over `window.location` if you can.
+
+## Record Actions
+Record pages (`EditPage`, `ViewPage`, `PanelFormRecordPage`) show a single record, so their header actions are `RecordAction`s: their callbacks (and `*Fn` methods)
+get a `*ctxpanel.PanelPageRecord[T]` with the page's record loaded in `ctx.Model`. The record is loaded through the page's form driver, unless you give
+the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `.DriverFn(...)` when the driver depends on the request.
+
+<<< @/sandbox/actions/record.go#record{go}
+
+<IridiumDemo id="p/actions-record/2/edit" :min-height="460" />
+
+If the record doesn't exist (anymore), the request fails with a 404 and your callback isn't called.
+
+## Panel Header Actions
+Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. They're built with `panel.NewHeaderAction`
+(from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxaction.Action`:
+
+<<< @/sandbox/actions/index.go#panel{go}
+
+<IridiumDemo id="p/actions-topbar/tasks" :min-height="420" />
+
+## Routing
+Actions with a callback or modal form are registered on your panel's mux with a route based on where they're defined. A header action called `Generate report`
+on the `tasks` page of your `admin` panel answers at `POST /admin/tasks/header-actions/generate-report`. The route comes from the action's name,
+so names must be unique among a page's header actions.
+
+Each action's route is wrapped in your panel's middleware, like your pages.
+
+:::info One action, one page
+An action's route is tied to the page it's registered with. Build new actions for each page, from a function that returns them, rather than sharing one action
+between pages: if you do share one, every page's button posts to the last page's route (Iridium logs a warning when this happens).
+:::

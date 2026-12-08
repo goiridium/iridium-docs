@@ -1,47 +1,33 @@
 # FieldSet
-A fieldset is a layout type that directly maps to HTML's \<fieldset\> type [see more](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset).
+A fieldset is a layout type that directly maps to HTML's \<fieldset\> element ([see more](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset)).
 
-It behaves identically to other layouts like a [grid](#grid), but all content is wrapped inside a bordered area with a label present in the top left.
+It behaves identically to other layouts like a [grid](./grid.md), but all content is wrapped inside a bordered area with a label present in the top left.
 
-You can create a fieldset as so:
-```go
-FieldSet("my-fieldset")
-```
+You can create a fieldset like so:
+
+<<< @/sandbox/layouts/fieldset.go#basic{go}
+
+<IridiumDemo id="fieldset-basic" />
 
 ### Common Methods
 For a list of common layout component methods, see [here](./index.md).
 
 ## Label
-You can specify the label present in your fieldset as so:
+You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset's name is shown.
 
-```go
-// static
-FieldSet("my-fieldset").
-    Label("My Fields!")
+::: code-group
+<<< @/sandbox/layouts/fieldset.go#label{go} [static]
+<<< @/sandbox/layouts/fieldset.go#label-fn{go} [callback]
+:::
 
-// callback
-FieldSet("my-fieldset").
-    LabelFn(
-        func (ctx FieldContext) string {
-            return "My Field Set"
-        }
-    )
-```
+<IridiumDemo id="fieldset-label" />
 
 ## Hide Border
-You can hide the border of your field set as so (though perhaps just use a [grid](#grid)?):
+You can hide the border of your fieldset like so (though a [grid](./grid.md) may be simpler):
 
+::: code-group
+<<< @/sandbox/layouts/fieldset.go#hide-border{go} [static]
+<<< @/sandbox/layouts/fieldset.go#hide-border-fn{go} [callback]
+:::
 
-```go
-// static
-FieldSet("my-fieldset").
-    HideBorder()
-
-// callback
-FieldSet("my-fieldset").
-    HideBorderFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
+<IridiumDemo id="fieldset-hide-border" />

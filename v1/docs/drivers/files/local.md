@@ -1,90 +1,100 @@
 # Local File Driver
-Iridium bundles a local file driver to get you started with uploading files to your server.
+Iridium bundles a local file driver to get you started with uploading files to your server's disk.
 
-Our driver is one interpretation of a server-side file system designed to work with [filepond](https://pqina.nl/filepond/).
+Our driver is one interpretation of a server-side file store designed to work with [filepond](https://pqina.nl/filepond/), the uploader behind the [FileUpload](../../forms/components/fields/file_upload.md) field.
 
 #### Forking
-We encourage you to fork our driver and customize it to your needs if our interpretation does not fit your requirements. 
-The source code is available on [GitHub](https://github.com/iridiumgo/iridium/blob/main/core/files/local_file_upload.go).
+We encourage you to fork our driver and customize it if our interpretation doesn't fit your requirements.
+The source code is in Iridium's `core/files/local_file_upload.go`.
 
-Create a new file in your project, copy our contents, and start customizing. It must adhere to our `FileDriver` interface
-to be registered with Iridium and adhere to the expectations of [filepond](https://pqina.nl/filepond/).
+Create a new file in your project, copy our contents, and start customizing. It must implement our `files.FilePondDriver` interface (see [Writing your own](#writing-your-own)) and meet the expectations of [filepond](https://pqina.nl/filepond/docs/api/server/).
 
 ## Introduction
-You can instantiate and pass a new `LocalFileDriver` to your [FileUpload](../../forms/components/fields/file_upload.md)
-as so:
+Create a `LocalFileUploader` and pass it to your [FileUpload](../../forms/components/fields/file_upload.md):
 
-```go
-import "github.com/iridiumgo/iridium/core/files"
+<<< @/sandbox/drivers/files.go#new{go}
 
-fileDriver := files.NewLocalFileUploader("/tmp", "/storage", false)
-FormFileUpload("avatars", fileDriver)
-```
+* The first argument is the root directory for temporary files: uploads wait there until their form is saved.
+* The second is the root directory for permanent files.
+* The third adds an `Access-Control-Expose-Headers: Content-Disposition` header when files are served back, so a page on another origin can read the file's name. Leave it `false` unless you need that.
 
-Where the first argument is the root directory for temporary files, and 
-the second argument is the root directory for permanent files,
-and the third argument is a boolean indicating whether to enable CORS.
+A `FileUpload` without a driver uses this driver too, with your [config's](../../getting-started/global_config.md) `RootFileTempStoragePath` and `RootFileStoragePath` (`./storage/tmp` and `./storage/files` by default).
+It reads those paths each time the field is used, so a form built before `iridium.NewApp(cfg)` runs (in a package-level variable, say) still stores its files where your config says.
+
+You can also change the directories after creating the driver:
+
+<<< @/sandbox/drivers/files.go#setters{go}
 
 :::tip
-Your `FormFileUpload` can take a path to change which directory it uploads to. The directories
-passed into the file driver are just the root directories.
-
-For example, you may have your temporary and storage roots at `/tmp` and `/storage`, and use the
-`PathFn` method to change the directory based on another field in your form.
-
-```go
-FormSelect("reports").
-    OptionsUnordered(map[string]string{
-        "daily": "Daily Report",
-        "weekly": "Weekly Report",
-    })
-
-// A user first selects a report type, then uploads a file.
-// The file will be uploaded to /storage/reports/daily or /storage/reports/weekly.
-FormFileUpload("reports", files.NewLocalFileUploader("/tmp", "/storage", false).
-    PathFn(func(ctx FieldContext) string {
-        reportType, err := Get[string](ctx, "reports")
-        if err != nil {
-            return "default"
-        }
-        return fmt.Sprintf("/reports/%s", reportType)
-    }))
-```
+Keep both directories on the same disk: files are moved into permanent storage with a rename, which can't cross file systems.
 :::
 
-### Brief introduction to Filepond
-We encourage you to read the [official documentation](https://pqina.nl/filepond/docs/patterns/api/server/)
-to learn more about how to implement a server-side file system.
+## Directories
+The roots passed into the file driver are just that, roots. Each `FileUpload` stores its files in a folder below them, set with its `Path`:
 
-However, here is a brief summary of how our driver works:
-1. A user selects a file to upload in the file uploader.
-2. By default, the file will be automatically uploaded to the `/tmp` directory as soon as the user selects it.
-3. The server will then return a unique identifier for the file back to the client.
-4. When a user submits the form, they will send all the file unique identifiers back to the server. Those UUIDs
-are then used to retrieve the files from the `/tmp` directory, and move them to the `/storage` directory.
+<<< @/sandbox/drivers/files.go#path{go}
 
-*If a user uploads a file, then either doesn't submit the form, or leaves the page, etc. the file will remain in the
-`/tmp` directory forever.* This is by design. You have to enable our prebuilt janitor to periodically clean up the `/tmp` directory.
-Or you can implement your own cleanup logic.
+Every field, form and record using the same path shares that folder. `PathFn` picks the path per request, but it must give a record's form the same folder every time, or the form won't find the files it saved. Build it from values you control: the path isn't cleaned, so a value a user can change could point outside your storage. See [Path](../../forms/components/fields/file_upload.md#path).
+
+For a field with `Path("planets")`, files end up at:
+* `./storage/tmp/planets/.drafts/<draft>/<uuid>_<name>` while the form is open, one folder per form draft so users never see each other's uploads,
+* `./storage/files/planets/<uuid>_<name>` once the form is saved.
+
+### Brief introduction to filepond
+We encourage you to read the [official documentation](https://pqina.nl/filepond/docs/api/server/)
+to learn more about how filepond talks to a server.
+
+Here's a summary of how our driver works:
+1. A user selects a file in the file uploader.
+2. The file is uploaded right away, into the form's folder in temporary storage.
+3. The server returns a unique identifier (a UUID) for the file to the browser. If the user removes the file before saving, it's deleted from temporary storage.
+4. When the user submits the form, the UUIDs are sent back with it. Once the form passes validation, and before your form's action runs, Iridium moves those files from temporary to permanent storage. Your model's field holds their UUIDs. If the action then fails without saving, the moved files are deleted again.
+5. A file the user removed from an existing record is deleted from storage once the saved record no longer references it.
+
+*If a user uploads a file, then doesn't submit the form, or leaves the page, etc., the file stays in temporary storage forever.* This is by design: enable our prebuilt [janitor](#janitor) to periodically clean up temporary storage, or implement your own cleanup.
 
 ## UUIDs and file names
-Once uploaded, our driver will return a unique identifier for the file. It also appends the UUID to the name of the file
-in the `/tmp` directory. This is to avoid collisions and also as a security measure.
+Our driver gives every upload a UUID, and stores the file as `<uuid>_<original name>`, so two files with the same name never collide. Names too long for the file system are shortened, keeping their extension.
 
-If a user requests to download a file, the UUID is stripped and the original file name is returned.
+When a file is served back, the UUID is stripped and the original file name is returned. Images, PDFs and plain text are shown in the browser; everything else (HTML and SVG included) is downloaded, so an uploaded page can never run on your site.
 
 ## Janitor
-We encourage you to write your own janitor to periodically clean up the `/tmp` directory.
-We have written a simple janitor that you can use as a reference or enable in your project. It runs every 30 minutes
-and clears files older than 24 hours.
+We have written a simple janitor that you can enable, or use as a reference for your own. It deletes the files in a directory that are older than a maximum age, checking at an interval (by default every 30 minutes, for files older than 24 hours):
+
+<<< @/sandbox/drivers/files.go#janitor{go}
+
+Only point it at your temporary directory: it deletes every old file it finds, in every folder below.
+
+There's one janitor per program. Calling `StartJanitor` again (even on another driver) stops the previous one, and `StopJanitor` stops it:
+
+<<< @/sandbox/drivers/files.go#stop-janitor{go}
+
+## Writing your own
+To store files elsewhere (S3, Google Cloud Storage, a database), write a type that implements `files.FilePondDriver` and pass it to your `FileUpload` instead. Check the [plugins](../../plugins/index.md) first, in case someone already has.
 
 ```go
-fileDriver := files.NewLocalFileUploader("/tmp", "/storage", false)
-
-// Start the janitor for the /tmp directory. 
-// Run every 30 minutes and clear files older than 24 hours.
-fileDriver.StartJanitor("/tmp", 30*time.Minute, 24*time.Hour)
+type FilePondDriver interface {
+	Process(files []*FileMetadata, tmpDirectory string) (string, error)
+	ProcessForOwner(files []*FileMetadata, tmpDirectory, owner string) (string, error)
+	MoveProcessed(fileUID string, filePath string) error
+	MoveProcessedForOwner(fileUID, filePath, owner string) error
+	Revert(fileUID string, tmpDirectory string) error
+	RevertForOwner(fileUID, tmpDirectory, owner string) error
+	Load(w http.ResponseWriter, r *http.Request, fileUID string, targetedPath string) error
+	Delete(fileUID string, storageDirectory string) error
+	FindFileByUUID(fileUID string, searchDir ...string) (fullPath string, fileName string, err error)
+	ListStorageFiles(storageDirectory string) (map[string]*FileReadData, error)
+	ListTempFiles(tmpDirectory string) (map[string]*FileReadData, error)
+	ListTempFilesForOwner(tmpDirectory, owner string) (map[string]*FileReadData, error)
+	CountStorageFiles(storagePath string) (int, error)
+	CountTmpFiles(tmpDirectory string) (int, error)
+}
 ```
 
+The directory arguments are a field's [path](#directories), not full paths: your driver decides where they live. The `...ForOwner` methods keep each form draft's temporary files apart (`owner` is the draft's ID); Iridium's forms use those, and the others act on the path itself. `Process` gets one file per call, and returns the UUID your other methods look it up by.
+
+When `MoveProcessed` or `MoveProcessedForOwner` finds the file already in storage (another submit of the same form stored it), return `files.ErrAlreadyStored`. Iridium then knows this save didn't store the file, and won't delete it if the save fails.
+
 ## Limitations
-* Our driver currently does not support chunked uploads.
+* Our driver doesn't support chunked uploads, or filepond's `fetch` and `restore`.
+* Files live on one server's disk. If you run several servers, give them shared storage or use a driver for a storage service.

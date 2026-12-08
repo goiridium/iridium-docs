@@ -46,8 +46,8 @@ func init() {
 				}
 				return options
 			}).
-			// Iridium ALWAYS makes sure `state` passes whatever rules are attached to this FormSelect
-			// before running this function. It just straight up skips it if it doesnt.
+			// Iridium only runs this function once `state` passes the rules attached to this
+			// FormSelect. If it fails them, the function is skipped.
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
 				if state == "" {
 					return "", nil
@@ -56,14 +56,14 @@ func init() {
 				if err != nil {
 					return "", nil
 				}
-				Set(ctx, "Log", string(content))
+				ctx.Set("Log", string(content))
 				return state, nil
 			}),
 		FormTextArea("Log").
 			Resizable().
 			ReadOnly().
 			HiddenFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "File")
+				val, err := ctx.GetAs[string]("File")
 				return err != nil || val == ""
 			}),
 		// #endregion validation
@@ -72,14 +72,15 @@ func init() {
 	casting :=
 		// #region casting
 		// - With Type Casting -
-		// Defining the form input as an integer will cause the
-		// callback to receive an `int` instead of a `string`
+		// The As builders read the state as the type you give them:
+		// this callback takes an int, so it gets an int.
+		// Integer() makes the field a whole-number input in the browser.
 		FormInput("Age").
 			Integer().
 			Live().
-			DefaultValue(1). // Accepts an int here
-			AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
-				return state + 1, nil // Nice!
+			DefaultValueAs(1). // An int, inferred from the 1
+			AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
+				return state + 1, nil
 			})
 		// #endregion casting
 	demo("reactivity-casting", casting)
@@ -96,7 +97,7 @@ func init() {
 					return state, nil
 				}
 
-				Set[string](ctx, "LastName", names[1])
+				ctx.Set("LastName", names[1])
 				return state, nil
 			}),
 		FormInput("LastName").
@@ -113,7 +114,7 @@ func init() {
 			Live().
 			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
 				if state {
-					Set[int](ctx, "Age", 18)
+					ctx.Set("Age", 18)
 				}
 				return state, nil
 			}),
@@ -123,18 +124,37 @@ func init() {
 	demo("reactivity-set-array",
 		// #region set-array
 		FormSelect("Statues").
-			Multiple(). // Multiple changes `Statues` type from `string` to `[]string`
+			Multiple(). // `Statues` holds several values: read and set them as a []string
 			OptionsUnordered(map[string]string{"joe": "Joe", "miranda": "Miranda", "larry": "Larry"}),
 
 		FormSwitch("AutoSelectManagers").
 			Live().
 			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
 				if state {
-					Set[[]string](ctx, "Statues", []string{"joe", "miranda"})
+					ctx.Set("Statues", []string{"joe", "miranda"})
 				}
 				return state, nil
 			}),
 		// #endregion set-array
+	)
+
+	demo("reactivity-set-refused",
+		// #region set-refused
+		FormInput("Age").
+			Integer(),
+
+		// Orphaned: copies whatever is typed into Age
+		FormInput("TypedAge").
+			Live().
+			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+				// "abc" can't go in an Integer() input: Set returns
+				// an error and leaves Age as it was
+				if err := ctx.Set("Age", state); err != nil {
+					ctx.Fail("Age only takes whole numbers")
+				}
+				return state, nil
+			}),
+		// #endregion set-refused
 	)
 
 	// #region get
@@ -149,7 +169,7 @@ func init() {
 	name := FormInput("Name").
 		Live().
 		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			val, err := Get[string](ctx, "Honorifics")
+			val, err := ctx.GetAs[string]("Honorifics")
 			if err != nil {
 				return state, err
 			}
@@ -178,7 +198,7 @@ func init() {
 	// No selection means a label of "Description"
 	description := FormTextArea("Description").
 		LabelFn(func(ctx FieldContext) string {
-			val, err := Get[string](ctx, "Job")
+			val, err := ctx.GetAs[string]("Job")
 			if err != nil {
 				return "Description"
 			}
@@ -204,7 +224,7 @@ func init() {
 				if len(names) < 2 {
 					return value, nil // Do nothing if no space between names
 				}
-				Set(ctx, "./Details/LastName", names[1])
+				ctx.Set("./Details/LastName", names[1])
 				return value, nil
 			}),
 
@@ -225,9 +245,9 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a integer
-					AfterStateUpdated(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
 						over17 := value > 17
-						Set(ctx, "../CanDrink", over17)
+						ctx.Set("../CanDrink", over17)
 						return value, nil
 					}),
 			),
@@ -244,12 +264,12 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a number input
-					AfterStateUpdated(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
 						over17 := value > 17
 
 						// Note! -> Can directly reference the `CanDrink` field here.
 						// A good heuristic is layout schemas are considered like directories!
-						Set(ctx, "CanDrink", over17)
+						ctx.Set("CanDrink", over17)
 						return value, nil
 					}),
 				FormSwitch("CanDrink"),
@@ -262,7 +282,7 @@ func init() {
 		FormInput("Name").
 			Live().
 			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-				Set(ctx, "City", "Toronto")
+				ctx.Set("City", "Toronto")
 				return state, nil
 			}),
 		FormInput("City").
@@ -278,9 +298,14 @@ func init() {
 
 	trigger :=
 		// #region live-trigger
+		// Only send the live request once the user leaves the field
+		// (and only if they changed it), instead of while they type.
 		FormInput("Name").
 			Live().
-			Attributes(templ.Attributes{"hx-trigger": "blur"})
+			Attributes(templ.Attributes{"hx-trigger": "change"}).
+			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+				return strings.ToUpper(state), nil
+			})
 		// #endregion live-trigger
 	demo("reactivity-live-trigger", trigger)
 
@@ -308,7 +333,7 @@ func init() {
 		// Only show if JobType is "full_time"
 		FormGrid("FullTimeInfo").
 			VisibleFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "JobType")
+				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
 				}
@@ -321,7 +346,7 @@ func init() {
 		// Only show if JobType is "part_time"
 		FormGrid("PartTimeInfo").
 			VisibleFn(func(ctx FieldContext) bool {
-				val, err := Get[string](ctx, "JobType")
+				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
 				}
@@ -356,41 +381,22 @@ func reactivityExamples(ctx FieldContext) {
 		})
 	// #endregion no-casting
 
-	// #region order
-	// ❌Not Recommended
-	// Your `Integer` method was called after your `AfterStateUpdated` method,
-	// which prevents Iridium from correctly casting the value to an `int`
-	// This still works, but now you have to cast it yourself.
-	FormInput("Age").
-		DefaultValue("1"). // Requires a string here - which is not ideal.
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			age, _ := strconv.Atoi(state)
-			return strconv.Itoa(age + 1), nil // Messy...
-		}).
-		Integer() // Should be before AfterStateUpdated & DefaultValue
-
-	// Correct ✅
-	FormInput("Age").
-		Integer().
-		DefaultValue(1). // Accepts an int here
-		AfterStateUpdated(func(state int, ctx FieldContext) (int, error) {
-			return state + 1, nil // Nice!
-		})
-	// #endregion order
-
 	// #region set-types
-	// Explicit
-	Set[string](ctx, "LastName", "Smith")                                                     // Accepts a string
-	Set[int](ctx, "Age", 25)                                                                  // Accepts an int
-	Set[[]time.Time](ctx, "DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // Accepts []time.Time
-
-	// Example of inferred type
-	Set(ctx, "Statues", []bool{true, false, true})
+	ctx.Set[string]("LastName", "Smith")                                        // the type parameter spelled out
+	ctx.Set("Age", 25)                                                          // inferred: int
+	ctx.Set("DaysOff", []time.Time{time.Now(), time.Now().Add(24 * time.Hour)}) // inferred: []time.Time
+	ctx.Set("Statues", []string{"joe", "miranda"})                              // a multiple select takes a []string
 	// #endregion set-types
 
 	// #region get-raw
-	GetRaw[string](ctx, "Name")
+	// Typed, exactly like Get, but the "Name" field's rules are skipped
+	name, err := ctx.GetRawAs[string]("Name")
+
+	// The FieldContext has string versions too
+	rawName, err := ctx.GetRaw("Name")
+	rawStatues, err := ctx.GetRawArr("Statues")
 	// #endregion get-raw
+	_, _, _, _ = name, rawName, rawStatues, err
 
 	// #region why-validate
 	FormSelect("Folder").
@@ -398,86 +404,13 @@ func reactivityExamples(ctx FieldContext) {
 
 	FormFileUpload("Files").
 		PathFn(func(ctx FieldContext) string {
-			path, err := Get[string](ctx, "Folder")
+			path, err := ctx.GetAs[string]("Folder")
 			if err != nil {
 				return "folderA"
 			}
 			return path
 		})
 	// #endregion why-validate
-
-	// #region ctx-set
-	// Will run `AfterStateUpdated` if a user changes the `Name`
-	FormInput("Name").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			// get the first & last names
-			names := strings.Split(state, " ")
-			// set the "FirstName" field to the first name
-			ctx.Set("FirstName", names[0])
-			return state, nil
-		})
-
-	// The value of `FirstName` is updated via
-	// the `ctx.Set` function inside name's AfterStateUpdated callback
-	FormInput("FirstName").
-		Label("First Name")
-	// #endregion ctx-set
-
-	// #region ctx-set-arr
-	// Will automatically select all the models for a particular
-	// car make, when the make is typed in
-	FormInput("Make").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			// Example method
-			ids := GetModelIdsByCarMake(state)
-
-			ctx.SetArr("Models", ids)
-			return state, nil
-		})
-
-	// This field contains all the models
-	FormSelect("Models").
-		Multiple()
-	// #endregion ctx-set-arr
-
-	// #region ctx-get
-	FormSwitch("UpperCase").
-		Label("Upper case all content?")
-
-	FormTextArea("Content").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			if upper, _ := ctx.Get("UpperCase"); upper == "true" {
-				return strings.ToUpper(state), nil
-			}
-			return state, nil
-		})
-	// #endregion ctx-get
-
-	// #region ctx-get-arr
-	// This form field could have many values
-	FormSelect("Jobs").
-		Multiple()
-
-	// We'll always make the first line of content be a list of the jobs selected.
-	FormTextArea("Content").
-		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
-			jobs, _ := ctx.GetArr("Jobs")
-
-			if len(jobs) > 0 {
-				state = "Write up on the following jobs: " + strings.Join(jobs, ", ") + "\n" + state
-			}
-			return state, nil
-		})
-	// #endregion ctx-get-arr
 }
 
 var _ = reactivityExamples
-
-// GetModelIdsByCarMake stands in for a lookup in your own data.
-func GetModelIdsByCarMake(make string) []string {
-	return map[string][]string{"honda": {"civic", "accord"}, "toyota": {"corolla", "camry"}}[strings.ToLower(make)]
-}

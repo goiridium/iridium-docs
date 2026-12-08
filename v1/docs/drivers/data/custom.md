@@ -1,61 +1,142 @@
 # Custom Drivers
-A custom driver is a set of functions that implement our `driver.IDriver` interface and allow you to bridge between your resources and a source of data.
+A custom driver is any type that implements our `driver.IDriver[T]` interface and bridges your tables and forms to a source of data.
 
 You could, for example, create an Iridium resource that reads and writes to:
 * An API
-* A Queue
-* A File
+* A queue
+* A file
+* A key-value store
 
-Or an optimize driver tailored directly for one data source.
+Or an optimized driver tailored to one data source.
 
-## Writing a custom driver
-You'll need to develop your own custom driver, then register it with Iridium before using it. 
+Drivers are isolated parts of Iridium, so you don't need to understand much about how Iridium works internally to write one. There's nothing to register either: anything that implements the interface can be passed to `Table(...)`, `Form(...)`, `DriverFn`, etc.
 
-The best way to get started is by first taking a look at the source code for our [array driver](https://github.com/goiridium/iridium/blob/main/core/driver/drivers/array.go) and [gorm driver]()
-
-You'll need to create a type or struct that implements the following functions
-
+## The interface
 ```go
+import "github.com/goiridium/iridium/core/driver"
+
 type IDriver[T core.Model] interface {
-	GetName() string
-	// Query operations
-	ListQuery(columns []IDriverColumn[T], filters []IDriverFilter[T], ctx *ctxDriver.ColumnContext) (*ListQueryResult[T], error)
-	FindByID(id string, relations ...string) (*T, error)
-
-	// CRUD operations
-	Create(v *T) (*T, error)
-	Update(new *T) (*T, error)
-	Upsert(new *T) (*T, error)
-	Delete(v *T) error
-	BulkDelete(vs []T) error
-
-	// Query capabilities
-	SupportsFiltering() bool
-	SupportsSearching() bool
-	SupportsSorting() bool
+	Query(context.Context, Query) (*Page[T], error)
+	FindByID(context.Context, string, ...string) (*T, error)
+	Create(context.Context, ...*T) ([]*T, error)
+	Update(context.Context, ...*T) ([]*T, error)
+	Upsert(context.Context, ...*T) ([]*T, error)
+	Delete(context.Context, ...*T) error
 }
 ```
 
-## Development
-For V1 of Iridium we're going a little light on documentation here. Drivers are isolated parts of Iridium meaning you do not need to understand a lot about how iridium works internally to write one.
+What Iridium expects of each method:
+* `Query(ctx, q)` returns one page of records and the total number of records matching (the total drives the table's pagination).
+* `FindByID(ctx, id, relations...)` returns one record, or an error wrapping `driver.ErrNotFound` when there's none. `relations` names the relationships the form shows (`"Customer"`, `"Lines"`), for drivers that load them separately; ignore it if yours doesn't.
+* `Create(ctx, models...)` saves new records and fills in their IDs.
+* `Update(ctx, models...)` replaces existing records, matched by ID. A record that doesn't exist is an error wrapping `driver.ErrNotFound`.
+* `Upsert(ctx, models...)` creates the records that don't exist and updates the rest.
+* `Delete(ctx, models...)` deletes records by ID. Deleting with no models, or a model without an ID, should be an error (so a bug never deletes "everything"); deleting a record that's already gone needn't be.
 
-We'll make a more involved guide in the future, but you should be able to fork our existing drivers to get an impression for how to write one. 
+Methods take several models at once because bulk actions save many in one call. Return copies of your stored records, so a caller changing one doesn't change your store.
 
-*Want to create your own guide and contribute it to the project? We'd love that*
+## Writing a driver
+Here's a complete driver that keeps records in a map, keyed by ID. Swap the map for whatever you store records in.
 
-## Register your driver
-After creating a custom driver, you'll need to register it with iridium
+<<< @/sandbox/drivers/mapdriver.go#map-driver{go}
+
+`FindByID` returns a copy of the stored record, or `driver.ErrNotFound`:
+
+<<< @/sandbox/drivers/mapdriver.go#find{go}
+
+`Create` gives each new record an ID with `core.SetID`, which writes your model's `ID` field (or calls its `SetID` method, see [IDs](index.md#ids)):
+
+<<< @/sandbox/drivers/mapdriver.go#create{go}
+
+`Update` and `Upsert`:
+
+<<< @/sandbox/drivers/mapdriver.go#update{go}
+
+`Delete`:
+
+<<< @/sandbox/drivers/mapdriver.go#delete{go}
+
+And `Query`. Filtering, searching, sorting and paging records in memory is exactly what the [slice driver](slice.md) does, so this driver hands it the records:
+
+<<< @/sandbox/drivers/mapdriver.go#query{go}
+
+That's it. Here it is behind a whole resource: a table, plus create and edit forms. Click a planet to edit it.
+
+<<< @/sandbox/drivers/custom.go#resource{go}
+
+<IridiumDemo id="p/custom-driver/planets" :min-height="620" />
+
+## Answering a query yourself
+Most drivers translate the `driver.Query` into a query for their source instead: SQL, an API's query parameters, a search engine's request. Here's what a table sends:
+
 ```go
-func init() {
-	driver.RegisterDriver(
-		"array", func(config map[string]interface{}) (interface{}, error) {
-			return func(data interface{}) interface{} {
-				return NewArrayDriver(data.([]interface{}))
-			}, nil
-		},
-	)
+type Query struct {
+	Fields  []Field  // the columns shown: Name, plus Relationship for "Customer.Name"
+	Filters []Filter // each filter the user set: its Name and the Values they picked
+	Search  Search   // the search text (Value), and the searchable columns (Fields)
+	Sorts   []Sort   // the columns to sort by (Field), each Ascending or Descending
+	Offset  int      // the records to skip
+	Limit   int      // the records to return, at least 1
 }
 ```
+
+And here's a small read-only driver that answers it by hand, for a fixed list of planets:
+
+<<< @/sandbox/drivers/catalogue.go#catalogue{go}
+
+<<< @/sandbox/drivers/catalogue.go#catalogue-query{go}
+
+<<< @/sandbox/drivers/custom.go#catalogue-table{go}
+
+<IridiumDemo id="custom-driver-catalogue" :min-height="560" />
+
+A few things worth copying from it:
+* **Skip filters without values.** A filter the user hasn't set can still arrive, with no values.
+* **Refuse what you can't do.** An error for a filter you don't know beats silently showing every record. The table shows an error in its place (with your error's text in development).
+* **Break ties.** Finish your ordering with something unique (the ID), or records that sort equal can jump between pages.
+* **Clamp the window.** Treat a negative `Offset` as 0 and a `Limit` under 1 as 1, like the built-in drivers.
+* **Use the window you're given.** Read `Offset` and `Limit` from the query rather than working them out from the table's page and page size: a live refresh asks for several pages at once. In a column or filter callback, `ctx.PaginationBounds()` gives the same offset and limit.
+
+Your driver only has to understand the filters, searchable columns and sortable columns your tables actually use.
+
+To catch a filter your driver can't apply before a user does, also implement `driver.IFilterChecker`:
+```go
+type IFilterChecker interface {
+	CheckFilter(name string) error
+}
+```
+A table given your driver with `Driver` (not `DriverFn`) calls `CheckFilter` for each of its filters when your app starts, and an error stops the app in development (it's logged in production). Both built-in drivers implement it.
+
+## Testing your driver
+Iridium ships the behavioural suite its own drivers pass, in `core/driver/drivertest`. It creates, finds, updates, upserts and deletes records, and checks paging, search, sorting and the default filters against the same expectations as the slice and GORM drivers. Run it from a test:
+
+<<< @/sandbox/drivers/mapdriver_test.go#conformance{go}
+
+The suite uses its own model, `drivertest.TestModel`, so it fits drivers that work for any model, like the map driver above (which passes it). If your driver scopes records, `drivertest.RunScopedSuite` also checks that updates, upserts and deletes (and `FindByIDs`, if your driver has one) stay inside the scope. Its factory returns your driver scoped to the records whose `Status` is `drivertest.ScopeStatus`, and one that sees every record. A driver written for one model, like the catalogue, needs tests of its own.
+
+## Building on a built-in driver
+You don't have to start from scratch: embed a built-in driver and override only the methods you need. Here, the GORM driver does the work, and shipped orders can't be deleted:
+```go
+type OrderDriver struct {
+	*gormdriver.GormDriver[models.Order]
+}
+
+func (d OrderDriver) Delete(ctx context.Context, orders ...*models.Order) error {
+	for _, o := range orders {
+		if o.Status == "shipped" {
+			return errors.New("shipped orders can't be deleted")
+		}
+	}
+	return d.GormDriver.Delete(ctx, orders...)
+}
+
+// After gormdriver.SetGlobalDB:
+orders := OrderDriver{gormdriver.New[models.Order]()}
+```
+
+:::info
+A driver that embeds another also inherits its `FindByIDs`, the one-query lookup bulk actions use. It looks records up through the embedded driver, not through any `FindByID` you override, so Iridium notices and calls your `FindByID` for each selected row instead. Implement both `FindByIDs` and `LookupDriver` (see `driver.IFindByIDs`) if you want the single query back.
+:::
 
 ## Sharing your custom driver
-Did you create a useful driver? If you feel so inclined, please share it with the community. You can create a plugin and we'll list it publicly on our [website](https://goiridium.dev/plugins)!
+Did you create a useful driver? Please share it with the community as a [plugin](../../plugins/index.md).

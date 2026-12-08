@@ -1,0 +1,12 @@
+package naming
+
+import (
+	"github.com/goiridium/iridium/core/field"
+
+	"github.com/goiridium/iridium-docs/sandbox/examples"
+)
+
+// demo serves fields as the docs example <slug>.
+func demo(slug string, fields ...field.IFormFieldResolvable[Settings]) {
+	examples.Form(slug, Form().Schema(fields...))
+}

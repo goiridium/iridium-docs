@@ -1,127 +1,125 @@
 # Overriding Introduction
-Overriding allows you to override how Iridium resolves your components inside it's rendering pipeline.
+Overriding lets you replace how Iridium turns your components into HTML. Every component goes through Iridium's **bootstrap registry**, a table (behind the `bootstrap` package) of the functions that build each component. Overriding means registering your own function under the same key, so Iridium calls yours instead.
 
-We recommend giving the [Varients](#variants) section a quick read before progressing.
+We recommend giving the [variants](#variants) section a quick read before progressing.
 
 ## Variants
-A `varient` is just the term Iridium uses to describe the **state** of a component at different points in it's rendering journey. There are three typical `varients`.
+A *variant* is just the term Iridium uses to describe the **state** of a component at different points in its rendering journey. There are three typical variants:
 
 * Resolvable
 * Concrete
 * View
 
-## Resolvable
-A *resolvable* is the entry point to a host of Iridium's components. It's a representation of some state that needs to be *resolved* at runtime.
+### Resolvable
+A *resolvable* is the entry point to most of Iridium's components. It's a representation of some state that needs to be *resolved* at runtime.
 
-A `FormInput` field on your form is a typical example of a *resolvable* component. You can provide static state like a label through it's `Label` method, or a callback function (`LabelFn`) that can use the current request context to determine the state of the label
+A `FormInput` field on your form is a typical example. You can give it static state, like a label, through its `Label` method, or a callback (`LabelFn`) that uses the current request to decide the label:
 
-```go
-// static 
-FormInput("name").
-    Label("Your Name")
+<<< @/sandbox/advanced/pipeline.go#label{go}
 
-// callback
-FormInput("name").
-    LabelFn(
-        func (ctx FieldContext) string {
-            // You can access the current request context through the 
-            // ctx field here to set your label dynamically 
-            if ctx.Request.URL.Path == "/admin/users/create" {
-                return "Label is on user's create page"
-            }
-            return "Your Name"
-        }
-    )
-```
-
-Behind the scenese, both `Label` and `LabelFn` set the same value, either as a callback or static value
+Behind the scenes, `Label` and `LabelFn` set the same field, either as a static value or as a callback:
 
 ```go
-type InputResolvable[T any] struct {
-    LabelStr util.Resolvable[*context.FieldContext[T], string]
+type BaseFieldResolvable[T core.Model] struct {
+    LabelStr tools.Resolvable[*ctxform.Field[T], string]
+    // ...
 }
 ```
 
-
-You can see we defined a resolvable `LabelStr` field here. `util.Resolvable` can contain a callback that returns a string when provided that `*context.FieldContext[T]` struct, or simply a static string. <Tooltip text="Why LabelStr not just Label?" tip="Simple Go limitation unfortunately. Fields & functions can't have the same name. Most users call the Label method, not interact with the field, so the shortest form was left to the function call"/>
+`tools.Resolvable` holds either a static string, or a callback that returns one when given the field's context (`*ctxform.Field[T]`). <Tooltip text="Why LabelStr not just Label?" tip="Go doesn't allow a field and a method with the same name. Most code calls the Label method rather than reading the field, so the method got the shorter name."/>
 
 :::info Are a FormInput and InputResolvable[T] different?
-No, a FormInput is a alias for `InputResolvable[T]` you receive through type generation. 
-
-Type generation docs are [here](../../getting-started/code_gen.md)
+No, `FormInput` is a function from your [generated aliases](../../getting-started/code_gen.md) that returns a `*fields.InputResolvable[T]` for your model.
 :::
 
-## Converting a Resolvable To a Concrete
-Once you're finished defining your form for example <Tooltip tip="Please note, this pipeline is not limited to forms, it occurs in tables, pages, etc. etc."/> Iridium can now take your form definition, and when a user performs a request for your form, can generate that `FieldContext` struct for you, passes it to your *resolvable* component, to produce a static form of your input called a *concrete* input.
+### Resolvable to concrete
+When a request comes in, Iridium builds a context for it (for a form field, a `*ctxform.Field[T]` holding the request, the record, the form's state, ...), and passes it to a **resolver** that runs your callbacks and produces the *concrete* variant.
 
-Generating context and defining how a resolvable is converted to it's concrete form is an overridable process that you can learn more about [here](./resolvers.md).
-
-## Concrete Variants
-Concrete varients represent the state of your component after it has resolved all its state based on the current request. 
+### Concrete
+The concrete variant is your component with everything resolved for the current request: plain values, no callbacks.
 
 ```go
-type InputConcrete struct {
+type BaseFieldConcrete struct {
     LabelStr string
+    // ...
 }
 ```
-
-You can see now we have a finalized form of that LabelStr. 
 
 :::tip
-Concrete variants can live on their own. In fact, in custom pages, you can call on them directly to borrow our components and place them in your custom pages.
-
-You can learn about re-using our components in your own custom pages [here](../../customization/using_our_components.md)
+Concrete variants can live on their own. You can build them directly to borrow our components in your own custom pages, see [using our components](../../customization/using_our_components.md).
 :::
 
-## Concrete Variant to View Variant
-Concrete variants register which view (or templ.Component) will be produced from their state in a callback function.
+### Concrete to view
+Finally the concrete is handed to a **view**: a function, registered for the concrete's type under a view name, that returns the `templ.Component` that gets rendered. This is Iridium's default for inputs:
 
-```go
-bootstrap.RegisterNamedView[*components.InputConcrete](
-		views.Input,
-        func(u *components.InputConcrete) (templ.Component, error) {
-            // Here we provide our concrete input to our view and ask for a templ.Component
-            return views.NewInput(u).Component(), nil
-		},
-	)
-```
+<<< @/sandbox/advanced/pipeline.go#default-view{go}
 
-and a view component looks like this: 
+If you're looking to do some overriding, you're almost certainly interested in this step. [Skip to view overriding here!](./component_views.md)
 
-```go
-// input.templ
+## The registry
+Each of those steps is a function stored in the bootstrap registry, so each is overridable:
 
-type InputView struct {
-    *components.InputConcrete
-}
+1. A **context factory** builds a context from the request, for a *resolvable* variant (`extend.RegisterContextFactory`, from `bootstrap/extend`).
+2. A **resolver** turns the resolvable into a *concrete* variant, using that context (registered with `extend.RegisterContextResolver`, overridden with `bootstrap.OverrideResolver`).
+3. A **view** turns the concrete into a `templ.Component` (`bootstrap.RegisterNamedView`, overridden with `bootstrap.OverrideView`).
 
-func NewInput(i *components.InputConcrete) *InputView {
-    return &InputView{i}
-}
+Every entry is keyed by a name **and** the Go types of its function:
 
-templ (i *InputView) Component() templ.Component {
-    <input type="text" value={i.LabelStr} />
-}
-```
+| Registration | Override | Key |
+|---|---|---|
+| `RegisterContextFactory[T, C]` | | name, resolvable type `T`, context type `C` |
+| `RegisterContextResolver[T, M, C]` | `OverrideResolver[T, M, C]` | name, resolvable type `T`, context type `C` (it returns concrete `M`) |
+| `RegisterNamedView[M]` | `OverrideView[M]` | name, concrete type `M` |
+| `RegisterStaticView` | `OverrideStaticView` | name only |
 
-If you're looking to do some overriding, you're almost certainly interested in this step. Overriding the 
-resolvable -> concrete step is possible, but not recommended since it is complex and requires you to understand Iridium's internals.
+The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (an interface where Iridium uses a pointer type or the reverse, another context) is a separate entry that nothing ever looks up. A type that is neither a pointer nor an interface panics when you register it.
 
-[Skip to view overriding here!](./component_views.md)
+Iridium walks the steps with its registry's `Resolve*` functions, which are internal to it. A package that adds a component of its own walks them with the `Must*` versions in `bootstrap/extend`. A form does this for each of its inputs:
 
+<<< @/sandbox/advanced/pipeline.go#by-hand{go}
 
-## Optional Advanced Reading
-Please do not consider this page an exhaustive introduction to Iridium's entire rendering and resolution pipeline.
+| Function | Does |
+|---|---|
+| `extend.MustResolveConcreteWithContext` | Step 2, with a context you already have |
+| `extend.MustResolveConcreteWithRequest` | Steps 1 and 2 |
+| `extend.MustResolveTypedView` | Step 3 |
+| `extend.MustResolveComponentFromResolvableWithRequest` | All three |
+| `bootstrap.ResolveConcreteWithRequest` | Steps 1 and 2, returning the error (for your tests) |
 
-To understand and gain full control over how Iridium renders your components - end-to-end - you have to read 
-our source code for your particular component.
+### When something fails
+Each `Resolve*` function returns an error: nothing registered under the key, a nil context or concrete, or your function's own error. Iridium's pages and forms use them, and answer the request with an error.
 
-For example, while it's true most components have a three-step journey, some, like the `Table` require more due to their
-complex nature. Additionally, internally to keep things orthogonal, we make an effort not to pass concrete forms directly
-to their views opting in favour of using interfaces.
+The `Must*` versions (`extend.MustResolveConcreteWithContext`, `extend.MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
 
+## What you can override
 
-The good news is, it's very unlikely you'll need to do anything more than change your views! If you need more, the tools are there,
-but we recommend you question, if at a certain point, you just need to fork our repository. That is your choice :)
+| What | Overridden with | Read more |
+|---|---|---|
+| The view a concrete component renders with | `bootstrap.OverrideView` | [Component views](./component_views.md) |
+| The form a single form page renders in | `PanelFormPage.ViewFn` | [Component views](./component_views.md#a-single-form-page) |
+| Hooks (empty slots in the layout), error pages, theme & sidebar switchers | `bootstrap.OverrideStaticView` | [Static views](./static_views.md) |
+| How a resolvable becomes a concrete, and the context it gets | `bootstrap.OverrideResolver`, `extend.RegisterContextFactory` | [Resolvers](./resolvers.md) |
 
+## Where to register
+The registry is global: an override applies to every panel in your app. Register your overrides once, at startup: from `main`, or an `init` in one of your packages.
 
+Overrides are kept apart from Iridium's own registrations, and checked first, so an override wins whenever you make it. That matters because Iridium registers some of its own lazily: a model's column and tab filter views the first time one renders, a field type's resolver the first time a field of that type is built. A plain `Register...` call is a registration like Iridium's, and the last one under a key wins: one made too early is silently replaced.
+
+`bootstrap.ViewFor`, `StaticViewFor` and `ResolverFor` return the view or resolver an override replaces (Iridium's, or whatever was registered under the key), so your override can wrap it. Call them inside your override, when it runs: some are only registered once they're first needed. An override of the same key made later replaces yours.
+
+:::tip Only some components
+An override replaces the view for every component of that type. To change just some of them, check something on the concrete (like an attribute you set) or in the request's context (like the panel), and hand the rest to the view you replaced. Both [component views](./component_views.md) and [static views](./static_views.md) show how.
+:::
+
+## Optional advanced reading
+Please do not consider this page an exhaustive introduction to Iridium's rendering pipeline. To fully understand how a particular component renders, read its source.
+
+For example, while it's true most components have a three-step journey, some, like the `Table`, take more steps due to their complex nature (it resolves its columns, filters and actions, each through the pipeline, while it resolves itself). And internally, to keep things orthogonal, views often receive an interface rather than a concrete type.
+
+::: details Other exceptions to the three steps
+1. To prevent every single form element on the page from building the same context over & over (which would all have the same state), fields are given a context built by their form. So you can't define how the context of a single field is built.
+2. Some content just has no resolvable variant, like the root template that defines your base HTML document (scripts, CSS, meta tags, ...). It isn't in the registry at all: use [hooks](./static_views.md), [assets](../../customization/assets.md) and your [config](../../getting-started/global_config.md) to change it.
+3. Some other content is completely static, like the theme switcher button in the header. You can override these as [static views](./static_views.md), but with no concrete or resolvable variants, you're just swapping the templ component.
+:::
+
+Most apps never need more than overriding views. If yours does, the tools are there, but past a certain point it's worth asking whether forking Iridium would be simpler.

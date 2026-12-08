@@ -1,82 +1,103 @@
 # Select Filter
-A select filter inserts a select box with predefined options that allows user to select one or many
+A select filter adds a select box with predefined options, letting users pick one or more
 options to filter by.
 
 ### Common Methods
 For a list of common filter methods, see [here](./index.md).
 
-## Getting Started
-You can create a select filter as so:
-
-```go
-FilterSelect("jobs")
-```
-
-## Options
-:::info Unsorted Maps
-Go does not provide a built-in data structure for maintaining insertion order into maps.
-
-Iridium has it's own [ordered_map](https://github.com/goiridium/iridium/blob/main/core/collections/interfaces.go) collection to solve this issue. This means you're required to use or satisfy our `ordered_map` struct/interface and `pair` interface, to populate a list of dropdown items with a particular order. If you don't care about order, you can pass in a simple `map[string]string` as well.
+:::tip
+The examples on this page use `AboveTable()` so the filter sits in plain sight. See [Position](./index.md#position).
 :::
 
-You can set the options for your search filter as so:
+## Getting Started
+You can create a select filter like so:
 
-```go
-FilterSelect("Jobs").
-    Options([]collections.Pair[string, string]{
-        {"cashier", "Cashier"},
-        {"conductor", "Conductor"},
-        {"firefighter", "Fire-Fighter"},
-    })
-```
+<<< @/sandbox/filters/select.go#intro{go}
 
-## UnorderedOptions
-If order is no concern in your select's avaliable options, you can use the `UnorderedOptions` method like so:
+<IridiumDemo id="filter-select-intro" :min-height="320" />
 
-```go
-FilterSelect("Jobs").
-    OptionsUnordered(map[string]string{
-        "cashier": "Cashier",
-        "conductor": "Conductor",
-        "firefighter": "Fire-Fighter",
-    }}
-```
+The key of each option is the value the filter sends to your driver, which by default matches the field of the same name
+(see [How a filter matches](./index.md#how-a-filter-matches)). The value is the label your users see, both in the dropdown and in the
+*Active filters* bar.
 
-## Placeholder
-You can set the placeholder for your select box as so:
+## Options
+:::info Option order
+Go maps don't keep their insertion order. To list your options in a particular order, pass a slice of `Pair`s to `Options`, as above.
+If you don't care about order, pass a plain `map[string]string` to [OptionsUnordered](#unordered-options) instead.
+:::
 
-```go
-FilterSelect("Jobs").
-    Placeholder("Please select a job to filter by...")
-```
+The examples on this page spell the pairs out as `collections.Pair[string, string]` (from `github.com/goiridium/iridium/core/collections`). With your
+[generated aliases](../../getting-started/code_gen.md#pair), `Pair` is shorthand for it, so `[]Pair{...}` works too.
 
-## NoResults
-You can set the message to appear if no results are found during a search as so:
+To build the options on each request (from your data, the current user, ...), use `OptionsFn`:
 
-```go
-FilterSelect("Jobs").
-    NoResults("Looks like no one has that job! Search something else please :)")
-```
+<<< @/sandbox/filters/select.go#options-fn{go}
 
-## Scrollable
-You can allow your select options to be scrollable as so:
+<IridiumDemo id="filter-select-options-fn" :min-height="320" />
 
-```go
-FilterSelect("Jobs").
-    Scrollable()
-```
+## Unordered Options
+If the order of your options doesn't matter, pass a `map[string]string` to `OptionsUnordered`. The options are then listed in no particular order:
 
-## NoScroll
-You can make your select options be fully displayed with no scrolling as so:
+<<< @/sandbox/filters/select.go#options-unordered{go}
 
-```go
-FilterSelect("Jobs").
-    NoScroll()
-```
+<IridiumDemo id="filter-select-options-unordered" :min-height="320" />
+
+## Placeholder, Searchable & NoResults
+`Placeholder` sets the text shown while nothing is picked. `Searchable` adds a search box to the top of the dropdown, which
+filters its options as you type, and `NoResults` sets the message shown when that search finds nothing:
+
+<<< @/sandbox/filters/select.go#searchable{go}
+
+<IridiumDemo id="filter-select-searchable" :min-height="360" />
+
+## Nullable
+By default, once an option is picked a single select can only be cleared from the *Active filters* bar.
+`Nullable` adds a clear (X) button to the select itself:
+
+<<< @/sandbox/filters/select.go#nullable{go}
+
+<IridiumDemo id="filter-select-nullable" :min-height="320" />
 
 ## Multiple
-You can enable selecting multiple values in your options as so:
-```go
-FilterSelect("Jobs").
-    Multiple()
-```
+You can enable selecting multiple values in your options like so:
+
+<<< @/sandbox/filters/select.go#multiple{go}
+
+<IridiumDemo id="filter-select-multiple" :min-height="320" />
+
+The filter then sends every picked key, and the default match keeps a record holding any one of them.
+In a [custom query](./index.md#custom-queries), read them all with `f.GetAll()`.
+
+### Single Line
+`SingleLine()` keeps the picked badges on one row that scrolls sideways, instead of wrapping them onto new lines (`SingleLineFn` decides per request):
+
+<<< @/sandbox/filters/select.go#single-line{go}
+
+<IridiumDemo id="filter-select-single-line" :min-height="320" />
+
+## Disabled Options
+`DisabledOptions` keeps some options visible, but stops them from being picked. The keys must also be in your options:
+
+<<< @/sandbox/filters/select.go#disabled-options{go}
+
+<IridiumDemo id="filter-select-disabled-options" :min-height="320" />
+
+## Prefix & Postfix Icons
+You can place an icon before (`PrefixIcon`) and after (`PostfixIcon`) your select:
+
+<<< @/sandbox/filters/select.go#icons{go}
+
+<IridiumDemo id="filter-select-icons" :min-height="320" />
+
+## Scrollable & NoScroll
+By default, the dropdown becomes a scrollable area once its options are taller than 300px.
+`NoScroll()` turns that off, so the dropdown grows to fit every option, and `Scrollable()` turns it back on:
+
+::: code-group
+<<< @/sandbox/filters/select.go#scrollable{go} [Scrollable]
+<<< @/sandbox/filters/select.go#no-scroll{go} [NoScroll]
+:::
+
+## Callbacks
+Besides `OptionsFn`, the select's own setters have callback twins taking a `*ctxdriver.Column`: `PlaceholderFn`, `NoResultsFn`,
+`SearchableFn`, `NullableFn`, `MultipleFn`, `DisabledOptionsFn`, `PrefixIconFn` and `PostfixIconFn`.

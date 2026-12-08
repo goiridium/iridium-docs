@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/goiridium/iridium-specs/sandbox/examples"
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // serve runs the examples as a normal server: go run . -addr :8790
@@ -22,6 +22,9 @@ func serve(h http.Handler) {
 		slugs := []string{}
 		for _, e := range examples.All() {
 			slugs = append(slugs, e.Slug)
+		}
+		for _, p := range examples.Panels() {
+			slugs = append(slugs, p.ID())
 		}
 		_ = json.NewEncoder(os.Stdout).Encode(slugs)
 		return

@@ -1,52 +1,69 @@
 /**
- * Iridium docs theme: the "Forge" look of goiridium.dev on top of VitePress.
- * Tokens mirror iridium-site/site/assets/site.css. Dark is the default;
+ * Iridium docs theme: the "Platinum" look of goiridium.dev on top of VitePress.
+ * Tokens mirror iridium-site/site/assets/site.css. Light is the default;
  * VitePress puts .dark on <html>. Code blocks stay dark in both themes.
  */
 
 :root {
-  --ir-bg: #f4f4f1;
-  --ir-bg-2: #fbfbf9;
-  --ir-bg-3: #ebebe6;
-  --ir-line: #dfdfd8;
-  --ir-line-2: #c9c9c1;
-  --ir-ink: #121316;
-  --ir-ink-2: #4f535b;
-  --ir-ink-3: #666a74;
-  --ir-ok: #1d8a4c;
-  --ir-err: #cf3030;
-  --ir-warn: #a86a00;
-  --ir-acc: #2f5ef0;
-  --ir-acc-text: #2448c7;
-  --ir-glow: rgba(47, 94, 240, 0.1);
-  --ir-ed-bg: #0d0f12;
-  --ir-ed-line: #1f2228;
+  --ir-bg: #eceef1;
+  --ir-bg-2: #f9fafb;
+  --ir-bg-3: #e0e3e8;
+  --ir-line: #d9dde3;
+  --ir-line-2: #c2c8d1;
+  --ir-ink: #14171c;
+  --ir-ink-2: #48505b;
+  --ir-ink-3: #626a76;
+  --ir-ok: #18794a;
+  --ir-err: #c92a2a;
+  --ir-warn: #9a6200;
+  /* accent is Go's own teal; primary buttons are graphite */
+  --ir-acc: #007d9c;
+  --ir-acc-ink: #ffffff;
+  --ir-acc-text: #00667f;
+  --ir-glow: rgba(0, 125, 156, 0.1);
+  --ir-btn: #14171c;
+  --ir-btn-ink: #f9fafb;
+  --ir-raise: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(20, 28, 40, 0.05);
+  --ir-metal: linear-gradient(145deg, #fdfdfe 0%, #d3d8de 38%, #f4f5f7 58%, #b7bdc6 100%);
+  --ir-metal-ink: #14171c;
+  --ir-ed-bg: #15181d;
+  --ir-ed-line: #252a32;
+  --ir-ed-line-2: #2f343d;
   --ir-ed-ink: #e3e6ea;
-  --ir-ed-mute: #6d737e;
+  --ir-ed-mute: #7a818d;
+  --ir-ed-acc: #56cdea;
+  --ir-r: 12px;
+  --ir-r-sm: 8px;
   --ir-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark {
-  --ir-bg: #0b0c0e;
-  --ir-bg-2: #121418;
-  --ir-bg-3: #1a1d22;
-  --ir-line: #24272d;
-  --ir-line-2: #343841;
+  --ir-bg: #101216;
+  --ir-bg-2: #171a1f;
+  --ir-bg-3: #1f232a;
+  --ir-line: #262a32;
+  --ir-line-2: #383d47;
   --ir-ink: #eceef1;
-  --ir-ink-2: #a3a8b1;
-  --ir-ink-3: #80868f;
+  --ir-ink-2: #a6acb6;
+  --ir-ink-3: #838a96;
   --ir-ok: #6fd39b;
   --ir-err: #ff6b6b;
   --ir-warn: #e8b04b;
-  --ir-acc: #3466ff;
-  --ir-acc-text: #7c9dff;
-  --ir-glow: rgba(52, 102, 255, 0.13);
+  --ir-acc: #00add8;
+  --ir-acc-ink: #03171d;
+  --ir-acc-text: #56cdea;
+  --ir-glow: rgba(0, 173, 216, 0.13);
+  --ir-btn: #eceef1;
+  --ir-btn-ink: #14171c;
+  --ir-raise: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --ir-metal: linear-gradient(145deg, #727985 0%, #2d3139 40%, #5a606b 60%, #1c1f25 100%);
+  --ir-metal-ink: #f4f5f7;
 }
 
 /* VitePress variables, mapped onto the tokens above */
 :root,
 .dark {
-  --vp-font-family-base: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --vp-font-family-base: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
   --vp-font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --vp-c-bg: var(--ir-bg);
@@ -87,16 +104,16 @@
   --vp-local-nav-bg-color: var(--ir-bg);
 
   --vp-button-brand-border: transparent;
-  --vp-button-brand-text: #fff;
-  --vp-button-brand-bg: var(--ir-acc);
+  --vp-button-brand-text: var(--ir-btn-ink);
+  --vp-button-brand-bg: var(--ir-btn);
   --vp-button-brand-hover-border: transparent;
-  --vp-button-brand-hover-text: #fff;
-  --vp-button-brand-hover-bg: color-mix(in srgb, var(--ir-acc) 86%, #fff);
+  --vp-button-brand-hover-text: var(--ir-acc-ink);
+  --vp-button-brand-hover-bg: var(--ir-acc);
   --vp-button-brand-active-border: transparent;
-  --vp-button-brand-active-text: #fff;
+  --vp-button-brand-active-text: var(--ir-acc-ink);
   --vp-button-brand-active-bg: var(--ir-acc);
   --vp-button-alt-border: var(--ir-line-2);
-  --vp-button-alt-bg: transparent;
+  --vp-button-alt-bg: var(--ir-bg-2);
   --vp-button-alt-text: var(--ir-ink);
   --vp-button-alt-hover-border: var(--ir-acc);
   --vp-button-alt-hover-bg: transparent;
@@ -107,12 +124,12 @@
   --vp-code-block-color: var(--ir-ed-ink);
   --vp-code-block-divider-color: var(--ir-ed-line);
   --vp-code-lang-color: var(--ir-ed-mute);
-  --vp-code-line-highlight-color: rgba(124, 157, 255, 0.12);
+  --vp-code-line-highlight-color: rgba(86, 205, 234, 0.12);
   --vp-code-line-number-color: var(--ir-ed-mute);
   --vp-code-copy-code-border-color: var(--ir-ed-line);
-  --vp-code-copy-code-bg: #15181d;
+  --vp-code-copy-code-bg: var(--ir-ed-bg);
   --vp-code-copy-code-hover-border-color: var(--ir-ed-mute);
-  --vp-code-copy-code-hover-bg: #15181d;
+  --vp-code-copy-code-hover-bg: var(--ir-ed-bg);
   --vp-code-copy-code-active-text: var(--ir-ed-ink);
   --vp-code-copy-copied-text-content: 'copied ✓';
   --vp-code-tab-divider: var(--ir-ed-line);
@@ -147,14 +164,13 @@ body { -webkit-font-smoothing: antialiased; }
 }
 .VPNavBarTitle .title::after {
   content: 'docs';
-  padding: 2px 6px;
+  padding: 2px 9px;
   border: 1px solid var(--ir-line-2);
-  font-family: var(--vp-font-family-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ir-ink-3);
+  border-radius: 999px;
+  background: var(--ir-bg-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ir-acc-text);
 }
 .VPNavBarTitle .logo { height: 28px; width: 28px; }
 .VPNavBarMenuLink,
@@ -165,21 +181,18 @@ body { -webkit-font-smoothing: antialiased; }
 .VPNavBarSearch .DocSearch-Button,
 .VPNavBarSearchButton {
   border: 1px solid var(--ir-line-2) !important;
-  border-radius: 0 !important;
+  border-radius: var(--ir-r-sm) !important;
   background: var(--ir-bg-2) !important;
 }
 .DocSearch-Button-Keys,
-.DocSearch-Button .DocSearch-Button-Key { border-radius: 0 !important; font-family: var(--vp-font-family-mono); }
+.DocSearch-Button .DocSearch-Button-Key { border-radius: 5px !important; font-family: var(--vp-font-family-mono); }
 
 /* ---------- sidebar ---------- */
 .VPSidebar { padding-bottom: 0 !important; border-right: 1px solid var(--ir-line); }
 .VPSidebarItem.level-0 > .item > .text,
 .VPSidebarItem.level-0 > .item > .link > .text {
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ir-ink-3);
 }
 .VPSidebarItem.level-0.is-active > .item > .link > .text,
@@ -207,7 +220,7 @@ body { -webkit-font-smoothing: antialiased; }
 .vp-doc h1 { font-size: 38px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
 .vp-doc h2 { margin-top: 56px; padding-top: 28px; border-top-color: var(--ir-line); font-size: 25px; font-weight: 650; letter-spacing: -0.02em; }
 .vp-doc h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
-.vp-doc h4 { font-family: var(--vp-font-family-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ir-ink-3); }
+.vp-doc h4 { font-size: 14px; font-weight: 600; color: var(--ir-ink-3); }
 .vp-doc p,
 .vp-doc li { line-height: 1.75; }
 .vp-doc a {
@@ -221,45 +234,40 @@ body { -webkit-font-smoothing: antialiased; }
 .vp-doc a:hover { text-decoration-color: currentColor; }
 .vp-doc :not(pre) > code { padding: 2px 6px; border-radius: 3px; font-size: 0.86em; }
 .vp-doc a > code { color: inherit; }
-.vp-doc em { color: var(--ir-ink-2); }
 .vp-doc table { display: table; width: 100%; }
 .vp-doc tr { border-top-color: var(--ir-line); }
 .vp-doc th,
 .vp-doc td { border-color: var(--ir-line); }
-.vp-doc th { background: var(--ir-bg-2); font-family: var(--vp-font-family-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.vp-doc th { background: var(--ir-bg-2); font-size: 13px; font-weight: 600; }
 .vp-doc tr:nth-child(2n) { background: transparent; }
 
 /* code blocks: the site's editor, dark in both themes */
 .vp-doc div[class*='language-'],
-.vp-code-group .tabs { border-radius: 0 !important; }
-.vp-doc div[class*='language-'] { border: 1px solid var(--ir-ed-line); }
-:root:not(.dark) .vp-doc div[class*='language-'] { border-color: #2a2d34; }
+.vp-code-group .tabs { border-radius: var(--ir-r-sm) !important; }
+.vp-doc div[class*='language-'] { border: 1px solid var(--ir-ed-line-2); }
 .vp-doc div[class*='language-'] pre { tab-size: 4; }
 .vp-doc div[class*='language-'] code { font-size: 13px; }
-.vp-doc div[class*='language-'] > span.lang { font-family: var(--vp-font-family-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.vp-doc div[class*='language-'] > span.lang { font-family: var(--vp-font-family-mono); font-size: 11px; }
 .vp-code-group { margin-top: 16px; }
-.vp-code-group .tabs { border: 1px solid var(--ir-ed-line); border-bottom: 0; }
-:root:not(.dark) .vp-code-group .tabs { border-color: #2a2d34; }
-.vp-code-group .tabs label { font-family: var(--vp-font-family-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-.vp-code-group div[class*='language-'] { margin-top: 0 !important; }
+.vp-code-group .tabs { border: 1px solid var(--ir-ed-line-2); border-bottom: 0; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.vp-code-group .tabs label { font-family: var(--vp-font-family-mono); font-size: 12px; }
+.vp-code-group div[class*='language-'] { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 
 /* callouts */
 .custom-block {
   border: 1px solid var(--ir-line-2);
   border-left: 3px solid var(--ir-ink-3);
-  border-radius: 0;
+  border-radius: var(--ir-r-sm);
   background: var(--ir-bg-2);
+  box-shadow: var(--ir-raise);
   color: var(--ir-ink);
 }
 .custom-block.tip { border-left-color: var(--ir-acc); }
 .custom-block.warning { border-left-color: var(--ir-warn); }
 .custom-block.danger { border-left-color: var(--ir-err); }
 .custom-block .custom-block-title {
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ir-ink-2);
 }
 .custom-block.tip .custom-block-title { color: var(--ir-acc-text); }
@@ -271,21 +279,18 @@ body { -webkit-font-smoothing: antialiased; }
 /* ---------- aside, pager, footer ---------- */
 .VPDocAsideOutline .outline-title,
 .VPDocAsideOutline .content > .outline-title {
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ir-ink-3);
 }
-.VPDocAsideOutline .outline-marker { background: var(--ir-acc); width: 2px; border-radius: 0; }
+.VPDocAsideOutline .outline-marker { background: var(--ir-acc); width: 2px; border-radius: 2px; }
 .VPDocAsideOutline .content { border-left-color: var(--ir-line); }
 .VPDocAsideOutline .outline-link { font-size: 13px; }
 .VPDocAsideOutline .outline-link.active { color: var(--ir-ink); font-weight: 500; }
 .VPDocAsideOutline .outline-link:hover { color: var(--ir-ink); }
-.pager-link { border-radius: 0 !important; border-color: var(--ir-line-2) !important; }
+.pager-link { border-radius: var(--ir-r) !important; border-color: var(--ir-line-2) !important; background: var(--ir-bg-2); box-shadow: var(--ir-raise); }
 .pager-link:hover { border-color: var(--ir-acc) !important; }
-.pager-link .desc { font-family: var(--vp-font-family-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.pager-link .desc { font-size: 13px; }
 .pager-link .title { color: var(--ir-ink) !important; }
 .VPDocFooter .edit-info { font-family: var(--vp-font-family-mono); font-size: 12px; }
 .VPDocFooterLastUpdated { color: var(--ir-ink-3); }
@@ -297,15 +302,17 @@ body { -webkit-font-smoothing: antialiased; }
 /* ---------- home ---------- */
 .VPHero .name { letter-spacing: -0.03em; }
 .VPHero .tagline { color: var(--ir-ink-2); }
-.VPButton { border-radius: 0 !important; font-weight: 600 !important; }
+.VPButton { border-radius: 10px !important; font-weight: 600 !important; }
+.VPButton.alt { box-shadow: var(--ir-raise); }
 .VPFeature {
   border: 1px solid var(--ir-line-2) !important;
-  border-radius: 0 !important;
+  border-radius: var(--ir-r) !important;
   background: var(--ir-bg-2) !important;
+  box-shadow: var(--ir-raise);
   transition: border-color 0.2s;
 }
 a.VPFeature:hover { border-color: var(--ir-acc) !important; }
-.VPFeature .icon { border-radius: 0 !important; background: var(--ir-bg-3) !important; }
+.VPFeature .icon { border-radius: var(--ir-r-sm) !important; background: var(--ir-bg-3) !important; }
 .VPFeature .title { font-weight: 650; }
 
 .VPImage { height: 32px; width: 32px; }

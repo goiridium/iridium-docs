@@ -1,265 +1,176 @@
 # Forms
-Iridium's Forms allow you to use a DSL to define different form elements, how they appear, interact, hydrate, etc.
+Iridium's forms let you define form elements in Go with typed builders: how they look, how they react to the user, where their data comes from and how it's saved.
 
 ## Getting Started
-Each form and all it's dependent structs like fields, layouts, actions, etc. are typed with the struct you provide when instantiating them.
+Each form and all its dependent structs like fields, layouts, actions, etc. are typed with the struct you provide when instantiating them.
 
-Essentially, you're letting Iridium know what the underlying model your form will operate over. It will then use reflection to automatically retrieve and set those fields during 
-different phases of your form's lifecycle.
+This tells Iridium which model your form operates on. Iridium then uses reflection to read and set that model's fields during
+the different phases of your form's lifecycle.
 
-An example explains this best:
-```go
-// Underlying model/struct for your form is `User`
-type User struct {
-    Name string
-    Email string
-    Active bool
-}
+An example explains this best. Here's the underlying model/struct for our form, `Order`:
 
-// A form definition that will act over your `User` model/struct
-// allowing you to create, view, and edit users.
-Form(). 
-    Schema(
-        FormInput("Name"),    // Reads/Writes `Name` field on User struct
-        FormInput("Email"),   // Reads/Writes `Email` field on User struct
-        FormSwitch("Active"), // Reads/Writes `Active` field on User struct
-    )
-```
+<<< @/sandbox/forms/order.go#model{go}
 
-`Form()` is a method created through [type generation](../getting-started/code_gen.md). It's actually equivalent to `form.NewForm[models.User](nil)`, but this is aliased to reduce visual noise.
+And a form that operates over it:
 
+<<< @/sandbox/forms/index.go#intro{go}
 
+<IridiumDemo id="forms-intro" />
 
+`Form()` is a function created through [type generation](../getting-started/code_gen.md). It's equivalent to `form.New[Order](nil)`, but it's aliased to reduce visual noise.
 
 ## Form components
-A form's `Schema` allows you to list form components that will then be displayed.  They are split into two categories: 
+A form's `Schema` allows you to list form components that will then be displayed. They are split into two categories:
 
 ### **[Fields](./components/fields/index.md)**
 * [Text](./components/fields/text.md)
-* [Select](./components/fields/text.md)
-* [Time](./components/fields/text.md)
-* [Radio](./components/fields/text.md)
-* [Range](./components/fields/text.md)
+* [Select](./components/fields/select.md)
+* [Time](./components/fields/time.md)
+* [Radio](./components/fields/radio.md)
+* [Range](./components/fields/range.md)
 * [Switch](./components/fields/switch.md)
-* [Text Area](./components/fields/text.md)
-* [File Upload](./components/fields/text.md)
+* [Colour Picker](./components/fields/color.md)
+* [Text Area](./components/fields/text_area.md)
+* [File Upload](./components/fields/file_upload.md)
 * [Custom](./components/fields/custom.md)
 
 
 ### **[Layouts](./components/layouts/index.md)**
 * [Grid](./components/layouts/grid.md)
 * [Card](./components/layouts/card.md)
+* [Fieldset](./components/layouts/fieldset.md)
 * [Tabs](./components/layouts/tabs.md)
+* [Wizard](./components/layouts/wizard.md)
 * [Repeater](./components/layouts/repeater.md)
 
 ## Naming Components
-The names components receive, like `FormInput("Name")`, have special properties and cavets:
+The names components receive, like `FormInput("Name")`, have special properties and caveats. The examples in this section use this struct:
+
+<<< @/sandbox/forms/naming/settings.go#model{go}
 
 ### Binding
 To bind a component name to a struct's field, their names must be exact matches, and the struct field *must* be public:
 
-```go
-type User struct {
-    Name string
-    age int
-}
+<<< @/sandbox/forms/naming/naming.go#binding{go}
 
-FormInput("Name") // <- Correct, this will bind.
-FormInput("name") // <- Will not bind.
-FormInput("age") // <- Will not bind. Private var.
-```
+<IridiumDemo id="forms-binding" />
+
+*Fill in all three and submit: Go only receives `Name`.*
+
+A name that doesn't bind is treated as an [orphaned](#orphaned-names) name, so it saves without an error.
 
 ### Slice/Array Binding
-If you have a fixed size amount of form components that you want to autobind to a slice/array contained within a struct, you can do that with Iridium's slice/array bindings.
+If you have a fixed number of form components that you want to bind to a slice or array in your struct, use slice/array bindings.
 
 :::tip Undefined size
-If your slice is an undefined size, you'll instead want to look at something like our [repeater](./components/layouts/repeater.md) field.
+If your slice has no fixed size, use a [repeater](./components/layouts/repeater.md) instead.
 :::
 #### Example:
-Imagine you have a configuration screen where users can enabled 3 different services through toggles. 
+Imagine you have a configuration screen where users can enable 3 different services through toggles.
 Using slice bindings lets Iridium automatically insert the appropriate values into a slice for you when the form submits.
-```go
-type Config struct {
-    // EnabledServices is a slice that holds 3 booleans indicating which
-    // service a user wants enabled in your application
-    EnabledServices []bool
-}
 
-FormInput("EnabledServices[0]") // Binds to the first slice element
-FormInput("EnabledServices[1]") // Binds to the second slice element
-FormInput("EnabledServices[2]") // Binds to the third slice element 
-```
+<<< @/sandbox/forms/naming/naming.go#slice{go}
 
-The following fixed size array will also work
-```go
-type Config struct {
-    EnabledServices [3]bool
-}
-FormInput("EnabledServices[0]") // Binds to the first array element
-FormInput("EnabledServices[1]") // Binds to the second array element
-FormInput("EnabledServices[2]") // Binds to the third array element 
-FormInput("EnabledServices[3]") // Silently dropped...
-```
+<IridiumDemo id="forms-slice-binding" />
 
+:::info Slice length
+Each position your form shows saves a value, whether the user changed it or not: switch on only the second service and you'll receive
+`[false true false]`. Positions the form doesn't show (a hidden or disabled field, or past the last field) keep the values the record already has.
+They only get zero values on a new record, or one whose slice is empty.
+:::
 
+A fixed size array will also work:
+
+<<< @/sandbox/forms/naming/naming.go#array{go}
+
+<IridiumDemo id="forms-array-binding" />
 
 :::info HTML standard exception
-HTML is designed to allow you to supply multiple of the same form elements with a `[]` appended to indicate this is an array and should be parsed as such.
+HTML lets you repeat a form element's name with `[]` appended to indicate an array.
 
-For example this should be valid
-```go
-FormInput("EnabledServices[]") // Should be element 1
-FormInput("EnabledServices[]") // ...
-FormInput("EnabledServices[]")
-```
+For example, this would normally be valid:
 
-**Iridium does not support this**. You are required to provide a index inside of your form name.
-This is because: 
+<<< @/sandbox/forms/naming/naming.go#brackets{go}
+
+**Iridium does not support this**. You are required to provide an index inside of your form name.
+This is because:
 1. Our [reactive](./reactivity.md) forms need unique form component names otherwise Iridium would not understand which component you are referencing.
-2. Listing indexes implicity sets a size limit for slice bindings. If we allowed any number of `[]` prepended fields, a malicious user could send an enourmous
-amount of content and potentially DDOS your server (we also include request size limit middleware for this reason).
+2. Listing indexes implicitly sets a size limit for slice bindings. If any number of `[]` fields were allowed, a malicious user could send an enormous
+amount of content to exhaust your server's resources (Iridium also limits request sizes for this reason).
 
 :::
 
 ### Orphaned Names
-Form components do **not** need a matching struct field to exist. In fact, orphaned components are extremely useful for [reactive](./reactivity.md) forms and for use with
+Form components do **not** need a matching struct field to exist. Orphaned components are very useful for [reactive](./reactivity.md) forms and for use with
 your form's hooks.
 
-For example orphaned components can:
+For example, orphaned components can:
 * Provide additional form data that is not directly saved to a model
-* Used to configure other form elements
+* Be used to configure other form elements
 
 #### Example:
-While the 'Over25' field is never directly saved to your User model, it can be used  to prevent ages under 25 from being entered
-if it is toggled. You'll want to see the [rules](./validation.md) & [reactivity](./reactivity.md) sections to understand how to do this.
-```go
-type User struct {
-    Age int
-}
+While the `Over25` switch is never saved to your `Settings` model, it can still be used to prevent ages under 25 from being entered
+when it's toggled. See the [rules](./validation.md) & [reactivity](./reactivity.md) sections for more on how this works.
 
-Form().
-    Schema(
-        FormSwitch("Over25"), // Temporary - Will not be saved
-        FormInput("Age")      // Will be saved
-    )
-```
+<<< @/sandbox/forms/naming/naming.go#orphaned{go}
+
+<IridiumDemo id="forms-orphaned" />
+
+Your hooks can still read an orphaned value through `ctx.State()` (see [hooks](#form-lifecycle-hooks)).
 
 ### Relationships
-Names can also represent relationships, which allow you to source data from embedded structs, or from database relationships.
+Names can also represent relationships, which let you source data from embedded structs or database relationships. Here `Person` has a `Car` field:
 
-```go
-type Person struct {
-    Name string
-    Car Car 
-}
-type Car struct {
-    Make string
-}
+<<< @/sandbox/forms/relations/relations.go#intro{go}
 
-// A form for the Person struct
-Form().
-    Schema(
-        FormInput("Name"),      // Name of the person
-        FormInput("Car.Make")   // Make of their car
-    )
-```
+<IridiumDemo id="relationships-intro" />
 
 *You can learn more about form relationships [here](./relationships.md)*
 
 ## Data Sources / Drivers
-Forms are often registered with Iridium drivers in order to populate and persist data automatically and to different sources.
+Forms are usually given a driver, which loads and saves their data for them.
 Drivers are bridges between Iridium and a particular data source like a database, in-memory array, file, etc.
 
 See our [drivers](../drivers/data/index.md) section for a better understanding of how to create a driver for your form.
 
 ### Registering a driver
-You can register a [driver](../drivers/data/index.md) with your form, by passing it directly in the `Form()` call:
+You can register a [driver](../drivers/data/index.md) with your form by passing it directly in the `Form()` call. For a GORM-backed
+`Order` you'd get the driver with `gormdriver.New[Order]()`:
 
-```go
-// Get a GORM-based driver for the User struct
-userDriver := gormdriver.Get[User]()
-
-// Register that userDriver with your form
-Form(userDriver).
-    Schema()
-```
+<<< @/sandbox/forms/index.go#register-driver{go}
 
 ### Runtime drivers
-Drivers call also be runtime resolved throughout Iridium. This is very useful when you start wanting to display relationships between the current and another model.
+Drivers can also be resolved at runtime. This is very useful when you start wanting to display relationships between the current and another model,
+or when the data source depends on the request.
 
-```go
-Form().
-    DriverFn(func(ctx *ctxDriver.Resolve) driver.IDriver[T] {
-        // Use the request to create or find the appropriate driver
-        // for this form based off the current request.
-    }).
-```
+<<< @/sandbox/forms/index.go#driver-fn{go}
 
 ### Driverless forms
 **Forms do not require drivers.**
 ```go
 Form() // This form is driverless
 ```
-Driveless forms are incredible useful if say you need to update a global configuration variable or need more control that
+Driverless forms are useful if, say, you need to update a global configuration variable or need more control than
 a standard driver offers.
 
-Driveless forms often require a [Fill](#fill) or [FillModel](#fillmodel) methods directly on the form
+Driverless forms often require [FillModel](#fillmodel) or [FillState](#fillstate) on the form
 in order to fill fields with data. See [hooks](#form-lifecycle-hooks) for more details.
 
-Additionally, driverless forms will never extract your form's model for you into Iridium's contexts for use in configuration and callbacks.
-Auto-resolving path values (like ids) to legitimate models can only be done by Iridium with the presence of a driver. In other words, if you use a driverless
-form on a page where you need to get the model from the route like `/appointments/1/edit`, you'll need to resolve the first appointment model yourself. No driver
-means Iridium can not talk to your data sources on your behalf.
+They also need their own [Action](#action): a form's default action saves through its driver, so submitting a driverless form without one fails.
+
+Driverless forms also never load a record for your callbacks: only a driver lets Iridium turn a route value (like an id) into a model.
+If you use a driverless form on a page like `/appointments/1/edit`, load the appointment yourself (e.g. with `ctx.Param("id")` inside [FillModel](#fillmodel)).
 
 :::details Driverless Form Example
-In this example, we have a basic form that reads and writes to a global singleton Process struct called `CurrentProcess`.
+In this example, we have a basic form that reads and writes to a global singleton `Process` struct called `ProcessStore`.
 
 This allows a user to specify if they want to run a process and how many times they'd like to.
-```go
-// ProcessStore is some global config the form
-// will update
-var ProcessStore *Process
 
-// Process is some generic example struct to say
-// turn on a server process and run it X times.
-type Process struct {
-    Enabled bool
-    ExecuteCount int
-}
+<<< @/sandbox/forms/process/process.go#driverless{go}
 
-Form().
-    // Fill model requires you to return a model (in this case Process)
-    // for Iridium to source the values for your form on its inital load
-    FillModel(func(ctx *ctxForm.FormSubmit[Process]) (*Process, error) {
-        // We'll return our global singleton here.
-        return ProcessStore, nil
-    }).
-    Schema(
-        FormSwitch("Enabled"),
-        FormInput("ExecuteCount").
-            Label("Run X times").
-            Integer(),
-    ).
-    // Action will run when a form is submitted and all validation has passed.
-    // It provides a new process struct with the user's data inserted in 
-    // the `model` var as well as the current request context in `ctx`
-    Action(func(model *Process, ctx *ctxForm.FormSubmit[Process]) error {
-        // Update the global singleton with the new data
-        // (required if you want the updated values to show on the next render)
-        ProcessStore = model
-        // An example of launching the process
-        if model.Enabled {
-            return runProcess(model.ExecuteCount)
-        }
-        return nil
-    })
+<IridiumDemo id="forms-driverless" />
 
-func init() {
-    ProcessStore = &Process{}
-}
-```
-
-
+*Submit it, then reload the page: the form fills from `ProcessStore` again.*
 :::
 
 ---
@@ -270,105 +181,120 @@ func init() {
 ## Schema
 The `Schema` method defines the actual form's schema. It accepts a list of [components](#form-components) to populate the form with:
 
-```go
-Form().
-    Schema(
-        FormSwitch("Active"),
-        FormTime("DOB"),
-        FormGrid("my-grid").
-           Schema(
-                TextInput("Name")
-           ),
-    )
-```
-## Fixed Columns
-The `FixedColumns` method defines how many columns the form has.
+<<< @/sandbox/forms/index.go#schema{go}
 
-```go
-// static
-Form().
-    FixedColumns(3).
-    Schema(
-        // All three will be side-by-side in the form
-        FormInput("Name"),
-        FormTime("DOB"),
-        FormSwitch("Active"),
-    )
+<IridiumDemo id="forms-schema" />
 
-// callback
-Form().
-    FixedColumns(func (ctx *ctxPage.FormSubmit[T]) int {
-        return 3
-    })
-```
+## Schema Columns
+A form lays its components out on a grid. By default that grid has **one** column, so every component sits on its own row.
+Components can span several columns with `ColumnSpan` & friends, see [fields](./components/fields/index.md#column-span).
 
+### SchemaColumnsFixed
+The `SchemaColumnsFixed` method sets the same number of columns at every screen size.
 
-## Columns
-The `Columns` method defines how many columns the form has using tailwind's reactive [grid-col class](https://tailwindcss.com/docs/grid-column).
-The columns of the grid will react based on the view port.
+::: code-group
+<<< @/sandbox/forms/index.go#columns-fixed{go} [static]
+<<< @/sandbox/forms/index.go#columns-fixed-fn{go} [callback]
+:::
 
-```go
-// static
-Form().
-    Columns(map[string]int{
-        "xs": 1,
-        "sm": 2,
-        "lg": 4,
-    }).
-    Schema(
-        // one top of each other for xs view port
-        // Name + DOB same line for sm view port
-        // All three on same line for lg view port
-        FormInput("Name"),
-        FormTime("DOB"),
-        FormSwitch("Active"),
-    )
-    
-// callback
-Form().
-    ColumnsFn(func (ctx *ctxPage.FormSubmit[T]) map[string]int {
-        return map[string]int{
-            "xs": 1,
-            "sm": 2,
-            "lg": 4,
-        }
-    })
-```
+<IridiumDemo id="forms-columns-fixed" />
+
+### SchemaColumns
+The `SchemaColumns` method sets how many columns the form has per breakpoint, using tailwind's responsive [grid-cols classes](https://tailwindcss.com/docs/grid-template-columns).
+The keys are `xs`, `sm`, `md`, `lg`, `xl` and `2xl`. Breakpoints you leave out take the value of the next smaller one (`xs` defaults to 1).
+
+::: code-group
+<<< @/sandbox/forms/index.go#columns{go} [static]
+<<< @/sandbox/forms/index.go#columns-fn{go} [callback]
+:::
+
+<IridiumDemo id="forms-columns" />
 
 ## Driver
-The `Driver` method allows you to set the driver of the form
+The `Driver` method sets the form's driver:
 
-```go
-// get a driver
-myDriver := gormDriver.Get[MyModel]()
-
-Form().
-    Driver(myGormDriver)
-```
+<<< @/sandbox/forms/index.go#driver-method{go}
 
 :::info Alternative
-The driver is generally set not with the `Driver` call, but instead the `Form` call like so:
+The driver is generally not set with the `Driver` call, but instead in the `Form` call like so:
 
-```go
-myDriver := gormDriver.Get[MyModel]()
-Form(myDriver)
-```
+<<< @/sandbox/forms/index.go#register-driver{go}
 :::
 
 ## Disabled
-The `Disabled` method will disable the form and apply disabled to all the form components:
+The `Disabled` method will disable the form and all of its components, and hide the submit button:
 
-```go
-// static
-Form().
-    Disabled()
-    
-// callback
-Form().
-    DisabledFn(func (ctx *ctxPage.FormSubmit[T]) bool {
-        return true
-    })
-```
+::: code-group
+<<< @/sandbox/forms/index.go#disabled{go} [static]
+<<< @/sandbox/forms/index.go#disabled-fn{go} [callback]
+:::
+
+<IridiumDemo id="forms-disabled" />
+
+## Card
+`Card` places the form inside a bordered card. `CardFn` is the callback variant.
+
+<<< @/sandbox/forms/index.go#card{go}
+
+<IridiumDemo id="forms-card" />
+
+## Submit Button
+### SubmitLabel & SubmitTooltip
+`SubmitLabel` changes the submit button's text (default "Submit") and `SubmitTooltip` adds a tooltip to it. Both have `Fn` callback variants.
+
+<<< @/sandbox/forms/index.go#submit-label{go}
+
+<IridiumDemo id="forms-submit-label" />
+
+### SubmitButtonFn
+`SubmitButtonFn` replaces the submit button with the templ component its callback returns. You own the markup, so make sure it renders a `type="submit"` control.
+That goes for Iridium's own button block too: it renders `type="button"` unless you give it a type (`Attributes(templ.Attributes{"type": "submit"})`).
+
+<<< @/sandbox/forms/index.go#submit-button{go}
+
+<IridiumDemo id="forms-submit-button" />
+
+### HideFooter
+`HideFooter` removes the form's footer, submit button included. Handy for display-only forms. `HideFooterFn` is the callback variant.
+It only hides the button: the server still accepts a submit. For a form that must refuse saves, use [Disabled](#disabled) or `Operation("view")` (see [Other options](#other-options)).
+
+<<< @/sandbox/forms/index.go#hide-footer{go}
+
+## Requires Confirmation
+`RequiresConfirmation` asks the user to confirm before the form's [Action](#action) runs. The dialog only opens once validation has passed.
+`ConfirmationTitle` and `ConfirmationMessage` change its text, and all three have `Fn` callback variants.
+
+<<< @/sandbox/forms/index.go#confirmation{go}
+
+<IridiumDemo id="forms-confirmation" :min-height="260" />
+
+## After a submit
+After a successful submit, Iridium reloads the page's content so it shows the saved data. You can change that:
+
+* `DisableReloadAfterSubmit()` keeps the submitted form in place instead.
+* `RerenderAfterSubmit()` sends the form back with the state your hooks left it in, which is useful for summaries or previews that are part of the form.
+* `ReloadModalParentAfterSubmit()` reloads the page hosting a modal form, rather than refreshing its table.
+
+A redirect from your hooks (e.g. `ctx.Redirect(...)`) always wins.
+
+<<< @/sandbox/forms/index.go#rerender{go}
+
+<IridiumDemo id="forms-rerender" />
+
+## Success Notification
+Once [Action](#action) and [AfterAction](#afteraction) have succeeded, the form sends its success notification. There's none by default; set one for a
+single form with `SuccessNotification`, or for every form with `DefaultFormSuccessNotification` on your Iridium app. `DisableSuccessNotification()`
+turns it off for one form. Notifications you send yourself from hooks are unaffected.
+
+<<< @/sandbox/forms/index.go#success-notification{go}
+
+<IridiumDemo id="forms-success-notification" />
+
+## Other options
+* `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field, and the server refuses a view form's submits and live updates (a `400`). Iridium's generated pages already set it.
+* `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
+* `ID` and `IDPrefix` give the form an id the server can address, and `WarnOnRecordChange` warns editors when someone else saves the record, see [SSE](./sse.md).
+
 <br/>
 
 ___
@@ -378,155 +304,178 @@ ___
 # Form Lifecycle Hooks
 Forms have a series of hooks that allow you to further control the form's different lifecycles.
 
+Every hook receives the form's context, a `*ctxform.FormSubmit[T]` (from `github.com/goiridium/iridium/core/context/ctxform`). The most useful parts of it are:
+
+| Method | What it does |
+|--------|--------------|
+| `ctx.FormModel()` | Builds a fresh `*T` from the form's current values (on top of the loaded record, if there is one) |
+| `ctx.Save()` | Saves `FormModel()` through the form's driver: updates when editing a record, creates otherwise. Returns the driver's model |
+| `ctx.Record()` | The record the form is editing, loaded by the driver or [FillModel](#fillmodel). `nil` on a create form, unless `FillModel` returns one |
+| `ctx.State()` | A read-only snapshot of the form's values, by path: `ctx.State().Get("Email")` |
+| `ctx.SetStateValue(path, value)` | Sets a field's value, e.g. `ctx.SetStateValue("Quantity", formstate.Present("1"))` |
+| `ctx.ClearState(path)` / `ctx.ResetState(paths...)` | Empties a field / forgets fields' values |
+| `ctx.Halt(msg)` | Stops the lifecycle and shows `msg` to the user, see [Halt](#halt) |
+| `ctx.Operation`, `ctx.GetRecordID()`, `ctx.Param(name)` | The form's operation, the record's id, and route values |
+
 Forms have three core lifecycles:
-1. Fill - Load the initial form and populate the fields
-2. Action - Submit the form
+1. Load - Load the initial form and populate the fields
+2. Submit - Submit the form
 3. Live - Perform a [live](./reactivity.md#live) request
 
 Different lifecycles run different hooks sequentially:
 
-| Lifecycle | Hooks                                                                                                                                                     |
-|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Load      | [Fill](#fill) / [FillModel](#fillmodel)<br/>[MutateFormDataBeforeFill](#mutateformdatabeforefill)<br/>[AfterFill](#afterfill)                             |
-| Action    | [MutateFormDataBeforeValidation](#mutateformdatabeforevalidation)<br/>[BeforeAction](#beforeaction)<br/>[Action](#action)<br/>[AfterAction](#afteraction) |
-| Live      | Only runs field level lifecycle hooks                                                                                                                     |
+| Lifecycle | Hooks, in order                                                                                                                                                                                                                                                                      |
+|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Load      | [FillModel](#fillmodel) (or the driver loads the record)<br/>[FillState](#fillstate)<br/>[MutateStateBeforeFill](#mutatestatebeforefill)<br/>each field's [MutateStateBeforeFill](./components/fields/index.md#mutatestatebeforefill)<br/>[AfterFill](#afterfill) |
+| Submit    | [MutateStateBeforeValidation](#mutatestatebeforevalidation)<br/>each field's [MutateStateBeforeValidation](./components/fields/index.md#mutatestatebeforevalidation)<br/>field [rules](./validation.md)<br/>[BeforeAction](#beforeaction)<br/>[Action](#action)<br/>[AfterAction](#afteraction)<br/>[success notification](#success-notification) |
+| Live      | Only runs field level hooks, like [AfterStateUpdated](./reactivity.md#afterstateupdated)                                                                                                                                                                                             |
 
 
-*If any hook returns an error or fails, it short-circuits the execution and returns an error to the client*
+*If any hook returns an error or fails, it short-circuits the execution and returns an error to the client. If any field fails its rules, the submit stops before `BeforeAction` and the user sees the field errors.*
+
+For what Iridium checks before any of these hooks run, see [How Forms Work](./advanced.md).
 
 
 ## Data Hooks
 Used to define where the form's initial data comes from.
 
-### `Fill`
-*Prefer [FillModel](#fillmodel) when possible*
-
-Using the `Fill` method allows you to directly provide the `url.Values` used to populate your form's fields.
-
-```go
-Form().
-    Schema(
-        FormInput("Name"),
-    ).
-    Fill(func(ctx *ctxPage.FormSubmit[T]) (url.Values, error) {
-        // return a map[string][]string a.k.a url.Values here that directly matches your form elements
-        return map[string][]string{
-            "Name": []string{"Larry Smith"},
-        }, nil
-    })
-```
-
 ### `FillModel`
-Fill model allows you to provide a model you create or source form elsewhere, that is then interpreted by Iridium into `url.Values`. 
+`FillModel` lets you provide the model the form starts from: one you create, or source from elsewhere. Iridium turns it into the fields' values for you.
+It replaces the driver's record lookup, and whatever it returns is also what `ctx.Record()` gives your other callbacks.
 
-It's the preferred way to load
-data into your form from a struct since it lets Iridium handle the complex struct -> `url.Values` parsing for you.
+It's the preferred way to load data into a driverless form, since it lets Iridium handle the struct -> field value conversion for you.
 
-```go
-Form().
-    Schema(
-        FormInput("Name"),
-    ).
-    FillModel(func(ctx *ctxPage.FormSubmit[T]) (*T, error) {
-        return &T{
-            Name: "Hello",
-        }, nil
-    })
-```
+<<< @/sandbox/forms/index.go#fill-model{go}
 
+<IridiumDemo id="forms-fill-model" />
+
+:::info Zero values
+The form shows the model as it is, zeros included: a `Quantity` of `0` renders as `0`. If a field should start empty (showing its `DefaultValue`, say), leave it empty
+in the model, e.g. with a nil pointer. Only a create form *without* `FillModel` skips zero values, since its model is the empty struct.
+:::
+
+### `FillState`
+`FillState` runs once on the initial render, after the record (if any) has been loaded. Use it to set individual fields' starting values by path with
+`ctx.SetStateValue`, `ctx.ClearState` and friends. It's also how you fill [orphaned](#orphaned-names) fields.
+
+<<< @/sandbox/forms/index.go#fill-state{go}
+
+<IridiumDemo id="forms-fill-state" />
+
+## Hydration Hooks
+These hooks relate to filling schema components with data.
+
+### `MutateStateBeforeFill`
+Modify the loaded values before they are rendered into the fields (e.g., force a value, normalize input, format strings).
+
+<<< @/sandbox/forms/index.go#mutate-before-fill{go}
+
+<IridiumDemo id="forms-mutate-before-fill" />
+
+*Fields have their own [MutateStateBeforeFill](./components/fields/index.md#mutatestatebeforefill), which runs right after this one.*
+
+### `AfterFill`
+Runs once every field has its starting value, just before the form is rendered.
+
+<<< @/sandbox/forms/index.go#after-fill{go}
+
+## Validation Hooks
+Validation hooks relate to validating each form's fields during submission. Fields contain their own [rules](./validation.md) to check their validity, but these are additional hooks that allow you to change all the fields together prior to validation.
+
+### `MutateStateBeforeValidation`
+`MutateStateBeforeValidation` allows you to change the form's values before your fields' rules run.
+
+<<< @/sandbox/forms/index.go#mutate-before-validation{go}
+
+<IridiumDemo id="forms-mutate-before-validation" />
+
+*Type `  Ada  ` (with spaces) and submit: the spaces are trimmed before `MaxLength(5)` checks it.*
 
 ## Action Hooks
-These hooks **only run on a final submission** (e.g., clicking **Submit**) and **after** your field's validation rules & form's validation hooks have passed.
+These hooks **only run on a final submission** (e.g., clicking **Submit**) and **after** your fields' validation rules & your form's validation hooks have passed.
 
 ### `BeforeAction`
-`BeforeAction` is a hook that runs just before the [Action](#action) callback is called.
+`BeforeAction` is a hook that runs just before the [Action](#action) callback is called. Returning an error aborts the submit.
 
-```go
-Form().
-    BeforeAction(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
-		// You could log something out here, or one last change to the model!
-	})
-```
+<<< @/sandbox/forms/index.go#before-action{go}
 
-Before action is a great place to do any final clean-up before calling [Action](#action). For example, say you have a Time selector on your form, yet your model only
-accepts a `int64` representing unix time not an actual `time.Time` variable. Here is where you'd write a conversion by accessing the raw data field apart of `*ctxForm.FormSubmit` and inserting it manually into your model.
+<IridiumDemo id="forms-before-action" />
+
+`BeforeAction` is a great place to do any final clean-up before calling [Action](#action). Values you set here are validated again before `Action` sees them.
 
 ### `Action`
 The primary operation to perform once the form is submitted. Usually, you'd call your driver to persist the model here, but you can do anything. If you're using a driverless form,
 here is where you might pass your model to a processing function, or store it in memory.
 
-```go
-// This action will create a model
-Form(myDriver).
-    Action(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
-        _, err := ctx.Driver.Create(model)
-        return err
-    }).
-```
+<<< @/sandbox/forms/index.go#action{go}
+
+<IridiumDemo id="forms-action" />
+
+If you don't set an `Action`, the form saves through its driver, which is the same as writing:
+
+<<< @/sandbox/forms/index.go#action-save{go}
 
 :::info Drivers
-Often you'll call directly on your driver from the `ctxPage.FormSubmit[T]` context here to save/update/upsert your model.
-The driver you instantiated your form with is passed all the way through to that ctx for that purpose.
+Often you'll call `ctx.Save()` here to create/update your model. The driver you instantiated your form with is passed all the way through to the `ctx` for that purpose
+(as `ctx.Driver`, if you want to call it yourself).
 
-If you built your create/edit pages off our templates, we've already attach the correct Action for your that will call your driver.
+If you built your create/edit pages off our templates, they already save through your driver.
 :::
 
 ### `AfterAction`
-Runs after [Action](#action), if [Action](#action) did not return an error.
+Runs after [Action](#action), if [Action](#action) did not return an error. Returning an error here doesn't undo `Action`'s work.
 
-This is a good place to write a log statement, issue a redirect using the `ctx`, or send a [notification](../notifications/index.md).
+This is a good place to write a log statement, send a [notification](../notifications/index.md), or issue a redirect using the `ctx`:
 
-```go
-Form(myDriver).
-    AfterAction(func(model *T, ctx *ctxPage.FormSubmit[T]) error {
-	    ctx.HxRedirect("/admin/")
-        return nil
-	})
-```
+::: code-group
+<<< @/sandbox/forms/index.go#after-action{go} [notification]
+<<< @/sandbox/forms/index.go#after-action-redirect{go} [redirect]
+:::
+
+<IridiumDemo id="forms-after-action" />
 
 :::warning Model mutations in Action
 Be mindful of model state changes that occur during Action, especially when using a database driver.
 
-The model instance passed to AfterAction references the Go struct as it existed before persistence, not necessarily the version after the database operation.
+`ctx.FormModel()` builds the model from the form's values. It is not the version after the database operation. For example, GORM may set IDs, timestamps
+and defaults while saving.
 
-For example, GORM may mutate the model during save/update hooks (e.g., setting IDs, timestamps, defaults). The GORM driver returns an updated model reference after these operations.
+If your logic depends on the model's final persisted state, use the model `ctx.Save()` returns: it's the one the driver handed back.
+After a successful `Save`, `ctx.Record()` returns it too, including in `AfterAction`.
 
-If your AfterAction logic depends on the model’s final persisted state, you should use the model returned by the driver rather than the original struct passed into the hook. You
-can either write your `AfterAction` logic then inside of `Action` as well, or just update the model pointer in `Action` to pass it through to `AfterAction`.
+<<< @/sandbox/forms/index.go#action-saved-model{go}
 :::
 
-## Hydration Hooks
-These hooks run relate to filling schema components with data.
+### What a submit checks
+Every submit checks the form again as it runs: the page's access, the form's `Disabled`, each field's visibility and rules, and a select's options. So if a user's
+permissions change while they have a form open, the submit follows the new ones.
 
-### `MutateFormDataBeforeFill`
-Modify the raw `url.Values` before they are applied to the model (e.g., force a value, normalize input, format strings).
+A couple of things still come from the moment the form was shown:
+* A read-only `Dehydrated` field saves the value it had when the form was rendered. If a value must be current when it's saved (a price, a status), work it out in `Action`.
+* Submitting a create form twice creates two records, just like filling it in twice would. If that matters, check for an existing record in `Action`.
 
-```go
-Form().
-    MutateFormDataBeforeFill(func(data url.Values, ctx *ctxPage.FormSubmit[models.User]) error {
-		
-	})
-```
+### `Halt`
+Any hook (and any field callback) can stop the lifecycle with `ctx.Halt(msg)`. Iridium shows `msg` to the user as a danger notification, so write it for them,
+not for your logs. A halted submit's notification is titled "Action failed" with `msg` beneath it; a halt anywhere else (a live update, a fill, an upload) uses `msg` as the title. Return its result to stop right away:
 
-### `AfterFill`
-Runs after the model struct has been hydrated with the form values.
+<<< @/sandbox/forms/index.go#halt{go}
 
-```go
-Form().
-    AfterFill(func(ctx *ctxPage.FormSubmit[models.User]) error {
-		
-	})
-```
+<IridiumDemo id="forms-halt" />
 
-## Validation Hooks
-Validation hooks relate to validating each form's fields during submission. Fields contain their own [rules](./validation.md) to check their validity, but these are additional hooks that allow you to mutate all the fields togther prior to validation.
+*Submit the form: the save is refused, the form comes back with the user's input in place, and the message shows as a notification.*
 
-### `MutateFormDataBeforeValidation`
-`MutateFormDataBeforeValidation` allows you to change the form data before running your fields validation hooks.
+A `Halt` from [BeforeAction](#beforeaction), [Action](#action) or [AfterAction](#afteraction) answers like a failed validation (a `422`):
+nothing after it runs, no [success notification](#success-notification) is sent and the page stays where it is. The response also carries
+an `X-Iridium-Halt: true` header, so a test (or a client that isn't htmx) can tell a halt from a validation failure.
 
-```go
-Form().
-    MutateFormDataBeforeValidation(func(data url.Values, ctx *ctxPage.FormSubmit[T]) error {})
-```
+A `Halt` from a [live](./reactivity.md#live) hook (such as [AfterStateUpdated](./reactivity.md#afterstateupdated)) works the same way: the form
+is re-rendered with the user's change in place, and your message is the only notification. The response is a `200` with the same `X-Iridium-Halt: true` header.
 
+<<< @/sandbox/forms/index.go#halt-live{go}
 
+<IridiumDemo id="forms-halt-live" />
+
+*Type an email and pause: the lookup fails, and what you typed stays put.*
+
+Use `Halt` for problems the user can't fix by editing the form (a failed network call, a broken invariant). For a problem with one field's value, fail that
+field's [rules](./validation.md) instead, so the user sees it next to the field.

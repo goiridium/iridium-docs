@@ -13,7 +13,7 @@ type State = 'idle' | 'starting' | 'live' | 'unsupported' | 'error'
 const state = ref<State>('idle')
 const root = ref<HTMLElement>()
 const frame = ref<HTMLIFrameElement>()
-const height = ref(Math.max(props.minHeight, 96))
+const height = ref(96)
 const version = ref('')
 const log = ref<{ n: number; method: string; path: string; status: number; ms: number; stream: boolean }[]>([])
 
@@ -63,14 +63,19 @@ function onLoad() {
   state.value = 'live'
   syncTheme()
   watchDoc?.()
-  // size the frame to the page, and to any open dropdown or toast over it
+  // size the frame to the page, and to any open dropdown, date picker or toast
+  // over it; minHeight is room kept for an overlay, so it applies only while
+  // one is open and a closed example takes no more space than its content
   const fit = () => {
     const app = doc.querySelector('[data-app]') ?? doc.body
     let bottom = app.getBoundingClientRect().height
-    for (const el of doc.querySelectorAll('[data-popover], .ir-toast-item')) {
-      if (el.getClientRects().length) bottom = Math.max(bottom, el.getBoundingClientRect().bottom + 16)
+    let open = false
+    for (const el of doc.querySelectorAll('[data-popover], .flatpickr-calendar.open, .ir-toast-item')) {
+      if (!el.getClientRects().length) continue
+      open = true
+      bottom = Math.max(bottom, el.getBoundingClientRect().bottom + 16)
     }
-    height.value = Math.ceil(Math.max(props.minHeight, bottom))
+    height.value = Math.ceil(open ? Math.max(props.minHeight, bottom) : Math.max(96, bottom))
   }
   const ro = new ResizeObserver(fit)
   ro.observe(doc.body)

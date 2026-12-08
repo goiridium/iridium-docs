@@ -4,3 +4,9 @@
 node_modules
 .vitepress/dist
 .DS_Store
+
+# Agent working notes stay on the machine that made them.
+.claude/
+
+# VitePress caches, wherever they are written.
+**/.vitepress/cache/

@@ -1,0 +1,600 @@
+# Versions & Upgrading
+
+## Where Iridium is
+Iridium is in **alpha**. Releases are tagged `v0.3.0-alpha.N` (earlier ones `v0.2.0-alpha.N`, `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
+
+What that means for you:
+* APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
+* There's no compatibility promise until v1. After that, we'll follow semantic versioning.
+* Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
+
+::: tip These docs match v0.3.0-alpha.1
+Everything here is written and checked against **v0.3.0-alpha.1**. The live examples aren't screenshots: they're a real Iridium app built
+against that exact version, compiled to WebAssembly and running in your browser.
+:::
+
+## Upgrading
+1. Pull in the new version:
+   ```sh
+   go get github.com/goiridium/iridium@v0.3.0-alpha.1
+   ```
+2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
+   ```sh
+   go generate ./...
+   ```
+3. Build and vet. Renamed or removed methods show up here as compile errors:
+   ```sh
+   go build ./... && go vet ./...
+   ```
+4. Re-run your tests.
+5. If you [override views](../advanced/overriding/component_views.md) or write your own components, regenerate your templ files (`templ generate`)
+   with the templ version Iridium's `go.mod` asks for, and check your overrides against the views they replace.
+6. If you keep Iridium's [agent guide](./first_steps/agents.md) in your repository, refresh it with `go tool iridium make:agents --force`.
+   This replaces your `AGENTS.md` and `CLAUDE.md`, so add your own lines back afterwards.
+7. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
+   Some changes are behaviour only and won't show up as compile errors.
+
+## Changelog
+Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
+
+<Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.3.0-alpha.1
+_December 7, 2026_
+
+The first public release. One change since v0.2.0-alpha.10:
+
+* The link Iridium prints when it starts opens your first panel (such as `http://localhost:3333/admin`) instead of the site root,
+  which usually shows nothing.
+
+### v0.2.0-alpha.10
+_December 7, 2026_
+
+* `ListPage` is served at its resource's own path (`/admin/books`) instead of `/admin/books/list`, matching the pages `make:resource`
+  writes. Update any links or bookmarks to the old path. See [Generated Pages](../resources/index.md#generated-pages).
+* Tables take a [default sort](../tables/index.md#default-sort): `DefaultSort("CreatedAt", driver.Descending)` orders the rows until
+  the user sorts by a column.
+* A table's columns share its width, so a wide table no longer leaves an empty strip, and resizing a column keeps the table filled.
+  Clicking anywhere along a sortable column's header sorts it. See [Resizable](../tables/columns/index.md#resizable).
+* Tabs on a record's view page (or in any disabled form or layout) show their fields. They used to show no content.
+* Iridium logs at the `info` level by default, so a new app no longer prints its internal diagnostics. Set
+  [`InternalLogLevel`](./global_config.md#internal-log-level) to `config.LogLevelDebug` to see why a request was refused.
+* A form field whose name matches no model field is no longer warned about in development: it's an
+  [orphaned name](../forms/index.md#orphaned-names), and that's intended.
+* The [agent guide](./first_steps/agents.md) fills in the gaps an agent hit building an app from it. Refresh your app's copy with
+  `go tool iridium make:agents --force`.
+* Smaller ones: a select shows the pointer cursor; a compact or mini table has no empty strip after its last column; an app with a
+  user menu no longer logs a resolver warning at every start.
+
+### v0.2.0-alpha.9
+_December 4, 2026_
+
+* An edit form's `ctx.Save()` with the GORM driver now saves its edits to related records too: a `Customer.Name` field, or a
+  [repeater](../forms/components/layouts/repeater.md) over `Lines` (rows are created, updated and deleted to match the form). Only
+  changed columns are written, one level deep. See [Saving related records](../drivers/data/gorm.md#saving-related-records). If you
+  wrapped the driver to save relationships yourself, you can remove that.
+* Pages read [`DefaultScreenSize`](./global_config.md#default-screen-size) when they render, so a page built before `NewApp` gets your
+  setting instead of the default width.
+* `make:resource` writes resources ready for the [type aliases](./code_gen.md): `resource.go` starts with the `//go:generate` line, and
+  its functions are `New`, `ListTable` and `RecordForm` (they were `<Model>Resource`, `Table` and `Form`, which clashed with the
+  generated aliases). It also links its pages: clicking a row opens the record's view page, and the view page has an **Edit** button
+  (`EditButton`, in `edit.go`). Resources you scaffolded earlier are unchanged; see the [CLI guide](./first_steps/cli.md) to add the same.
+* `AppDescription` defaults to empty, and the navigation shows no line under your app's name when it's empty. It used to default to
+  `"v0.1.0"`, so set it if you relied on that line.
+* The starter dashboard shows the Iridium version your app was built with.
+* Startup is quieter: Iridium no longer logs every route and resolver it registers at debug level. The "Registering page" lines remain.
+* Generated edit pages describe themselves as "Edit this Order." instead of "Editing a Order." Run `go generate ./...` to pick it up.
+* The [agent guide](./first_steps/agents.md) is rewritten around how apps are built with Iridium, and matches the layout `init` and
+  `make:resource` write. Refresh your app's copy with `go tool iridium make:agents --force`.
+* Gates and policies are under active development and unsupported during the alpha, so the docs and agent guide no longer list
+  them. Prefer checks on your user type in `CanAccess` and `Can`; see [Authorization](../authentication/index.md#authorization).
+
+### v0.2.0-alpha.8
+_December 3, 2026_
+
+* <Badge type="danger" text="Breaking" /> The eleven mixed-case packages have lowercase names, following Go's convention: `ctxAction`, `ctxBase`,
+  `ctxDriver`, `ctxForm`, `ctxNotification`, `ctxPanel`, `ctxRules`, `ctxTable`, `ctxWidget`, `fieldUtil` and `formConfig` are
+  `ctxaction`, `ctxbase`, `ctxdriver`, `ctxform`, `ctxnotification`, `ctxpanel`, `ctxrules`, `ctxtable`, `ctxwidget`, `fieldutil`
+  and `formconfig`, both in import paths (`core/context/ctxform`) and as identifiers (`*ctxform.Field[T]`). In your app's module:
+  ```sh
+  go get github.com/goiridium/iridium@v0.2.0-alpha.8
+  perl -pi -e 's/\b(ctxAction|ctxBase|ctxDriver|ctxForm|ctxNotification|ctxPanel|ctxRules|ctxTable|ctxWidget|fieldUtil|formConfig)\b/lc($1)/ge' \
+    $(grep -rlE 'ctx(Action|Base|Driver|Form|Notification|Panel|Rules|Table|Widget)|fieldUtil|formConfig' --include='*.go' --include='*.templ' .)
+  go generate ./... && go tool templ generate && gofmt -w . && go build ./...
+  ```
+  The pattern also renames any variable with one of those names, which does no harm.
+* The add-ons have releases built on alpha.8: upgrade them with Iridium (the logger to v0.3.4, the widget gallery to v0.3.3, the layout manager to v0.8.3).
+* `TranslateText` (in `config`, off by default) shows your app's own static text (labels, titles, descriptions, tooltips, tab
+  names, option labels) in the request's locale. Iridium looks each string up in the [translation catalogue](../customization/translations.md),
+  using the text itself as the key. Text without an entry shows as written. See [translating your own text](../customization/translations.md#translating-your-own-text).
+
+### v0.2.0-alpha.7
+_December 2, 2026_
+
+* Charts are drawn with [Chart.js](https://www.chartjs.org/) (MIT) instead of ApexCharts. ApexCharts' licence isn't open source:
+  organizations over USD 2M in revenue needed a paid licence. `ChartData` keeps the same keys and types (`area`, `line`, `bar`,
+  `pie`, `donut`), and adds `polarArea` and `radar`. The chart script is less than half its old size, and still loads only on pages that have a chart. If you
+  wait for charts in your own scripts, the pending marker is `data-chart-pending` and the loaded event is `iridium:charts-loaded`.
+* Every app serves its bundled third-party licence notices at `/static/assets/THIRD_PARTY_LICENSES.txt`.
+
+### v0.2.0-alpha.6
+_December 2, 2026_
+
+* In production Iridium gzips its embedded JS and CSS on the first request and keeps the result, instead of shipping
+  precompressed copies. Brotli is gone: clients that only accept brotli get the files uncompressed.
+
+### v0.2.0-alpha.5
+_December 2, 2026_
+
+* <Badge type="danger" text="Breaking" /> The icons moved to `github.com/goiridium/iridium-icons` (v1.1.0), next to Iridium. They were `github.com/iridiumgo/iridium-icons`, in an organization name nobody holds any more. Iridium's APIs take the new path's `icon.Icon`, so update the icons with Iridium:
+  ```sh
+  go mod edit -droprequire=github.com/iridiumgo/iridium-icons
+  perl -pi -e 's#github\.com/iridiumgo/iridium-icons#github.com/goiridium/iridium-icons#g' \
+    $(grep -rl 'github.com/iridiumgo/iridium-icons' --include='*.go' --include='*.templ' .)
+  go get github.com/goiridium/iridium@v0.2.0-alpha.5 github.com/goiridium/iridium-icons@v1.1.0
+  go tool templ generate && go mod tidy
+  ```
+* The logger and layout manager plugins moved too: `github.com/goiridium/iridium-logger` (v0.3.0) and `github.com/goiridium/iridium-layout-manager` (v0.8.0).
+
+### v0.2.0-alpha.4
+_November 26, 2026_
+
+* Visual fixes: when the sidebar has more links than fit, a line over its footer shows there are more below. The modern sidebar's collapsed rail no longer shows a tooltip with each link's name.
+
+### v0.2.0-alpha.3
+_November 23, 2026_
+
+* The modern sidebar keeps priority header actions and the notifications bell in sight, and its collapsed rail no longer opens flyouts.
+* A vertical mouse wheel scrolls tab strips that overflow sideways.
+* Fixes for submenu placement and pointer handling in action menus.
+
+### v0.2.0-alpha.2
+_November 20, 2026_
+
+* <Badge type="warning" text="Visual change" /> A new sidebar style, `panel.SidebarModern`, is now the default: the sidebar stays collapsed to its icons until the pointer rests beside it, and the top bar's controls move into its bottom row. To keep the old layout, call `SidebarStyle(panel.SidebarTraditional)` on your panel, or pick per request with `SidebarStyleFn`. `HideTopBar` and `RevealTopBar` only apply to the traditional style. See [Sidebar Style](../panels/index.md#sidebar-style).
+* Action menus can nest: `Submenu(items...)` on a menu action opens a panel of more items, in grouped row actions, the right-click row menu and the user menu. See [Grouped actions](../tables/actions/grouped_row_actions.md#submenus).
+* The CLI's `init` writes Iridium's agent guide (`AGENTS.md`, with a `CLAUDE.md` that imports it) into new apps, and `make:agents` writes it into an existing one. See [Building with agents](./first_steps/agents.md).
+* Charts, FilePond and flatpickr load only on pages that use them, and a page downloads only the theme it shows.
+* A language you add with `i18n.SetTranslator` now works in the browser too: the locale switcher, date picker and upload field use your catalogue's locales.
+* Fix: a copied action's routes check the copy's permissions.
+
+### v0.2.0-alpha.1
+_November 18, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+An API clean-up: shorter package and constructor names, one way to do each thing, and typed values where strings and
+milliseconds used to be. Almost all of it shows up as compile errors. To upgrade:
+
+1. Pull in the release: `go get github.com/goiridium/iridium@v0.2.0-alpha.1`.
+2. Fix the imports below, then run `go generate ./...` so your `*_iridium.go` aliases use the new names.
+3. Work through the compile errors with the list below.
+
+**Packages**
+* `core/field/components` is `core/field/fields`, `core/table/column/components` is `core/table/column/columns`,
+  `core/table/filter` is `core/table/filters`, `core/table/action` is `core/table/tableactions`, `core/widget/table`
+  is `core/widget/tablewidget` and `core/widget/form` is `core/widget/formwidget`. Drop the aliases you gave the old
+  packages (`tableComponents`, `tableFilter`, `tableAction`, `widgetTable`, ...) and write the package's own name.
+* `core/page/panel` is `core/page/pages`, and `core/page/panel/IPanel` is part of it: `pages.NewPanelTablePage`,
+  `pages.DefaultOrder`.
+* `core/context`'s own types are in `core/context/ctxBase` (`ctxBase.CustomContext`). `ctxForm`, `ctxDriver` and the
+  other sub-packages keep their paths.
+* A local variable named `fields`, `columns`, `filters` or `pages` hides the package in its scope: rename it.
+* `bootstrap` keeps the [overrides](../advanced/overriding/index.md) (`OverrideView`, `OverrideResolver`, `ViewFor`,
+  ...) and `ResolveConcreteWithRequest`. A package that adds a component of its own imports `bootstrap/extend` for
+  `RegisterContextResolver`, `RegisterContextFactory` and the `MustResolve…` functions.
+
+**Constructors**
+* Constructors drop `Resolvable` and the package's own name: `fields.NewInput`, `actions.NewAction`, `form.New`,
+  `table.New`, `panel.New`, `resource.New`, `menu.New`, `iridium.NewApp`, `config.New`, `config.Set`,
+  `slicedriver.New` and `slicedriver.NewPtr`. Columns and filters drop their noun too: `columns.NewText`,
+  `filters.NewSelect`. The widgets are `chart.New`, `stats.New`, `tablewidget.New` and `formwidget.New`.
+* `gormdriver.Get[T]()` is `gormdriver.New[T]()`, and `NewGormDriver[T](db)` is `NewWithDB[T](db)`.
+* Row and bulk actions take their name alone (drop a `nil` second argument); give another driver with `.Driver(d)`.
+* A page outside a panel is standalone: `NewStandaloneFormPage`, `NewStandaloneTablePage` and
+  `RegisterStandalonePages` (were `NewFormPage`, `NewTablePage` and `RegisterExternalPages`).
+
+**Builders**
+* Every callback builder's name ends in `Fn`: a display field's `StateFn`, `StateArrFn`, `FormatFn` and `URLFn`, a
+  form's `SubmitButtonFn`, a page's `ViewFn`.
+* Navigation builders are `NavLabel`, `NavIcon`, `NavGroup`, `NavOrder`, `NavHidden`, ... (were `Navigation…`), page
+  tab builders `TabLabel`, `TabIcon`, `TabOrder`, ... (were `PageTab…`), and `ShowDeniedNavigation` is `NavShowDenied`.
+* The table's and form's `FEID`, `FEIDFn` and `FEIDPrefix` are `ID`, `IDFn` and `IDPrefix`.
+* Builders that took milliseconds take a `time.Duration` and drop `Ms`: `Debounce(300 * time.Millisecond)`,
+  `Timeout(5 * time.Second)`, `PollInterval(2 * time.Second)`, `SearchDebounce`, `RemoteSearchDebounce` and
+  `CollapseDuration`. Don't just delete `Ms`: a bare number is nanoseconds, and Iridium refuses it.
+* Every on/off builder takes an optional bool: `Sortable()` turns it on, `Sortable(false)` off. `HideFooter(cond)` and
+  the other `Disable…`/`Hide…` builders do too.
+* Every `Attributes` builder takes a `templ.Attributes`, and `AttributesFn` callbacks return one. The button's
+  `SetAttributes` is `Attributes`.
+* `PerPage(25, 50, 100)` takes the sizes as arguments (was a `[]uint`).
+* A table's own callbacks (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, `LoadTableStateUsing`, `OnTableRequest`, ...)
+  get a `*ctxDriver.Table`. Columns and filters keep their `*ctxDriver.Column`.
+* On panels, `Middleware`, `PanelMiddleware` and `AuthMiddleware` add to their list, as a page's `Middleware` does;
+  the `Append…` builders are gone.
+* The middleware are `middleware.Recovery`, `CSRF`, `CORS` and `SecurityHeadersCSP`.
+
+**Forms**
+* Fields take the model alone: `*fields.SelectResolvable[Order]`, not `[Order, string]`.
+* A typed builder (`DefaultValue`, `AfterStateUpdated`, `FormatStateUsing`, ...) reads the field's own type (a string,
+  a bool for a switch, a time for a time field), and its `As` twin reads the type its argument names:
+  `FormInput("Age").Integer().AfterStateUpdatedAs(func(state int, ...) (int, error))`. `Integer()`, `Multiple()` and
+  the like no longer change the field's type. A form panics as it's built on an `As` callback its field can't hold.
+* `ctx.Set("Age", 30)` takes a typed value, and `ctx.GetAs[int]("Age")` and `ctx.GetRawAs[int]("Age")` read one. The
+  generated `Set[T]`, `Get[T]` and `GetRaw[T]` helpers are gone. See [reactivity](../forms/reactivity.md).
+* `AfterStateUpdatedArr` and `FormatStateUsingArr` are gone: use the `As` builders with a `[]string`.
+* A field's `MutateStateBeforeValidate` is `MutateStateBeforeValidation`, as on forms.
+* `OptionsOrderedMap(m)` is `Options(m.Items())`, and a tab filter's `TabsOrderedMap(m)` is `Tabs(m.Items())`.
+  `collections.Option(key, label)` builds one option.
+
+**Contexts and config**
+* `AppEnv` is a `config.Env`: `config.EnvDevelopment`, `config.EnvTest` or, its zero value, `config.EnvProduction`.
+  `config.ParseEnv` reads a name such as `APP_ENV`. `InternalLogLevel` is a `config.LogLevel` (`config.LogLevelInfo`,
+  ...), and `logger.ParseLevel` is `config.ParseLogLevel`. See [configuration](./global_config.md#environment).
+* `ctx.UserAs[*User]()` reads the signed-in user as your type (was `user.As[*User](ctx)`).
+* On the contexts, `GetPanelPath()` is `PanelPath()`, `GetAnonSession()` is `AnonSession()`, `GetRouteValue(name)` is
+  `Param(name)`, and `UserPtr()` is gone (`u, ok := ctx.User()`).
+* `ctx.HXRedirect`, `HXRedirectRaw` and `AppendHXTrigger` are `ctx.Redirect`, `RedirectRaw` and `Trigger`.
+* A notification's `Persist` takes any number of users (`PersistAll` is gone), `n.Send(ctx)` and `n.SendTo(users...)`
+  replace `notification.Notify` and `NotifyTo`, and `MustBeDismissed()` and `NotDismissable()` are `Sticky()` and
+  `Dismissible(false)`.
+
+**New**
+* An action's modal text has callback twins: `ModalTitleFn`, `ModalDescriptionFn` and `ModalSubmitLabelFn`.
+* [Text columns](../tables/columns/text.md) format their values as display text fields do: `Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder`.
+* A column's `StateFnAs` reads the cell's value as the type its callback names.
+
+**Fixed**
+* Tab strips stay on one row and scroll on narrow screens, and a table's top bar wraps only when it must.
+* A table keeps its height while a shorter result replaces its rows.
+* The custom select works from the keyboard, one option per arrow key.
+
+### v0.1.1-alpha.1 and v0.1.0-alpha.26
+_November 11, 2026_
+
+**New**
+* `HideConnectionNotifications` turns off the toasts shown while live updates reconnect. See
+  [configuration](./global_config.md#hide-connection-notifications).
+* `ServeListener` serves your app on a `net.Listener` you own until its context is done, for programs that run
+  Iridium inside something else.
+
+**Fixed**
+* The phone sidebar drawer stays open through live refreshes, and the page-size select in table footers is centred
+  from 560px.
+* Platinum's primary colour is monochrome, and link-style notification actions line up with the message.
+
+### v0.1.0-alpha.25
+_November 11, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* Iridium's module path is now `github.com/goiridium/iridium` (it was `github.com/iridiumgo/iridium`). The icons keep their path, `github.com/iridiumgo/iridium-icons`. To move your app:
+  1. Replace `github.com/iridiumgo/iridium` with `github.com/goiridium/iridium` in your imports and `//go:generate` lines, but leave `github.com/iridiumgo/iridium-icons` as it is.
+  2. Remove the old `require` from your `go.mod`, then pull in the new path:
+     ```sh
+     go get github.com/goiridium/iridium@v0.1.0-alpha.25
+     ```
+  3. Regenerate and tidy: `go generate ./...`, `templ generate` (if you have templ files), then `go mod tidy`.
+  4. If you set `GOPRIVATE` for the old path, you can remove that entry: the new path is public.
+
+### v0.1.0-alpha.24
+_November 11, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A [file upload](../forms/components/fields/file_upload.md) with `Multiple()` is typed `[]string`, so its typed callbacks get every file. Call `Multiple()` before setting them. See [field types](../forms/field_types.md).
+* A standalone `TablePage`'s `CanAccess` gets the page context (`*ctxPanel.PanelPage`), like [every other page's](../pages/common_methods.md#access).
+* A panel at the root of your site (`Path("")` or `Path("/")`) [panics](../panels/index.md#path): give it a path of its own.
+* Two fields with the same name side by side in a form panic, where the second used to replace the first silently.
+
+**New**
+* `Deletable(false)` turns a [file upload](../forms/components/fields/file_upload.md)'s delete off.
+* [SSE](../forms/sse.md) streams are capped (`sse.MaxStreams`, `sse.MaxStreamsPerClient`), and a signed-out visitor's stream is renewed every 30 minutes.
+* A halted request's response carries an `X-Iridium-Halt: true` header, and a halted save's toast is titled "Action failed" with your message beneath. See [forms](../forms/index.md).
+* In development, saving a form logs a warning for each field whose name matches no field of your model (a typo, the wrong case, an unexported field).
+
+**Fixed**
+* Each chart series and slice takes its own colour from your theme (`--chart-1` to `--chart-5`); the CSS workaround is no longer needed.
+* A file upload's limits and `FileRules` are checked again when the form is saved.
+* A gate or policy that panics is logged as an error.
+* A headless form modal's content starts below its close button.
+
+### v0.1.0-alpha.23
+_November 10, 2026_
+
+* Iridium now needs Go 1.27.2 or newer, for that release's HTTP/2 security fixes.
+
+### v0.1.0-alpha.22
+_November 10, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A view form (`Operation("view")`) refuses submits and live updates with a 400.
+* A [select or tab filter](../tables/filters/index.md#hidden) ignores a value it doesn't offer, as if it weren't set. A filter without options still takes any value.
+* A page's [sub-pages and nested pages](../pages/common_methods.md#middleware-routes) get the access their own `SkipAuth()`/`SkipPanel()` ask for, not their parent's: a public page's sub-pages are behind the login unless they skip it too.
+* A [repeater](../forms/components/layouts/repeater.md) or [key value](../forms/components/fields/key_value.md) maximum of `0` allows no rows. Use `repeater.NoMaxCount` for no limit.
+* A [scoped GORM driver](../drivers/data/gorm.md) (`WithGlobalQuery`) no longer saves related records on `Create` and `Upsert` unless you call `WithAssociations()`.
+* Forms, uploads and actions stop reading a request body past [`MaxMultiPartFormSizeBytes`](./global_config.md#max-multipart-form-size) with a 413, with or without `MaxRequestBodySize`. Raise it if you take larger uploads.
+* `sse.Broker.Send` is gone (it sent to everyone). Use `Broadcast`, `ForPanel(p).Broadcast` or `SendToUser`.
+* A remote-search select in a form searches through the form's route (`<form>/form/search?field=...`). Only a custom select view that builds the URL itself needs changing.
+
+**New**
+* [Platinum](../customization/themes.md) is the built-in theme (cool greys with a teal accent, replacing orange), and the default [app icon](./global_config.md#app-icon) is the "Ir" mark (`config.IridiumMark`).
+* [Badges](../tables/columns/badge.md#variant) come in `BadgeSuccess`, `BadgeWarning` and `BadgeInfo` too.
+
+**Fixed**
+* Signing in clears the table searches and filters saved in that browser, like signing out does.
+* Duplicating a repeater row copies only the fields the user can change.
+* Calling `RowActions`, `HeaderActions` (and the other action builders) again removes the replaced actions' routes too.
+* A row whose click URL is a `javascript:` URL isn't clickable, chart labels are shown as text rather than HTML, and stored files aren't kept by shared caches.
+* Plenty of security hardening from an audit; none of it should need changes to your app.
+
+### v0.1.0-alpha.21
+_November 9, 2026_
+
+* [Registered assets](../customization/assets.md#other-files) get URLs that change with their content (`?v=<hash>`), cached for a year, so a deploy reaches browsers on their next page load.
+
+### v0.1.0-alpha.20
+_November 5, 2026_
+
+**New**
+* A [key value](../forms/components/fields/key_value.md) field (`FormKeyValue`) edits a list of string pairs, saved into a `[]Pair` on your model.
+* [Display fields](../forms/components/display/index.md) (`DisplayText`, `DisplayBadge`, `DisplayIcon`, `DisplayImage`, `DisplayColor`, `DisplayKeyValue` and `DisplayRepeater`) show a record's values in place of inputs. A view page is now a form of display fields.
+* `make:resource`'s `view.go` holds a `Details` form for display fields, where the view page used to be the edit form with every input disabled. `Form` is for the create and edit pages only.
+* Each user can pick where their [toasts](../notifications/index.md#position) show (`user.NotificationPositionProvider`).
+* [Error pages](../advanced/overriding/static_views.md#error-pages) have a button back to the panel; `middleware.ErrorPagesWithHome` points it elsewhere.
+
+**Fixed**
+* Saving a repeater with no rows keeps the record's empty list, where it used to come back `nil` (and a JSON column stored `null` instead of `[]`).
+* A panel page's header actions stay on one row at the right, and the user menu centres a name without a description.
+
+### v0.1.0-alpha.19
+_November 3, 2026_
+
+**Fixed**
+* In the dark theme, the first chart series and stat icons take the primary colour, like they do in the light theme. Chart colours 3 and 5 changed to blue and yellow so they stand apart from it.
+* A [row tint](../tables/index.md#row-styling) or badge colour that isn't a plain hex colour (`rgb()`, `oklch()`, `color-mix()`, `var()`, ...) keeps the theme's text colour, so it stays readable in dark mode.
+* Narrow tables (a table widget, a phone) stack their title and description, the page-size select no longer sits on the paginator, and a [live table](../tables/live.md) with nothing else in its top bar shows its pause toggle in the title or footer instead of an empty bar.
+* A table widget is drawn in one card, a radio field's label lines up like every other field's, and a footer with one record says "Total: 1 record".
+
+### v0.1.0-alpha.18
+_October 28, 2026_
+
+**New**
+* [`ClickHiddenFn` and `DoubleClickHiddenFn`](../tables/index.md#click) turn a table's click or double-click off on some rows.
+* [`MaxParallelUploads`](../forms/components/fields/file_upload.md#max-parallel-uploads) sets how many files a file upload sends at once.
+
+**Fixed**
+* Files uploaded together can no longer slip past the [temporary limits](../forms/components/fields/file_upload.md#temp-max-file-count).
+* The file upload no longer shows a download icon beside each file (it didn't work).
+* Infinite tables are capped in height before they first paint, rows no longer fade in, and a large toast stack collapses smoothly.
+
+### v0.1.0-alpha.17
+_October 26, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+Most of this release is compile-time work: much less of Iridium is compiled and linked once per model, so apps with many models build faster and smaller. Apps using the builders and generated aliases shouldn't need to change, but code reaching into Iridium's internals may:
+* `table.TableInstance`, `table.TableRowInstance` and `widget/table.TableWidgetInstance` lost their type parameter. Their [view overrides](../advanced/overriding/component_views.md#tables) now apply to every model's tables; an override for one model's column or tab filter still applies to that model only.
+* A table widget for a model with no table page of its own no longer needs `batch.RegisterUserType`.
+* `panel.PanelPageResolvable` and `panel.NewPanelPage` lost their model type parameter.
+* Field builders lost their internal getters and setters (`GetName`, `GetDataPath`, `SetFormRoute`, `GetAfterStateUpdated`, ...). Read a field's name and place from `f.FieldNode()`. On a field type of your own, Iridium now only calls `FieldNode()`, `Resolve` and `Copy` (plus the state and layout interfaces it implements): a hook getter you define still compiles but is never asked, so set it with the field's builders instead.
+
+**New**
+* [`iridium prune:aliases`](./code_gen.md#pruning-unused-helpers) removes the generated helpers nothing in your module uses, so it compiles faster (a cold build of one real app went from about 143s to 55s). `go generate` brings them back.
+
+### v0.1.0-alpha.16
+_October 21, 2026_
+
+**Fixed**
+* A range [time filter or field](../tables/filters/time.md#range) closed after picking one day sends a range of that day, instead of nothing.
+* Selecting text in a modal, the confirmation dialog or the notification centre and releasing past its edge no longer closes it.
+
+### v0.1.0-alpha.15
+_October 21, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* A page whose `CanAccess` refuses the user [leaves their sidebar and page tabs](../pages/common_methods.md#access), along with what's beneath it, instead of showing greyed out. Call `ShowDeniedNavigation()` on the panel (or on one page, group or resource) to keep showing denied entries greyed out.
+
+**New**
+* `CanAccess` on [navigation groups and resources](../panels/index.md#access) guards every page beneath them. The checks stack with the pages' own.
+* [`SingleLine`](../forms/components/fields/select.md#single-line) keeps a multiple select's badges on one row that scrolls sideways, on form selects and [select filters](../tables/filters/select.md#single-line).
+* [Tab filters](../tables/filters/tabs.md#label-description): `Label("")` shows no label above the tabs.
+
+**Fixed**
+* Field tooltips open above modals instead of being cut off by them, and work on touch screens.
+
+### v0.1.0-alpha.14
+_October 19, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* Iridium's cookie names come from the new [`CookiePrefix`](./global_config.md#cookie-prefix) (default `ir-`), so two apps on one host no longer sign each other out. The `ctxkeys.AuthSessionID`, `AnonSessionID`, `CSRFSession` and `FormBindingID` constants and `globals.CookieName` are gone: read the names with `cfg.SessionCookieName()`, `CSRFCookieName()` and `AnonCookieName()`. The default names are unchanged.
+
+### v0.1.0-alpha.13 and v0.1.0-alpha.12
+_October 19, 2026_
+
+* A multi-value field (a multiple select, say) inside a [repeater](../forms/components/layouts/repeater.md) row is filled with its saved values.
+
+### v0.1.0-alpha.11
+_October 14, 2026_
+
+* An untouched empty [password](../forms/components/fields/text.md#visual-password) no longer shows a validation error when another field updates live.
+
+### v0.1.0-alpha.10
+_October 14, 2026_
+
+**New**
+* [Rolling sessions](../authentication/logins/user_auth.md#rolling-sessions): the opt-in `middleware.RefreshSession` keeps active users signed in, up to `AbsoluteMax` (24 hours by default).
+* Tables move with [Page Up, Page Down, Home and End](../tables/index.md#keyboard).
+* The header checkbox explains itself with a *Select visible rows* tooltip.
+
+**Fixed**
+* The submit spinner shows for every save, from the moment it's clicked, including a wizard's Submit and a save waiting on a live update.
+* The [confirmation dialog](../actions/index.md#requires-confirmation) opens on its confirm button, so <kbd>Enter</kbd> confirms instead of cancelling.
+* Row checkboxes stay on their records after a table refresh.
+* Smaller polish: tab panels and wizard steps appear without a transition, the colour picker and the page-size select line up with the other inputs.
+
+### v0.1.0-alpha.9
+_October 13, 2026_
+
+The last of the docs rewrite's open questions, decided.
+
+<Badge type="danger" text="Breaking" />
+
+* A [custom field](../forms/components/fields/custom.md) whose component sends nothing under its name keeps its stored value, instead of the form being refused. `ClearWhenOmitted()` empties it instead.
+* A [colour field](../forms/components/fields/color.md) can be empty: it shows no colour and posts nothing, and a clear button empties a picked colour.
+* A [wizard](../forms/components/layouts/wizard.md#grid-columns) step lays its fields out in a grid, like a tab: set `SchemaColumns` on the step, and `ColumnSpan` on its fields.
+* Removed, since nothing is deprecated before a public release: `NavSideFullyCollapsible`, the pages' `Breadcrumbs`/`BreadcrumbsFn`, the view names nothing rendered, the duplicate resolver names (use `FormPanelPageResolver`, `FormResolverLive` and `FormResolverAction`), the layouts' `ColumnsFixed` (use `ColumnSpanFixed`), the chart concrete's `Options`, and the translations of rules Iridium doesn't have.
+
+**New**
+* [LiveOnBlur](../forms/reactivity.md#liveonblur): a field you type into sends its change when the user leaves it.
+* `ColumnSpanFullFn` on [fields](../forms/components/fields/index.md#columnspanfull) and [layouts](../forms/components/layouts/index.md#columnspanfull).
+* [NotRegex](../forms/validation.md#not-regex) and `NotRegexFn`.
+* The generated aliases include `FormWizard` and `WizardStep`.
+
+**Documented**
+* `middleware.Lang` goes before `middleware.Spa` in `PanelMiddleware`, see [translations](../customization/translations.md#per-reader-language).
+
+### v0.1.0-alpha.8
+_October 12, 2026_
+
+<Badge type="danger" text="Breaking" />
+
+* An action's [attributes](../actions/index.md#attributes-client-side) now win over the ones Iridium sets to run it (`hx-post`, `hx-swap`, a link's `href` and `target`), the same way a field's already did. If you set one of those on an action by accident, it now changes what the button does.
+
+### v0.1.0-alpha.7
+_October 12, 2026_
+
+Fixes from rewriting these docs: we tried every example on these pages, and we fixed nearly everything that didn't do what it said.
+
+<Badge type="danger" text="Breaking" />
+
+* Resources have no `Driver` or `DriverFn` any more (nothing read them, and a `DriverFn` that scoped rows scoped nothing). Delete them; each page's [table](../tables/data_source.md) and [form](../forms/index.md) takes the driver. `make:resource` no longer writes one.
+* Policies are called explicitly instead of by method name, which also stops them bloating your binary: build one with `policy.For[Model]().Ability("view", p.View)`, or implement `policy.Policy` (`Authorize(ctx, ability, args...)`). `Before`/`After` methods become `BeforeFn`/`AfterFn`.
+* A select or radio group's `MultipleFn` gives the field a `[]string` value, as `Multiple()` does, so typed callbacks set after it take `[]string`.
+* `Set`, `SetArr` and the generated `Set[T]` return an error, and change nothing, for a value the field can't hold. Handle the error, and regenerate your [aliases](./code_gen.md).
+* `TableDefinition.DefaultFilters()` returns `map[string]any`: a multiple filter's defaults are a `[]string`.
+* A [range time filter](../tables/filters/time.md#range) sends its two dates as two values. In your own `WithFilter`, read them with `filter.Range()` instead of splitting the text.
+* Tab filters render in the field wrapper (label, description, tooltip) and get `Disabled` and `Attributes`; a custom tab filter view implements the new methods.
+* `NewColumn` makes a column that isn't sortable until you say so, and columns lose `WidthStr`/`GetWidth`, which nothing read.
+* A `class` in `Attributes(...)` now joins the element's own classes instead of being ignored, so check the look of anything you gave a class. An `x-data` in the attributes of a table, card, repeater, tab container or wizard is dropped (and asserts).
+* The sidebar and page tabs follow the order you register things in. An entry without a `NavigationOrder` sits at 1000, and entries of the same order keep their registration order instead of sorting by name. See [Panel items](../panels/index.md#panel-items).
+* Time-only values are clocks on 0000-01-01 in UTC. Read them with `t.Clock()`.
+* Fields on a slice's positions (`Tags[0]`, `Tags[1]`, ...) save one element per position, so switches left off save `false` instead of shortening the slice.
+* A toast with `TimeoutMs(0)` stays until it's dismissed.
+* Every widget's slug starts with `/`, so chart and stats widgets sit beneath their page's route.
+* The `ContentTop` and `ContentBottom` hooks render around each page instead of in the shell, so they survive navigation. A custom page view renders them itself.
+* Colour fields lose the string rules that can't tell colours apart (`Alpha`, `Uppercase`, `ExactLength`, ...).
+* Smaller ones: a tab container's `Label` is shown, and its tab ids are plain and unique; a standalone `TablePage` is a whole document; `FileUploadResolvable.FilePondDriver` is nil until used (call `GetFilePondDriver()`); a logger installed with `SetLogger` only gets the levels `InternalLogLevel` allows; a translator's fallback locale is kept.
+
+**Behaviour changes**
+
+* [Standalone pages](../pages/index.md#standalone-pages) get their panel's notification stream and a `#content`, so toasts, `ctx.Reload` and the reload after a save work there. `RegisterExternalPages` serves its pages again.
+* The theme is set before the page paints, and follows your user's system (light or dark) until they pick one.
+* `InputDebounceMs`, your app's name, description and icon, and the file storage paths are read when they're used, so they apply to things you built before `NewIridiumApp` too. Before `NewIridiumApp` runs, internal asserts are off.
+* A table's filters are checked against its driver when the table registers: a filter the driver can't apply stops your app in development.
+* A table's header actions receive its current search, filters, sort and page; row actions get their `RowIndex`; bulk actions can `RefreshTable()`.
+* A filter's `DefaultValueArr` applies every value, not just the first.
+* `ctx.Halt` from a live field re-renders the form instead of answering an error; `HardReload` from an action reloads the page it was clicked on.
+* A toast sent after its request ended (from a goroutine) still renders.
+* Calling `Callback` twice on an action replaces the first instead of panicking.
+* A field callback reading its own raw value gets its current value instead of crashing the server.
+
+**New**
+
+* Actions can be links: `URL`, `URLFn` and `OpenInNewTab`. See [Links](../actions/index.md#links).
+* `bootstrap.OverrideView`, `OverrideStaticView` and `OverrideResolver` win whenever you call them, and `ViewFor`, `StaticViewFor` and `ResolverFor` hand you the view you replaced, to wrap it. See [overriding](../advanced/overriding/index.md).
+* Columns get `Relationship(name)`; layouts get `ColumnSpanFixed`; uploads get `CaptureMode`; text filters take `Clearable(false)`; form selects and select columns take `NoScroll()`.
+* A colour field shows and compares its colour as the browser keeps it (`#rrggbb`, lower case), and a read-only one doesn't open its picker.
+* Wizards: Enter moves to the next step instead of submitting, markers reopen steps, disabled steps are skipped, and the last step has one Submit, labelled like the form's.
+* Row action tooltips open above the table's sticky header.
+* Many smaller fixes: upload `Deletable` and `Visibility`, `NoImplicitRules`, number inputs on integer fields, date rules and pickers with times, repeater cards that collapse, multi-series charts, and more.
+
+### v0.1.0-alpha.6
+_October 11, 2026_
+* Table filters get `DefaultValueFn` and `DefaultValueArrFn`, and time filters `MinDateFn`, `MaxDateFn` and `WhitelistDatesFn`. They run on every request,
+  so a default of "today" stays today in a long-running server. See [Default Value](../tables/filters/index.md#default-value) and [time filter bounds](../tables/filters/time.md#min-max-date).
+* A table's [`DriverFn`](../tables/data_source.md#driverfn) now runs after your filters' defaults are applied, so on a first visit it sees a filter's default as if your user picked it.
+* A time filter's picker shows its current value (its default, or a date from a shared link) instead of rendering empty.
+* Table, form, record and custom pages leave a gap between [header widgets](../widgets/index.md#adding-widgets-to-a-page) and the content below them.
+
+### v0.1.0-alpha.5
+_October 6, 2026_
+* [`LogoutUser`](../authentication/logins/user_auth.md#signing-out) sends the user to your panel's login page instead of reloading the current one.
+* An unknown URL inside a panel (a 404 or 405 from the router) now goes through your panel's middleware, so it gets your panel's [error pages](../advanced/overriding/static_views.md#error-pages).
+* Small visual fixes: compact toolbar filters are centred, and stacked toasts are clipped neatly behind the front one.
+
+### v0.1.0-alpha.4
+_October 5, 2026_
+
+The big one: a long hardening pass over the whole framework. Read this one carefully if you're coming from alpha.3 or earlier.
+
+<Badge type="danger" text="Breaking" />
+
+* Iridium defaults to production settings. Only an `AppEnv` of `development`, `dev`, `local` or `test` relaxes the defaults; anything else,
+  **unset included**, gets production settings (Secure cookies, cached assets, HSTS, asserts off, login throttling). Set `AppEnv` to `"development"` for local work. See [Environment](./global_config.md#environment).
+* The app refuses to start unless `AppKey` decodes to at least 32 bytes and `AppEncryptionKey` to exactly 32. See [Keys](./global_config.md#keys).
+* The default upload folders moved from `./test_files/storage` and `./test_files/tmp` to `./storage/files` and `./storage/tmp`.
+  Move your files, or set the old paths in your [config](./global_config.md#file-storage-paths).
+* Widget builders are named like the rest of the API: `SetName`/`SetNameFn` (and the chart's `WidgetName`/`WidgetNameFn`) are now
+  `Label`/`LabelFn`, `SetHidden`/`SetHiddenFn` are `Hidden`/`HiddenFn` (with `Visible`/`VisibleFn`), and `SetLazyLoad` is gone. See [widgets](../widgets/index.md#common-methods).
+* `Panel.Widgets` is removed (nothing ever rendered those widgets). List widgets in a page's `HeaderWidgets` or `FooterWidgets` instead.
+* Layouts' `Attributes` and `AttributesFn` take `templ.Attributes`. A map literal still compiles; a callback declared to return `map[string]any` has to return `templ.Attributes`.
+* A table's `PerPageFn` and `PaginationStyleFn` take a column context callback, and a column's `CellAttributesFn` a table cell context callback.
+  (The old signatures were refused at runtime anyway.)
+* The `Button` block renders `type="button"` unless you give it a type. If you built a submit button from it, set `type="submit"` in its attributes.
+* `Rules(...)` adds to a field's rules instead of replacing them, so a rule set earlier in the chain (like `Email()`) now stays on the field.
+* Removed: the form's unused `FooterActions` field and `Shortcut.ToJavaScript`. Iridium's request-context keys have their own type (`ctxkeys.Key`), so
+  reading them with a plain string key no longer works.
+* Outside development, a busy port makes `Serve` return an error instead of quietly moving to the next port.
+
+**Behaviour changes**
+
+* A [`Halt`](../forms/index.md#halt) returned from `BeforeAction`, `Action` or `AfterAction` answers like a failed validation (a `422`): the form re-renders with the user's input kept, instead of a `500`.
+* Date-only [time fields](../forms/components/fields/time.md) hold a calendar date, stored as midnight UTC whatever the zones, and `MinDate`/`MaxDate` compare dates, so `MinDate(time.Now())` allows today.
+  Time-only values are stored on year 0, so midnight is no longer read as "no value".
+* [Text inputs](../forms/components/fields/text.md#max-length) have no default maximum length (it was 100 characters).
+* An action whose [`Can`](../actions/index.md#authorization) refuses the request has its button hidden, not just its route refused (bulk actions excepted).
+* Active filter chips show the [filter's label](../tables/filters/index.md#active-filters) instead of its key.
+* A table's first `PerPage` option is its default page size (it was always 10). See [pagination](../tables/index.md#pagination).
+* Upload fields have no storage folder size limit by default (it was 100 MB, shared app-wide). See [Storage Max Dir Size](../forms/components/fields/file_upload.md#storage-max-dir-size).
+* A [colour field](../forms/components/fields/color.md) only accepts `#rrggbb` values.
+* A hidden browser tab closes its SSE stream and refreshes its live tables and forms when it's shown again; bursts of refreshes are sent once. See [SSE](../forms/sse.md#what-a-refresh-does) and [notifications](../notifications/index.md#how-notifications-reach-the-browser).
+* Calling `CanAccess` more than once adds checks instead of replacing the earlier one.
+* `LoginUser` limits failed sign-ins and concurrent password checks outside development. See [Login Throttle](./global_config.md#login-throttle).
+* `SecurityHeadersMiddleware` only sends its Content-Security-Policy in CSPMode, the new `SecurityHeaders` sends the other security headers without one, and HSTS no longer
+  includes subdomains or preload by default. See [security](../security.md#secure-headers).
+* Stored uploads are served as downloads unless they're images, PDFs or plain text.
+* `gormdriver.Get` builds a new driver on every call, so a scope set on one table no longer leaks into another; `SetGlobalDB` alone sets its database. See the [GORM driver](../drivers/data/gorm.md#global-queries).
+
+**New**
+
+* Config options: [`NotificationPosition`](./global_config.md#notification-position), [`ReadTimeout`](./global_config.md#read-timeout), [`TrustedProxies`](./global_config.md#trusted-proxies),
+  [`LoginThrottle`](./global_config.md#login-throttle), [`StrictTransportSecurity`](./global_config.md#strict-transport-security) and [`BulkActionMaxSelection`](./global_config.md#bulk-action-max-selection).
+* Stats, table and form widgets show their `Label` as a heading.
+* Table pages register their model's table views themselves, so a table page works without an explicit registration call.
+* Bulk actions load their selected rows in one query with the built-in drivers. See [custom drivers](../drivers/data/custom.md#building-on-a-built-in-driver) if yours embeds one.
+* Accessibility work: toasts are announced to screen readers, labels and validation messages are tied to their controls, icon-only buttons are named, and the page title names the page.
+* Hundreds of smaller fixes across forms, repeaters, uploads, validation rules, tables, shortcuts and the CLI's scaffolding.
+
+### v0.1.0-alpha.3
+_September 25, 2026_
+* A form whose custom `Action` succeeds is left clean, so your users don't get an unsaved-changes warning afterwards.
+* Fixes for forms that stayed stuck "saving", the loading bar, and a disabled date picker losing its value.
+
+### v0.1.0-alpha.2
+_September 25, 2026_
+* `Serve` returns an error instead of exiting the process when the server can't start. Check it: `log.Fatal(app.Serve(mux))`.
+* A new default theme (sunset orange), with `--success`, `--warning` and `--info` colour tokens. See [theming](../customization/themes.md).
+* Text columns get [`Numeric`](../tables/columns/text.md#numeric): right-aligned figures with your user's thousands separator.
+* The panel's [SSE](../panels/index.md#sse) stream sits behind the panel's middleware, so anonymous clients no longer receive broadcasts.
+* Navigating to another panel does a full page load, so the old panel's sidebar and theme don't stick around.
+* Fixes: `StartCollapsed` on cards, wizards open the step holding a validation error, hidden tabs and widgets stay hidden, a failing widget no longer breaks its page,
+  the slice driver assigns IDs to new rows with a zero integer ID (and refuses duplicates), and a table left past its last page shows the last page.
+
+### v0.1.0-alpha.1
+_September 22, 2026_
+
+The first tagged alpha: panels, resources, forms, tables, widgets, actions, notifications, the slice and GORM drivers, and the `iridium` CLI.

@@ -1,332 +1,167 @@
 # Tabs
 Tabs allow you to specify multiple pages which users can switch between to view different content.
 
-:::info
-Tabs will submit all content on all pages when posting your form to the backend. 
+<<< @/sandbox/layouts/tabs.go#basic{go}
 
-Iridium currently preloads all content on each tab, and uses Alpine.js to switch tabs client side. HTMX/Server-side powered tabs will come after `V1`
+<IridiumDemo id="tabs-basic" :min-height="260" />
+
+:::info
+Tabs submit the fields on every tab when your form is posted.
+
+Every tab's content is rendered up front, and Alpine.js switches between tabs client side.
+
+Tabs don't remember the active tab across reloads: a reload opens the [default tab](#default-tab) again.
 :::
 
 ### Common Methods
 For a list of common layout component methods, see [here](./index.md).
 
-## Title
-You can specify a title for your tabs component like so:
-
-```go
-// static
-FormTabs("my-tabs").
-    Title("User options")
-
-// callback
-FormTabs("my-tabs").
-    TitleFn(
-        func (ctx FieldContext) string {
-            if model, err := ctx.GetModel; err == nil {
-                return "User options for " + model.Name
-            }
-            return "User options"
-        }
-    )
-```
-
-
 ## Tabs
-You're able to create any number of different tabs for your Tab using the `FormTab` component inside your `FormTabs` schema method:
+You're able to create any number of different tabs using the `FormTab` component inside your `FormTabs` schema method.
 
-The name of your tab component, like `tab-1` or `preferences-tab` as shown below can be any **unique** string for that FormTab.
+The name of your tab component, like `tab-1` or `tab-2` as shown below, can be any **unique** string within that `FormTabs`.
 
-```go
-// static
-FormTabs("my-tabs").
-    Schema(
-        FormTab("tab-1").
-            Title("Location").
-            Schema(
-                FormInput("city"),
-            ),
-        FormTab("preferences-tab").
-            Title("Preferences").
-            Schema(
-                FormSwitch("dark-mode"),
-                FormSelect("language")
-            )
-    )
-```
+<<< @/sandbox/layouts/tabs.go#schema{go}
 
-If you need dynamic control over the pages, you can use the FormTabs's `SchemaFn` method
-
-```go
-// callback option
-FormTabs("my-tabs").
-    SchemaFn(
-        func (ctx FieldContext) []FormTab {
-            if model, err := ctx.GetModel(); err == nil {
-                // if a user model exists (say on edit or view page)
-                // We'll show a tab with prefernces for their account
-                return []FormTab{
-                    FormTab("visual_options").Schema(/* general fields */),
-                    FormTab("user-preferences").Schema(/* model dependent fields */),
-                }
-            }
-            // if no user exists (say on create page)
-            return []FormTab{
-                FormTab("visual_options").Schema(/* general fields */),
-            }
-        }
-    )
-```
-
-## Label
-You can label your tab component as so:
-
-```go
-// static
-FormTabs("my-tabs").
-    Label("My Tabs")
-
-// callback
-FormTabs("my-tabs").
-    LabelFn(
-        func (ctx FieldContext) string {
-            return "My Tabs"
-        })
-```
-
-## Aside
-You can position your tabs to the left of your tab's content as so:
-
-```go
-// static
-FormTabs("my-tabs").
-    Aside()
-
-// callback
-FormTabs("my-tabs").
-    AsideFn(
-        func (ctx FieldContext) bool {
-            return false
-        }
-    )
-```
-
-## Tab - Title
-You're able to specify the title of the your tab using the `Title` method:
-
-```go
-FormTabs("my-tabs").
-    Schema(
-        // static
-        FormTab("tab-1").
-            Title("First Tab")
-
-        // callback
-        FormTab("tab-2").
-            TitleFn(
-                func (ctx FieldContext) string {
-                    return "Second Tab"
-                }
-            )
-        )   
-```
-
-## Tab - Schema
-You can specify the form components inside each your tabs by using the `Schema` method as so:
-
-```go
-FormTabs("my-tab").
-    Schema(
-        FormTab("tab-1").
-            Schema(
-                // Place any form component for your first tab here
-                // and yes that could be another set of tabs!
-            ),
-        FormTab("tab-2").
-            Schema(
-                // Your second tab
-            )
-    )
-```
-
-## Tab - Prefix Icon
-You can specify the prefix icon for your tab using the `PrefixIcon` method as so:
-
-```go
-import "github.com/goiridium/iridium-icons/icons"
-
-// static
-FormTab("tab-1").
-    PrefixIcon(icons.Atom)
-
-// callback
-FormTab("tab-1").
-    PrefixIconFn(
-        func (ctx FieldContext) *icons.Icon {
-            return icons.Atom
-        }
-    )
-```
-
-## Tab - Postfix Icon
-You can specify the postfix icon for your tab using the `PostfixIcon` method as so:
-
-```go
-import "github.com/goiridium/iridium-icons/icons"
-
-// static
-FormTab("tab-1").
-    PostfixIcon(icons.Atom)
-
-// callback
-FormTab("tab-1").
-    PostfixIconFn(
-        func (ctx FieldContext) *icons.Icon {
-            return icons.Atom
-        }
-    )
-```
-
-## Tab - Prefix Text
-You can specify the prefix text badge for your tab using the `PrefixText` method as so:
-
-```go
-// static
-FormTab("tab-1").
-    PrefixText("24")
-
-// callback
-FormTab("tab-1").
-    PrefixTextFn(
-        func (ctx FieldContext) string {
-            return "35"
-        }
-    )
-```
-
-## Tab - Postfix Text
-You can specify the postfix text badge for your tab using the `PostfixText` method as so:
-
-```go
-// static
-FormTab("tab-1").
-    PostfixText("25")
-
-// callback
-FormTab("tab-1").
-    PostfixTextFn(
-        func (ctx FieldContext) string {
-            return "35"
-        }
-    )
-```
-
-## Tab - Disabled
-You can deceide if a tab needs to be disabled using the `Disabled` method as so:
-
-```go
-// static
-FormTab("tab-1").
-    Disabled()
-
-// callback
-FormTab("tab-1").
-    DisabledFn(
-        func (ctx FieldContext) bool {
-            return true
-        }
-    )
-
-```
-
-:::info 
-Disabled does not apply `hidden` to your tab's content, it will remove it completely from your HTML. Please be mindful of this when submitting forms.
+:::warning
+A `FormTabs` schema only accepts `FormTab`s. Passing anything else (say a `FormInput` directly) panics when your form is built, so wrap your fields in a `FormTab` first.
 :::
 
+If you need dynamic control over which tabs show, use [Hidden](#tab-hidden) or [Disabled](#tab-disabled) on the tabs themselves.
+
+## Label
+`FormTabs` accepts a `Label`/`LabelFn`, shown as a title above the tab strip. Unlike other layouts it defaults to no label rather than its name.
+
+<<< @/sandbox/layouts/tabs.go#label{go}
+
+<IridiumDemo id="tabs-label" :min-height="220" />
+
+## Aside
+You can position your tabs to the left of their content like so:
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#aside{go} [static]
+<<< @/sandbox/layouts/tabs.go#aside-fn{go} [callback]
+:::
+
+<IridiumDemo id="tabs-aside" />
+
+## Tab - Title
+You're able to specify the title of your tab using the `Title` method. Without one, the tab's name is shown.
+
+<<< @/sandbox/layouts/tabs.go#title{go}
+
+## Tab - Schema
+You can specify the form components inside each of your tabs by using the `Schema` method, just like any other layout.
+See the [Tabs](#tabs) section above.
+
+## Tab - Icons
+You can specify a prefix and/or postfix icon for your tab using the `PrefixIcon` & `PostfixIcon` methods like so:
+
+<<< @/sandbox/layouts/tabs.go#icons{go}
+
+<IridiumDemo id="tabs-icons" />
+
+The icons live in `github.com/goiridium/iridium-icons/icon/icons`. For a list of available icons, please see our [icons section](../../../customization/icons.md).
+
+Both have a callback variant:
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#prefix-icon-fn{go} [prefix]
+<<< @/sandbox/layouts/tabs.go#postfix-icon-fn{go} [postfix]
+:::
+
+## Tab - Badges
+You can add a text badge before or after your tab's title using the `PrefixText` & `PostfixText` methods like so:
+
+<<< @/sandbox/layouts/tabs.go#badges{go}
+
+<IridiumDemo id="tabs-badges" />
+
+Both have a callback variant, handy for counts:
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#prefix-text-fn{go} [prefix]
+<<< @/sandbox/layouts/tabs.go#postfix-text-fn{go} [postfix]
+:::
+
+## Tab - Disabled
+You can decide if a tab needs to be disabled using the `Disabled` method like so:
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#disabled{go} [static]
+<<< @/sandbox/layouts/tabs.go#disabled-fn{go} [callback]
+:::
+
+<IridiumDemo id="tabs-disabled" />
+
+:::info 
+A disabled tab's content isn't hidden with `hidden`: it isn't rendered at all. Its fields aren't submitted, so they keep the values the record already has.
+
+Disabling the `FormTabs` itself, or a layout or form around it, disables the fields in every tab, but each tab can still be opened and shows its fields. That's what a record's view page does, since it disables its whole form.
+:::
+
+## Tab - Hidden
+`Hidden` removes the tab entirely: there's no tab button and no content.
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#hidden{go} [static]
+<<< @/sandbox/layouts/tabs.go#hidden-fn{go} [callback]
+:::
+
+<IridiumDemo id="tabs-hidden" />
+
+## Tab - Shortcut
+You can give a tab a keyboard shortcut with `Shortcut`. Its hint is shown on the tab button, and pressing it switches to that tab.
+Click into the example below (outside a text field), then press `1` or `2`:
+
+::: code-group
+<<< @/sandbox/layouts/tabs.go#shortcut{go} [static]
+<<< @/sandbox/layouts/tabs.go#shortcut-fn{go} [callback]
+:::
+
+<IridiumDemo id="tabs-shortcut" />
+
+Shortcuts are written like `"Ctrl+K"` or `"Cmd+Shift+P"` (`Cmd`/`Mod` mean Cmd on macOS and Ctrl elsewhere). A shortcut without Ctrl, Cmd or Alt is ignored
+while the user is typing in a field.
+
 ## Tab Order
-The Tab default is defined the in the order your create them:
-
-```go
-FormTabs("my-tabs").
-    Schema(
-        FormTab("tab-1"),
-        FormTab("tab-2"),
-        FormTab("tab-2")
-    )
-```
-
+Tabs are shown in the order you pass them to `Schema`, and the first one is open by default.
 
 ## Default Tab
-You can specify the default tab to select using the `DefaultTab` method.
+You can specify the tab to open first using the `DefaultTab` method, by the tab's name.
 
-**If it can't find your tab by it's name, the first is chosen**
+**If it can't find your tab by its name, or that tab is hidden or disabled, the first available tab is chosen.**
 
-```go
-// static
-FormTabs("my-tabs").
-    Schema(
-        FormTab("tab-1"),
-        FormTab("tab-2"),
-    ).
-    DefaultTab("tab-2")
+::: code-group
+<<< @/sandbox/layouts/tabs.go#default-tab{go} [static]
+<<< @/sandbox/layouts/tabs.go#default-tab-fn{go} [callback]
+:::
 
-// callback
-FormTabs("my-tabs").
-    Schema(
-        FormTab("tab-1"),
-        FormTab("tab-2"),
-    ).
-    DefaultTabFn(
-        func (ctx FieldContext) string {
-            return "tab-1"
-        }
-    )
-```
+<IridiumDemo id="tabs-default-tab" />
 
 ## Grid Columns
-Your Form Tabs operate just like normal layouts. Meaning they have access to the same methods like those to manage how many grids inside 
-each of your tab windows. [See more here](index.md)
+Tabs work just like other layouts. Each `FormTab` has its own grid, so every tab can have its own columns. [See more here](./index.md).
 
+<<< @/sandbox/layouts/tabs.go#columns{go}
+
+<IridiumDemo id="tabs-columns" />
+
+## Validation
+When a field on a tab that isn't open fails validation, Iridium switches to that tab so the user can see the error.
+Submit the example below from the "Profile" tab:
+
+<<< @/sandbox/layouts/tabs.go#validation{go}
+
+<IridiumDemo id="tabs-validation" />
 
 ## Reactivity Notes
 
 ### Reactivity Nesting
-To reach into or out of your tab components, you first enter the `FormTabs` component, then your specified `FormTab`
+To reach into or out of your tab components, you first enter the `FormTabs` component, then your specified `FormTab`.
 
-**[More on reactivity](../../reactivity.md)**
-```go
-import "github.com/goiridium/iridium/core/logger"
+**[More on reactivity](../../reactivity.md#pathing)**
 
-FormInput("name").
-    Live().
-    AfterStateUpdated(
-        func (state []string, ctx FieldContext) ([]string, error) {
-            // if the user updates the name field, grab and log the value in 
-            // the field-1 component. 
-            val, _ := ctx.Get("my-tabs.tab-1.field-1")
-            logger.Debug(val)
-            return state, nil
-        }
-    )
+<<< @/sandbox/layouts/tabs.go#reactivity{go}
 
-FormTabs("my-tabs").
-    Schema(
-        FormTab("tab-1").
-            Schema(
-                FormInput("field-1")
-            ),
-        FormTab("tab-2").
-            Schema(
-                FormInput("field-2").
-                    Live().
-                    AfterStateUpdated(
-                        func (state []string, ctx FieldContext) ([]string, error) {
-                            // if the user updates this field on tab 2, grab and log
-                            // the field-1 component
-                            val, _ := ctx.Get("../tab-1/field-1")
-                            logger.Debug(val)
-                            return state, nil
-                        }
-                    )
-            )
-    )
-```
+<IridiumDemo id="tabs-reactivity" />

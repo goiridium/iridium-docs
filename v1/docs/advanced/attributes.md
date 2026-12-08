@@ -1,92 +1,136 @@
 # Attributes
-Attributes are straightforward to understand, but an extremely powerful tool to shaping how Iridium behaves. They are a tool for scripting and customizing your components beyond what Iridium provides as options, without fully [overriding components](./resolution_pipeline.md).
+Attributes are a simple way to shape how Iridium behaves. They let you script and customize your components beyond the options Iridium provides, without fully [overriding them](./overriding/index.md).
 
-Forms, Tables, and other components, generally offer a `Attributes` or `AttributesFn` function, that allows you to pass in `templ.Attributes` (which are just `map[string]any`).
+Fields, layouts, tables, columns, filters, actions, pages and icons have an `Attributes` method (or `CellAttributes`, `RowAttributes`, ...; most also have a `*Fn` callback version) that takes a `templ.Attributes`, which is just a `map[string]any`.
+Iridium writes each entry as an HTML attribute on the component's main tag. Combine that with [htmx](https://htmx.org/) and [Alpine.js](https://alpinejs.dev/), which every Iridium page loads, and your components can do a lot more.
 
-This lets you pass your own HTML attributes directly to any component. Joining this along with HTMX & Alpine.JS allows you to make your components behave in multi-faceted ways.
+<<< @/sandbox/advanced/attributes.go#intro{go}
 
-Iridium uses `Attributes` internally to set field behaviour, including setting the required HTMX attributes to power the `Live` method on form fields so user interaction will run the validation lifecycle on that particular field.
+<IridiumDemo id="attributes-intro" />
+
+*Try typing a space.*
+
+Iridium uses attributes itself, too: the `Live` method on form fields works by adding the htmx attributes that send the field to the server when it changes.
 
 :::danger Danger! - XSS risk
-Please be exceptionally careful when using attributes if you start templating them. Injecting content into your attributes that can be sourced from your users or other untrusted sources introduces your application to <Tooltip text="XSS" tip="Cross-site scripting attacks. <a target='_' href='https://en.wikipedia.org/wiki/Cross-site_scripting'>Read more here</a>"> </Tooltip> attacks! Generally hardcoded attributes you write yourself are fine.
+Iridium (through templ) escapes attribute values, so a value can't break out of its attribute. But Alpine (`x-*`, `@click`, `:value`, ...) and htmx (`hx-on`, `hx-vals`, ...) attributes are **code**: if you build one from data your users control, they can run their own JavaScript on your page, a <Tooltip text="XSS" tip="Cross-site scripting attacks. <a target='_' href='https://en.wikipedia.org/wiki/Cross-site_scripting'>Read more here</a>"> </Tooltip> attack.
+Hardcoded attributes you write yourself are fine. To get data into a script, pass it in a plain `data-*` attribute and read it from the script ([example](#passing-data-to-your-scripts)).
 :::
 
+## Where can I use them?
 
-## What can I do?
-A fair amount, since you can include any HTML attribute including HTMX & Alpine attributes.
+| Component | Method | Where they go |
+|---|---|---|
+| [Form fields](../forms/components/fields/index.md#attributes) | `Attributes` / `AttributesFn` | The field's `<input/>` (or `<select/>`, `<textarea/>`, ...) |
+| [Layouts](../forms/components/layouts/index.md) | `Attributes` / `AttributesFn` | The layout's element: a grid, card, fieldset, the tabs, repeater and wizard containers, a wizard step, and a tab's button |
+| [Actions](../actions/index.md#attributes-client-side) | `Attributes` / `AttributesFn` | The action's `<button/>` |
+| [Tables](../tables/index.md) | `Attributes` / `AttributesFn`, `RowAttributes` / `RowAttributesFn`, `InfiniteRowAttributes` / `InfiniteRowAttributesFn` | The table's root element, each `<tr>`, and the row that loads the next page |
+| [Columns](../tables/columns/index.md) | `CellAttributes` / `CellAttributesFn`, `ComponentAttributes` / `ComponentAttributesFn` | Each cell's `<td>`, and the element inside it (the text, badge, icon or image) |
+| [Filters](../tables/filters/index.md) | `Attributes`, and `TabsAttributes` / `TabsAttributesFn` on tab filters | The filter's input, or single tab buttons |
+| [Pages](../pages/index.md) | `Attributes`, `HeaderAttributes` | The page's root element and its header |
+| [Panels](../panels/index.md#branding) | `NavTopAttributes` | The branding link (or button) at the top of the navigation |
+| [Icons](../customization/icons.md) | `Attributes` | The icon's `<svg>` |
 
-### Styling
-* For styling, you can provide your own `class` or `style` attributes. Providing a class attribute will **NOT** merge your class with any existing class. It will override the class attribute entirely. <Tooltip tip="Hey buddy, i need to override your class not get rid of it! <a>See here</a>"></Tooltip> 
+The `*Fn` versions take the same context as the component's other callbacks, so the attributes can depend on the request, the record or the row:
 
-### Scripting
-* For scripting, if you're not familiar with [HTMX](https://htmx.org/) or [Alpine.JS](https://alpinejs.dev/), reading their documentation is a good start.
+<<< @/sandbox/advanced/attributes.go#callback{go}
 
-:::tip What if I don't wanna/can't use HTMX or Alpine?
-You are free to introduce your own dependencies into the root page of your Iridium application and call on them through our attributes' system.
-:::
+## Values
+Attributes are written in key order. A value can be a string, a number or a bool:
 
+<<< @/sandbox/advanced/attributes.go#values{go}
 
-### Other
-Again, since we expand your attribute map inline on your component's core tag (like an input), you can include anything. Disable the input if you want with a `"disabled": true` tag, for example.
+renders
 
-```go
-<input id="name" {i.AttributeMap...}/>
+```html
+<input ... data-length="6" data-secret spellcheck="false" title="Six characters">
 ```
 
-Need more? Here's a basic example:
+`true` writes the attribute without a value and `false` leaves it out, so an attribute that needs the text `"false"` takes it as a string. Values of any other type (structs, slices, `templ.SafeURL`, ...) are silently left out: format them into a string first.
+
+## Your attributes and Iridium's
+Iridium puts its own attributes on the same tags. When both of you set the same one, which wins depends on how Iridium sets it:
+
+* **`class`**: yours is added to Iridium's own classes.
+* **`x-data` on Iridium's Alpine components** (the table, cards, repeaters, tab containers, tabs and their buttons, wizards): yours is dropped, with an assert (a panic in development), because it would replace Iridium's component. Put your `x-data` on an element inside or around it.
+* **Other attributes written in Iridium's template** (`id`, `name`, ...): the tag ends up with the attribute twice, and browsers keep the first one, Iridium's. Yours is ignored.
+* **Built by Iridium from your options**: on form fields, yours win. That's how you [change a live field's trigger](../forms/reactivity.md#custom-live-triggers) with `hx-trigger`. On a column's `<td>` yours win as well (don't replace `data-col-key`: the table uses it to hide and reorder columns). On actions yours win too, including the attributes that run the action (`hx-post`, `hx-swap`, a link's `href` and `target`), so replacing one changes what the button does.
+
+When in doubt, render your component and inspect it in your browser's developer tools.
+
+### Styling
+For styling, use `style`, or a `class`: it's added to the classes Iridium gives the element. Only classes in a stylesheet do anything, and Iridium's only has the ones its own views use (like `font-mono` and `uppercase` below), unless you [compile your own Tailwind CSS](../customization/assets.md#compiling-your-own-tailwind-css).
+
+<<< @/sandbox/advanced/attributes.go#styling{go}
+
+<IridiumDemo id="attributes-styling" />
+
+### Scripting
+For scripting, if you're not familiar with [htmx](https://htmx.org/) or [Alpine.js](https://alpinejs.dev/), reading their documentation is a good start.
+Many of Iridium's components are already Alpine components, so an Alpine attribute works without an `x-data` of your own, and can use the component's `$refs`. A table's components share some useful Alpine variables too, see [Alpine in tables](../tables/alpine.md).
+
+:::tip What if I don't want to (or can't) use htmx or Alpine?
+You are free to [register your own scripts](../customization/assets.md#javascript) and call on them through attributes.
+:::
 
 ## Examples
 
-### Simple Scripting Example
-Say you simply want to add a copy button on your form's input field. One way of doing this is including a postfix icon with a custom Alpine.JS attribute to copy the current input's value to the user's clipboard.
+### Copy & generate buttons
+Say you want a button that copies your field's value to the clipboard. Give the input an `x-ref`, and an icon an Alpine `@click` that reads it. Text inputs are Alpine components, so the icons and the input share their `$refs`:
 
-```go
-TextInput("name").
-    PostfixIcon(icons.Copy.
-        Mutate().
-        Attributes(map[string]any { 
-            // This is applied to the icon's SVG tag, not the name input
-            "@click": "
-                navigator.clipboard.writeText($refs.name.value)
-            "
-        }
-    ))
-```
+<<< @/sandbox/advanced/attributes.go#copy{go}
 
-This will produce the following <Tooltip text="simplified" tip="I've removed some noise here from some tags for illustrative purposes. Your HTML will look different, but this gets the gist across. Inspect element helps or check out our <a href='https://github.com/goiridium/iridium/tree/main/view/components' target='_'>templ components!</a>"></Tooltip> HTML:
+<IridiumDemo id="attributes-copy" />
+
+*Click the arrows to generate a key, and the copy icon to copy it.*
+
+This produces the following <Tooltip text="simplified" tip="Some noise is left out here. Your HTML will look a little different, inspect element to see it all."></Tooltip> HTML:
 
 ```html
-<div x-data> <!-- container div with Alpine.JS x-data attribute -->
-    <svg path="..." @click="navigator.clipboard.writeText($refs.name.value)"></svg> <!-- your click attribute runs here-->
-    <input x-ref="name"/> <!-- x-ref binds this input to the name ref -->
+<div class="ir-input-wrapper" x-data="global_input"> <!-- the input's Alpine component -->
+    <div class="ir-input-icon"><svg @click="$refs.key.value = crypto.randomUUID()">...</svg></div>
+    <input name="Code" x-ref="key"/> <!-- x-ref names this input "key" -->
+    <div class="ir-input-icon"><svg @click="navigator.clipboard.writeText($refs.key.value)">...</svg></div>
 </div>
 ```
 
-Therefore, now when you click on your copy icon, you'll grab the value of the input field and insert that into the user's clipboard!
+### Passing data to your scripts
+An action without a `Callback` is just a button carrying your attributes. Here each row's button copies that row's email. The email is a `data-*` value, never part of the script, so whatever is in it can't run:
+
+<<< @/sandbox/advanced/invoices/attributes.go#data{go}
+
+<IridiumDemo id="attributes-row-data" />
+
+*Paste somewhere to see what was copied.*
+
+### Server to client
+Your server can talk back to your attributes too. `ctx.Trigger` adds an [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) header to the response, which fires a browser event with your data, and an Alpine listener on the table picks it up:
+
+<<< @/sandbox/advanced/invoices/attributes.go#trigger{go}
+
+<IridiumDemo id="attributes-hx-trigger" />
+
+## CSP mode
+With [CSP mode](../getting-started/global_config.md#csp-mode) on:
+
+* Iridium adds the request's `hx-nonce` to any tag whose attributes include an htmx one (`hx-*`, `data-hx-*`, or their `:`/`x-bind:` forms), yours included, so your htmx attributes keep working.
+* Alpine's CSP build evaluates expressions itself, and refuses some: no globals (`navigator`, `window`, `crypto`, ...), arrow functions, template literals and more (see [CSP mode](../getting-started/global_config.md#csp-mode)). The copy and clipboard examples on this page call `navigator` or `crypto`, so they wouldn't work.
+  Move the logic into a component registered with `Alpine.data()` in a [registered script](../customization/assets.md#javascript), and only name it in your attributes, e.g. `{"x-data": "copyEmail", "data-email": ..., "@click": "copy"}` with:
+
+```js
+document.addEventListener('alpine:init', () => {
+    Alpine.data('copyEmail', () => ({
+        copy() {
+            navigator.clipboard.writeText(this.$el.dataset.email)
+        },
+    }))
+})
+```
 
 ## Notes
 ### When attributes aren't enough
-
-<Tooltip text="Trying to do something and attributes just can't cut it?" tip="For example, changing the actual HTML shape of your components"></Tooltip> It's time to talk [overriding](./resolution_pipeline.md).
+<Tooltip text="Trying to do something and attributes just can't cut it?" tip="For example, changing the actual HTML shape of your components"></Tooltip> It's time to talk [overriding](./overriding/index.md).
 
 ### Attributes can be messy
-If you're turned off by inlining your scripts, perhaps you'd rather [override](resolution_pipeline.md) your components, create a specific [Alpine data component](https://alpinejs.dev/globals/alpine-data), or call out to a JS script. 
-Iridium is built off a lot of <Tooltip text="inline scripting" tip="Alpine.js is basically all inline scripting after-all."/>, but it's not for everything/everyone and can get a little sloppy.
-
-
-## Another example
-The following example allows you to copy a string from your server directly into a users clipboard client side.
-```
-MenuAction("CopyMeta").
-    Label("Copy Metadata").
-    Icon(icons.Database).
-    Attributes(map[string]any{
-        "@copy-to-clipboard.window": "navigator.clipboard.writeText($event.detail.text)",
-    }).
-    Callback(func(ctx *ctxTable.TableRowAction[events.Event]) {
-        ctx.AppendHXTrigger("copy-to-clipboard", map[string]string{
-            "text": "hello-world",
-        })
-        notification.New("Copied Row").Send(ctx)
-    }),
-```
+If you're turned off by inlining your scripts, perhaps you'd rather [override](./overriding/component_views.md) your components, create a specific [Alpine data component](https://alpinejs.dev/globals/alpine-data), or call out to a JS script.
+Iridium is built off a lot of <Tooltip text="inline scripting" tip="Alpine.js behaviour is written inline, in HTML attributes."/>, but inline scripts don't suit everything, and they get hard to maintain as they grow.
