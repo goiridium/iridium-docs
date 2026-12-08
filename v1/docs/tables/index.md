@@ -278,7 +278,7 @@ Tables can be driven from the keyboard. With a single table on the page (or focu
 * Type to search, and `Backspace` to delete from the search.
 * `↓` from the search bar (or `↑` / `↓` anywhere) moves through the rows, and `Esc` lets go of the row.
 * `Space` selects the active row (when rows are selectable).
-* `Enter` clicks the active row (see [row clicks](#row-clicks)) on a table without `ClickToSelect` or a `DoubleClick`.
+* `Enter` runs the active row's [`DoubleClick`](#clicktoselect-doubleclick) operation if the table has one; otherwise, without `ClickToSelect`, it clicks the row (see [row clicks](#row-clicks)).
 * `←` / `→` flip between pages (see [Keyboard](#keyboard) for the other paging keys).
 
 Try it on the [Click](#click) example above.

@@ -206,9 +206,11 @@ The callback you create will fire whenever a user searches in your dropdown box.
 
 <IridiumDemo id="select-search" :min-height="420" />
 
+`RemoteSearchDebounce(d)` sets how long the dropdown waits after the user stops typing before it searches (`RemoteSearchDebounceFn` decides it per field). It defaults to your app's [`InputDebounceMs`](../../../getting-started/global_config.md).
+
 ## Search Results Using Unordered
 `SearchResultsUsingUnordered` takes a plain `map[string]string` instead of a callback, and the dropdown lists its entries in Go's random map order.
-It doesn't filter them: every search returns the whole map, whatever the user types. To search, use [SearchResultsUsing](#search-results-using) and filter in your callback.
+A search keeps the entries whose label contains the search text, ignoring case, and an empty search returns them all. For ordering or your own matching, use [SearchResultsUsing](#search-results-using).
 
 <<< @/sandbox/fields/select.go#search-results-using-unordered{go}
 

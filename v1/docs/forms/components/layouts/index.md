@@ -54,7 +54,7 @@ You can allow your layout's columns to change with the viewport like so:
 These breakpoints are based on [tailwind's grid breakpoints](https://tailwindcss.com/docs/grid-template-columns): `xs`, `sm`, `md`, `lg`, `xl` & `2xl`, with 1 to 12 columns.
 See [grid](./grid.md#responsive-columns) for how the map is filled in.
 
-`FormTabs` and `FormWizard` lay out tabs and steps rather than fields, so their own schema columns have no effect: set the columns on each `FormTab` or `WizardStep`.
+On `FormTabs` and `FormWizard`, schema columns lay out the fields inside each tab or step. A `FormTab` or `WizardStep` with `SchemaColumns` of its own uses those instead.
 
 ## ColumnSpanFixed
 You can set a fixed number of columns that your layout will span within the schema it sits in like so:
