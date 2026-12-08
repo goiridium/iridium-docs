@@ -9,7 +9,7 @@ export default defineConfig({
     // Hidden until there's a tested desktop guide (no Wails integration yet).
     // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
     // README.md is the repository's readme (how to build this site), not a docs page.
-    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'address_me.md', 'README.md'],
+    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'README.md'],
     // Light by default, like goiridium.dev; the toggle switches to dark.
     appearance: { initialValue: 'light' },
     markdown: {
