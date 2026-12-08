@@ -69,6 +69,15 @@ function onLoad() {
   const fit = () => {
     const app = doc.querySelector('[data-app]') ?? doc.body
     let bottom = app.getBoundingClientRect().height
+    // on narrow screens a panel's <main> is a screen-tall scroll box, and the
+    // screen is this frame, so its height would only echo the frame's; size
+    // to what's inside it instead
+    const main = app.querySelector('main')
+    if (main && getComputedStyle(main).overflowY !== 'visible') {
+      for (const el of main.children) {
+        bottom = Math.max(bottom, el.getBoundingClientRect().bottom + main.scrollTop)
+      }
+    }
     let open = false
     for (const el of doc.querySelectorAll('[data-popover], .flatpickr-calendar.open, .ir-toast-item')) {
       if (!el.getClientRects().length) continue

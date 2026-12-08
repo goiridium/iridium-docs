@@ -198,7 +198,7 @@ inbox := notification.NewPersistedCentre(store, func() *notification.DatabaseNot
 Your own model works too: embed `notification.Record` in it for the fields Iridium needs. For a store of your own, implement `notification.PersistedStore`.
 
 `PersistedNotifications` on the app turns the inbox on for all of your panels. To turn it on for a single panel, call `PersistedNotifications(inbox)` on that panel instead,
-and `notification.SetPersistedCentre(inbox)` so `Persist` can find it. Call it after `iridium.NewApp`, which clears it.
+and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
 
 ### Sending to the inbox
 `Persist(users...)` stores a notification in the inbox of each user it's given. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:

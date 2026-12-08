@@ -47,7 +47,7 @@ This records the CLI in your `go.mod` (a `tool` line) along with the few package
 go tool iridium init
 ```
 
-`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. The lines that add a login page and require users to sign in are there too, commented out until you have a user type (see [authentication](../../authentication/index.md)). It writes no `main.go` or models, and doesn't run `go mod init`. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`, but note that `make:resource` always writes under `./iridium/resources`. It won't overwrite an existing `admin_panel.go`.
+`init` writes `iridium/panels/admin_panel.go`: a `NewAdminPanel` function returning an admin panel served under `/admin`, with a starter dashboard and the recommended middleware already mounted. The lines that add a login page and require users to sign in are there too, commented out until you have a user type (see [authentication](../../authentication/index.md)). It writes no `main.go` or models, and doesn't run `go mod init`. Pass a path to put it somewhere other than `./iridium`, e.g. `init internal/admin`, and give `make:resource` the same path with `--dir internal/admin`. It won't overwrite an existing `admin_panel.go`, and checks for one before asking anything.
 
 `init` also asks whether to write the [agent guide](#the-agent-guide), `AGENTS.md` and `CLAUDE.md`, at the root of your module, keeping any you already have as `make:agents` does. The answer defaults to yes, also when there's no terminal to ask in. Pass `--agents=true` or `--agents=false` to answer without being asked.
 

@@ -231,7 +231,7 @@ Panels can show an inbox of notifications kept for your signed in users. It's no
 iridium.NewApp(cfg).PersistedNotifications(centre)
 ```
 
-`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it, after `iridium.NewApp`, which clears it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
+`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
 
 ## Multiple Panels
 An app can serve as many panels as you like, each with its own path, navigation & middleware. Here's a second panel for your staff, sharing the customers resource with the admin panel:

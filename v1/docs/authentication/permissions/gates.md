@@ -24,7 +24,7 @@ To create a gate, call `DefineGate` with a name and a callback. The callback ret
 * `ctx` is the context the gate was called with (`ctxbase.CustomContext`, from `github.com/goiridium/iridium/core/context/ctxbase`). You get the signed in user from it with `ctx.User()`, and [your own type](../logins/user_auth.md#the-current-user) by asserting it (`signedIn.(*User)`), as above: a gate's context is an interface, so it has no `UserAs`.
 * `args` are the arguments the gate was called with. You can pass anything, but you have to cast them to use them (and check there are any).
 
-Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics in development once `NewApp` has run; otherwise it's logged as an error, and the second gate replaces the first.
+Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics, and the first gate stays.
 
 :::info A panicking gate fails the check
 If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails, `Inspect`'s message says the gate panicked, and the panic is logged as an error. Check your arguments anyway: a panic is still a bug in your gate.
