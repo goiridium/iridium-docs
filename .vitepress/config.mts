@@ -285,10 +285,6 @@ export default defineConfig({
                 ]
             },
             {
-                text: 'Troubleshooting',
-                link: '/v1/docs/troubleshooting',
-            },
-            {
                 text: 'Community',
                 collapsed: true,
                 items: [
@@ -296,6 +292,10 @@ export default defineConfig({
                     { text: 'Plugins', link: '/v1/docs/plugins/' },
                     { text: 'Supporting Iridium', link: '/v1/docs/support' },
                 ]
+            },
+            {
+                text: 'Troubleshooting',
+                link: '/v1/docs/troubleshooting',
             },
             ]
         },
