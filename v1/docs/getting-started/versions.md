@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.3.0-alpha.3
-Everything here is written and checked against **v0.3.0-alpha.3**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.3.0-alpha.5
+Everything here is written and checked against **v0.3.0-alpha.5**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.3.0-alpha.3
+   go get github.com/goiridium/iridium@v0.3.0-alpha.5
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,20 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.3.0-alpha.5
+_December 9, 2026_
+
+* Menus float by their button again. Since alpha.2, a [user menu](../panels/menu.md) (or any menu built the same way) opened in the
+  page's flow instead: the button jumped and the menu appeared under it. templ v0.3.1118 refused the attribute that anchors the menu
+  to its button, and alpha.5 writes it in a form templ accepts.
+
+### v0.3.0-alpha.4
+_December 8, 2026_
+
+* With [switchable themes](../customization/themes.md#switchable-themes), switching now updates whatever is bound to
+  `$store.theme.current`, so a theme picker shows the palette that's selected. Before, the theme changed but a picker's pressed
+  state stayed on the first palette.
 
 ### v0.3.0-alpha.3
 _December 7, 2026_
