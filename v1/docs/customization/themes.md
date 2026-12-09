@@ -7,7 +7,7 @@ Any shadcn compatible theme works, and plenty of websites generate one. A few op
 2. [shadcn studio](https://shadcnstudio.com/theme-generator)
 3. [jln](https://ui.jln.dev)
 
-Copy the generated CSS (its `:root` and `.dark` blocks) into a file in your app. You only need the variables you want to change: anything you leave out keeps Iridium's value.
+Copy the generated CSS (its `:root` and `.dark` blocks) into a file in your app. You only need the variables you want to change: anything you leave out keeps Iridium's value. If you change `--background` or `--card`, change `--popover` with them: it's the surface of select lists, dropdowns and menus, which otherwise keep Iridium's colour.
 
 ## Theme variables
 Iridium's own values live in `static/ir-theme.css`, loaded on every page before your stylesheets. The main ones:

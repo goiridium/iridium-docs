@@ -17,6 +17,7 @@
 .dark {
   --background: oklch(0.17 0.02 155);
   --card: oklch(0.21 0.02 155);
+  --popover: oklch(0.25 0.02 155);
   --primary: oklch(0.72 0.15 155);
   --primary-foreground: oklch(0.2 0.04 155);
   --ring: oklch(0.72 0.15 155);
