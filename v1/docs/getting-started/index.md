@@ -111,7 +111,7 @@ Yes. Iridium runs in production in industrial broadcast software, so its upkeep 
 I hope new contributors bring their own ideas and take the library beyond where I've taken it, but updates and bug fixes will keep coming either way.
 
 ### How is AI used in this project?
-How AI is used in building Iridium has changed over its development, so here's an upfront account.
+How AI is used in building Iridium has changed over its development.
 
 When the project started in 2025, I led development and used AI as support. AI models weren't reliable enough for large changes then, so I wrote most of Iridium by hand. I designed the core architecture myself: how an app boots, and how each component is declared as a configurable *resolvable* and turned into a *concrete* value for each request.
 
