@@ -278,7 +278,7 @@ body { -webkit-font-smoothing: antialiased; }
 .custom-block.tip .custom-block-title { color: var(--ir-acc-text); }
 .custom-block.warning .custom-block-title { color: var(--ir-warn); }
 .custom-block.danger .custom-block-title { color: var(--ir-err); }
-.custom-block code { background: var(--ir-bg-3) !important; }
+.custom-block :not(pre) > code { background: var(--ir-bg-3) !important; } /* inline code only: not code blocks */
 .custom-block.details { background: var(--ir-bg-2); }
 
 /* ---------- aside, pager, footer ---------- */
