@@ -207,7 +207,7 @@ The default content width of Iridium's pages. A page without its own [content si
 
 **Field:** `AnimationMode` · **Default:** `enum.AnimationModeFull`
 
-How much motion Iridium's interface uses: `enum.AnimationModeFull`, `AnimationModeReduced` or `AnimationModeNone`. A user's `prefers-reduced-motion` setting always takes precedence.
+How much motion Iridium's interface uses: `enum.AnimationModeFull`, `AnimationModeReduced` or `AnimationModeNone`. A user's `prefers-reduced-motion` setting always takes precedence. To remove only the loading bar, use [Hide Loading Bar](#hide-loading-bar).
 
 ---
 
@@ -224,6 +224,14 @@ Where toasts appear when they don't set a position of their own: the [notificati
 **Field:** `HideConnectionNotifications` · **Default:** `false`
 
 Turns off the toasts the browser shows about the page's live updates: "Connection lost" when the [SSE](../forms/sse.md) stream drops, "Connection restored" when it comes back and "Connection failed" when it gives up. The page still reconnects and catches up the same way. Turn it on where short drops are expected, such as a [mobile app](../deployment/mobile.md), whose server pauses each time the app goes to the background.
+
+---
+
+### Hide Loading Bar
+
+**Field:** `HideLoadingBar` · **Default:** `false`
+
+Turns off the thin bar across the top of the page that shows while a request is in flight. Every other animation stays as [Animation Mode](#animation-mode) sets it. Turn it on for pages that [poll](../tables/index.md#polling) or refresh often, where the bar would show most of the time.
 
 ---
 
