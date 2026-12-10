@@ -1,5 +1,5 @@
 # Scaffolding your app
-We'll use the Iridium CLI to scaffold an admin panel for an `Appointment` model, stored in SQLite with the [GORM driver](../../drivers/data/gorm.md). Prefer to write it by hand? See the [manual guide](./manual.md).
+We'll use the Iridium CLI to scaffold an admin panel for an `Appointment` model, kept in memory with the [slice driver](../../drivers/data/slice.md). Prefer to write it by hand? See the [manual guide](./manual.md).
 
 Run every command from your module's root, after [installing Iridium](../install.md).
 
@@ -18,11 +18,9 @@ my-app/
     │   └── admin_panel.go
     └── resources/
         └── appointments_resource/
+            ├── driver.go           # the records and their driver
             ├── resource.go
-            ├── resource_iridium.go # generated
-            ├── view.go
-            ├── create.go
-            └── edit.go
+            └── resource_iridium.go # generated
 ```
 
 :::warning
@@ -68,36 +66,37 @@ go generate ./...
 go mod tidy
 ```
 
-This creates `iridium/resources/appointments_resource/`. `go generate` writes `resource_iridium.go`, typed [helpers](../code_gen.md) like `TextColumn("Name")`. Don't edit it by hand. `go mod tidy` adds the packages the new code imports; without it the build fails with `missing go.sum entry`.
+This creates `iridium/resources/appointments_resource/` with two files:
+
+* `driver.go` keeps the appointments in a slice, and `Driver()` returns the one driver every table, form and page uses.
+* `resource.go` has the table, the forms and the pages.
+
+`go generate` writes `resource_iridium.go`, typed [helpers](../code_gen.md) like `TextColumn("Name")`. Don't edit it by hand. `go mod tidy` adds the packages the new code imports; without it the build fails with `missing go.sum entry`.
 
 ## 5. Fill in the table and forms
 The table and forms start empty. Add your fields in `resource.go`:
 
 ```go
 // iridium/resources/appointments_resource/resource.go
-func ListTable(d driver.IDriver[models.Appointment]) *table.TableDefinition[models.Appointment] {
-	return table.New[models.Appointment](d).
+func ListTable() *AppointmentTable {
+	return Table(Driver()).
 		Columns(
 			TextColumn("Name"),
 			TextColumn("Date").DateTime(),
 		)
 }
 
-func RecordForm(d driver.IDriver[models.Appointment]) *form.FormDefinitionResolvable[models.Appointment] {
-	return form.New[models.Appointment](d).
+func RecordForm() *AppointmentForm {
+	return Form(Driver()).
 		Schema(
 			FormInput("Name").Required(),
 			FormTime("Date"),
 		)
 }
-```
 
-And what the view page shows, in `view.go`:
-
-```go
-// iridium/resources/appointments_resource/view.go
-func Details(d driver.IDriver[models.Appointment]) *form.FormDefinitionResolvable[models.Appointment] {
-	return form.New[models.Appointment](d).
+// Details is what the view page shows.
+func Details() *AppointmentForm {
+	return Form(Driver()).
 		Schema(
 			DisplayText("Name"),
 			DisplayText("Date").DateTime(),
@@ -115,24 +114,17 @@ Add the resource to `PanelItems` in `iridium/panels/admin_panel.go`:
 import (
     // ...
     "my-app/iridium/resources/appointments_resource"
-    "my-app/models"
-
-    "github.com/goiridium/iridium/core/driver/gormdriver"
 )
 
 // ...
         PanelItems(
             example.GetDefaultDashboard(),
-            appointments_resource.New(gormdriver.New[models.Appointment]()),
+            appointments_resource.New(),
         ).
 ```
 
-## 7. Open the database and serve the panel
-Write `main.go`. Call `gormdriver.SetGlobalDB` **before** building the panel:
-
-```sh
-go get gorm.io/gorm gorm.io/driver/sqlite
-```
+## 7. Serve the panel
+Write `main.go`:
 
 ```go
 // main.go
@@ -144,25 +136,12 @@ import (
     "os"
 
     "my-app/iridium/panels"
-    "my-app/models"
 
     "github.com/goiridium/iridium/config"
-    "github.com/goiridium/iridium/core/driver/gormdriver"
     "github.com/goiridium/iridium/core/iridium"
-    "gorm.io/driver/sqlite"
-    "gorm.io/gorm"
 )
 
 func main() {
-    db, err := gorm.Open(sqlite.Open("app.db"), &gorm.Config{})
-    if err != nil {
-        log.Fatal(err)
-    }
-    if err := db.AutoMigrate(&models.Appointment{}); err != nil {
-        log.Fatal(err)
-    }
-    gormdriver.SetGlobalDB(db)
-
     cfg := config.New()
     cfg.AppName = "My App"
     cfg.AppEnv = config.EnvDevelopment
@@ -170,7 +149,7 @@ func main() {
     cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
     mux := http.NewServeMux()
-    err = iridium.NewApp(cfg).
+    err := iridium.NewApp(cfg).
         RegisterPanels(panels.NewAdminPanel(mux)).
         Serve(mux)
     if err != nil {
@@ -178,10 +157,6 @@ func main() {
     }
 }
 ```
-
-:::tip
-`gorm.io/driver/sqlite` needs a C compiler (cgo). Without one, use a pure Go SQLite driver, Postgres, or MySQL.
-:::
 
 Generate the two required keys, then run:
 
@@ -192,7 +167,7 @@ go mod tidy
 go run .
 ```
 
-Open `http://localhost:3333/admin` and pick **Appointments** in the sidebar.
+Open `http://localhost:3333/admin`, pick **Appointments** in the sidebar, and add one from **Create**. The appointments live in memory, so they're gone when the app stops.
 
 :::warning
 The panel has no login yet. Add [authentication](../../authentication/index.md) before exposing it to a network.
