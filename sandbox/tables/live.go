@@ -82,6 +82,13 @@ func liveExamples() {
 			return ctx.TableRequest.Search == "" // not while searching
 		})
 	// #endregion live-fn
+
+	// #region live-pulse
+	Table(tickerDriver()).
+		ID("sales-feed").
+		Live().
+		LivePulse(false)
+	// #endregion live-pulse
 }
 
 var _ = liveExamples

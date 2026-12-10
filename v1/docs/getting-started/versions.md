@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.3.0-alpha.7
-Everything here is written and checked against **v0.3.0-alpha.7**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.3.0-alpha.8
+Everything here is written and checked against **v0.3.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.3.0-alpha.7
+   go get github.com/goiridium/iridium@v0.3.0-alpha.8
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,12 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.3.0-alpha.8
+_December 10, 2026_
+
+* [`LivePulse(false)`](../tables/live.md#pausing) on a live table stops its indicator flashing each time a refresh arrives. The dot
+  and its pause button stay. Before, a table that refreshed every second or so flashed without stopping.
 
 ### v0.3.0-alpha.7
 _December 10, 2026_
