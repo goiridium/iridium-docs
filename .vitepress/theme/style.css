@@ -246,6 +246,11 @@ body { -webkit-font-smoothing: antialiased; }
 .vp-code-group .tabs { border-radius: var(--ir-r-sm) !important; }
 .vp-doc div[class*='language-'] { border: 1px solid var(--ir-ed-line-2); }
 .vp-doc div[class*='language-'] pre { tab-size: 4; }
+/* Code blocks scroll in the pre alone, with a thin scrollbar that takes its own
+   space: the wrapper also scrolled, and macOS overlay scrollbars grew over the
+   line below the block when hovered. */
+.vp-doc div[class*='language-'] { overflow: hidden; }
+.vp-doc div[class*='language-'] pre { scrollbar-width: thin; scrollbar-color: var(--ir-ed-mute) transparent; }
 .vp-doc div[class*='language-'] code { font-size: 13px; }
 .vp-doc div[class*='language-'] > span.lang { font-family: var(--vp-font-family-mono); font-size: 11px; }
 .vp-code-group { margin-top: 16px; }
