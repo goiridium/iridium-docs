@@ -238,11 +238,6 @@ func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
 }
 ```
 
-:::info
-In a real application you'd likely use the [GORM driver](../../drivers/data/gorm.md) to connect to a database, or write a [custom driver](../../drivers/data/custom.md).
-Only `driver.go` changes: drop the slice and its driver, and return `gormdriver.New[models.Appointment]()` from `Driver()`. The [CLI guide](./cli.md#_7-open-the-database-and-serve-the-panel) shows the database setup.
-:::
-
 :::warning
 Iridium doesn't mount any middleware on its own. Keep `Recovery`, `SecurityHeaders`, and `CSRF`
 unless you are replacing them with your own equivalents. If you turn on [CSP mode](../global_config.md#csp-mode), mount
@@ -314,5 +309,4 @@ Now that you've created your first Iridium panel, you can explore the rest of th
 * Read the [core concepts](../concepts.md) to see how the pieces you just used fit together
 * Add more [form fields](../../forms/components/fields/index.md) and [validation](../../forms/validation.md)
 * Add [filters](../../tables/filters/index.md) and [actions](../../tables/actions/index.md) to your table
-* Swap the slice driver for the [GORM driver](../../drivers/data/gorm.md)
 * Read our [best practices](../best_practices.md) for organizing a larger application
