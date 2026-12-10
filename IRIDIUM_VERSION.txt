@@ -1,8 +1,8 @@
 The last Iridium version these docs were reviewed against.
 Update this whenever the docs are checked against a newer release.
 
-Version:   v0.3.0-alpha.5
-Commit:    5f7a94522 (2026-12-09)
+Version:   v0.3.0-alpha.6
+Commit:    c85eb5456 (2026-12-09)
 Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            agents) was followed from an empty folder and its app clicked
            through; the sandbox builds and renders every example against this
@@ -31,9 +31,14 @@ Reviewed:  2026-12-09, bumped to v0.3.0-alpha.5: alpha.4 (theme switcher
            updates $store.theme.current) and alpha.5 (menus anchored to their
            button again) in the changelog; neither changes an API, so no
            other page changes; the sandbox is rebuilt on alpha.5.
+Reviewed:  2026-12-09, bumped to v0.3.0-alpha.6: make:resource writes
+           driver.go (one shared slice driver behind Driver()) and builds with
+           the aliases; the CLI guide was rewritten for it and followed from an
+           empty folder on the tag, the manual guide moved to the same
+           Driver() layout, and the sandbox is rebuilt on alpha.6.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
-    github.com/goiridium/iridium v0.3.0-alpha.5
+    github.com/goiridium/iridium v0.3.0-alpha.6
 
 The committed live-example build (public/sandbox/rt/, public/static/assets/)
 is built from it: run `npm run sandbox` again after changing sandbox/.
@@ -43,4 +48,4 @@ github.com/goiridium/iridium in alpha.25, and iridium-icons from github.com/irid
 github.com/goiridium/iridium-icons in v1.1.0 (Iridium v0.2.0-alpha.5).
 
 To see what's changed since, in the Iridium repo:
-    git log --oneline v0.3.0-alpha.5..main
+    git log --oneline v0.3.0-alpha.6..main
