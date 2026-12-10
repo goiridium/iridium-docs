@@ -54,6 +54,11 @@ Tables that aren't `Live` ignore these updates.
 A live table shows a small dot in its toolbar (or by its title, or in its footer, when it has nothing else up there). Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
 catching up on anything they missed.
 
+The dot flashes each time a refresh arrives. For a table that refreshes every second or so, the flash never stops; `LivePulse(false)` keeps the dot and
+its pause button but stops the flash (`LivePulseFn` decides per request):
+
+<<< @/sandbox/tables/live.go#live-pulse{go}
+
 ## Addressing tables
 ### IDPrefix
 When the same table can be on screen several times (or you want to refresh a group of tables at once), give it a prefix instead. Each copy gets the prefix
