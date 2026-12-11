@@ -1,5 +1,7 @@
 package naming
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 // Examples for the "Naming Components" section of v1/docs/forms/index.md.
 
 func init() {
@@ -36,7 +38,7 @@ func init() {
 		// Saved to Settings.Age
 		FormInput("Age").
 			Integer().
-			MinValueFn(func(ctx FieldContext) float64 {
+			MinValueFn(func(ctx *ctxform.Field[Settings]) float64 {
 				// ...but the switch still decides what Age accepts
 				if over25, _ := ctx.GetAs[bool]("Over25"); over25 {
 					return 25

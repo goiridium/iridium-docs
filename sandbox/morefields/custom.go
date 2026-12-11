@@ -6,6 +6,7 @@ import (
 	"io"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/custom.md. Each region is what
@@ -27,7 +28,7 @@ func init() {
 	componentFn :=
 		// #region component-fn
 		FormCustom("Greeting").
-			ComponentFn(func(ctx FieldContext) templ.Component {
+			ComponentFn(func(ctx *ctxform.Field[Booking]) templ.Component {
 				name, _ := ctx.GetRaw("Name") // another field's current value
 				if name == "" {
 					name = "stranger"
@@ -44,7 +45,7 @@ func init() {
 	picker :=
 		// #region templ-field
 		FormCustom("Plan").
-			ComponentFn(func(ctx FieldContext) templ.Component {
+			ComponentFn(func(ctx *ctxform.Field[Booking]) templ.Component {
 				// This field's own current value
 				selected, _ := ctx.GetRaw("Plan")
 				if selected == "" {

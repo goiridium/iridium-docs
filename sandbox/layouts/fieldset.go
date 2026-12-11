@@ -1,5 +1,7 @@
 package layouts
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 // Examples for v1/docs/forms/components/layouts/fieldset.md. Each region is
 // what the page shows, and the live example below it runs that exact code.
 
@@ -44,14 +46,14 @@ func init() {
 func fieldsetCallbacks() {
 	// #region label-fn
 	FormFieldSet("contact").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[Profile]) string {
 			return "How can we reach you?"
 		})
 	// #endregion label-fn
 
 	// #region hide-border-fn
 	FormFieldSet("contact").
-		HideBorderFn(func(ctx FieldContext) bool {
+		HideBorderFn(func(ctx *ctxform.Field[Profile]) bool {
 			return false
 		})
 	// #endregion hide-border-fn

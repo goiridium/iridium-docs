@@ -28,7 +28,7 @@ The same definition with them:
 FormTextArea("Bio").
     Live().
     AfterStateUpdated(
-        func(state string, ctx FieldContext) (string, error) {
+        func(state string, ctx *ctxform.Field[models.User]) (string, error) {
             err := ctx.Set("Name", state)
             return state, err
         },

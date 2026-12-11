@@ -63,7 +63,7 @@ A row your user adds then stays until the form is reloaded, and needs a key befo
 
 <IridiumDemo id="key-value-min-max" :min-height="300" />
 
-`MinCountFn` and `MaxCountFn` decide per request. Their callbacks take the form's context, a `*ctxform.FormSubmit[T]`, rather than a `FieldContext`.
+`MinCountFn` and `MaxCountFn` decide per request. Their callbacks take the form's context, a `*ctxform.FormSubmit[T]`, rather than a `*ctxform.Field[T]`.
 
 ## Validation
 `KeyRules` adds [rules](../../validation.md) every key must pass, on top of being present and distinct. `ValueRules` does the same for every value, and is where you'd make values required:

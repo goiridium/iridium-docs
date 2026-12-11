@@ -5,6 +5,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/time.md. Each region is what
@@ -162,7 +163,7 @@ func timeCallbacks() {
 	// #region location-fn
 	FormTime("Appointment").
 		ShowTime().
-		LocationFn(func(ctx FieldContext) *time.Location {
+		LocationFn(func(ctx *ctxform.Field[Booking]) *time.Location {
 			// e.g. the signed-in user's zone
 			return time.UTC
 		})
@@ -170,21 +171,21 @@ func timeCallbacks() {
 
 	// #region show-time-fn
 	FormTime("Appointment").
-		ShowTimeFn(func(ctx FieldContext) bool {
+		ShowTimeFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion show-time-fn
 
 	// #region hide-calendar-fn
 	FormTime("StartTime").
-		HideCalendarFn(func(ctx FieldContext) bool {
+		HideCalendarFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion hide-calendar-fn
 
 	// #region display-format-fn
 	FormTime("Appointment").
-		DisplayFormatFn(func(ctx FieldContext) string {
+		DisplayFormatFn(func(ctx *ctxform.Field[Booking]) string {
 			return "Y-m-d"
 		})
 	// #endregion display-format-fn
@@ -192,7 +193,7 @@ func timeCallbacks() {
 	// #region time-24hr-fn
 	FormTime("Appointment").
 		ShowTime().
-		Time24HrFn(func(ctx FieldContext) bool {
+		Time24HrFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion time-24hr-fn
@@ -200,7 +201,7 @@ func timeCallbacks() {
 	// #region show-seconds-fn
 	FormTime("StartTime").
 		HideCalendar().
-		ShowSecondsFn(func(ctx FieldContext) bool {
+		ShowSecondsFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion show-seconds-fn
@@ -208,10 +209,10 @@ func timeCallbacks() {
 	// #region increments-fn
 	FormTime("StartTime").
 		HideCalendar().
-		HourIncrementFn(func(ctx FieldContext) uint {
+		HourIncrementFn(func(ctx *ctxform.Field[Booking]) uint {
 			return 2
 		}).
-		MinuteIncrementFn(func(ctx FieldContext) uint {
+		MinuteIncrementFn(func(ctx *ctxform.Field[Booking]) uint {
 			return 15
 		})
 	// #endregion increments-fn
@@ -219,24 +220,24 @@ func timeCallbacks() {
 	// #region default-time-fn
 	FormTime("Appointment").
 		ShowTime().
-		DefaultHourFn(func(ctx FieldContext) uint {
+		DefaultHourFn(func(ctx *ctxform.Field[Booking]) uint {
 			return 9
 		}).
-		DefaultMinuteFn(func(ctx FieldContext) uint {
+		DefaultMinuteFn(func(ctx *ctxform.Field[Booking]) uint {
 			return 30
 		})
 	// #endregion default-time-fn
 
 	// #region week-numbers-fn
 	FormTime("Appointment").
-		WeekNumbersFn(func(ctx FieldContext) bool {
+		WeekNumbersFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion week-numbers-fn
 
 	// #region allow-input-fn
 	FormTime("Appointment").
-		AllowInputFn(func(ctx FieldContext) bool {
+		AllowInputFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion allow-input-fn
@@ -248,42 +249,42 @@ func timeCallbacks() {
 
 	// #region native-mobile-fn
 	FormTime("Appointment").
-		NativeMobileFn(func(ctx FieldContext) bool {
+		NativeMobileFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion native-mobile-fn
 
 	// #region min-max-fn
 	FormTime("Appointment").
-		MinDateFn(func(ctx FieldContext) *time.Time {
+		MinDateFn(func(ctx *ctxform.Field[Booking]) *time.Time {
 			now := time.Now()
 			return &now
 		}).
-		MaxDateFn(func(ctx FieldContext) *time.Time {
+		MaxDateFn(func(ctx *ctxform.Field[Booking]) *time.Time {
 			return nil // no upper bound
 		})
 	// #endregion min-max-fn
 
 	// #region whitelist-dates-fn
 	FormTime("Appointment").
-		WhitelistDatesFn(func(ctx FieldContext) []time.Time {
+		WhitelistDatesFn(func(ctx *ctxform.Field[Booking]) []time.Time {
 			return []time.Time{time.Now().AddDate(0, 0, 1)}
 		})
 	// #endregion whitelist-dates-fn
 
 	// #region icons-fn
 	FormTime("Appointment").
-		PrefixIconFn(func(ctx FieldContext) *icon.Icon {
+		PrefixIconFn(func(ctx *ctxform.Field[Booking]) *icon.Icon {
 			return icons.CalendarHeart
 		}).
-		PostfixIconFn(func(ctx FieldContext) *icon.Icon {
+		PostfixIconFn(func(ctx *ctxform.Field[Booking]) *icon.Icon {
 			return nil // no icon
 		})
 	// #endregion icons-fn
 
 	// #region custom-config-fn
 	FormTime("Appointment").
-		CustomConfigFn(func(ctx FieldContext) map[string]any {
+		CustomConfigFn(func(ctx *ctxform.Field[Booking]) map[string]any {
 			return map[string]any{
 				"shorthandCurrentMonth": true,
 			}

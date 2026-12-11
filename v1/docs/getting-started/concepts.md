@@ -23,7 +23,7 @@ Everything in Iridium is generic over your model, which gets verbose fast. We ge
 
 <<< @/sandbox/concepts/concepts.go#aliases{go}
 
-Both lines build the exact same field. These docs use the aliases everywhere (`Form`, `Table`, `FormInput`, `FieldContext`, ...), along with [`Pair`](./code_gen.md#pair), the short name for an option's key and label.
+Both lines build the exact same field. These docs use the aliases everywhere (`Form`, `Table`, `FormInput`, ...), along with [`Pair`](./code_gen.md#pair), the short name for an option's key and label.
 
 Since those names are fixed, you can only generate aliases for **one model per package**. Give each resource its own package. See [code generation](./code_gen.md).
 
@@ -64,11 +64,11 @@ Every callback gets a context: the current request, plus whatever it's working o
 
 | Callback on a... | Context | Handy bits |
 | --- | --- | --- |
-| Form field (`LabelFn`, `AfterStateUpdated`, ...) | `FieldContext` (`*ctxform.Field[T]`) | `Get`/`Set` other fields, `Operation`, `Record()` |
+| Form field (`LabelFn`, `AfterStateUpdated`, ...) | `*ctxform.Field[T]` | `Get`/`Set` other fields, `Operation`, `Record()` |
 | Form hook (`Action`, `BeforeAction`, `FillModel`, ...) | `*ctxform.FormSubmit[T]` | `Model`, `Operation`, `Record()`, `State()`, `Halt(msg)` |
 | Table (`TitleFn`, `PerPageFn`, `EmptyMessageFn`, ...) | `*ctxdriver.Table` | `TableRequest` (search, sorting, filters, page) |
 | Column (`LabelFn`, `SortableFn`, ...) | `*ctxdriver.Column` | `TableRequest` (search, sorting, filters, page) |
-| Cell (`StateFn`, `CellTooltipFn`, ...) | `TableCellContext` (`*ctxdriver.TableCell[T]`) | `Model` (the row), `Value` |
+| Cell (`StateFn`, `CellTooltipFn`, ...) | `*ctxdriver.TableCell[T]` | `Model` (the row), `Value` |
 | Row action | `*ctxtable.TableRowAction[T]` | `Model` (the row), `RowIndex`, `RefreshTable()` |
 | Bulk action | `*ctxtable.TableBulkAction[T]` | `Models` (the selected rows), `RefreshTable()` |
 | Table header action | `*ctxtable.Table[T]` | `TableRequest` (the table as your user sees it: search, filters, sort, page), `RefreshTable()` |

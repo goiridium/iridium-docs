@@ -30,7 +30,7 @@ func init() {
 				FormTextArea("Log").
 					ReadOnly().
 					// Runs on every render, so each refresh shows the latest lines
-					FormatStateUsing(func(state string, ctx FieldContext) (string, error) {
+					FormatStateUsing(func(state string, ctx *ctxform.Field[Report]) (string, error) {
 						return reportLog(), nil
 					}),
 			).

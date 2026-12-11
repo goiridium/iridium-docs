@@ -11,6 +11,7 @@ import (
 	"github.com/goiridium/iridium/core/table/filters"
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 )
 
 // rows is the in-memory data every example in this package lists. It lives
@@ -65,7 +66,7 @@ func columns() []table.IColumnResolvable[Ticket] {
 		TextColumn("Active"),
 		TextColumn("Amount").Numeric(),
 		TextColumn("CreatedAt").Label("Created").
-			StateFn(func(_ string, ctx TableCellContext) string {
+			StateFn(func(_ string, ctx *ctxdriver.TableCell[Ticket]) string {
 				return ctx.Model.CreatedAt.Format("2006-01-02")
 			}),
 	}

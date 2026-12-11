@@ -1,5 +1,7 @@
 package displayfields
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 func init() {
 	demo("display-text-basic",
 		// #region text-basic
@@ -54,13 +56,13 @@ func init() {
 		// #region text-url
 		DisplayText("CareGuide").
 			Label("Care guide").
-			URLFn(func(value string, ctx FieldContext) string {
+			URLFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				return value // the value is already an address
 			}).
 			OpenURLInNewTab(),
 		DisplayText("Supplier.Name").
 			Label("Supplier").
-			URLFn(func(value string, ctx FieldContext) string {
+			URLFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				return "mailto:orders@example.com?subject=" + value
 			}),
 		// #endregion text-url

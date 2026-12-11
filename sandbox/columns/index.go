@@ -54,7 +54,7 @@ func init() {
 	cellTooltip :=
 		// #region cell-tooltip
 		TextColumn("Name").
-			CellTooltipFn(func(ctx TableCellContext) string {
+			CellTooltipFn(func(ctx *ctxdriver.TableCell[Product]) string {
 				return ctx.Model.Description
 			})
 		// #endregion cell-tooltip
@@ -122,7 +122,7 @@ func init() {
 	stateFn :=
 		// #region state-fn
 		TextColumn("Name").
-			StateFn(func(value string, ctx TableCellContext) string {
+			StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
 				return strings.ToUpper(value) // always uppercase names
 			})
 		// #endregion state-fn
@@ -191,7 +191,7 @@ func init() {
 		// #region cell-attributes
 		TextColumn("Stock").
 			Numeric().
-			CellAttributesFn(func(ctx TableCellContext) templ.Attributes {
+			CellAttributesFn(func(ctx *ctxdriver.TableCell[Product]) templ.Attributes {
 				if ctx.Model.Stock < 50 {
 					return templ.Attributes{"style": "color: var(--ir-destructive, #dc2626); font-weight: 600"}
 				}

@@ -6,6 +6,7 @@ import (
 	"io"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/notification"
 )
@@ -28,7 +29,7 @@ func init() {
 	componentFn :=
 		// #region component-fn
 		CustomColumn("Contact").
-			ComponentFn(func(ctx TableCellContext) templ.Component {
+			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) templ.Component {
 				return templ.Raw(fmt.Sprintf(
 					`<a href="mailto:sales@example.com?subject=%s">Ask about %s</a>`,
 					templ.EscapeString(ctx.Model.SKU), templ.EscapeString(ctx.Model.Name),
@@ -41,7 +42,7 @@ func init() {
 		// #region templ-column
 		CustomColumn("Stock").
 			Sortable().
-			ComponentFn(func(ctx TableCellContext) templ.Component {
+			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) templ.Component {
 				return stockMeter(ctx.Model.Stock)
 			})
 		// #endregion templ-column

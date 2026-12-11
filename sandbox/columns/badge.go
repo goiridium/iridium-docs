@@ -3,6 +3,7 @@ package columns
 import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/table/column/columns/config"
 )
 
@@ -28,7 +29,7 @@ func init() {
 	prefixFn :=
 		// #region prefix-icon-fn
 		BadgeColumn("Status").
-			PrefixIconFn(func(ctx TableCellContext) *icon.Icon {
+			PrefixIconFn(func(ctx *ctxdriver.TableCell[Product]) *icon.Icon {
 				switch ctx.Model.Status {
 				case "active":
 					return icons.CircleCheck
@@ -48,7 +49,7 @@ func init() {
 	postfixFn :=
 		// #region postfix-icon-fn
 		BadgeColumn("Name").
-			PostfixIconFn(func(ctx TableCellContext) *icon.Icon {
+			PostfixIconFn(func(ctx *ctxdriver.TableCell[Product]) *icon.Icon {
 				if ctx.Model.Featured {
 					return icons.Sparkles
 				}
@@ -79,7 +80,7 @@ func init() {
 	variantFn :=
 		// #region variant-fn
 		BadgeColumn("Status").
-			VariantFn(func(ctx TableCellContext) config.BadgeVariant {
+			VariantFn(func(ctx *ctxdriver.TableCell[Product]) config.BadgeVariant {
 				switch ctx.Model.Status {
 				case "active":
 					return config.BadgeSuccess
@@ -99,7 +100,7 @@ func init() {
 	customColorFn :=
 		// #region custom-color-fn
 		BadgeColumn("Name").
-			CustomColorFn(func(ctx TableCellContext) string {
+			CustomColorFn(func(ctx *ctxdriver.TableCell[Product]) string {
 				return ctx.Model.Color // a bare colour, e.g. "#2563eb"
 			})
 		// #endregion custom-color-fn

@@ -93,7 +93,7 @@ func init() {
 		FormInput("Name").Live(),
 		FormRepeater("Appointments").
 			// Only allow deleting while the person has a name
-			DeletableFn(func(ctx FieldContext) bool {
+			DeletableFn(func(ctx *ctxform.Field[relations.Person]) bool {
 				name, _ := ctx.GetAs[string]("Name")
 				return name != ""
 			}).
@@ -151,7 +151,7 @@ func init() {
 		// #region path-inward
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[relations.Person]) (string, error) {
 				// The first card is [0], the second [1], ...
 				// A row that doesn't exist returns an error.
 				_ = ctx.Set("Appointments/[0]/Name", "Coffee with "+state)
@@ -171,7 +171,7 @@ func init() {
 			Schema(
 				FormInput("Name").
 					Live().
-					AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+					AfterStateUpdated(func(state string, ctx *ctxform.Field[relations.Person]) (string, error) {
 						// A field in the same card: no index needed
 						_ = ctx.Set("At", "To be confirmed")
 						return state, nil
@@ -187,7 +187,7 @@ func init() {
 			Schema(
 				FormInput("Name").
 					Live().
-					AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+					AfterStateUpdated(func(state string, ctx *ctxform.Field[relations.Person]) (string, error) {
 						// '..' steps out of this card, into the repeater,
 						// where the cards are [0], [1], ...
 						_ = ctx.Set("../[0]/At", "Reschedule: "+state+" changed")
@@ -205,7 +205,7 @@ func init() {
 			Schema(
 				FormInput("Name").
 					Live().
-					AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+					AfterStateUpdated(func(state string, ctx *ctxform.Field[relations.Person]) (string, error) {
 						// One '..' out of the card, another out of the repeater
 						_ = ctx.Set("../../Name", "Busy with "+state)
 						return state, nil

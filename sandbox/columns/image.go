@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 )
 
 // Examples for v1/docs/tables/columns/image.md. Each region is what the page
@@ -25,7 +26,7 @@ func init() {
 		// #region path-fn
 		// any name works: PathFn decides the image
 		ImageColumn("Thumbnail").
-			PathFn(func(ctx TableCellContext) string {
+			PathFn(func(ctx *ctxdriver.TableCell[Product]) string {
 				return thumbnailURL(ctx.Model.Name, ctx.Model.Color)
 			})
 		// #endregion path-fn
@@ -40,7 +41,7 @@ func init() {
 	_ =
 		// #region path-remote
 		ImageColumn("Avatar").
-			PathFn(func(ctx TableCellContext) string {
+			PathFn(func(ctx *ctxdriver.TableCell[Product]) string {
 				return fmt.Sprintf("https://cdn.example.com/products/%d.png", ctx.Model.ID)
 			})
 		// #endregion path-remote
@@ -48,7 +49,7 @@ func init() {
 	alt :=
 		// #region alt
 		ImageColumn("Image").
-			AltPathFn(func(ctx TableCellContext) string {
+			AltPathFn(func(ctx *ctxdriver.TableCell[Product]) string {
 				return "Photo of " + ctx.Model.Name
 			})
 		// #endregion alt
@@ -62,7 +63,7 @@ func init() {
 	roundedFn :=
 		// #region rounded-fn
 		ImageColumn("Image").
-			RoundedFn(func(ctx TableCellContext) bool {
+			RoundedFn(func(ctx *ctxdriver.TableCell[Product]) bool {
 				return ctx.Model.Featured
 			})
 		// #endregion rounded-fn

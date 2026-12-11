@@ -2,6 +2,7 @@ package columns
 
 import (
 	"fmt"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"strconv"
 	"time"
 )
@@ -30,7 +31,7 @@ func init() {
 			TextColumn("Price").Numeric(),
 			TextColumn("StockPlain").
 				Label("Stock (not numeric)").
-				StateFn(func(value string, ctx TableCellContext) string { return strconv.Itoa(ctx.Model.Stock) }),
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string { return strconv.Itoa(ctx.Model.Stock) }),
 		),
 	)
 
@@ -40,20 +41,20 @@ func init() {
 			// #region format-price
 			TextColumn("Price").
 				Numeric().
-				StateFn(func(value string, ctx TableCellContext) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
 					return fmt.Sprintf("$%.2f", ctx.Model.Price)
 				}),
 			// #endregion format-price
 			// #region format-date
 			TextColumn("CreatedAt").
 				Label("Added").
-				StateFn(func(value string, ctx TableCellContext) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
 					return ctx.Model.CreatedAt.Format("Jan 2, 2006")
 				}),
 			// #endregion format-date
 			// #region format-bool
 			TextColumn("Featured").
-				StateFn(func(value string, ctx TableCellContext) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
 					if featured, _ := strconv.ParseBool(value); featured {
 						return "Yes"
 					}
@@ -69,7 +70,7 @@ func init() {
 			// #region computed
 			// "Listed" isn't a field on Product, so value is always ""
 			TextColumn("Listed").
-				StateFn(func(value string, ctx TableCellContext) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
 					days := int(time.Since(ctx.Model.CreatedAt).Hours() / 24)
 					return fmt.Sprintf("%d days ago", days)
 				}),

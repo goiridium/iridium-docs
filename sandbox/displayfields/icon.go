@@ -5,6 +5,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field/display"
 )
 
@@ -19,7 +20,7 @@ func init() {
 	demo("display-icon-icon",
 		// #region icon-icon
 		DisplayIcon("Light").
-			IconFn(func(value string, ctx FieldContext) *icon.Icon {
+			IconFn(func(value string, ctx *ctxform.Field[Plant]) *icon.Icon {
 				switch value {
 				case "bright":
 					return icons.Sun
@@ -41,7 +42,7 @@ func init() {
 			Tone(display.ToneWarning),
 		DisplayIcon("Status").
 			Icon(icons.Truck).
-			ToneFn(func(value string, ctx FieldContext) display.Tone {
+			ToneFn(func(value string, ctx *ctxform.Field[Plant]) display.Tone {
 				switch value {
 				case "sold_out":
 					return display.ToneDanger
@@ -63,7 +64,7 @@ func init() {
 	demo("display-icon-rating",
 		// #region icon-rating
 		DisplayIcon("Rating").
-			StateArrFn(func(ctx FieldContext) []string {
+			StateArrFn(func(ctx *ctxform.Field[Plant]) []string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return nil
@@ -74,14 +75,14 @@ func init() {
 				}
 				return stars
 			}).
-			FormatFn(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				if value == "true" {
 					return "Star" // what a screen reader hears
 				}
 				return "No star"
 			}).
 			Icon(icons.Star).
-			ToneFn(func(value string, ctx FieldContext) display.Tone {
+			ToneFn(func(value string, ctx *ctxform.Field[Plant]) display.Tone {
 				if value == "true" {
 					return display.ToneWarning
 				}

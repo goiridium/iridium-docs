@@ -2,12 +2,13 @@ package reactivity
 
 import (
 	"fmt"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"maps"
 	"slices"
 	"strings"
 )
 
-// Examples for the FieldContext section of v1/docs/forms/reactivity.md.
+// Examples for the field context section of v1/docs/forms/reactivity.md.
 
 func init() {
 
@@ -17,7 +18,7 @@ func init() {
 		// car make, when the make is typed in (try "Honda" or "Toyota")
 		FormInput("Make").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				// Example method
 				ids := GetModelIdsByCarMake(state)
 
@@ -39,7 +40,7 @@ func init() {
 		// The card's description prints whatever the form currently holds,
 		// on every render
 		FormCard("Values").
-			DescriptionFn(func(ctx FieldContext) string {
+			DescriptionFn(func(ctx *ctxform.Field[Person]) string {
 				values := ctx.FormValues() // url.Values: RAW and unvalidated
 				keys := slices.Sorted(maps.Keys(values))
 
@@ -65,7 +66,7 @@ func contextExamples() {
 	// #region ctx-model
 	FormInput("FirstName").
 		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+		AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 			// The record this form is editing, loaded through the form's driver.
 			// On a create page there's no record yet, so it's nil (and so is err).
 			person, err := ctx.Record()

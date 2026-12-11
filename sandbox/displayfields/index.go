@@ -11,11 +11,11 @@ import (
 )
 
 // statusName is how the status codes read.
-func statusName(value string, ctx FieldContext) string {
+func statusName(value string, ctx *ctxform.Field[Plant]) string {
 	return map[string]string{"in_stock": "In stock", "low_stock": "Low stock", "sold_out": "Sold out"}[value]
 }
 
-func statusVariant(value string, ctx FieldContext) display.BadgeVariant {
+func statusVariant(value string, ctx *ctxform.Field[Plant]) display.BadgeVariant {
 	switch value {
 	case "sold_out":
 		return display.BadgeDestructive
@@ -76,7 +76,7 @@ func init() {
 		DisplayText("StockValue").
 			Label("Stock value").
 			Money("CAD").
-			StateFn(func(ctx FieldContext) string {
+			StateFn(func(ctx *ctxform.Field[Plant]) string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return ""
@@ -84,7 +84,7 @@ func init() {
 				return fmt.Sprint(plant.Price * float64(plant.Stock))
 			}),
 		DisplayBadge("Flags").
-			StateArrFn(func(ctx FieldContext) []string {
+			StateArrFn(func(ctx *ctxform.Field[Plant]) []string {
 				plant, err := ctx.GetModel()
 				if err != nil {
 					return nil
@@ -104,11 +104,11 @@ func init() {
 	demo("display-format",
 		// #region format
 		DisplayBadge("Status").
-			FormatFn(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				return strings.ReplaceAll(value, "_", " ") // "low_stock" reads "low stock"
 			}),
 		DisplayText("Light").
-			FormatFn(func(value string, ctx FieldContext) string {
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value]
 			}),
 		// #endregion format
@@ -138,7 +138,7 @@ func init() {
 			Label("Stock code").
 			Inline(), // label beside the value
 		DisplayText("Indoor").
-			VisibleFn(func(ctx FieldContext) bool {
+			VisibleFn(func(ctx *ctxform.Field[Plant]) bool {
 				return false // leave out what a user may not see
 			}),
 		// #endregion common

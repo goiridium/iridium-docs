@@ -8,6 +8,7 @@ import (
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 	"github.com/goiridium/iridium-docs/sandbox/pages"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 )
 
 // Examples for v1/docs/widgets/table.md.
@@ -44,7 +45,7 @@ func stockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 			TextColumn("Title"),
 			IconColumn("InStock").
 				Label("In stock").
-				IconFn(func(ctx TableCellContext) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) *icon.Icon {
 					if ctx.Model.InStock {
 						return icons.CircleCheck
 					}
