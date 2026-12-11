@@ -39,7 +39,7 @@ A field of your own string type (`type Genre string`) shows its stored value, su
 ```go
 var genreLabels = map[string]string{"sci_fi": "Science fiction", "fantasy": "Fantasy"}
 
-TextColumn("Genre").StateFn(func(value string, ctx TableCellContext) string {
+TextColumn("Genre").StateFn(func(value string, ctx *ctxdriver.TableCell[models.Book]) string {
 	return genreLabels[value]
 })
 ```

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/reactivity.md. Each region is what the page
@@ -22,7 +23,7 @@ func init() {
 		// Will run `AfterStateUpdated` if a user changes the `Name`
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			})
 		// #endregion uppercase
@@ -33,7 +34,7 @@ func init() {
 		FormSelect("File").
 			Live().
 			Required().
-			OptionsFn(func(ctx FieldContext) []Pair {
+			OptionsFn(func(ctx *ctxform.Field[Person]) []Pair {
 				files, err := logFiles.ReadDir("logs")
 				if err != nil {
 					return nil
@@ -48,7 +49,7 @@ func init() {
 			}).
 			// Iridium only runs this function once `state` passes the rules attached to this
 			// FormSelect. If it fails them, the function is skipped.
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				if state == "" {
 					return "", nil
 				}
@@ -62,7 +63,7 @@ func init() {
 		FormTextArea("Log").
 			Resizable().
 			ReadOnly().
-			HiddenFn(func(ctx FieldContext) bool {
+			HiddenFn(func(ctx *ctxform.Field[Person]) bool {
 				val, err := ctx.GetAs[string]("File")
 				return err != nil || val == ""
 			}),
@@ -79,7 +80,7 @@ func init() {
 			Integer().
 			Live().
 			DefaultValueAs(1). // An int, inferred from the 1
-			AfterStateUpdatedAs(func(state int, ctx FieldContext) (int, error) {
+			AfterStateUpdatedAs(func(state int, ctx *ctxform.Field[Person]) (int, error) {
 				return state + 1, nil
 			})
 		// #endregion casting
@@ -91,7 +92,7 @@ func init() {
 		// it will automatically grab their last name and set the "LastName" field
 		FormInput("Name").
 			Live(). // <- Live indicates this field should trigger a request to the server when interacted with.
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				names := strings.Split(state, " ")
 				if len(names) < 2 {
 					return state, nil
@@ -112,7 +113,7 @@ func init() {
 
 		FormSwitch("CanDrink").
 			Live().
-			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
+			AfterStateUpdated(func(state bool, ctx *ctxform.Field[Person]) (bool, error) {
 				if state {
 					ctx.Set("Age", 18)
 				}
@@ -129,7 +130,7 @@ func init() {
 
 		FormSwitch("AutoSelectManagers").
 			Live().
-			AfterStateUpdated(func(state bool, ctx FieldContext) (bool, error) {
+			AfterStateUpdated(func(state bool, ctx *ctxform.Field[Person]) (bool, error) {
 				if state {
 					ctx.Set("Statues", []string{"joe", "miranda"})
 				}
@@ -146,7 +147,7 @@ func init() {
 		// Orphaned: copies whatever is typed into Age
 		FormInput("TypedAge").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				// "abc" can't go in an Integer() input: Set returns
 				// an error and leaves Age as it was
 				if err := ctx.Set("Age", state); err != nil {
@@ -168,7 +169,7 @@ func init() {
 	// We'll automatically prepend the user's chosen honorific to their name!
 	name := FormInput("Name").
 		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+		AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 			val, err := ctx.GetAs[string]("Honorifics")
 			if err != nil {
 				return state, err
@@ -197,7 +198,7 @@ func init() {
 	// or "Description for Part Time jobs" depending on the user's selection.
 	// No selection means a label of "Description"
 	description := FormTextArea("Description").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[Person]) string {
 			val, err := ctx.GetAs[string]("Job")
 			if err != nil {
 				return "Description"
@@ -219,7 +220,7 @@ func init() {
 		// inside the "Details" grid. Note the pathing
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(value string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(value string, ctx *ctxform.Field[Person]) (string, error) {
 				names := strings.Split(value, " ")
 				if len(names) < 2 {
 					return value, nil // Do nothing if no space between names
@@ -245,7 +246,7 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a integer
-					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx *ctxform.Field[Person]) (int, error) {
 						over17 := value > 17
 						ctx.Set("../CanDrink", over17)
 						return value, nil
@@ -264,7 +265,7 @@ func init() {
 				FormInput("Age").
 					Live().
 					Integer(). // Mark this as a number input
-					AfterStateUpdatedAs(func(value int, ctx FieldContext) (int, error) {
+					AfterStateUpdatedAs(func(value int, ctx *ctxform.Field[Person]) (int, error) {
 						over17 := value > 17
 
 						// Note! -> Can directly reference the `CanDrink` field here.
@@ -281,12 +282,12 @@ func init() {
 		// #region chains
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				ctx.Set("City", "Toronto")
 				return state, nil
 			}),
 		FormInput("City").
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				// This `AfterStateUpdated` method was fired when you changed the
 				// value of this field in `AfterStateUpdated` method inside
 				// of the name field. `state` is now "Toronto", and upper-casing
@@ -303,7 +304,7 @@ func init() {
 		FormInput("Name").
 			Live().
 			Attributes(templ.Attributes{"hx-trigger": "change"}).
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			})
 		// #endregion live-trigger
@@ -332,7 +333,7 @@ func init() {
 
 		// Only show if JobType is "full_time"
 		FormGrid("FullTimeInfo").
-			VisibleFn(func(ctx FieldContext) bool {
+			VisibleFn(func(ctx *ctxform.Field[Person]) bool {
 				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
@@ -345,7 +346,7 @@ func init() {
 
 		// Only show if JobType is "part_time"
 		FormGrid("PartTimeInfo").
-			VisibleFn(func(ctx FieldContext) bool {
+			VisibleFn(func(ctx *ctxform.Field[Person]) bool {
 				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
 					return false
@@ -362,7 +363,7 @@ func init() {
 
 // The examples that only illustrate an API. They aren't served, but they
 // compile with everything above so they can't drift.
-func reactivityExamples(ctx FieldContext) {
+func reactivityExamples(ctx *ctxform.Field[Person]) {
 	// #region no-casting
 	// Age should be an integer here. Lets see an example without Iridium's type casting.
 
@@ -371,7 +372,7 @@ func reactivityExamples(ctx FieldContext) {
 	// hence `string` is passed to the callback and accepted as a default value
 	FormInput("Age").
 		DefaultValue("1"). // Requires a string here - which is not ideal for an int
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+		AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 			age, err := strconv.Atoi(state)
 			if err != nil {
 				return state, err
@@ -392,7 +393,7 @@ func reactivityExamples(ctx FieldContext) {
 	// Typed, exactly like Get, but the "Name" field's rules are skipped
 	name, err := ctx.GetRawAs[string]("Name")
 
-	// The FieldContext has string versions too
+	// The field context has string versions too
 	rawName, err := ctx.GetRaw("Name")
 	rawStatues, err := ctx.GetRawArr("Statues")
 	// #endregion get-raw
@@ -403,7 +404,7 @@ func reactivityExamples(ctx FieldContext) {
 		OptionsUnordered(map[string]string{"folderA": "Folder A", "folderB": "Folder B"})
 
 	FormFileUpload("Files").
-		PathFn(func(ctx FieldContext) string {
+		PathFn(func(ctx *ctxform.Field[Person]) string {
 			path, err := ctx.GetAs[string]("Folder")
 			if err != nil {
 				return "folderA"

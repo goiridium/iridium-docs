@@ -317,7 +317,7 @@ func init() {
 			Schema(
 				FormInput("Email").
 					Live().
-					AfterStateUpdated(func(email string, ctx FieldContext) (string, error) {
+					AfterStateUpdated(func(email string, ctx *ctxform.Field[Order]) (string, error) {
 						if err := lookUpCustomer(email); err != nil {
 							// The form comes back with what the user typed,
 							// and the message shows as a notification

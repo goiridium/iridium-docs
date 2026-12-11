@@ -1,14 +1,15 @@
 package fields
 
 import (
-	"time"
 	"strings"
+	"time"
 
 	"github.com/a-h/templ"
 
 	"github.com/goiridium/iridium/core/rules"
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/index.md, the methods every
@@ -86,7 +87,7 @@ func init() {
 			Label("Has a website?").
 			Live(),
 		FormInput("Website").
-			VisibleFn(func(ctx FieldContext) bool {
+			VisibleFn(func(ctx *ctxform.Field[Account]) bool {
 				active, err := ctx.GetAs[bool]("Active")
 				return err == nil && active
 			}),
@@ -112,7 +113,7 @@ func init() {
 		// #region live
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 				username := strings.ToLower(strings.ReplaceAll(state, " ", "."))
 				return state, ctx.Set("Username", username)
 			}),
@@ -147,7 +148,7 @@ func init() {
 		// #region mutate-state-before-validate
 		FormInput("Username").
 			StartsWith("joe").
-			MutateStateBeforeValidation(func(state string, ctx FieldContext) (string, error) {
+			MutateStateBeforeValidation(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 				// Lower-case before validating (and saving): "Joe" passes too.
 				return strings.ToLower(state), nil
 			})
@@ -160,49 +161,49 @@ func init() {
 func commonCallbacks() {
 	// #region label-fn
 	FormInput("Name").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[Account]) string {
 			return "Your Name"
 		})
 	// #endregion label-fn
 
 	// #region tooltip-fn
 	FormInput("Username").
-		TooltipFn(func(ctx FieldContext) string {
+		TooltipFn(func(ctx *ctxform.Field[Account]) string {
 			return "This is how other users will see you."
 		})
 	// #endregion tooltip-fn
 
 	// #region description-fn
 	FormInput("Email").
-		DescriptionFn(func(ctx FieldContext) string {
+		DescriptionFn(func(ctx *ctxform.Field[Account]) string {
 			return "We'll never share your email with anyone."
 		})
 	// #endregion description-fn
 
 	// #region inline-fn
 	FormInput("Name").
-		InlineFn(func(ctx FieldContext) bool {
+		InlineFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion inline-fn
 
 	// #region default-value-fn
 	FormInput("Name").
-		DefaultValueFn(func(ctx FieldContext) string {
+		DefaultValueFn(func(ctx *ctxform.Field[Account]) string {
 			return "Harry Smith"
 		})
 	// #endregion default-value-fn
 
 	// #region disabled-fn
 	FormInput("Name").
-		DisabledFn(func(ctx FieldContext) bool {
+		DisabledFn(func(ctx *ctxform.Field[Account]) bool {
 			return ctx.HasModel() // e.g. lock the name once the record exists
 		})
 	// #endregion disabled-fn
 
 	// #region read-only-fn
 	FormInput("Username").
-		ReadOnlyFn(func(ctx FieldContext) bool {
+		ReadOnlyFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion read-only-fn
@@ -210,7 +211,7 @@ func commonCallbacks() {
 	// #region dehydrated-fn
 	FormInput("Email").
 		ReadOnly().
-		DehydratedFn(func(ctx FieldContext) bool {
+		DehydratedFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion dehydrated-fn
@@ -222,7 +223,7 @@ func commonCallbacks() {
 
 	// #region hidden-fn
 	FormInput("Name").
-		HiddenFn(func(ctx FieldContext) bool {
+		HiddenFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion hidden-fn
@@ -247,7 +248,7 @@ func commonCallbacks() {
 
 	// #region column-span-fixed-fn
 	FormInput("Name").
-		ColumnSpanFixedFn(func(ctx FieldContext) int {
+		ColumnSpanFixedFn(func(ctx *ctxform.Field[Account]) int {
 			return 2
 		})
 	// #endregion column-span-fixed-fn
@@ -265,7 +266,7 @@ func commonCallbacks() {
 
 	// #region column-span-fn
 	FormInput("Name").
-		ColumnSpanFn(func(ctx FieldContext) map[string]int {
+		ColumnSpanFn(func(ctx *ctxform.Field[Account]) map[string]int {
 			return map[string]int{
 				"xs": 2,
 				"sm": 3,
@@ -278,14 +279,14 @@ func commonCallbacks() {
 
 	// #region live-fn
 	FormInput("Name").
-		LiveFn(func(ctx FieldContext) bool {
+		LiveFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion live-fn
 
 	// #region after-state-updated
 	FormInput("Name").
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+		AfterStateUpdated(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 			// runs when a user changes this field (with Live), or when
 			// another field Sets it during a reactivity chain
 			return state, nil
@@ -295,7 +296,7 @@ func commonCallbacks() {
 	// #region after-state-updated-arr
 	FormSelect("Cities").
 		Multiple().
-		AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
+		AfterStateUpdatedAs(func(state []string, ctx *ctxform.Field[Account]) ([]string, error) {
 			// the raw values, exactly as the form holds them
 			return state, nil
 		})
@@ -309,14 +310,14 @@ func commonCallbacks() {
 
 	// #region required-fn
 	FormInput("Name").
-		RequiredFn(func(ctx FieldContext) bool {
+		RequiredFn(func(ctx *ctxform.Field[Account]) bool {
 			return !ctx.HasModel() // e.g. only required when creating
 		})
 	// #endregion required-fn
 
 	// #region rules-fn
 	FormInput("Username").
-		RulesFn(func(ctx FieldContext) []*rules.Rule {
+		RulesFn(func(ctx *ctxform.Field[Account]) []*rules.Rule {
 			if ctx.HasModel() {
 				return []*rules.Rule{rules.Required()}
 			}
@@ -333,7 +334,7 @@ func commonCallbacks() {
 
 	// #region attributes-fn
 	FormInput("Name").
-		AttributesFn(func(ctx FieldContext) templ.Attributes {
+		AttributesFn(func(ctx *ctxform.Field[Account]) templ.Attributes {
 			if ctx.HasModel() {
 				return templ.Attributes{
 					"data-editing": true,
@@ -345,7 +346,7 @@ func commonCallbacks() {
 
 	// #region mutate-state-before-fill
 	FormInput("Name").
-		MutateStateBeforeFill(func(state string, ctx FieldContext) (string, error) {
+		MutateStateBeforeFill(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 			// Force an upper case before the form is filled
 			return strings.ToUpper(state), nil
 		})
@@ -353,7 +354,7 @@ func commonCallbacks() {
 
 	// #region format-state-using
 	FormInput("Phone").
-		FormatStateUsing(func(state string, ctx FieldContext) (string, error) {
+		FormatStateUsing(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 			return strings.TrimSpace(state), nil
 		})
 	// #endregion format-state-using

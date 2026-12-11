@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/context/ctxrules"
 	"github.com/goiridium/iridium/core/rules"
 )
@@ -41,7 +42,7 @@ func init() {
 
 		FormInput("PostalCode").
 			AlphaNumeric().
-			ExactLengthFn(func(ctx FieldContext) (length int, run bool) {
+			ExactLengthFn(func(ctx *ctxform.Field[Signup]) (length int, run bool) {
 				country, err := ctx.GetAs[string]("Country")
 				if err != nil {
 					// Country failed its own rules and shows its own error.
@@ -68,7 +69,7 @@ func init() {
 			}),
 
 		FormInput("Contact").
-			RulesFn(func(ctx FieldContext) []*rules.Rule {
+			RulesFn(func(ctx *ctxform.Field[Signup]) []*rules.Rule {
 				by, _ := ctx.GetAs[string]("ContactBy")
 				if by == "phone" {
 					return []*rules.Rule{rules.Required(), rules.Digits(10)}
@@ -106,7 +107,7 @@ func init() {
 
 		// Only businesses need to give us a VAT number.
 		FormInput("VATNumber").
-			RequiredFn(func(ctx FieldContext) bool {
+			RequiredFn(func(ctx *ctxform.Field[Signup]) bool {
 				isBusiness, _ := ctx.GetAs[bool]("IsBusiness")
 				return isBusiness
 			}),
@@ -184,7 +185,7 @@ func init() {
 
 		// Taxed must be switched on when the Name is Joe.
 		FormSwitch("Taxed").
-			AcceptedFn(func(ctx FieldContext) bool {
+			AcceptedFn(func(ctx *ctxform.Field[Signup]) bool {
 				name, _ := ctx.GetAs[string]("Name")
 				return name == "Joe"
 			}),
@@ -196,10 +197,10 @@ func init() {
 		// From today, and within the next 30 days. On a date picker
 		// the bounds are compared as dates, so today itself is fine.
 		FormTime("Appointment").
-			DateAfterOrEqualFn(func(ctx FieldContext) (time.Time, bool) {
+			DateAfterOrEqualFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool) {
 				return time.Now(), true
 			}).
-			DateBeforeFn(func(ctx FieldContext) (time.Time, bool) {
+			DateBeforeFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool) {
 				return time.Now().AddDate(0, 0, 30), true
 			}),
 		// #endregion dates
@@ -252,7 +253,7 @@ func init() {
 	demo("validation-custom",
 		// #region custom
 		FormInput("Coupon").
-			ValidateFn(func(ctx FieldContext) error {
+			ValidateFn(func(ctx *ctxform.Field[Signup]) error {
 				code, err := ctx.GetAs[string]("Coupon")
 				if err != nil || code == "" {
 					return nil // Leave empty values to Required
@@ -284,7 +285,7 @@ func init() {
 		// MaxGuests can't be below MinGuests.
 		FormInput("MaxGuests").
 			Integer().
-			GreaterThanOrEqualFn(func(ctx FieldContext) (threshold float64, run bool) {
+			GreaterThanOrEqualFn(func(ctx *ctxform.Field[Signup]) (threshold float64, run bool) {
 				min, err := ctx.GetAs[int]("MinGuests")
 				return float64(min), err == nil
 			}),

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	pagesmodel "github.com/goiridium/iridium-docs/sandbox/pages"
 	"github.com/goiridium/iridium/config"
 	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxform"
@@ -63,7 +64,7 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 		FormInput("Author").Required(),
 		FormInput("Year").Integer().
 			Live().
-			AfterStateUpdatedAs(func(year int, ctx FieldContext) (int, error) {
+			AfterStateUpdatedAs(func(year int, ctx *ctxform.Field[pagesmodel.Book]) (int, error) {
 				if year > time.Now().Year() {
 					ctx.Fail("That year hasn't happened yet.")
 				}

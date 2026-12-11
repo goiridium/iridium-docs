@@ -2,6 +2,7 @@ package fields
 
 import (
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field/fields/config"
 )
 
@@ -29,7 +30,7 @@ func init() {
 	typeFn :=
 		// #region type-fn
 		FormInput("Birthday").
-			TypeFn(func(ctx FieldContext) config.InputType {
+			TypeFn(func(ctx *ctxform.Field[Account]) config.InputType {
 				return "date"
 			})
 		// #endregion type-fn
@@ -150,21 +151,21 @@ func textCallbacks() {
 
 	// #region clearable-fn
 	FormInput("Search").
-		ClearableFn(func(ctx FieldContext) bool {
+		ClearableFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion clearable-fn
 
 	// #region visual-password-fn
 	FormInput("Code").
-		VisualPasswordFn(func(ctx FieldContext) bool {
+		VisualPasswordFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion visual-password-fn
 
 	// #region pattern-fn
 	FormInput("Code").
-		PatternFn(func(ctx FieldContext) string {
+		PatternFn(func(ctx *ctxform.Field[Account]) string {
 			return "[0-9]+" // return "" for no pattern
 		})
 	// #endregion pattern-fn
@@ -177,7 +178,7 @@ func textCallbacks() {
 	// #region step-fn
 	FormInput("Quantity").
 		Number().
-		NumericStepFn(func(ctx FieldContext) float64 {
+		NumericStepFn(func(ctx *ctxform.Field[Account]) float64 {
 			return 100
 		})
 	// #endregion step-fn
@@ -185,7 +186,7 @@ func textCallbacks() {
 	// #region max-value-fn
 	FormInput("Seats").
 		Number().
-		MaxValueFn(func(ctx FieldContext) float64 {
+		MaxValueFn(func(ctx *ctxform.Field[Account]) float64 {
 			return 1000
 		})
 	// #endregion max-value-fn
@@ -193,7 +194,7 @@ func textCallbacks() {
 	// #region min-value-fn
 	FormInput("Budget").
 		Number().
-		MinValueFn(func(ctx FieldContext) float64 {
+		MinValueFn(func(ctx *ctxform.Field[Account]) float64 {
 			return -1000
 		})
 	// #endregion min-value-fn
@@ -212,7 +213,7 @@ func textCallbacks() {
 
 	// #region mode-fn
 	FormInput("Name").
-		ModeFn(func(ctx FieldContext) config.InputMode {
+		ModeFn(func(ctx *ctxform.Field[Account]) config.InputMode {
 			return "numeric"
 		})
 	// #endregion mode-fn
@@ -224,35 +225,35 @@ func textCallbacks() {
 
 	// #region autocomplete-fn
 	FormInput("Name").
-		AutocompleteFn(func(ctx FieldContext) bool {
+		AutocompleteFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion autocomplete-fn
 
 	// #region max-length-fn
 	FormInput("Username").
-		MaxLengthFn(func(ctx FieldContext) int {
+		MaxLengthFn(func(ctx *ctxform.Field[Account]) int {
 			return 1000
 		})
 	// #endregion max-length-fn
 
 	// #region min-length-fn
 	FormInput("Username").
-		MinLengthFn(func(ctx FieldContext) int {
+		MinLengthFn(func(ctx *ctxform.Field[Account]) int {
 			return 1
 		})
 	// #endregion min-length-fn
 
 	// #region length-fn
 	FormInput("Code").
-		LengthFn(func(ctx FieldContext) int {
+		LengthFn(func(ctx *ctxform.Field[Account]) int {
 			return 24
 		})
 	// #endregion length-fn
 
 	// #region placeholder-fn
 	FormInput("Name").
-		PlaceholderFn(func(ctx FieldContext) string {
+		PlaceholderFn(func(ctx *ctxform.Field[Account]) string {
 			return "Your placeholder text"
 		})
 	// #endregion placeholder-fn

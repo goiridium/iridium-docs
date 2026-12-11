@@ -1,5 +1,7 @@
 package fields
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 // Examples for v1/docs/forms/components/fields/radio.md. Each region is what
 // the page shows, and the live example below it runs that exact code.
 
@@ -73,7 +75,7 @@ func init() {
 func radioCallbacks() {
 	// #region options-fn
 	FormRadio("Drink").
-		OptionsFn(func(ctx FieldContext) []Pair {
+		OptionsFn(func(ctx *ctxform.Field[Account]) []Pair {
 			// A good spot to load your options from a database.
 			return drinks()
 		})
@@ -81,7 +83,7 @@ func radioCallbacks() {
 
 	// #region options-unordered-fn
 	FormRadio("Drink").
-		OptionsUnorderedFn(func(ctx FieldContext) map[string]string {
+		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) map[string]string {
 			return map[string]string{
 				"coffee":   "Coffee",
 				"tea":      "Tea",
@@ -93,7 +95,7 @@ func radioCallbacks() {
 	// #region descriptions-fn
 	FormRadio("Drink").
 		Options(drinks()).
-		DescriptionsFn(func(ctx FieldContext) map[string]string {
+		DescriptionsFn(func(ctx *ctxform.Field[Account]) map[string]string {
 			if account, err := ctx.GetModel(); err == nil {
 				return map[string]string{
 					"coffee": "A great choice for you, " + account.Name + ".",
@@ -107,7 +109,7 @@ func radioCallbacks() {
 
 	// #region grouped-fn
 	FormRadio("Drink").
-		GroupedFn(func(ctx FieldContext) bool {
+		GroupedFn(func(ctx *ctxform.Field[Account]) bool {
 			return false
 		})
 	// #endregion grouped-fn
@@ -115,7 +117,7 @@ func radioCallbacks() {
 	// #region multiple-fn
 	FormRadio("Drinks").
 		Options(drinks()).
-		MultipleFn(func(ctx FieldContext) bool {
+		MultipleFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		}).
 		DefaultValueAs([]string{"coffee", "tea"}) // a []string, as with Multiple()

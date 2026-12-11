@@ -8,6 +8,7 @@ import (
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 	"github.com/goiridium/iridium-docs/sandbox/fields"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/advanced/attributes.md. Each region is what the page
@@ -71,7 +72,7 @@ func init() {
 	callback :=
 		// #region callback
 		FormInput("Notes").
-			AttributesFn(func(ctx FieldContext) templ.Attributes {
+			AttributesFn(func(ctx *ctxform.Field[fields.Account]) templ.Attributes {
 				// Jump straight into the field on create forms, not when editing.
 				return templ.Attributes{
 					"autofocus": ctx.Operation == enum.FormOperationCreate.String(),

@@ -15,6 +15,8 @@ import (
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 	"github.com/goiridium/iridium-docs/sandbox/fields"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/getting-started/concepts.md. Only the live example is
@@ -33,7 +35,7 @@ func init() {
 			Live(), // re-render the form as the user types
 
 		FormInput("Email").
-			LabelFn(func(ctx FieldContext) string {
+			LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
 				name, _ := ctx.Get("Name")
 				if name == "" {
 					return "Email"
@@ -127,7 +129,7 @@ func accountForm() *AccountForm {
 
 		// A callback: stored, then run every time the form renders.
 		FormInput("Email").
-			LabelFn(func(ctx FieldContext) string {
+			LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
 				if ctx.Operation == enum.FormOperationEdit.String() {
 					return "New email"
 				}
@@ -144,7 +146,7 @@ func contexts() {
 		Columns(
 			TextColumn("Email").
 				// a cell callback gets the row it's drawing
-				StateFn(func(value string, ctx TableCellContext) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[fields.Account]) string {
 					return ctx.Model.Name + " <" + value + ">"
 				}),
 		).

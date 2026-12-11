@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/fields/color.md. Each region is what
@@ -46,7 +47,7 @@ func init() {
 		FormColorPicker("Color").
 			DefaultValue("#2563eb").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Account]) (string, error) {
 				// HexColor already checked state is #rrggbb (or empty).
 				rgb, err := strconv.ParseUint(strings.TrimPrefix(state, "#"), 16, 32)
 				if err != nil {
@@ -65,14 +66,14 @@ func init() {
 func colorCallbacks() {
 	// #region default-value-fn
 	FormColorPicker("Color").
-		DefaultValueFn(func(ctx FieldContext) string {
+		DefaultValueFn(func(ctx *ctxform.Field[Account]) string {
 			return "#2563eb"
 		})
 	// #endregion default-value-fn
 
 	// #region in-fn
 	FormColorPicker("Color").
-		InFn(func(ctx FieldContext) (allowed []string, run bool) {
+		InFn(func(ctx *ctxform.Field[Account]) (allowed []string, run bool) {
 			return []string{"#ef4444", "#22c55e"}, true
 		})
 	// #endregion in-fn

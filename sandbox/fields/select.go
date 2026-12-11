@@ -138,7 +138,7 @@ func init() {
 			SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 				return searchCities(ctx.Search), nil
 			}).
-			OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
+			OptionLabelFromValue(func(ctx *ctxform.Field[Account], value string) (string, error) {
 				return value, nil // the keys are the city names themselves
 			})
 		// #endregion search-results-using
@@ -216,7 +216,7 @@ func selectCallbacks() {
 
 	// #region options-fn
 	FormSelect("City").
-		OptionsFn(func(ctx FieldContext) []Pair {
+		OptionsFn(func(ctx *ctxform.Field[Account]) []Pair {
 			// This is also a great spot to access your database
 			// or a model from the `ctx` variable to set your options!
 			return []Pair{
@@ -227,7 +227,7 @@ func selectCallbacks() {
 
 	// #region options-unordered-fn
 	FormSelect("City").
-		OptionsUnorderedFn(func(ctx FieldContext) map[string]string {
+		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) map[string]string {
 			return map[string]string{"toronto": "Toronto"}
 		})
 	// #endregion options-unordered-fn
@@ -238,10 +238,10 @@ func selectCallbacks() {
 			{Key: "toronto", Value: "Toronto"},
 			{Key: "calgary", Value: "Calgary"},
 		}).
-		MultipleFn(func(ctx FieldContext) bool {
+		MultipleFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		}).
-		AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
+		AfterStateUpdatedAs(func(state []string, ctx *ctxform.Field[Account]) ([]string, error) {
 			return state, nil // every selection, as with Multiple()
 		})
 	// #endregion multiple-fn
@@ -249,7 +249,7 @@ func selectCallbacks() {
 	// #region min-fn
 	FormSelect("Cities").
 		Multiple().
-		MinFn(func(ctx FieldContext) int {
+		MinFn(func(ctx *ctxform.Field[Account]) int {
 			return 2
 		})
 	// #endregion min-fn
@@ -257,42 +257,42 @@ func selectCallbacks() {
 	// #region max-fn
 	FormSelect("Cities").
 		Multiple().
-		MaxFn(func(ctx FieldContext) int {
+		MaxFn(func(ctx *ctxform.Field[Account]) int {
 			return 2
 		})
 	// #endregion max-fn
 
 	// #region searchable-fn
 	FormSelect("City").
-		SearchableFn(func(ctx FieldContext) bool {
+		SearchableFn(func(ctx *ctxform.Field[Account]) bool {
 			return false
 		})
 	// #endregion searchable-fn
 
 	// #region scrollable-fn
 	FormSelect("Country").
-		ScrollableFn(func(ctx FieldContext) bool {
+		ScrollableFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion scrollable-fn
 
 	// #region nullable-fn
 	FormSelect("City").
-		NullableFn(func(ctx FieldContext) bool {
+		NullableFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion nullable-fn
 
 	// #region placeholder-fn
 	FormSelect("City").
-		PlaceholderFn(func(ctx FieldContext) string {
+		PlaceholderFn(func(ctx *ctxform.Field[Account]) string {
 			return "Please make your selection"
 		})
 	// #endregion placeholder-fn
 
 	// #region no-results-fn
 	FormSelect("City").
-		NoResultsFn(func(ctx FieldContext) string {
+		NoResultsFn(func(ctx *ctxform.Field[Account]) string {
 			return "No matching cities"
 		})
 	// #endregion no-results-fn
@@ -307,7 +307,7 @@ func selectCallbacks() {
 	// Each option's key is a user's ID, and its label is the user's name.
 	FormSelect("AssigneeID").
 		Label("Assignee").
-		OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
+		OptionLabelFromValue(func(ctx *ctxform.Field[Account], value string) (string, error) {
 			return userNameByID(value)
 		})
 	// #endregion option-label-from-value
@@ -318,7 +318,7 @@ func selectCallbacks() {
 		SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 			return searchCities(ctx.Search), nil
 		}).
-		ValidateKey(func(ctx FieldContext, value string) bool {
+		ValidateKey(func(ctx *ctxform.Field[Account], value string) bool {
 			// accept any city we know about, even beyond the first results
 			return slices.Contains(worldCities, value)
 		})
@@ -326,7 +326,7 @@ func selectCallbacks() {
 
 	// #region disabled-options-fn
 	FormSelect("City").
-		DisabledOptionsFn(func(ctx FieldContext) []string {
+		DisabledOptionsFn(func(ctx *ctxform.Field[Account]) []string {
 			return []string{"montreal"}
 		})
 	// #endregion disabled-options-fn

@@ -1,5 +1,7 @@
 package fields
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 // Examples for v1/docs/forms/components/fields/switch.md. Each region is what
 // the page shows, and the live example below it runs that exact code.
 
@@ -32,7 +34,7 @@ func init() {
 func switchCallbacks() {
 	// #region checkbox-fn
 	FormSwitch("Active").
-		CheckboxFn(func(ctx FieldContext) bool {
+		CheckboxFn(func(ctx *ctxform.Field[Account]) bool {
 			return true
 		})
 	// #endregion checkbox-fn

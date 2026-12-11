@@ -3,6 +3,7 @@ package morefields
 import (
 	"strings"
 
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/context/ctxrules"
 	fieldConfig "github.com/goiridium/iridium/core/field/fields/config"
 	"github.com/goiridium/iridium/core/files"
@@ -135,7 +136,7 @@ func fileUploadCallbacks() {
 
 	// #region path-fn
 	FormFileUpload("Attachment").
-		PathFn(func(ctx FieldContext) string {
+		PathFn(func(ctx *ctxform.Field[Booking]) string {
 			return "invoices"
 		})
 	// #endregion path-fn
@@ -149,7 +150,7 @@ func fileUploadCallbacks() {
 	// #region deletable-fn
 	FormFileUpload("Attachment").
 		// Once the booking is saved, its attachment stays
-		DeletableFn(func(ctx FieldContext) bool {
+		DeletableFn(func(ctx *ctxform.Field[Booking]) bool {
 			model, err := ctx.GetModel()
 			return err != nil || model.ID == 0
 		})
@@ -163,7 +164,7 @@ func fileUploadCallbacks() {
 
 	// #region visibility
 	FormFileUpload("Attachment").
-		Visibility(func(ctx FieldContext, fileUID string) bool {
+		Visibility(func(ctx *ctxform.Field[Booking], fileUID string) bool {
 			// e.g. only the people who may see this booking's files
 			return canSeeFiles(ctx)
 		})
@@ -171,21 +172,21 @@ func fileUploadCallbacks() {
 
 	// #region multiple-fn
 	FormFileUpload("Photos").
-		MultipleFn(func(ctx FieldContext) bool {
+		MultipleFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion multiple-fn
 
 	// #region draggable-fn
 	FormFileUpload("Attachment").
-		DraggableFn(func(ctx FieldContext) bool {
+		DraggableFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion draggable-fn
 
 	// #region accept-fn
 	FormFileUpload("Attachment").
-		AcceptFn(func(ctx FieldContext) []string {
+		AcceptFn(func(ctx *ctxform.Field[Booking]) []string {
 			return []string{"video/*"}
 		})
 	// #endregion accept-fn
@@ -199,14 +200,14 @@ func fileUploadCallbacks() {
 	// #region capture-fn
 	FormFileUpload("Photos").
 		Accept([]string{"image/*"}).
-		CaptureFn(func(ctx FieldContext) bool {
+		CaptureFn(func(ctx *ctxform.Field[Booking]) bool {
 			return true
 		})
 	// #endregion capture-fn
 
 	// #region max-size-fn
 	FormFileUpload("Attachment").
-		MaxSizeBytesFn(func(ctx FieldContext) int64 {
+		MaxSizeBytesFn(func(ctx *ctxform.Field[Booking]) int64 {
 			return 5 << 20 // 5 MB
 		})
 	// #endregion max-size-fn
@@ -214,7 +215,7 @@ func fileUploadCallbacks() {
 	// #region storage-max-file-count-fn
 	FormFileUpload("Photos").
 		Multiple().
-		StorageMaxFileCountFn(func(ctx FieldContext) int {
+		StorageMaxFileCountFn(func(ctx *ctxform.Field[Booking]) int {
 			return 5
 		})
 	// #endregion storage-max-file-count-fn
@@ -228,7 +229,7 @@ func fileUploadCallbacks() {
 	// #region temp-max-file-count-fn
 	FormFileUpload("Photos").
 		Multiple().
-		TempMaxFileCountFn(func(ctx FieldContext) int {
+		TempMaxFileCountFn(func(ctx *ctxform.Field[Booking]) int {
 			return 10
 		})
 	// #endregion temp-max-file-count-fn
@@ -240,7 +241,7 @@ func fileUploadCallbacks() {
 
 	// #region storage-max-dir-size-fn
 	FormFileUpload("Photos").
-		StorageMaxDirSizeFn(func(ctx FieldContext) int64 {
+		StorageMaxDirSizeFn(func(ctx *ctxform.Field[Booking]) int64 {
 			return 10 << 30
 		})
 	// #endregion storage-max-dir-size-fn
@@ -252,35 +253,35 @@ func fileUploadCallbacks() {
 
 	// #region temp-max-dir-size-fn
 	FormFileUpload("Photos").
-		TempMaxDirSizeFn(func(ctx FieldContext) int64 {
+		TempMaxDirSizeFn(func(ctx *ctxform.Field[Booking]) int64 {
 			return 500 << 20
 		})
 	// #endregion temp-max-dir-size-fn
 
 	// #region max-filename-length-fn
 	FormFileUpload("Attachment").
-		MaxFilenameLengthFn(func(ctx FieldContext) int {
+		MaxFilenameLengthFn(func(ctx *ctxform.Field[Booking]) int {
 			return 100
 		})
 	// #endregion max-filename-length-fn
 
 	// #region blocked-extensions-fn
 	FormFileUpload("Attachment").
-		BlockedExtensionsFn(func(ctx FieldContext) []string {
+		BlockedExtensionsFn(func(ctx *ctxform.Field[Booking]) []string {
 			return []string{"php"}
 		})
 	// #endregion blocked-extensions-fn
 
 	// #region allowed-extensions-fn
 	FormFileUpload("Attachment").
-		AllowedExtensionsFn(func(ctx FieldContext) []string {
+		AllowedExtensionsFn(func(ctx *ctxform.Field[Booking]) []string {
 			return []string{"png"}
 		})
 	// #endregion allowed-extensions-fn
 
 	// #region allowed-mime-types-fn
 	FormFileUpload("Attachment").
-		AllowedMIMETypesFn(func(ctx FieldContext) []string {
+		AllowedMIMETypesFn(func(ctx *ctxform.Field[Booking]) []string {
 			return []string{"image/png"}
 		})
 	// #endregion allowed-mime-types-fn
@@ -297,4 +298,4 @@ func fileUploadCallbacks() {
 	// #endregion built-in-file-rules
 }
 
-func canSeeFiles(ctx FieldContext) bool { return true }
+func canSeeFiles(ctx *ctxform.Field[Booking]) bool { return true }

@@ -25,7 +25,7 @@ func labels() {
 
 	// callback, resolved on every request
 	FormInput("Name").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
 			if ctx.Operation == enum.FormOperationEdit.String() {
 				return "Change your name"
 			}

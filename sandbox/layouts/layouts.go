@@ -2,6 +2,7 @@ package layouts
 
 import (
 	"github.com/a-h/templ"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/layouts/index.md (the methods every
@@ -136,7 +137,7 @@ func init() {
 			Live(),
 		FormCard("address").
 			Label("Address").
-			HiddenFn(func(ctx FieldContext) bool {
+			HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
 				show, err := ctx.GetAs[bool]("ShowAddress")
 				return err != nil || !show
 			}).
@@ -154,7 +155,7 @@ func init() {
 			Live(),
 		FormCard("address").
 			Label("Address").
-			VisibleFn(func(ctx FieldContext) bool {
+			VisibleFn(func(ctx *ctxform.Field[Profile]) bool {
 				show, _ := ctx.GetAs[bool]("ShowAddress")
 				return show
 			}).
@@ -197,14 +198,14 @@ func init() {
 func layoutCallbacks() {
 	// #region schema-columns-fixed-fn
 	FormCard("contact").
-		SchemaColumnsFixedFn(func(ctx FieldContext) int {
+		SchemaColumnsFixedFn(func(ctx *ctxform.Field[Profile]) int {
 			return 3
 		})
 	// #endregion schema-columns-fixed-fn
 
 	// #region schema-columns-fn
 	FormCard("contact").
-		SchemaColumnsFn(func(ctx FieldContext) map[string]int {
+		SchemaColumnsFn(func(ctx *ctxform.Field[Profile]) map[string]int {
 			return map[string]int{
 				"xs": 1,
 				"lg": 6,
@@ -214,14 +215,14 @@ func layoutCallbacks() {
 
 	// #region columns-fixed-fn
 	FormCard("contact").
-		ColumnSpanFixedFn(func(ctx FieldContext) int {
+		ColumnSpanFixedFn(func(ctx *ctxform.Field[Profile]) int {
 			return 2
 		})
 	// #endregion columns-fixed-fn
 
 	// #region column-span-fn
 	FormCard("contact").
-		ColumnSpanFn(func(ctx FieldContext) map[string]int {
+		ColumnSpanFn(func(ctx *ctxform.Field[Profile]) map[string]int {
 			return map[string]int{
 				"md": 3,
 				"xl": 6,
@@ -244,14 +245,14 @@ func layoutCallbacks() {
 
 	// #region disabled-fn
 	FormCard("account").
-		DisabledFn(func(ctx FieldContext) bool {
+		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion disabled-fn
 
 	// #region attributes-fn
 	FormCard("contact").
-		AttributesFn(func(ctx FieldContext) templ.Attributes {
+		AttributesFn(func(ctx *ctxform.Field[Profile]) templ.Attributes {
 			return templ.Attributes{
 				"data-section": "contact",
 			}

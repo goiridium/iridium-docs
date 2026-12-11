@@ -3,6 +3,7 @@ package displayfields
 import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field/display"
 )
 
@@ -26,7 +27,7 @@ func init() {
 	demo("display-badge-variant-fn",
 		// #region badge-variant-fn
 		DisplayBadge("Status").
-			VariantFn(func(value string, ctx FieldContext) display.BadgeVariant {
+			VariantFn(func(value string, ctx *ctxform.Field[Plant]) display.BadgeVariant {
 				switch value {
 				case "sold_out":
 					return display.BadgeDestructive
@@ -43,7 +44,7 @@ func init() {
 		DisplayBadge("Status").
 			Color("#16a34a"), // black or white text, whichever reads better
 		DisplayBadge("Tags").
-			ColorFn(func(value string, ctx FieldContext) string {
+			ColorFn(func(value string, ctx *ctxform.Field[Plant]) string {
 				switch value {
 				case "tropical":
 					return "background: #fef3c7; color: #92400e"
@@ -58,7 +59,7 @@ func init() {
 	demo("display-badge-icon",
 		// #region badge-icon
 		DisplayBadge("Light").
-			IconFn(func(value string, ctx FieldContext) *icon.Icon {
+			IconFn(func(value string, ctx *ctxform.Field[Plant]) *icon.Icon {
 				if value == "bright" {
 					return icons.Sun
 				}

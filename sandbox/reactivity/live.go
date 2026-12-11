@@ -1,9 +1,10 @@
 package reactivity
 
 import (
-	"time"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // More examples for v1/docs/forms/reactivity.md: debouncing, conditional
@@ -15,16 +16,16 @@ func init() {
 		// Sends a live request on every keystroke
 		FormInput("Name").
 			Live().
-			Debounce(0 * time.Millisecond).
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			Debounce(0*time.Millisecond).
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
 
 		// Waits until the user has stopped typing for 1.5 seconds
 		FormInput("City").
 			Live().
-			Debounce(1500 * time.Millisecond).
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			Debounce(1500*time.Millisecond).
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
 		// #endregion debounce
@@ -35,7 +36,7 @@ func init() {
 		// Sends its live request once, when the user leaves the field
 		FormInput("Name").
 			LiveOnBlur().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
 		// #endregion live-on-blur
@@ -49,11 +50,11 @@ func init() {
 
 		// Only live while the switch is on
 		FormInput("Name").
-			LiveFn(func(ctx FieldContext) bool {
+			LiveFn(func(ctx *ctxform.Field[Person]) bool {
 				on, _ := ctx.GetAs[bool]("UpperCase")
 				return on
 			}).
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil
 			}),
 		// #endregion live-fn
@@ -66,7 +67,7 @@ func init() {
 		FormInput("Age").
 			Integer().
 			Live().
-			AfterStateUpdatedAs(func(state []string, ctx FieldContext) ([]string, error) {
+			AfterStateUpdatedAs(func(state []string, ctx *ctxform.Field[Person]) ([]string, error) {
 				if len(state) == 0 || state[0] == "" {
 					return state, nil // Leave blank entries alone
 				}
@@ -100,7 +101,7 @@ func init() {
 	username := FormInput("Name").
 		Label("Username").
 		Live().
-		AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+		AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 			for _, name := range taken {
 				if strings.EqualFold(state, name) {
 					// Shown under the field, like any other rule failing

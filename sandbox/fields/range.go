@@ -1,5 +1,7 @@
 package fields
 
+import "github.com/goiridium/iridium/core/context/ctxform"
+
 // Examples for v1/docs/forms/components/fields/range.md. Each region is what
 // the page shows, and the live example below it runs that exact code.
 
@@ -46,21 +48,21 @@ func init() {
 func rangeCallbacks() {
 	// #region max-fn
 	FormRange("Volume").
-		MaxFn(func(ctx FieldContext) float64 {
+		MaxFn(func(ctx *ctxform.Field[Account]) float64 {
 			return 250
 		})
 	// #endregion max-fn
 
 	// #region min-fn
 	FormRange("Volume").
-		MinFn(func(ctx FieldContext) float64 {
+		MinFn(func(ctx *ctxform.Field[Account]) float64 {
 			return -100
 		})
 	// #endregion min-fn
 
 	// #region step-fn
 	FormRange("Volume").
-		StepFn(func(ctx FieldContext) float64 {
+		StepFn(func(ctx *ctxform.Field[Account]) float64 {
 			return 10
 		})
 	// #endregion step-fn

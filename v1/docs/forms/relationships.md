@@ -46,7 +46,7 @@ Here a GORM model `Review` belongs to a `Book` (`BookID uint` and `Book Book`), 
 ```go
 FormSelect("BookID").
 	Label("Book").
-	OptionsFn(func(ctx FieldContext) []Pair {
+	OptionsFn(func(ctx *ctxform.Field[models.Review]) []Pair {
 		var books []models.Book
 		db.Order("title").Find(&books)
 		options := make([]Pair, 0, len(books))
@@ -75,7 +75,7 @@ FormSelect("BookID").
 		}
 		return options, err
 	}).
-	OptionLabelFromValue(func(ctx FieldContext, value string) (string, error) {
+	OptionLabelFromValue(func(ctx *ctxform.Field[models.Review], value string) (string, error) {
 		var book models.Book
 		err := db.Where("id = ?", value).Take(&book).Error
 		return book.Title, err

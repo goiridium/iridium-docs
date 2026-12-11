@@ -18,7 +18,7 @@ To show a value rather than edit it, see [Display Fields](../display/index.md).
 
 # Common Methods
 Every field shares the methods below, except the [Custom](./custom.md#common-methods) and [Key Value](./key_value.md#common-methods) fields, which have a subset.
-Almost every method has a callback variant ending in `Fn`, which receives the field's context (`FieldContext`) and is resolved on every request.
+Almost every method has a callback variant ending in `Fn`, which receives the field's context (`*ctxform.Field[T]`) and is resolved on every request.
 
 ## Label
 Set the label of your component.

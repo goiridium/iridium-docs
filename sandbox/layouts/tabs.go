@@ -6,6 +6,7 @@ import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/attributes/shortcuts"
+	"github.com/goiridium/iridium/core/context/ctxform"
 )
 
 // Examples for v1/docs/forms/components/layouts/tabs.md. Each region is what
@@ -201,7 +202,7 @@ func init() {
 		// #region reactivity
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Profile]) (string, error) {
 				// From the root form: into "settings", then into "profile"
 				ctx.Set("./settings/profile/FirstName", strings.Split(state, " ")[0])
 				return state, nil
@@ -219,7 +220,7 @@ func init() {
 					Schema(
 						FormInput("Company").
 							Live().
-							AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+							AfterStateUpdated(func(state string, ctx *ctxform.Field[Profile]) (string, error) {
 								// From inside "company": up into "settings", then into "profile"
 								first, _ := ctx.GetAs[string]("../profile/FirstName")
 								ctx.Set("JobTitle", first+" works at "+state)
@@ -252,7 +253,7 @@ func tabsCallbacks() {
 
 	// #region aside-fn
 	FormTabs("settings").
-		AsideFn(func(ctx FieldContext) bool {
+		AsideFn(func(ctx *ctxform.Field[Profile]) bool {
 			return false
 		})
 	// #endregion aside-fn
@@ -264,7 +265,7 @@ func tabsCallbacks() {
 
 	// callback
 	FormTab("profile").
-		TitleFn(func(ctx FieldContext) string {
+		TitleFn(func(ctx *ctxform.Field[Profile]) string {
 			if model, err := ctx.GetModel(); err == nil && model.Name != "" {
 				return model.Name + "'s profile"
 			}
@@ -274,35 +275,35 @@ func tabsCallbacks() {
 
 	// #region prefix-icon-fn
 	FormTab("profile").
-		PrefixIconFn(func(ctx FieldContext) *icon.Icon {
+		PrefixIconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
 			return icons.Atom
 		})
 	// #endregion prefix-icon-fn
 
 	// #region postfix-icon-fn
 	FormTab("profile").
-		PostfixIconFn(func(ctx FieldContext) *icon.Icon {
+		PostfixIconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
 			return icons.Atom
 		})
 	// #endregion postfix-icon-fn
 
 	// #region prefix-text-fn
 	FormTab("profile").
-		PrefixTextFn(func(ctx FieldContext) string {
+		PrefixTextFn(func(ctx *ctxform.Field[Profile]) string {
 			return "35"
 		})
 	// #endregion prefix-text-fn
 
 	// #region postfix-text-fn
 	FormTab("notifications").
-		PostfixTextFn(func(ctx FieldContext) string {
+		PostfixTextFn(func(ctx *ctxform.Field[Profile]) string {
 			return "35"
 		})
 	// #endregion postfix-text-fn
 
 	// #region disabled-fn
 	FormTab("billing").
-		DisabledFn(func(ctx FieldContext) bool {
+		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
 			// only enable billing once the record exists
 			model, err := ctx.GetModel()
 			return err != nil || model.ID == 0
@@ -311,21 +312,21 @@ func tabsCallbacks() {
 
 	// #region hidden-fn
 	FormTab("billing").
-		HiddenFn(func(ctx FieldContext) bool {
+		HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion hidden-fn
 
 	// #region default-tab-fn
 	FormTabs("settings").
-		DefaultTabFn(func(ctx FieldContext) string {
+		DefaultTabFn(func(ctx *ctxform.Field[Profile]) string {
 			return "contact"
 		})
 	// #endregion default-tab-fn
 
 	// #region shortcut-fn
 	FormTab("profile").
-		ShortcutFn(func(ctx FieldContext) *shortcuts.Shortcut {
+		ShortcutFn(func(ctx *ctxform.Field[Profile]) *shortcuts.Shortcut {
 			return shortcuts.NewShortcut("1")
 		})
 	// #endregion shortcut-fn

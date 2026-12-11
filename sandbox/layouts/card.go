@@ -1,6 +1,9 @@
 package layouts
 
-import "time"
+import (
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"time"
+)
 
 // Examples for v1/docs/forms/components/layouts/card.md. Each region is what
 // the page shows, and the live example below it runs that exact code.
@@ -119,7 +122,7 @@ func init() {
 		FormCard("address").
 			Label("Address").
 			Collapsible().
-			CollapseDuration(1500 * time.Millisecond). // 500ms is the default
+			CollapseDuration(1500*time.Millisecond). // 500ms is the default
 			Schema(
 				FormInput("Street"),
 				FormInput("City"),
@@ -146,14 +149,14 @@ func init() {
 func cardCallbacks() {
 	// #region label-fn
 	FormCard("user_details").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[Profile]) string {
 			return "User Details"
 		})
 	// #endregion label-fn
 
 	// #region description-fn
 	FormCard("user_details").
-		DescriptionFn(func(ctx FieldContext) string {
+		DescriptionFn(func(ctx *ctxform.Field[Profile]) string {
 			if model, err := ctx.GetModel(); err == nil && model.Name != "" {
 				return "Details for " + model.Name
 			}
@@ -163,14 +166,14 @@ func cardCallbacks() {
 
 	// #region inline-fn
 	FormCard("address").
-		InlineFn(func(ctx FieldContext) bool {
+		InlineFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion inline-fn
 
 	// #region aside-fn
 	FormCard("address").
-		AsideFn(func(ctx FieldContext) bool {
+		AsideFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion aside-fn
@@ -190,21 +193,21 @@ func cardCallbacks() {
 	// callback
 	FormCard("address").
 		Aside().
-		HeaderPositionFn(func(ctx FieldContext) string {
+		HeaderPositionFn(func(ctx *ctxform.Field[Profile]) string {
 			return "right"
 		})
 	// #endregion header-position
 
 	// #region no-header-fn
 	FormCard("address").
-		NoHeaderFn(func(ctx FieldContext) bool {
+		NoHeaderFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion no-header-fn
 
 	// #region collapsible-fn
 	FormCard("address").
-		CollapsibleFn(func(ctx FieldContext) bool {
+		CollapsibleFn(func(ctx *ctxform.Field[Profile]) bool {
 			return false
 		})
 	// #endregion collapsible-fn
@@ -212,7 +215,7 @@ func cardCallbacks() {
 	// #region start-collapsed-fn
 	FormCard("address").
 		Collapsible().
-		StartCollapsedFn(func(ctx FieldContext) bool {
+		StartCollapsedFn(func(ctx *ctxform.Field[Profile]) bool {
 			// start collapsed when editing an existing record
 			model, err := ctx.GetModel()
 			return err == nil && model.ID != 0
@@ -222,7 +225,7 @@ func cardCallbacks() {
 	// #region collapse-duration-fn
 	FormCard("address").
 		Collapsible().
-		CollapseDurationFn(func(ctx FieldContext) time.Duration {
+		CollapseDurationFn(func(ctx *ctxform.Field[Profile]) time.Duration {
 			return 1500 * time.Millisecond
 		})
 	// #endregion collapse-duration-fn
@@ -230,7 +233,7 @@ func cardCallbacks() {
 	// #region collapse-min-fn
 	FormCard("bio").
 		Collapsible().
-		CollapseMinPxFn(func(ctx FieldContext) int {
+		CollapseMinPxFn(func(ctx *ctxform.Field[Profile]) int {
 			return 245
 		})
 	// #endregion collapse-min-fn

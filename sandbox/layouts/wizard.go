@@ -6,6 +6,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/field"
 )
 
@@ -155,7 +156,7 @@ func init() {
 					),
 				WizardStep("address").
 					Label("Address").
-					HiddenFn(func(ctx FieldContext) bool {
+					HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
 						// a step sits in "signup", so start there: into "account"
 						show, err := ctx.GetAs[bool]("account/ShowAddress")
 						return err != nil || !show
@@ -235,7 +236,7 @@ func init() {
 		// #region reactivity
 		FormInput("Name").
 			Live().
-			AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+			AfterStateUpdated(func(state string, ctx *ctxform.Field[Profile]) (string, error) {
 				// From the root form: into "signup", then into "profile"
 				ctx.Set("./signup/profile/FirstName", strings.Split(state, " ")[0])
 				return state, nil
@@ -253,7 +254,7 @@ func init() {
 					Schema(
 						FormInput("Company").
 							Live().
-							AfterStateUpdated(func(state string, ctx FieldContext) (string, error) {
+							AfterStateUpdated(func(state string, ctx *ctxform.Field[Profile]) (string, error) {
 								// From inside "company": up into "signup", then into "profile"
 								first, _ := ctx.GetAs[string]("../profile/FirstName")
 								ctx.Set("JobTitle", first+" works at "+state)
@@ -290,7 +291,7 @@ func wizardCallbacks() {
 
 	// callback
 	WizardStep("account").
-		LabelFn(func(ctx FieldContext) string {
+		LabelFn(func(ctx *ctxform.Field[Profile]) string {
 			if model, err := ctx.GetModel(); err == nil && model.ID != 0 {
 				return "Your account"
 			}
@@ -300,21 +301,21 @@ func wizardCallbacks() {
 
 	// #region description-fn
 	WizardStep("account").
-		DescriptionFn(func(ctx FieldContext) string {
+		DescriptionFn(func(ctx *ctxform.Field[Profile]) string {
 			return "Who you are"
 		})
 	// #endregion description-fn
 
 	// #region icon-fn
 	WizardStep("account").
-		IconFn(func(ctx FieldContext) *icon.Icon {
+		IconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
 			return icons.User
 		})
 	// #endregion icon-fn
 
 	// #region skippable-fn
 	FormWizard("signup").
-		SkippableFn(func(ctx FieldContext) bool {
+		SkippableFn(func(ctx *ctxform.Field[Profile]) bool {
 			// let people editing an existing record jump around
 			model, err := ctx.GetModel()
 			return err == nil && model.ID != 0
@@ -323,13 +324,13 @@ func wizardCallbacks() {
 
 	// #region button-labels-fn
 	FormWizard("signup").
-		BackLabelFn(func(ctx FieldContext) string {
+		BackLabelFn(func(ctx *ctxform.Field[Profile]) string {
 			return "Previous"
 		}).
-		NextLabelFn(func(ctx FieldContext) string {
+		NextLabelFn(func(ctx *ctxform.Field[Profile]) string {
 			return "Continue"
 		}).
-		SubmitLabelFn(func(ctx FieldContext) string {
+		SubmitLabelFn(func(ctx *ctxform.Field[Profile]) string {
 			if model, err := ctx.GetModel(); err == nil && model.ID != 0 {
 				return "Save changes"
 			}
@@ -355,7 +356,7 @@ func wizardCallbacks() {
 
 	// #region disabled-fn
 	WizardStep("company").
-		DisabledFn(func(ctx FieldContext) bool {
+		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
 			return true
 		})
 	// #endregion disabled-fn
