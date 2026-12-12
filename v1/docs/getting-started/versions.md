@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.3.0-alpha.8
-Everything here is written and checked against **v0.3.0-alpha.8**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.3.0-alpha.10
+Everything here is written and checked against **v0.3.0-alpha.10**. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.3.0-alpha.8
+   go get github.com/goiridium/iridium@v0.3.0-alpha.10
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,23 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.3.0-alpha.10
+_December 11, 2026_
+
+Phones get gestures and fit iOS Safari better:
+* A sideways swipe opens the [sidebar](../panels/index.md#sidebar-style) drawer and a swipe back closes it; a swipe the other way opens the
+  [notification inbox](../notifications/index.md#notification-inbox). A swipe that starts in a form control, editable text, something that
+  scrolls sideways, a toast or an element marked `data-no-swipe` is left alone.
+* In the inbox, swipe a notification right to mark it read or left to clear it. A cleared one slides out and folds away.
+* On an iPhone the page scrolls under Safari's floating toolbar instead of stopping above it, and the page behind an open drawer
+  no longer scrolls.
+* Opening and closing the inbox no longer moves the page.
+
+### v0.3.0-alpha.9
+_December 11, 2026_
+
+* Form and wizard submit buttons no longer show a spinner. It appeared before the request was sent and squeezed the button's label.
 
 ### v0.3.0-alpha.8
 _December 10, 2026_

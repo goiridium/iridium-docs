@@ -173,7 +173,7 @@ These toasts never reach your server, so don't use them to report something it n
 
 ## Notification Inbox
 Toasts are gone once they're closed. For notifications your users should be able to come back to, Iridium has an inbox: a bell in your panel's top bar (above the user menu in the modern sidebar) with
-the number of unread notifications, opening a list of the latest 50. Users can mark them read and clear them, one at a time or all at once.
+the number of unread notifications, opening a list of the latest 50. Users can mark them read and clear them, one at a time or all at once. On a phone they can also swipe one right to mark it read or left to clear it.
 
 The inbox is only shown to signed-in users (see [authentication](../authentication/index.md)), since notifications are stored per user ID.
 
