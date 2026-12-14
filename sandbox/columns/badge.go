@@ -29,14 +29,14 @@ func init() {
 	prefixFn :=
 		// #region prefix-icon-fn
 		BadgeColumn("Status").
-			PrefixIconFn(func(ctx *ctxdriver.TableCell[Product]) *icon.Icon {
+			PrefixIconFn(func(ctx *ctxdriver.TableCell[Product]) (*icon.Icon, error) {
 				switch ctx.Model.Status {
 				case "active":
-					return icons.CircleCheck
+					return icons.CircleCheck, nil
 				case "draft":
-					return icons.Hourglass
+					return icons.Hourglass, nil
 				}
-				return icons.Archive
+				return icons.Archive, nil
 			})
 		// #endregion prefix-icon-fn
 	demo("badge-prefix-icon", Table(getDriver()).Columns(TextColumn("Name"), prefixFn, prefix))
@@ -49,11 +49,11 @@ func init() {
 	postfixFn :=
 		// #region postfix-icon-fn
 		BadgeColumn("Name").
-			PostfixIconFn(func(ctx *ctxdriver.TableCell[Product]) *icon.Icon {
+			PostfixIconFn(func(ctx *ctxdriver.TableCell[Product]) (*icon.Icon, error) {
 				if ctx.Model.Featured {
-					return icons.Sparkles
+					return icons.Sparkles, nil
 				}
-				return nil // no icon
+				return nil, nil // no icon
 			})
 		// #endregion postfix-icon-fn
 	demo("badge-postfix-icon", Table(getDriver()).Columns(postfixFn, postfix))
@@ -80,14 +80,14 @@ func init() {
 	variantFn :=
 		// #region variant-fn
 		BadgeColumn("Status").
-			VariantFn(func(ctx *ctxdriver.TableCell[Product]) config.BadgeVariant {
+			VariantFn(func(ctx *ctxdriver.TableCell[Product]) (config.BadgeVariant, error) {
 				switch ctx.Model.Status {
 				case "active":
-					return config.BadgeSuccess
+					return config.BadgeSuccess, nil
 				case "draft":
-					return config.BadgeSecondary
+					return config.BadgeSecondary, nil
 				}
-				return config.BadgeDestructive
+				return config.BadgeDestructive, nil
 			})
 		// #endregion variant-fn
 	demo("badge-variant", Table(getDriver()).Columns(TextColumn("Name"), variantFn, variant))
@@ -100,8 +100,8 @@ func init() {
 	customColorFn :=
 		// #region custom-color-fn
 		BadgeColumn("Name").
-			CustomColorFn(func(ctx *ctxdriver.TableCell[Product]) string {
-				return ctx.Model.Color // a bare colour, e.g. "#2563eb"
+			CustomColorFn(func(ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return ctx.Model.Color, nil // a bare colour, e.g. "#2563eb"
 			})
 		// #endregion custom-color-fn
 	demo("badge-custom-color", Table(getDriver()).Columns(customColorFn, customColor, TextColumn("Color")))

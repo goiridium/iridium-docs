@@ -60,8 +60,8 @@ func init() {
 
 	// #region columns-fixed-fn
 	Form().
-		SchemaColumnsFixedFn(func(ctx *ctxform.FormSubmit[Order]) int {
-			return 3
+		SchemaColumnsFixedFn(func(ctx *ctxform.FormSubmit[Order]) (int, error) {
+			return 3, nil
 		})
 	// #endregion columns-fixed-fn
 
@@ -83,8 +83,8 @@ func init() {
 
 	// #region columns-fn
 	Form().
-		SchemaColumnsFn(func(ctx *ctxform.FormSubmit[Order]) map[string]int {
-			return map[string]int{"xs": 1, "sm": 2, "lg": 3}
+		SchemaColumnsFn(func(ctx *ctxform.FormSubmit[Order]) (map[string]int, error) {
+			return map[string]int{"xs": 1, "sm": 2, "lg": 3}, nil
 		})
 	// #endregion columns-fn
 
@@ -101,10 +101,10 @@ func init() {
 
 	// #region disabled-fn
 	Form().
-		DisabledFn(func(ctx *ctxform.FormSubmit[Order]) bool {
+		DisabledFn(func(ctx *ctxform.FormSubmit[Order]) (bool, error) {
 			// e.g. lock the form once an order has been paid
 			order, err := ctx.Record()
-			return err == nil && order != nil && order.Paid
+			return err == nil && order != nil && order.Paid, nil
 		})
 	// #endregion disabled-fn
 
@@ -133,9 +133,9 @@ func init() {
 	submitButton :=
 		// #region submit-button
 		Form().
-			SubmitButtonFn(func(ctx *ctxform.FormSubmit[Order]) templ.Component {
+			SubmitButtonFn(func(ctx *ctxform.FormSubmit[Order]) (templ.Component, error) {
 				// Any component works, as long as it renders a type="submit" control
-				return templ.Raw(`<button type="submit" class="ir-btn-destructive">Cancel order</button>`)
+				return templ.Raw(`<button type="submit" class="ir-btn-destructive">Cancel order</button>`), nil
 			}).
 			Schema(
 				FormInput("Customer"),

@@ -46,14 +46,16 @@ Here a GORM model `Review` belongs to a `Book` (`BookID uint` and `Book Book`), 
 ```go
 FormSelect("BookID").
 	Label("Book").
-	OptionsFn(func(ctx *ctxform.Field[models.Review]) []Pair {
+	OptionsFn(func(ctx *ctxform.Field[models.Review]) ([]Pair, error) {
 		var books []models.Book
-		db.Order("title").Find(&books)
+		if err := db.Order("title").Find(&books).Error; err != nil {
+			return nil, err
+		}
 		options := make([]Pair, 0, len(books))
 		for _, b := range books {
 			options = append(options, Pair{Key: strconv.FormatUint(uint64(b.ID), 10), Value: b.Title})
 		}
-		return options
+		return options, nil
 	})
 ```
 

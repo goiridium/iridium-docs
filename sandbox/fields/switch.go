@@ -34,8 +34,8 @@ func init() {
 func switchCallbacks() {
 	// #region checkbox-fn
 	FormSwitch("Active").
-		CheckboxFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		CheckboxFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion checkbox-fn
 }

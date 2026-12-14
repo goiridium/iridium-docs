@@ -42,19 +42,19 @@ func init() {
 
 		FormInput("PostalCode").
 			AlphaNumeric().
-			ExactLengthFn(func(ctx *ctxform.Field[Signup]) (length int, run bool) {
+			ExactLengthFn(func(ctx *ctxform.Field[Signup]) (length int, run bool, _ error) {
 				country, err := ctx.GetAs[string]("Country")
 				if err != nil {
 					// Country failed its own rules and shows its own error.
-					return 0, false
+					return 0, false, nil
 				}
 				switch country {
 				case "CA":
-					return 6, true // K1A0B1
+					return 6, true, nil // K1A0B1
 				case "IE":
-					return 7, true // D02X285
+					return 7, true, nil // D02X285
 				default:
-					return 0, false
+					return 0, false, nil
 				}
 			}),
 		// #endregion rule-callbacks
@@ -69,12 +69,12 @@ func init() {
 			}),
 
 		FormInput("Contact").
-			RulesFn(func(ctx *ctxform.Field[Signup]) []*rules.Rule {
+			RulesFn(func(ctx *ctxform.Field[Signup]) ([]*rules.Rule, error) {
 				by, _ := ctx.GetAs[string]("ContactBy")
 				if by == "phone" {
-					return []*rules.Rule{rules.Required(), rules.Digits(10)}
+					return []*rules.Rule{rules.Required(), rules.Digits(10)}, nil
 				}
-				return []*rules.Rule{rules.Required(), rules.Email()}
+				return []*rules.Rule{rules.Required(), rules.Email()}, nil
 			}),
 		// #endregion rules-fn
 	)
@@ -107,9 +107,9 @@ func init() {
 
 		// Only businesses need to give us a VAT number.
 		FormInput("VATNumber").
-			RequiredFn(func(ctx *ctxform.Field[Signup]) bool {
+			RequiredFn(func(ctx *ctxform.Field[Signup]) (bool, error) {
 				isBusiness, _ := ctx.GetAs[bool]("IsBusiness")
-				return isBusiness
+				return isBusiness, nil
 			}),
 		// #endregion required-fn
 	)
@@ -185,9 +185,9 @@ func init() {
 
 		// Taxed must be switched on when the Name is Joe.
 		FormSwitch("Taxed").
-			AcceptedFn(func(ctx *ctxform.Field[Signup]) bool {
+			AcceptedFn(func(ctx *ctxform.Field[Signup]) (bool, error) {
 				name, _ := ctx.GetAs[string]("Name")
-				return name == "Joe"
+				return name == "Joe", nil
 			}),
 		// #endregion booleans
 	)
@@ -197,11 +197,11 @@ func init() {
 		// From today, and within the next 30 days. On a date picker
 		// the bounds are compared as dates, so today itself is fine.
 		FormTime("Appointment").
-			DateAfterOrEqualFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool) {
-				return time.Now(), true
+			DateAfterOrEqualFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool, error) {
+				return time.Now(), true, nil
 			}).
-			DateBeforeFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool) {
-				return time.Now().AddDate(0, 0, 30), true
+			DateBeforeFn(func(ctx *ctxform.Field[Signup]) (time.Time, bool, error) {
+				return time.Now().AddDate(0, 0, 30), true, nil
 			}),
 		// #endregion dates
 	)
@@ -285,9 +285,9 @@ func init() {
 		// MaxGuests can't be below MinGuests.
 		FormInput("MaxGuests").
 			Integer().
-			GreaterThanOrEqualFn(func(ctx *ctxform.Field[Signup]) (threshold float64, run bool) {
+			GreaterThanOrEqualFn(func(ctx *ctxform.Field[Signup]) (threshold float64, run bool, _ error) {
 				min, err := ctx.GetAs[int]("MinGuests")
-				return float64(min), err == nil
+				return float64(min), err == nil, nil
 			}),
 		// #endregion cross-field
 	)

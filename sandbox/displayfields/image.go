@@ -31,7 +31,7 @@ func init() {
 		// #region image-url
 		DisplayImage("Supplier.Name").
 			Label("Supplier").
-			URLFn(func(value string, ctx *ctxform.Field[Plant]) string {
+			URLFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
 				// a stored value into its image's address, such as
 				// "logos/greenhouse.png" into "/files/logos/greenhouse.png"
 				return supplierAvatar(value, ctx)
@@ -42,9 +42,9 @@ func init() {
 }
 
 // supplierAvatar draws a supplier's initials.
-func supplierAvatar(value string, ctx *ctxform.Field[Plant]) string {
+func supplierAvatar(value string, ctx *ctxform.Field[Plant]) (string, error) {
 	if value == "" {
-		return "" // no image
+		return "", nil // no image
 	}
-	return avatar(value[:1], "#15803d")
+	return avatar(value[:1], "#15803d"), nil
 }

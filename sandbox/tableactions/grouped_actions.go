@@ -63,8 +63,8 @@ func init() {
 				MenuAction("Approve").
 					GroupName("Status").
 					Icon(icons.Check).
-					DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
-						return ctx.Model.Status == "active"
+					DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) (bool, error) {
+						return ctx.Model.Status == "active", nil
 					}).
 					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						return setStatus(ctx, "active")
@@ -72,8 +72,8 @@ func init() {
 				MenuAction("Archive").
 					GroupName("Status").
 					Icon(icons.Archive).
-					HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
-						return ctx.Model.Status == "archived"
+					HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) (bool, error) {
+						return ctx.Model.Status == "archived", nil
 					}).
 					Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 						return setStatus(ctx, "archived")
@@ -124,13 +124,13 @@ func init() {
 			MenuActions(
 				MenuAction("Email").
 					Icon(icons.Mail).
-					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
-						return "mailto:" + ctx.Model.Email
+					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) (string, error) {
+						return "mailto:" + ctx.Model.Email, nil
 					}),
 				MenuAction("Search the web").
 					Icon(icons.ExternalLink).
-					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
-						return "https://duckduckgo.com/?q=" + url.QueryEscape(ctx.Model.Name)
+					URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) (string, error) {
+						return "https://duckduckgo.com/?q=" + url.QueryEscape(ctx.Model.Name), nil
 					}).
 					OpenInNewTab(),
 			)

@@ -66,15 +66,15 @@ func init() {
 func colorCallbacks() {
 	// #region default-value-fn
 	FormColorPicker("Color").
-		DefaultValueFn(func(ctx *ctxform.Field[Account]) string {
-			return "#2563eb"
+		DefaultValueFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "#2563eb", nil
 		})
 	// #endregion default-value-fn
 
 	// #region in-fn
 	FormColorPicker("Color").
-		InFn(func(ctx *ctxform.Field[Account]) (allowed []string, run bool) {
-			return []string{"#ef4444", "#22c55e"}, true
+		InFn(func(ctx *ctxform.Field[Account]) (allowed []string, run bool, _ error) {
+			return []string{"#ef4444", "#22c55e"}, true, nil
 		})
 	// #endregion in-fn
 

@@ -59,11 +59,11 @@ func shelfTable() *BookTable {
 			TextColumn("Author"),
 			IconColumn("InStock").
 				Label("In stock").
-				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) (*icon.Icon, error) {
 					if ctx.Model.InStock {
-						return icons.Check
+						return icons.Check, nil
 					}
-					return icons.Minus
+					return icons.Minus, nil
 				}),
 		)
 }
@@ -99,12 +99,12 @@ func lendAction(callback func(ctx *ctxtable.TableRowAction[pages.Book]) error) *
 	return RowAction("Lend").
 		Icon(icons.Handshake).
 		Outline().
-		HiddenFn(func(ctx *ctxtable.TableRowAction[pages.Book]) bool {
-			return !ctx.Model.InStock
+		HiddenFn(func(ctx *ctxtable.TableRowAction[pages.Book]) (bool, error) {
+			return !ctx.Model.InStock, nil
 		}).
 		RequiresConfirmation().
-		ConfirmationTitleFn(func(ctx *ctxtable.TableRowAction[pages.Book]) string {
-			return "Lend " + ctx.Model.Title + "?"
+		ConfirmationTitleFn(func(ctx *ctxtable.TableRowAction[pages.Book]) (string, error) {
+			return "Lend " + ctx.Model.Title + "?", nil
 		}).
 		ConfirmationMessage("It'll be marked as out of stock until it comes back.").
 		Callback(callback)
@@ -146,13 +146,13 @@ func previewAction() *BookRowAction {
 		Icon(icons.Eye).
 		Outline().
 		// No Callback: clicking only runs the attributes below
-		AttributesFn(func(ctx *ctxtable.TableRowAction[pages.Book]) templ.Attributes {
+		AttributesFn(func(ctx *ctxtable.TableRowAction[pages.Book]) (templ.Attributes, error) {
 			url := fmt.Sprintf("%s/shelf/preview/%d", ctx.PanelPath(), ctx.Model.ID)
 			return templ.Attributes{
 				// Iridium's modal opens on an `open-modal` event,
 				// and loads `url` into itself
 				"@click": fmt.Sprintf("$dispatch('open-modal', { url: '%s', size: 'sm' })", url),
-			}
+			}, nil
 		})
 }
 

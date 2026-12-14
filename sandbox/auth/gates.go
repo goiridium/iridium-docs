@@ -93,8 +93,8 @@ func refundForm() *AccountForm {
 			FormInput("Budget").Integer(),
 			FormSwitch("Active").
 				Label("Refund now").
-				HiddenFn(func(ctx *ctxform.Field[Account]) bool {
-					return gate.Cannot(ctx, "refund", 250)
+				HiddenFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+					return gate.Cannot(ctx, "refund", 250), nil
 				}),
 		)
 }

@@ -37,11 +37,11 @@ func init() {
 	labelFn :=
 		// #region label-fn
 		TextColumn("Price").
-			LabelFn(func(ctx *ctxdriver.Column) string {
+			LabelFn(func(ctx *ctxdriver.Column) (string, error) {
 				if ctx.Request.URL.Query().Get("currency") == "eur" {
-					return "Price (EUR)"
+					return "Price (EUR)", nil
 				}
-				return "Price (USD)"
+				return "Price (USD)", nil
 			})
 		// #endregion label-fn
 	demo("columns-label", Table(getDriver()).Columns(label, labelFn))
@@ -54,8 +54,8 @@ func init() {
 	cellTooltip :=
 		// #region cell-tooltip
 		TextColumn("Name").
-			CellTooltipFn(func(ctx *ctxdriver.TableCell[Product]) string {
-				return ctx.Model.Description
+			CellTooltipFn(func(ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return ctx.Model.Description, nil
 			})
 		// #endregion cell-tooltip
 	demo("columns-tooltips", Table(getDriver()).Columns(cellTooltip, tooltip, TextColumn("Category")))
@@ -75,8 +75,8 @@ func init() {
 	_ =
 		// #region sortable-fn
 		TextColumn("Stock").
-			SortableFn(func(ctx *ctxdriver.Column) bool {
-				return ctx.Request.URL.Query().Get("view") != "compact"
+			SortableFn(func(ctx *ctxdriver.Column) (bool, error) {
+				return ctx.Request.URL.Query().Get("view") != "compact", nil
 			})
 		// #endregion sortable-fn
 
@@ -102,8 +102,8 @@ func init() {
 	_ =
 		// #region searchable-fn
 		TextColumn("SKU").
-			SearchableFn(func(ctx *ctxdriver.Column) bool {
-				return ctx.Request.URL.Query().Get("view") == "warehouse"
+			SearchableFn(func(ctx *ctxdriver.Column) (bool, error) {
+				return ctx.Request.URL.Query().Get("view") == "warehouse", nil
 			})
 		// #endregion searchable-fn
 
@@ -122,8 +122,8 @@ func init() {
 	stateFn :=
 		// #region state-fn
 		TextColumn("Name").
-			StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
-				return strings.ToUpper(value) // always uppercase names
+			StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return strings.ToUpper(value), nil // always uppercase names
 			})
 		// #endregion state-fn
 	demo("columns-state", Table(getDriver()).Columns(stateFn, state))
@@ -175,15 +175,15 @@ func init() {
 	_ =
 		// #region exclude-fn
 		TextColumn("Price").
-			ExcludeFn(func(ctx *ctxdriver.Column) bool {
-				return ctx.Request.URL.Query().Get("view") == "public"
+			ExcludeFn(func(ctx *ctxdriver.Column) (bool, error) {
+				return ctx.Request.URL.Query().Get("view") == "public", nil
 			})
 		// #endregion exclude-fn
 	_ =
 		// #region include-fn
 		TextColumn("Price").
-			IncludeFn(func(ctx *ctxdriver.Column) bool {
-				return ctx.Request.URL.Query().Get("view") == "admin"
+			IncludeFn(func(ctx *ctxdriver.Column) (bool, error) {
+				return ctx.Request.URL.Query().Get("view") == "admin", nil
 			})
 		// #endregion include-fn
 
@@ -191,11 +191,11 @@ func init() {
 		// #region cell-attributes
 		TextColumn("Stock").
 			Numeric().
-			CellAttributesFn(func(ctx *ctxdriver.TableCell[Product]) templ.Attributes {
+			CellAttributesFn(func(ctx *ctxdriver.TableCell[Product]) (templ.Attributes, error) {
 				if ctx.Model.Stock < 50 {
-					return templ.Attributes{"style": "color: var(--ir-destructive, #dc2626); font-weight: 600"}
+					return templ.Attributes{"style": "color: var(--ir-destructive, #dc2626); font-weight: 600"}, nil
 				}
-				return nil
+				return nil, nil
 			})
 		// #endregion cell-attributes
 	componentAttributes :=

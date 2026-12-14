@@ -56,14 +56,14 @@ func init() {
 		// #region text-url
 		DisplayText("CareGuide").
 			Label("Care guide").
-			URLFn(func(value string, ctx *ctxform.Field[Plant]) string {
-				return value // the value is already an address
+			URLFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
+				return value, nil // the value is already an address
 			}).
 			OpenURLInNewTab(),
 		DisplayText("Supplier.Name").
 			Label("Supplier").
-			URLFn(func(value string, ctx *ctxform.Field[Plant]) string {
-				return "mailto:orders@example.com?subject=" + value
+			URLFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
+				return "mailto:orders@example.com?subject=" + value, nil
 			}),
 		// #endregion text-url
 	)

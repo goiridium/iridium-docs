@@ -99,8 +99,8 @@ func userLocalePanel(mux *http.ServeMux) *panel.Panel {
 func translateInCode() {
 	_ = FormInput("Title").
 		// #region t
-		DescriptionFn(func(ctx *ctxform.Field[Book]) string {
-			return i18n.T(ctx, "books.title_hint") // the request's locale
+		DescriptionFn(func(ctx *ctxform.Field[Book]) (string, error) {
+			return i18n.T(ctx, "books.title_hint"), nil // the request's locale
 		})
 	// #endregion t
 	_ = func(ctx *ctxaction.Action) error {

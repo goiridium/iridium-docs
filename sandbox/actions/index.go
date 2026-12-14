@@ -113,11 +113,11 @@ func exportAction() *PageAction {
 func publishAction(isLive func() bool) *PageAction {
 	// #region stylefn
 	publish := Action("Publish").
-		StyleFn(func(ctx *ctxpanel.PanelPage) config.ButtonStyle {
+		StyleFn(func(ctx *ctxpanel.PanelPage) (config.ButtonStyle, error) {
 			if isLive() {
-				return config.ButtonStyleOutline
+				return config.ButtonStyleOutline, nil
 			}
-			return config.ButtonStylePrimary
+			return config.ButtonStylePrimary, nil
 		})
 	// #endregion stylefn
 	return publish
@@ -203,8 +203,8 @@ func init() {
 			Destructive().
 			RequiresConfirmation().
 			ConfirmationTitle("Clear finished tasks?").
-			ConfirmationMessageFn(func(ctx *ctxpanel.PanelPage) string {
-				return fmt.Sprintf("%d finished tasks will be deleted for good.", len(finishedTasks(ctx)))
+			ConfirmationMessageFn(func(ctx *ctxpanel.PanelPage) (string, error) {
+				return fmt.Sprintf("%d finished tasks will be deleted for good.", len(finishedTasks(ctx))), nil
 			}).
 			Callback(func(ctx *ctxpanel.PanelPage) error {
 				if err := getDriver().Delete(ctx.Request.Context(), finishedTasks(ctx)...); err != nil {
@@ -258,8 +258,8 @@ func init() {
 	start := Action("Start sprint").
 		Icon(icons.Play).
 		// Hidden: left out of the page...
-		HiddenFn(func(ctx *ctxpanel.PanelPage) bool {
-			return sprintRunning.Load()
+		HiddenFn(func(ctx *ctxpanel.PanelPage) (bool, error) {
+			return sprintRunning.Load(), nil
 		}).
 		Callback(func(ctx *ctxpanel.PanelPage) error {
 			sprintRunning.Store(true)
@@ -270,8 +270,8 @@ func init() {
 	end := Action("End sprint").
 		Icon(icons.Square).
 		Destructive().
-		HiddenFn(func(ctx *ctxpanel.PanelPage) bool {
-			return !sprintRunning.Load()
+		HiddenFn(func(ctx *ctxpanel.PanelPage) (bool, error) {
+			return !sprintRunning.Load(), nil
 		}).
 		Callback(func(ctx *ctxpanel.PanelPage) error {
 			sprintRunning.Store(false)
@@ -283,8 +283,8 @@ func init() {
 		Icon(icons.Pencil).
 		Outline().
 		// Disabled: shown, greyed out, and not clickable.
-		DisabledFn(func(ctx *ctxpanel.PanelPage) bool {
-			return sprintRunning.Load()
+		DisabledFn(func(ctx *ctxpanel.PanelPage) (bool, error) {
+			return sprintRunning.Load(), nil
 		}).
 		Callback(func(ctx *ctxpanel.PanelPage) error {
 			notification.New("Plan saved").Send(ctx)
@@ -326,9 +326,9 @@ func init() {
 
 	gallery := Action("See the styles").
 		Ghost().
-		URLFn(func(ctx *ctxpanel.PanelPage) string {
+		URLFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			// The URL is used as is: start a link into your panel from its path.
-			return ctx.PanelPath() + "/actions-styles"
+			return ctx.PanelPath() + "/actions-styles", nil
 		})
 	// #endregion links
 	demo("actions-links", docs, gallery)

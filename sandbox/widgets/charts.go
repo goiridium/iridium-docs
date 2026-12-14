@@ -70,7 +70,7 @@ func inStockChart() *chart.ChartWidgetResolvable[*ctxwidget.Widget] {
 	return chart.New[*ctxwidget.Widget]("in-stock").
 		Label("In stock, per genre").
 		ChartType("bar").
-		ChartDataFn(func(ctx *ctxwidget.Widget) map[string]any {
+		ChartDataFn(func(ctx *ctxwidget.Widget) (map[string]any, error) {
 			booksMu.RLock()
 			defer booksMu.RUnlock()
 			genres := []string{"sci-fi", "fantasy", "mystery", "non-fiction"}
@@ -85,7 +85,7 @@ func inStockChart() *chart.ChartWidgetResolvable[*ctxwidget.Widget] {
 			return map[string]any{
 				"categories": genres,
 				"series":     []map[string]any{{"name": "In stock", "data": counts}},
-			}
+			}, nil
 		})
 	// #endregion dynamic
 }

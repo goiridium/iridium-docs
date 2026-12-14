@@ -163,82 +163,82 @@ func timeCallbacks() {
 	// #region location-fn
 	FormTime("Appointment").
 		ShowTime().
-		LocationFn(func(ctx *ctxform.Field[Booking]) *time.Location {
+		LocationFn(func(ctx *ctxform.Field[Booking]) (*time.Location, error) {
 			// e.g. the signed-in user's zone
-			return time.UTC
+			return time.UTC, nil
 		})
 	// #endregion location-fn
 
 	// #region show-time-fn
 	FormTime("Appointment").
-		ShowTimeFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		ShowTimeFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion show-time-fn
 
 	// #region hide-calendar-fn
 	FormTime("StartTime").
-		HideCalendarFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		HideCalendarFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion hide-calendar-fn
 
 	// #region display-format-fn
 	FormTime("Appointment").
-		DisplayFormatFn(func(ctx *ctxform.Field[Booking]) string {
-			return "Y-m-d"
+		DisplayFormatFn(func(ctx *ctxform.Field[Booking]) (string, error) {
+			return "Y-m-d", nil
 		})
 	// #endregion display-format-fn
 
 	// #region time-24hr-fn
 	FormTime("Appointment").
 		ShowTime().
-		Time24HrFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		Time24HrFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion time-24hr-fn
 
 	// #region show-seconds-fn
 	FormTime("StartTime").
 		HideCalendar().
-		ShowSecondsFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		ShowSecondsFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion show-seconds-fn
 
 	// #region increments-fn
 	FormTime("StartTime").
 		HideCalendar().
-		HourIncrementFn(func(ctx *ctxform.Field[Booking]) uint {
-			return 2
+		HourIncrementFn(func(ctx *ctxform.Field[Booking]) (uint, error) {
+			return 2, nil
 		}).
-		MinuteIncrementFn(func(ctx *ctxform.Field[Booking]) uint {
-			return 15
+		MinuteIncrementFn(func(ctx *ctxform.Field[Booking]) (uint, error) {
+			return 15, nil
 		})
 	// #endregion increments-fn
 
 	// #region default-time-fn
 	FormTime("Appointment").
 		ShowTime().
-		DefaultHourFn(func(ctx *ctxform.Field[Booking]) uint {
-			return 9
+		DefaultHourFn(func(ctx *ctxform.Field[Booking]) (uint, error) {
+			return 9, nil
 		}).
-		DefaultMinuteFn(func(ctx *ctxform.Field[Booking]) uint {
-			return 30
+		DefaultMinuteFn(func(ctx *ctxform.Field[Booking]) (uint, error) {
+			return 30, nil
 		})
 	// #endregion default-time-fn
 
 	// #region week-numbers-fn
 	FormTime("Appointment").
-		WeekNumbersFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		WeekNumbersFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion week-numbers-fn
 
 	// #region allow-input-fn
 	FormTime("Appointment").
-		AllowInputFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		AllowInputFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion allow-input-fn
 
@@ -249,45 +249,45 @@ func timeCallbacks() {
 
 	// #region native-mobile-fn
 	FormTime("Appointment").
-		NativeMobileFn(func(ctx *ctxform.Field[Booking]) bool {
-			return true
+		NativeMobileFn(func(ctx *ctxform.Field[Booking]) (bool, error) {
+			return true, nil
 		})
 	// #endregion native-mobile-fn
 
 	// #region min-max-fn
 	FormTime("Appointment").
-		MinDateFn(func(ctx *ctxform.Field[Booking]) *time.Time {
+		MinDateFn(func(ctx *ctxform.Field[Booking]) (*time.Time, error) {
 			now := time.Now()
-			return &now
+			return &now, nil
 		}).
-		MaxDateFn(func(ctx *ctxform.Field[Booking]) *time.Time {
-			return nil // no upper bound
+		MaxDateFn(func(ctx *ctxform.Field[Booking]) (*time.Time, error) {
+			return nil, nil // no upper bound
 		})
 	// #endregion min-max-fn
 
 	// #region whitelist-dates-fn
 	FormTime("Appointment").
-		WhitelistDatesFn(func(ctx *ctxform.Field[Booking]) []time.Time {
-			return []time.Time{time.Now().AddDate(0, 0, 1)}
+		WhitelistDatesFn(func(ctx *ctxform.Field[Booking]) ([]time.Time, error) {
+			return []time.Time{time.Now().AddDate(0, 0, 1)}, nil
 		})
 	// #endregion whitelist-dates-fn
 
 	// #region icons-fn
 	FormTime("Appointment").
-		PrefixIconFn(func(ctx *ctxform.Field[Booking]) *icon.Icon {
-			return icons.CalendarHeart
+		PrefixIconFn(func(ctx *ctxform.Field[Booking]) (*icon.Icon, error) {
+			return icons.CalendarHeart, nil
 		}).
-		PostfixIconFn(func(ctx *ctxform.Field[Booking]) *icon.Icon {
-			return nil // no icon
+		PostfixIconFn(func(ctx *ctxform.Field[Booking]) (*icon.Icon, error) {
+			return nil, nil // no icon
 		})
 	// #endregion icons-fn
 
 	// #region custom-config-fn
 	FormTime("Appointment").
-		CustomConfigFn(func(ctx *ctxform.Field[Booking]) map[string]any {
+		CustomConfigFn(func(ctx *ctxform.Field[Booking]) (map[string]any, error) {
 			return map[string]any{
 				"shorthandCurrentMonth": true,
-			}
+			}, nil
 		})
 	// #endregion custom-config-fn
 }

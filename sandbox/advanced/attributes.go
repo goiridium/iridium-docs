@@ -72,11 +72,11 @@ func init() {
 	callback :=
 		// #region callback
 		FormInput("Notes").
-			AttributesFn(func(ctx *ctxform.Field[fields.Account]) templ.Attributes {
+			AttributesFn(func(ctx *ctxform.Field[fields.Account]) (templ.Attributes, error) {
 				// Jump straight into the field on create forms, not when editing.
 				return templ.Attributes{
 					"autofocus": ctx.Operation == enum.FormOperationCreate.String(),
-				}
+				}, nil
 			})
 		// #endregion callback
 	_ = callback // not served: autofocus would scroll the docs page to the example

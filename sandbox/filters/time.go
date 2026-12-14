@@ -164,13 +164,13 @@ func init() {
 		f :=
 			// #region min-max-fn
 			TimeFilter("CreatedAt").
-				MinDateFn(func(ctx *ctxdriver.Column) *time.Time {
+				MinDateFn(func(ctx *ctxdriver.Column) (*time.Time, error) {
 					twoWeeksAgo := time.Now().AddDate(0, 0, -14)
-					return &twoWeeksAgo
+					return &twoWeeksAgo, nil
 				}).
-				MaxDateFn(func(ctx *ctxdriver.Column) *time.Time {
+				MaxDateFn(func(ctx *ctxdriver.Column) (*time.Time, error) {
 					now := time.Now() // today, on every request
-					return &now
+					return &now, nil
 				}).
 				AboveTable()
 			// #endregion min-max-fn
@@ -190,7 +190,7 @@ func init() {
 	{
 		// #region whitelist-fn
 		onDaysWithTickets := TimeFilter("CreatedAt").
-			WhitelistDatesFn(func(ctx *ctxdriver.Column) []time.Time {
+			WhitelistDatesFn(func(ctx *ctxdriver.Column) ([]time.Time, error) {
 				// Only the days that have tickets, looked up per request
 				rowsMu.RLock()
 				defer rowsMu.RUnlock()
@@ -198,7 +198,7 @@ func init() {
 				for _, t := range rows {
 					days = append(days, t.CreatedAt)
 				}
-				return days
+				return days, nil
 			})
 		// #endregion whitelist-fn
 		_ = onDaysWithTickets

@@ -121,8 +121,8 @@ A column that reads a relationship without naming it in its key, like a custom c
 ```go
 CustomColumn("Customer").
 	Relationship("Customer"). // preloads each order's Customer
-	ComponentFn(func(ctx *ctxdriver.TableCell[models.Order]) templ.Component {
-		return templ.Raw(templ.EscapeString(ctx.Model.Customer.Name + " <" + ctx.Model.Customer.Email + ">"))
+	ComponentFn(func(ctx *ctxdriver.TableCell[models.Order]) (templ.Component, error) {
+		return templ.Raw(templ.EscapeString(ctx.Model.Customer.Name + " <" + ctx.Model.Customer.Email + ">")), nil
 	})
 ```
 

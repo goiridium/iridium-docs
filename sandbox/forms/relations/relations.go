@@ -95,12 +95,12 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 					OptionsFn(companyOptions).
 					// "CompanyID" doesn't mention Company, so ask for it explicitly
 					Relationship(field.Relationship{Name: "Company"}).
-					DescriptionFn(func(ctx *ctxform.Field[Person]) string {
+					DescriptionFn(func(ctx *ctxform.Field[Person]) (string, error) {
 						person, err := ctx.Record()
 						if err != nil || person == nil {
-							return ""
+							return "", nil
 						}
-						return "Currently works at " + person.Company.Name
+						return "Currently works at " + person.Company.Name, nil
 					}),
 			)
 		// #endregion explicit
@@ -144,12 +144,12 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 	return []*PersonForm{explicit, pick}
 }
 
-func languageOptions(ctx *ctxform.Field[Person]) []Pair {
-	return []Pair{{Key: "1", Value: "English"}, {Key: "2", Value: "French"}}
+func languageOptions(ctx *ctxform.Field[Person]) ([]Pair, error) {
+	return []Pair{{Key: "1", Value: "English"}, {Key: "2", Value: "French"}}, nil
 }
 
-func companyOptions(ctx *ctxform.Field[Person]) []Pair {
-	return []Pair{{Key: "1", Value: "Analytical Engines Ltd"}}
+func companyOptions(ctx *ctxform.Field[Person]) ([]Pair, error) {
+	return []Pair{{Key: "1", Value: "Analytical Engines Ltd"}}, nil
 }
 
 func replaceLanguages(*Person, []string) error { return nil }

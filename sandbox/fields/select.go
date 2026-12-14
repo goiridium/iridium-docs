@@ -216,19 +216,19 @@ func selectCallbacks() {
 
 	// #region options-fn
 	FormSelect("City").
-		OptionsFn(func(ctx *ctxform.Field[Account]) []Pair {
+		OptionsFn(func(ctx *ctxform.Field[Account]) ([]Pair, error) {
 			// This is also a great spot to access your database
 			// or a model from the `ctx` variable to set your options!
 			return []Pair{
 				{Key: "toronto", Value: "Toronto"},
-			}
+			}, nil
 		})
 	// #endregion options-fn
 
 	// #region options-unordered-fn
 	FormSelect("City").
-		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) map[string]string {
-			return map[string]string{"toronto": "Toronto"}
+		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) (map[string]string, error) {
+			return map[string]string{"toronto": "Toronto"}, nil
 		})
 	// #endregion options-unordered-fn
 
@@ -238,8 +238,8 @@ func selectCallbacks() {
 			{Key: "toronto", Value: "Toronto"},
 			{Key: "calgary", Value: "Calgary"},
 		}).
-		MultipleFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		MultipleFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		}).
 		AfterStateUpdatedAs(func(state []string, ctx *ctxform.Field[Account]) ([]string, error) {
 			return state, nil // every selection, as with Multiple()
@@ -249,51 +249,51 @@ func selectCallbacks() {
 	// #region min-fn
 	FormSelect("Cities").
 		Multiple().
-		MinFn(func(ctx *ctxform.Field[Account]) int {
-			return 2
+		MinFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 2, nil
 		})
 	// #endregion min-fn
 
 	// #region max-fn
 	FormSelect("Cities").
 		Multiple().
-		MaxFn(func(ctx *ctxform.Field[Account]) int {
-			return 2
+		MaxFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 2, nil
 		})
 	// #endregion max-fn
 
 	// #region searchable-fn
 	FormSelect("City").
-		SearchableFn(func(ctx *ctxform.Field[Account]) bool {
-			return false
+		SearchableFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return false, nil
 		})
 	// #endregion searchable-fn
 
 	// #region scrollable-fn
 	FormSelect("Country").
-		ScrollableFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		ScrollableFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion scrollable-fn
 
 	// #region nullable-fn
 	FormSelect("City").
-		NullableFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		NullableFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion nullable-fn
 
 	// #region placeholder-fn
 	FormSelect("City").
-		PlaceholderFn(func(ctx *ctxform.Field[Account]) string {
-			return "Please make your selection"
+		PlaceholderFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "Please make your selection", nil
 		})
 	// #endregion placeholder-fn
 
 	// #region no-results-fn
 	FormSelect("City").
-		NoResultsFn(func(ctx *ctxform.Field[Account]) string {
-			return "No matching cities"
+		NoResultsFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "No matching cities", nil
 		})
 	// #endregion no-results-fn
 
@@ -326,8 +326,8 @@ func selectCallbacks() {
 
 	// #region disabled-options-fn
 	FormSelect("City").
-		DisabledOptionsFn(func(ctx *ctxform.Field[Account]) []string {
-			return []string{"montreal"}
+		DisabledOptionsFn(func(ctx *ctxform.Field[Account]) ([]string, error) {
+			return []string{"montreal"}, nil
 		})
 	// #endregion disabled-options-fn
 }

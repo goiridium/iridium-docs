@@ -78,8 +78,8 @@ func liveExamples() {
 	// #region live-fn
 	Table(tickerDriver()).
 		ID("sales-feed").
-		LiveFn(func(ctx *ctxdriver.Table) bool {
-			return ctx.TableRequest.Search == "" // not while searching
+		LiveFn(func(ctx *ctxdriver.Table) (bool, error) {
+			return ctx.TableRequest.Search == "", nil // not while searching
 		})
 	// #endregion live-fn
 

@@ -156,10 +156,10 @@ func init() {
 					),
 				WizardStep("address").
 					Label("Address").
-					HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
+					HiddenFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 						// a step sits in "signup", so start there: into "account"
 						show, err := ctx.GetAs[bool]("account/ShowAddress")
-						return err != nil || !show
+						return err != nil || !show, nil
 					}).
 					Schema(
 						FormInput("Street"),
@@ -291,50 +291,50 @@ func wizardCallbacks() {
 
 	// callback
 	WizardStep("account").
-		LabelFn(func(ctx *ctxform.Field[Profile]) string {
+		LabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
 			if model, err := ctx.GetModel(); err == nil && model.ID != 0 {
-				return "Your account"
+				return "Your account", nil
 			}
-			return "Create an account"
+			return "Create an account", nil
 		})
 	// #endregion label
 
 	// #region description-fn
 	WizardStep("account").
-		DescriptionFn(func(ctx *ctxform.Field[Profile]) string {
-			return "Who you are"
+		DescriptionFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "Who you are", nil
 		})
 	// #endregion description-fn
 
 	// #region icon-fn
 	WizardStep("account").
-		IconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
-			return icons.User
+		IconFn(func(ctx *ctxform.Field[Profile]) (*icon.Icon, error) {
+			return icons.User, nil
 		})
 	// #endregion icon-fn
 
 	// #region skippable-fn
 	FormWizard("signup").
-		SkippableFn(func(ctx *ctxform.Field[Profile]) bool {
+		SkippableFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 			// let people editing an existing record jump around
 			model, err := ctx.GetModel()
-			return err == nil && model.ID != 0
+			return err == nil && model.ID != 0, nil
 		})
 	// #endregion skippable-fn
 
 	// #region button-labels-fn
 	FormWizard("signup").
-		BackLabelFn(func(ctx *ctxform.Field[Profile]) string {
-			return "Previous"
+		BackLabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "Previous", nil
 		}).
-		NextLabelFn(func(ctx *ctxform.Field[Profile]) string {
-			return "Continue"
+		NextLabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "Continue", nil
 		}).
-		SubmitLabelFn(func(ctx *ctxform.Field[Profile]) string {
+		SubmitLabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
 			if model, err := ctx.GetModel(); err == nil && model.ID != 0 {
-				return "Save changes"
+				return "Save changes", nil
 			}
-			return "Create account"
+			return "Create account", nil
 		})
 	// #endregion button-labels-fn
 
@@ -356,8 +356,8 @@ func wizardCallbacks() {
 
 	// #region disabled-fn
 	WizardStep("company").
-		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		DisabledFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion disabled-fn
 }

@@ -88,8 +88,8 @@ func init() {
 			Destructive().
 			// The button renders before anything is selected, so HiddenFn and
 			// DisabledFn get the table's context, not the selected rows.
-			HiddenFn(func(ctx *ctxtable.Table[Invoice]) bool {
-				return !isAdmin(ctx)
+			HiddenFn(func(ctx *ctxtable.Table[Invoice]) (bool, error) {
+				return !isAdmin(ctx), nil
 			}).
 			Callback(func(ctx *ctxtable.TableBulkAction[Invoice]) error {
 				// ...

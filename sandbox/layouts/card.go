@@ -149,32 +149,32 @@ func init() {
 func cardCallbacks() {
 	// #region label-fn
 	FormCard("user_details").
-		LabelFn(func(ctx *ctxform.Field[Profile]) string {
-			return "User Details"
+		LabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "User Details", nil
 		})
 	// #endregion label-fn
 
 	// #region description-fn
 	FormCard("user_details").
-		DescriptionFn(func(ctx *ctxform.Field[Profile]) string {
+		DescriptionFn(func(ctx *ctxform.Field[Profile]) (string, error) {
 			if model, err := ctx.GetModel(); err == nil && model.Name != "" {
-				return "Details for " + model.Name
+				return "Details for " + model.Name, nil
 			}
-			return "Your details"
+			return "Your details", nil
 		})
 	// #endregion description-fn
 
 	// #region inline-fn
 	FormCard("address").
-		InlineFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		InlineFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion inline-fn
 
 	// #region aside-fn
 	FormCard("address").
-		AsideFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		AsideFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion aside-fn
 
@@ -193,48 +193,48 @@ func cardCallbacks() {
 	// callback
 	FormCard("address").
 		Aside().
-		HeaderPositionFn(func(ctx *ctxform.Field[Profile]) string {
-			return "right"
+		HeaderPositionFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "right", nil
 		})
 	// #endregion header-position
 
 	// #region no-header-fn
 	FormCard("address").
-		NoHeaderFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		NoHeaderFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion no-header-fn
 
 	// #region collapsible-fn
 	FormCard("address").
-		CollapsibleFn(func(ctx *ctxform.Field[Profile]) bool {
-			return false
+		CollapsibleFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return false, nil
 		})
 	// #endregion collapsible-fn
 
 	// #region start-collapsed-fn
 	FormCard("address").
 		Collapsible().
-		StartCollapsedFn(func(ctx *ctxform.Field[Profile]) bool {
+		StartCollapsedFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 			// start collapsed when editing an existing record
 			model, err := ctx.GetModel()
-			return err == nil && model.ID != 0
+			return err == nil && model.ID != 0, nil
 		})
 	// #endregion start-collapsed-fn
 
 	// #region collapse-duration-fn
 	FormCard("address").
 		Collapsible().
-		CollapseDurationFn(func(ctx *ctxform.Field[Profile]) time.Duration {
-			return 1500 * time.Millisecond
+		CollapseDurationFn(func(ctx *ctxform.Field[Profile]) (time.Duration, error) {
+			return 1500 * time.Millisecond, nil
 		})
 	// #endregion collapse-duration-fn
 
 	// #region collapse-min-fn
 	FormCard("bio").
 		Collapsible().
-		CollapseMinPxFn(func(ctx *ctxform.Field[Profile]) int {
-			return 245
+		CollapseMinPxFn(func(ctx *ctxform.Field[Profile]) (int, error) {
+			return 245, nil
 		})
 	// #endregion collapse-min-fn
 }

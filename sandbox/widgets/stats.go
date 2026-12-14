@@ -64,21 +64,21 @@ func init() {
 			Stat("in the catalogue").
 				Title("Books").
 				Icon(icons.Library).
-				DescriptionFn(func(ctx *ctxwidget.Widget) string {
+				DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
 					booksMu.RLock()
 					defer booksMu.RUnlock()
-					return strconv.Itoa(len(books))
+					return strconv.Itoa(len(books)), nil
 				}),
 			Stat("ready to ship").
 				Title("In stock").
-				DescriptionFn(func(ctx *ctxwidget.Widget) string {
-					return strconv.Itoa(inStock())
+				DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
+					return strconv.Itoa(inStock()), nil
 				}).
-				IconFn(func(ctx *ctxwidget.Widget) *icon.Icon {
+				IconFn(func(ctx *ctxwidget.Widget) (*icon.Icon, error) {
 					if inStock() < 4 {
-						return icons.TrendingDown
+						return icons.TrendingDown, nil
 					}
-					return icons.PackageCheck
+					return icons.PackageCheck, nil
 				}),
 		)
 		// #endregion dynamic
@@ -97,11 +97,11 @@ func restockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 			TextColumn("Title"),
 			IconColumn("InStock").
 				Label("In stock").
-				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) (*icon.Icon, error) {
 					if ctx.Model.InStock {
-						return icons.CircleCheck
+						return icons.CircleCheck, nil
 					}
-					return icons.CircleX
+					return icons.CircleX, nil
 				}),
 		).
 		RowActions(

@@ -44,9 +44,9 @@ func init() {
 func NewShelfPage() *pages.PanelTablePage[Book] {
 	return PanelTablePage("Shelf", GetBookTable(booksDriver)).
 		Title("The shelf").
-		DescriptionFn(func(ctx *ctxpanel.PanelPage) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			return fmt.Sprintf("%d books, %d in stock.",
-				len(allBooks(ctx.Request.Context())), inStock(ctx.Request.Context()))
+				len(allBooks(ctx.Request.Context())), inStock(ctx.Request.Context())), nil
 		}).
 		NavIcon(icons.BookOpen).
 		ContentSize(enum.PageSize4Xl).
@@ -61,8 +61,8 @@ func NewShelfPage() *pages.PanelTablePage[Book] {
 		HeaderWidgets(
 			StatWidget("shelf-stats").Stats(
 				Stat("on the shelf").Title("In stock").Icon(icons.Archive).
-					DescriptionFn(func(ctx *ctxwidget.Widget) string {
-						return fmt.Sprint(inStock(ctx.Request.Context()))
+					DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
+						return fmt.Sprint(inStock(ctx.Request.Context())), nil
 					}),
 			),
 		)
@@ -158,8 +158,8 @@ func NewCatalogueExportPage() *pages.PanelTablePage[Book] {
 		HeaderActions(
 			Action("Export CSV").
 				Icon(icons.Download).
-				URLFn(func(ctx *ctxpanel.PanelPage) string {
-					return ctx.PanelPath() + "/catalogue/export.csv"
+				URLFn(func(ctx *ctxpanel.PanelPage) (string, error) {
+					return ctx.PanelPath() + "/catalogue/export.csv", nil
 				}),
 		).
 		// Served at <panel>/catalogue/export.csv, behind the page's middleware and CanAccess.

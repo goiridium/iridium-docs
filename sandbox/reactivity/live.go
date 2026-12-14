@@ -50,9 +50,9 @@ func init() {
 
 		// Only live while the switch is on
 		FormInput("Name").
-			LiveFn(func(ctx *ctxform.Field[Person]) bool {
+			LiveFn(func(ctx *ctxform.Field[Person]) (bool, error) {
 				on, _ := ctx.GetAs[bool]("UpperCase")
-				return on
+				return on, nil
 			}).
 			AfterStateUpdated(func(state string, ctx *ctxform.Field[Person]) (string, error) {
 				return strings.ToUpper(state), nil

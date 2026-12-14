@@ -137,9 +137,9 @@ func init() {
 			Live(),
 		FormCard("address").
 			Label("Address").
-			HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
+			HiddenFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 				show, err := ctx.GetAs[bool]("ShowAddress")
-				return err != nil || !show
+				return err != nil || !show, nil
 			}).
 			Schema(
 				FormInput("Street"),
@@ -155,9 +155,9 @@ func init() {
 			Live(),
 		FormCard("address").
 			Label("Address").
-			VisibleFn(func(ctx *ctxform.Field[Profile]) bool {
+			VisibleFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 				show, _ := ctx.GetAs[bool]("ShowAddress")
-				return show
+				return show, nil
 			}).
 			Schema(
 				FormInput("Street"),
@@ -198,35 +198,35 @@ func init() {
 func layoutCallbacks() {
 	// #region schema-columns-fixed-fn
 	FormCard("contact").
-		SchemaColumnsFixedFn(func(ctx *ctxform.Field[Profile]) int {
-			return 3
+		SchemaColumnsFixedFn(func(ctx *ctxform.Field[Profile]) (int, error) {
+			return 3, nil
 		})
 	// #endregion schema-columns-fixed-fn
 
 	// #region schema-columns-fn
 	FormCard("contact").
-		SchemaColumnsFn(func(ctx *ctxform.Field[Profile]) map[string]int {
+		SchemaColumnsFn(func(ctx *ctxform.Field[Profile]) (map[string]int, error) {
 			return map[string]int{
 				"xs": 1,
 				"lg": 6,
-			}
+			}, nil
 		})
 	// #endregion schema-columns-fn
 
 	// #region columns-fixed-fn
 	FormCard("contact").
-		ColumnSpanFixedFn(func(ctx *ctxform.Field[Profile]) int {
-			return 2
+		ColumnSpanFixedFn(func(ctx *ctxform.Field[Profile]) (int, error) {
+			return 2, nil
 		})
 	// #endregion columns-fixed-fn
 
 	// #region column-span-fn
 	FormCard("contact").
-		ColumnSpanFn(func(ctx *ctxform.Field[Profile]) map[string]int {
+		ColumnSpanFn(func(ctx *ctxform.Field[Profile]) (map[string]int, error) {
 			return map[string]int{
 				"md": 3,
 				"xl": 6,
-			}
+			}, nil
 		})
 	// #endregion column-span-fn
 
@@ -245,17 +245,17 @@ func layoutCallbacks() {
 
 	// #region disabled-fn
 	FormCard("account").
-		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		DisabledFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion disabled-fn
 
 	// #region attributes-fn
 	FormCard("contact").
-		AttributesFn(func(ctx *ctxform.Field[Profile]) templ.Attributes {
+		AttributesFn(func(ctx *ctxform.Field[Profile]) (templ.Attributes, error) {
 			return templ.Attributes{
 				"data-section": "contact",
-			}
+			}, nil
 		})
 	// #endregion attributes-fn
 }

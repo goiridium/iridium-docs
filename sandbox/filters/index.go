@@ -161,9 +161,9 @@ func init() {
 		// #region default-value-fn
 		SelectFilter("Status").
 			Options(statuses).
-			DefaultValueFn(func(ctx *ctxdriver.Column) string {
+			DefaultValueFn(func(ctx *ctxdriver.Column) (string, error) {
 				// Resolved on each request, e.g. from the signed-in user
-				return "pending"
+				return "pending", nil
 			})
 		// #endregion default-value-fn
 	_ = defaultValueFn

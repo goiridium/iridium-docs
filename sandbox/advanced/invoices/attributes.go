@@ -40,13 +40,13 @@ func init() {
 		RowAction("Copy email").
 			Icon(icons.Copy).
 			// No Callback: the button never talks to the server.
-			AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) templ.Attributes {
+			AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) (templ.Attributes, error) {
 				return templ.Attributes{
 					// The row's data goes in a data-* attribute, as a value...
 					"data-email": ctx.Model.Email,
 					// ...and the script reads it from there.
 					"@click": "navigator.clipboard.writeText($el.dataset.email)",
-				}
+				}, nil
 			})
 		// #endregion data
 	examples.Table("attributes-row-data", invoices().RowActions(clientSide))

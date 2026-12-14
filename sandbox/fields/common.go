@@ -87,9 +87,9 @@ func init() {
 			Label("Has a website?").
 			Live(),
 		FormInput("Website").
-			VisibleFn(func(ctx *ctxform.Field[Account]) bool {
+			VisibleFn(func(ctx *ctxform.Field[Account]) (bool, error) {
 				active, err := ctx.GetAs[bool]("Active")
-				return err == nil && active
+				return err == nil && active, nil
 			}),
 		// #endregion visible-fn
 	)
@@ -161,58 +161,58 @@ func init() {
 func commonCallbacks() {
 	// #region label-fn
 	FormInput("Name").
-		LabelFn(func(ctx *ctxform.Field[Account]) string {
-			return "Your Name"
+		LabelFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "Your Name", nil
 		})
 	// #endregion label-fn
 
 	// #region tooltip-fn
 	FormInput("Username").
-		TooltipFn(func(ctx *ctxform.Field[Account]) string {
-			return "This is how other users will see you."
+		TooltipFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "This is how other users will see you.", nil
 		})
 	// #endregion tooltip-fn
 
 	// #region description-fn
 	FormInput("Email").
-		DescriptionFn(func(ctx *ctxform.Field[Account]) string {
-			return "We'll never share your email with anyone."
+		DescriptionFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "We'll never share your email with anyone.", nil
 		})
 	// #endregion description-fn
 
 	// #region inline-fn
 	FormInput("Name").
-		InlineFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		InlineFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion inline-fn
 
 	// #region default-value-fn
 	FormInput("Name").
-		DefaultValueFn(func(ctx *ctxform.Field[Account]) string {
-			return "Harry Smith"
+		DefaultValueFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "Harry Smith", nil
 		})
 	// #endregion default-value-fn
 
 	// #region disabled-fn
 	FormInput("Name").
-		DisabledFn(func(ctx *ctxform.Field[Account]) bool {
-			return ctx.HasModel() // e.g. lock the name once the record exists
+		DisabledFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return ctx.HasModel(), nil // e.g. lock the name once the record exists
 		})
 	// #endregion disabled-fn
 
 	// #region read-only-fn
 	FormInput("Username").
-		ReadOnlyFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		ReadOnlyFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion read-only-fn
 
 	// #region dehydrated-fn
 	FormInput("Email").
 		ReadOnly().
-		DehydratedFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		DehydratedFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion dehydrated-fn
 
@@ -223,8 +223,8 @@ func commonCallbacks() {
 
 	// #region hidden-fn
 	FormInput("Name").
-		HiddenFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		HiddenFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion hidden-fn
 
@@ -248,8 +248,8 @@ func commonCallbacks() {
 
 	// #region column-span-fixed-fn
 	FormInput("Name").
-		ColumnSpanFixedFn(func(ctx *ctxform.Field[Account]) int {
-			return 2
+		ColumnSpanFixedFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 2, nil
 		})
 	// #endregion column-span-fixed-fn
 
@@ -266,21 +266,21 @@ func commonCallbacks() {
 
 	// #region column-span-fn
 	FormInput("Name").
-		ColumnSpanFn(func(ctx *ctxform.Field[Account]) map[string]int {
+		ColumnSpanFn(func(ctx *ctxform.Field[Account]) (map[string]int, error) {
 			return map[string]int{
 				"xs": 2,
 				"sm": 3,
 				"md": 4,
 				"lg": 5,
 				"xl": 6,
-			}
+			}, nil
 		})
 	// #endregion column-span-fn
 
 	// #region live-fn
 	FormInput("Name").
-		LiveFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		LiveFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion live-fn
 
@@ -310,18 +310,18 @@ func commonCallbacks() {
 
 	// #region required-fn
 	FormInput("Name").
-		RequiredFn(func(ctx *ctxform.Field[Account]) bool {
-			return !ctx.HasModel() // e.g. only required when creating
+		RequiredFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return !ctx.HasModel(), nil // e.g. only required when creating
 		})
 	// #endregion required-fn
 
 	// #region rules-fn
 	FormInput("Username").
-		RulesFn(func(ctx *ctxform.Field[Account]) []*rules.Rule {
+		RulesFn(func(ctx *ctxform.Field[Account]) ([]*rules.Rule, error) {
 			if ctx.HasModel() {
-				return []*rules.Rule{rules.Required()}
+				return []*rules.Rule{rules.Required()}, nil
 			}
-			return nil
+			return nil, nil
 		})
 	// #endregion rules-fn
 
@@ -334,13 +334,13 @@ func commonCallbacks() {
 
 	// #region attributes-fn
 	FormInput("Name").
-		AttributesFn(func(ctx *ctxform.Field[Account]) templ.Attributes {
+		AttributesFn(func(ctx *ctxform.Field[Account]) (templ.Attributes, error) {
 			if ctx.HasModel() {
 				return templ.Attributes{
 					"data-editing": true,
-				}
+				}, nil
 			}
-			return templ.Attributes{}
+			return templ.Attributes{}, nil
 		})
 	// #endregion attributes-fn
 

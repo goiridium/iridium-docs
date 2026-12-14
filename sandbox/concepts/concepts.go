@@ -35,12 +35,12 @@ func init() {
 			Live(), // re-render the form as the user types
 
 		FormInput("Email").
-			LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
+			LabelFn(func(ctx *ctxform.Field[fields.Account]) (string, error) {
 				name, _ := ctx.Get("Name")
 				if name == "" {
-					return "Email"
+					return "Email", nil
 				}
-				return name + "'s email"
+				return name + "'s email", nil
 			}),
 		// #endregion label-fn
 	))
@@ -129,11 +129,11 @@ func accountForm() *AccountForm {
 
 		// A callback: stored, then run every time the form renders.
 		FormInput("Email").
-			LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
+			LabelFn(func(ctx *ctxform.Field[fields.Account]) (string, error) {
 				if ctx.Operation == enum.FormOperationEdit.String() {
-					return "New email"
+					return "New email", nil
 				}
-				return "Email"
+				return "Email", nil
 			}),
 	)
 }
@@ -146,8 +146,8 @@ func contexts() {
 		Columns(
 			TextColumn("Email").
 				// a cell callback gets the row it's drawing
-				StateFn(func(value string, ctx *ctxdriver.TableCell[fields.Account]) string {
-					return ctx.Model.Name + " <" + value + ">"
+				StateFn(func(value string, ctx *ctxdriver.TableCell[fields.Account]) (string, error) {
+					return ctx.Model.Name + " <" + value + ">", nil
 				}),
 		).
 		RowActions(

@@ -154,17 +154,17 @@ func menuTopPanel(mux *http.ServeMux) *panel.Panel {
 func signedInMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {
 	// #region user
 	return panel.NewUserMenu().
-		LabelFn(func(ctx *ctxpanel.PanelMenu) string {
+		LabelFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
 			if u, ok := ctx.User(); ok {
-				return u.GetIdentifier() // e.g. their email address
+				return u.GetIdentifier(), nil // e.g. their email address
 			}
-			return "Guest"
+			return "Guest", nil
 		}).
-		AvatarFn(func(ctx *ctxpanel.PanelMenu) string {
+		AvatarFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
 			if u, ok := ctx.User(); ok {
-				return fmt.Sprintf("/avatars/%d.png", u.GetID())
+				return fmt.Sprintf("/avatars/%d.png", u.GetID()), nil
 			}
-			return ""
+			return "", nil
 		}).
 		Actions(
 			panel.NewMenuAction("logout").

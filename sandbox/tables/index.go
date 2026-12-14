@@ -232,11 +232,11 @@ func init() {
 				TextColumn("Name"),
 				BadgeColumn("Status"),
 			).
-			RowBackgroundColorFn(func(ctx *ctxtable.TableRowAction[Employee]) string {
+			RowBackgroundColorFn(func(ctx *ctxtable.TableRowAction[Employee]) (string, error) {
 				if ctx.Model != nil && ctx.Model.Status == "archived" {
-					return "#fde68a" // text colour is picked for contrast
+					return "#fde68a", nil // text colour is picked for contrast
 				}
-				return ""
+				return "", nil
 			})
 		// #endregion row-color
 	demo("tables-row-color", rowColor)
@@ -249,8 +249,8 @@ func init() {
 				TextColumn("Email"),
 			).
 			ViewHook(table.HookToolbarEnd, templ.Raw(`<span class="text-sm opacity-70">Synced nightly</span>`)).
-			ViewHookFn(table.HookFooterCentre, func(ctx *ctxdriver.Column) templ.Component {
-				return templ.Raw(fmt.Sprintf("<span>Page %d</span>", ctx.TableRequest.Page))
+			ViewHookFn(table.HookFooterCentre, func(ctx *ctxdriver.Column) (templ.Component, error) {
+				return templ.Raw(fmt.Sprintf("<span>Page %d</span>", ctx.TableRequest.Page)), nil
 			})
 		// #endregion view-hooks
 	demo("tables-view-hooks", hooks)
@@ -310,9 +310,9 @@ func clickURLExamples() {
 		// #region click-url-fn
 		// callback
 		Table(getDriver()).
-			ClickURLFn(func(ctx *ctxdriver.TableRow[Employee]) string {
+			ClickURLFn(func(ctx *ctxdriver.TableRow[Employee]) (string, error) {
 				// Visit the employee's page on click
-				return fmt.Sprintf("/admin/employees/%d/view", ctx.Model.ID)
+				return fmt.Sprintf("/admin/employees/%d/view", ctx.Model.ID), nil
 			})
 	// #endregion click-url-fn
 
@@ -339,8 +339,8 @@ func clickURLExamples() {
 			return nil
 		}).
 		// Inactive employees can't be opened by a click
-		ClickHiddenFn(func(ctx *ctxtable.TableRowAction[Employee]) bool {
-			return !ctx.Model.Active
+		ClickHiddenFn(func(ctx *ctxtable.TableRowAction[Employee]) (bool, error) {
+			return !ctx.Model.Active, nil
 		})
 	// #endregion click-hidden-fn
 }
@@ -373,13 +373,13 @@ func pollExamples() {
 
 	// callbacks
 	Table(getDriver()).
-		PollFn(func(ctx *ctxdriver.Table) bool {
-			return ctx.TableRequest.Search == "" // only poll while not searching
+		PollFn(func(ctx *ctxdriver.Table) (bool, error) {
+			return ctx.TableRequest.Search == "", nil // only poll while not searching
 		})
 
 	Table(getDriver()).
-		PollIntervalFn(func(ctx *ctxdriver.Table) time.Duration {
-			return 5 * time.Second
+		PollIntervalFn(func(ctx *ctxdriver.Table) (time.Duration, error) {
+			return 5 * time.Second, nil
 		})
 	// #endregion poll
 }
@@ -394,8 +394,8 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		BulkActionPositionFn(func(ctx *ctxdriver.Table) config.BulkActionsPosition {
-			return config.BulkActionsHeader
+		BulkActionPositionFn(func(ctx *ctxdriver.Table) (config.BulkActionsPosition, error) {
+			return config.BulkActionsHeader, nil
 		})
 	// #endregion bulk-action-position
 
@@ -408,8 +408,8 @@ func positionExamples() {
 
 	// callback
 	Table(getDriver()).
-		ActiveFilterPositionFn(func(ctx *ctxdriver.Table) config.ActiveFilterPosition {
-			return config.ActiveFilterHeader
+		ActiveFilterPositionFn(func(ctx *ctxdriver.Table) (config.ActiveFilterPosition, error) {
+			return config.ActiveFilterHeader, nil
 		})
 	// #endregion active-filter-position
 }
@@ -492,12 +492,12 @@ func persistExamples() {
 	// #region attributes
 	Table(getDriver()).
 		Attributes(templ.Attributes{"data-testid": "employees"}).
-		RowAttributesFn(func(ctx *ctxtable.TableRowAction[Employee]) templ.Attributes {
+		RowAttributesFn(func(ctx *ctxtable.TableRowAction[Employee]) (templ.Attributes, error) {
 			if ctx.Model != nil && !ctx.Model.Active {
 				// "class" replaces the default, so keep ir-table-row
-				return templ.Attributes{"class": "ir-table-row opacity-50"}
+				return templ.Attributes{"class": "ir-table-row opacity-50"}, nil
 			}
-			return nil
+			return nil, nil
 		})
 	// #endregion attributes
 }

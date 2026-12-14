@@ -31,10 +31,10 @@ func customDashboardPanel(mux *http.ServeMux) *panel.Panel {
 				Stat("across every plan").
 					Title("Customers").
 					Icon(icons.Users).
-					DescriptionFn(func(ctx *ctxwidget.Widget) string {
+					DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
 						customersMu.RLock()
 						defer customersMu.RUnlock()
-						return fmt.Sprint(len(customers))
+						return fmt.Sprint(len(customers)), nil
 					}),
 				Stat("up 8% on last month").
 					Title("Revenue this month").

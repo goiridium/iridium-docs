@@ -58,19 +58,19 @@ func welcomePage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Welcome", "/").
 		NavIcon(icons.House).
 		NavOrder(-1). // first in the sidebar
-		TitleFn(func(ctx *ctxpanel.PanelPage) string {
+		TitleFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			// ctx.UserAs gives you your own type back.
 			if u, ok := ctx.UserAs[*User](); ok {
-				return "Welcome, " + u.Name
+				return "Welcome, " + u.Name, nil
 			}
-			return "Welcome"
+			return "Welcome", nil
 		}).
-		DescriptionFn(func(ctx *ctxpanel.PanelPage) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			// ctx.User() gives you the user.IUser.
 			if u, ok := ctx.User(); ok {
-				return "Signed in as " + u.GetIdentifier()
+				return "Signed in as " + u.GetIdentifier(), nil
 			}
-			return ""
+			return "", nil
 		}).
 		Content(card("You're in",
 			"Team is for admins only: demo@example.com can open it, viewer@example.com can't.",
@@ -97,17 +97,17 @@ func teamPage() *pages.CustomPanelPage {
 // #region user-menu
 func userMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {
 	return corepanel.NewUserMenu().
-		LabelFn(func(ctx *ctxpanel.PanelMenu) string {
+		LabelFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
 			if u, ok := ctx.UserAs[*User](); ok {
-				return u.Name
+				return u.Name, nil
 			}
-			return "Guest"
+			return "Guest", nil
 		}).
-		DescriptionFn(func(ctx *ctxpanel.PanelMenu) string {
+		DescriptionFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
 			if u, ok := ctx.UserAs[*User](); ok {
-				return u.Role
+				return u.Role, nil
 			}
-			return ""
+			return "", nil
 		}).
 		Actions(
 			corepanel.NewMenuAction("sign-out").

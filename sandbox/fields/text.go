@@ -30,8 +30,8 @@ func init() {
 	typeFn :=
 		// #region type-fn
 		FormInput("Birthday").
-			TypeFn(func(ctx *ctxform.Field[Account]) config.InputType {
-				return "date"
+			TypeFn(func(ctx *ctxform.Field[Account]) (config.InputType, error) {
+				return "date", nil
 			})
 		// #endregion type-fn
 	demo("text-type-fn", typeFn)
@@ -151,22 +151,22 @@ func textCallbacks() {
 
 	// #region clearable-fn
 	FormInput("Search").
-		ClearableFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		ClearableFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion clearable-fn
 
 	// #region visual-password-fn
 	FormInput("Code").
-		VisualPasswordFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		VisualPasswordFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion visual-password-fn
 
 	// #region pattern-fn
 	FormInput("Code").
-		PatternFn(func(ctx *ctxform.Field[Account]) string {
-			return "[0-9]+" // return "" for no pattern
+		PatternFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "[0-9]+", nil // return "" for no pattern
 		})
 	// #endregion pattern-fn
 
@@ -178,24 +178,24 @@ func textCallbacks() {
 	// #region step-fn
 	FormInput("Quantity").
 		Number().
-		NumericStepFn(func(ctx *ctxform.Field[Account]) float64 {
-			return 100
+		NumericStepFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return 100, nil
 		})
 	// #endregion step-fn
 
 	// #region max-value-fn
 	FormInput("Seats").
 		Number().
-		MaxValueFn(func(ctx *ctxform.Field[Account]) float64 {
-			return 1000
+		MaxValueFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return 1000, nil
 		})
 	// #endregion max-value-fn
 
 	// #region min-value-fn
 	FormInput("Budget").
 		Number().
-		MinValueFn(func(ctx *ctxform.Field[Account]) float64 {
-			return -1000
+		MinValueFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return -1000, nil
 		})
 	// #endregion min-value-fn
 
@@ -213,8 +213,8 @@ func textCallbacks() {
 
 	// #region mode-fn
 	FormInput("Name").
-		ModeFn(func(ctx *ctxform.Field[Account]) config.InputMode {
-			return "numeric"
+		ModeFn(func(ctx *ctxform.Field[Account]) (config.InputMode, error) {
+			return "numeric", nil
 		})
 	// #endregion mode-fn
 
@@ -225,36 +225,36 @@ func textCallbacks() {
 
 	// #region autocomplete-fn
 	FormInput("Name").
-		AutocompleteFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		AutocompleteFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion autocomplete-fn
 
 	// #region max-length-fn
 	FormInput("Username").
-		MaxLengthFn(func(ctx *ctxform.Field[Account]) int {
-			return 1000
+		MaxLengthFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 1000, nil
 		})
 	// #endregion max-length-fn
 
 	// #region min-length-fn
 	FormInput("Username").
-		MinLengthFn(func(ctx *ctxform.Field[Account]) int {
-			return 1
+		MinLengthFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 1, nil
 		})
 	// #endregion min-length-fn
 
 	// #region length-fn
 	FormInput("Code").
-		LengthFn(func(ctx *ctxform.Field[Account]) int {
-			return 24
+		LengthFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 24, nil
 		})
 	// #endregion length-fn
 
 	// #region placeholder-fn
 	FormInput("Name").
-		PlaceholderFn(func(ctx *ctxform.Field[Account]) string {
-			return "Your placeholder text"
+		PlaceholderFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "Your placeholder text", nil
 		})
 	// #endregion placeholder-fn
 }

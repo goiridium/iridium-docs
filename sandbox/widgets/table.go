@@ -45,11 +45,11 @@ func stockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 			TextColumn("Title"),
 			IconColumn("InStock").
 				Label("In stock").
-				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[pages.Book]) (*icon.Icon, error) {
 					if ctx.Model.InStock {
-						return icons.CircleCheck
+						return icons.CircleCheck, nil
 					}
-					return icons.CircleX
+					return icons.CircleX, nil
 				}),
 		).
 		RowActions(

@@ -75,50 +75,50 @@ func init() {
 func radioCallbacks() {
 	// #region options-fn
 	FormRadio("Drink").
-		OptionsFn(func(ctx *ctxform.Field[Account]) []Pair {
+		OptionsFn(func(ctx *ctxform.Field[Account]) ([]Pair, error) {
 			// A good spot to load your options from a database.
-			return drinks()
+			return drinks(), nil
 		})
 	// #endregion options-fn
 
 	// #region options-unordered-fn
 	FormRadio("Drink").
-		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) map[string]string {
+		OptionsUnorderedFn(func(ctx *ctxform.Field[Account]) (map[string]string, error) {
 			return map[string]string{
 				"coffee":   "Coffee",
 				"tea":      "Tea",
 				"kombucha": "Kombucha",
-			}
+			}, nil
 		})
 	// #endregion options-unordered-fn
 
 	// #region descriptions-fn
 	FormRadio("Drink").
 		Options(drinks()).
-		DescriptionsFn(func(ctx *ctxform.Field[Account]) map[string]string {
+		DescriptionsFn(func(ctx *ctxform.Field[Account]) (map[string]string, error) {
 			if account, err := ctx.GetModel(); err == nil {
 				return map[string]string{
 					"coffee": "A great choice for you, " + account.Name + ".",
-				}
+				}, nil
 			}
 			return map[string]string{
 				"coffee": "A great choice.",
-			}
+			}, nil
 		})
 	// #endregion descriptions-fn
 
 	// #region grouped-fn
 	FormRadio("Drink").
-		GroupedFn(func(ctx *ctxform.Field[Account]) bool {
-			return false
+		GroupedFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return false, nil
 		})
 	// #endregion grouped-fn
 
 	// #region multiple-fn
 	FormRadio("Drinks").
 		Options(drinks()).
-		MultipleFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		MultipleFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		}).
 		DefaultValueAs([]string{"coffee", "tea"}) // a []string, as with Multiple()
 	// #endregion multiple-fn

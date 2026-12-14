@@ -38,7 +38,7 @@ func init() {
 	optionsFn :=
 		// #region options-fn
 		SelectFilter("Priority").
-			OptionsFn(func(ctx *ctxdriver.Column) []collections.Pair[string, string] {
+			OptionsFn(func(ctx *ctxdriver.Column) ([]collections.Pair[string, string], error) {
 				// Offer only the priorities some ticket actually has.
 				rowsMu.RLock()
 				defer rowsMu.RUnlock()
@@ -48,7 +48,7 @@ func init() {
 						options = append(options, collections.Pair[string, string]{Key: p, Value: p})
 					}
 				}
-				return options
+				return options, nil
 			}).
 			AboveTable()
 		// #endregion options-fn

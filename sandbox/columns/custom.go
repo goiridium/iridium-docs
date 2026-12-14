@@ -29,11 +29,11 @@ func init() {
 	componentFn :=
 		// #region component-fn
 		CustomColumn("Contact").
-			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) templ.Component {
+			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) (templ.Component, error) {
 				return templ.Raw(fmt.Sprintf(
 					`<a href="mailto:sales@example.com?subject=%s">Ask about %s</a>`,
 					templ.EscapeString(ctx.Model.SKU), templ.EscapeString(ctx.Model.Name),
-				))
+				)), nil
 			})
 		// #endregion component-fn
 	demo("custom-column-component-fn", Table(getDriver()).Columns(TextColumn("Name"), componentFn))
@@ -42,8 +42,8 @@ func init() {
 		// #region templ-column
 		CustomColumn("Stock").
 			Sortable().
-			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) templ.Component {
-				return stockMeter(ctx.Model.Stock)
+			ComponentFn(func(ctx *ctxdriver.TableCell[Product]) (templ.Component, error) {
+				return stockMeter(ctx.Model.Stock), nil
 			})
 		// #endregion templ-column
 	demo("custom-column-templ", Table(getDriver()).Columns(TextColumn("Name"), meter))

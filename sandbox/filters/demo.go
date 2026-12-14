@@ -66,8 +66,8 @@ func columns() []table.IColumnResolvable[Ticket] {
 		TextColumn("Active"),
 		TextColumn("Amount").Numeric(),
 		TextColumn("CreatedAt").Label("Created").
-			StateFn(func(_ string, ctx *ctxdriver.TableCell[Ticket]) string {
-				return ctx.Model.CreatedAt.Format("2006-01-02")
+			StateFn(func(_ string, ctx *ctxdriver.TableCell[Ticket]) (string, error) {
+				return ctx.Model.CreatedAt.Format("2006-01-02"), nil
 			}),
 	}
 }

@@ -46,15 +46,15 @@ func init() {
 func fieldsetCallbacks() {
 	// #region label-fn
 	FormFieldSet("contact").
-		LabelFn(func(ctx *ctxform.Field[Profile]) string {
-			return "How can we reach you?"
+		LabelFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "How can we reach you?", nil
 		})
 	// #endregion label-fn
 
 	// #region hide-border-fn
 	FormFieldSet("contact").
-		HideBorderFn(func(ctx *ctxform.Field[Profile]) bool {
-			return false
+		HideBorderFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return false, nil
 		})
 	// #endregion hide-border-fn
 }

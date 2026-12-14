@@ -48,22 +48,22 @@ func init() {
 func rangeCallbacks() {
 	// #region max-fn
 	FormRange("Volume").
-		MaxFn(func(ctx *ctxform.Field[Account]) float64 {
-			return 250
+		MaxFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return 250, nil
 		})
 	// #endregion max-fn
 
 	// #region min-fn
 	FormRange("Volume").
-		MinFn(func(ctx *ctxform.Field[Account]) float64 {
-			return -100
+		MinFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return -100, nil
 		})
 	// #endregion min-fn
 
 	// #region step-fn
 	FormRange("Volume").
-		StepFn(func(ctx *ctxform.Field[Account]) float64 {
-			return 10
+		StepFn(func(ctx *ctxform.Field[Account]) (float64, error) {
+			return 10, nil
 		})
 	// #endregion step-fn
 }

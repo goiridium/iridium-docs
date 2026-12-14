@@ -26,8 +26,8 @@ func init() {
 						RecordAction("Mark done", getDriver()).
 							Icon(icons.Check).
 							// ctx.Model is the record the page shows.
-							HiddenFn(func(ctx *ctxpanel.PanelPageRecord[Task]) bool {
-								return ctx.Model.Status == "done"
+							HiddenFn(func(ctx *ctxpanel.PanelPageRecord[Task]) (bool, error) {
+								return ctx.Model.Status == "done", nil
 							}).
 							Callback(func(ctx *ctxpanel.PanelPageRecord[Task]) error {
 								ctx.Model.Status = "done"

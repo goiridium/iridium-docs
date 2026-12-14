@@ -26,8 +26,8 @@ func init() {
 		// #region path-fn
 		// any name works: PathFn decides the image
 		ImageColumn("Thumbnail").
-			PathFn(func(ctx *ctxdriver.TableCell[Product]) string {
-				return thumbnailURL(ctx.Model.Name, ctx.Model.Color)
+			PathFn(func(ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return thumbnailURL(ctx.Model.Name, ctx.Model.Color), nil
 			})
 		// #endregion path-fn
 	demo("image-column-path", Table(getDriver()).Columns(pathFn, TextColumn("Name")))
@@ -41,16 +41,16 @@ func init() {
 	_ =
 		// #region path-remote
 		ImageColumn("Avatar").
-			PathFn(func(ctx *ctxdriver.TableCell[Product]) string {
-				return fmt.Sprintf("https://cdn.example.com/products/%d.png", ctx.Model.ID)
+			PathFn(func(ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return fmt.Sprintf("https://cdn.example.com/products/%d.png", ctx.Model.ID), nil
 			})
 		// #endregion path-remote
 
 	alt :=
 		// #region alt
 		ImageColumn("Image").
-			AltPathFn(func(ctx *ctxdriver.TableCell[Product]) string {
-				return "Photo of " + ctx.Model.Name
+			AltPathFn(func(ctx *ctxdriver.TableCell[Product]) (string, error) {
+				return "Photo of " + ctx.Model.Name, nil
 			})
 		// #endregion alt
 	_ = alt
@@ -63,8 +63,8 @@ func init() {
 	roundedFn :=
 		// #region rounded-fn
 		ImageColumn("Image").
-			RoundedFn(func(ctx *ctxdriver.TableCell[Product]) bool {
-				return ctx.Model.Featured
+			RoundedFn(func(ctx *ctxdriver.TableCell[Product]) (bool, error) {
+				return ctx.Model.Featured, nil
 			})
 		// #endregion rounded-fn
 	_ = rounded

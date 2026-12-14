@@ -75,7 +75,7 @@ An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix
 
 <IridiumDemo id="actions-label" />
 
-Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxpanel.PanelPage) string { ... })`.
+Like everything else on this page, they each have a `*Fn` variant that receives the context, e.g. `LabelFn(func(ctx *ctxpanel.PanelPage) (string, error) { ... })`.
 
 ## Style
 Actions come in six styles: `Primary` (the default), `Secondary`, `Outline`, `Ghost`, `Link` and `Destructive`. `Link` only makes the button look like a link: it still runs its callback. To go to an address, see [links](#links).

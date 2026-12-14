@@ -27,14 +27,14 @@ func init() {
 	demo("display-badge-variant-fn",
 		// #region badge-variant-fn
 		DisplayBadge("Status").
-			VariantFn(func(value string, ctx *ctxform.Field[Plant]) display.BadgeVariant {
+			VariantFn(func(value string, ctx *ctxform.Field[Plant]) (display.BadgeVariant, error) {
 				switch value {
 				case "sold_out":
-					return display.BadgeDestructive
+					return display.BadgeDestructive, nil
 				case "low_stock":
-					return display.BadgeWarning
+					return display.BadgeWarning, nil
 				}
-				return display.BadgeSuccess
+				return display.BadgeSuccess, nil
 			}),
 		// #endregion badge-variant-fn
 	)
@@ -44,14 +44,14 @@ func init() {
 		DisplayBadge("Status").
 			Color("#16a34a"), // black or white text, whichever reads better
 		DisplayBadge("Tags").
-			ColorFn(func(value string, ctx *ctxform.Field[Plant]) string {
+			ColorFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
 				switch value {
 				case "tropical":
-					return "background: #fef3c7; color: #92400e"
+					return "background: #fef3c7; color: #92400e", nil
 				case "easy care":
-					return "#0ea5e9"
+					return "#0ea5e9", nil
 				}
-				return "" // keeps the badge's variant
+				return "", nil // keeps the badge's variant
 			}),
 		// #endregion badge-color
 	)
@@ -59,11 +59,11 @@ func init() {
 	demo("display-badge-icon",
 		// #region badge-icon
 		DisplayBadge("Light").
-			IconFn(func(value string, ctx *ctxform.Field[Plant]) *icon.Icon {
+			IconFn(func(value string, ctx *ctxform.Field[Plant]) (*icon.Icon, error) {
 				if value == "bright" {
-					return icons.Sun
+					return icons.Sun, nil
 				}
-				return nil // no icon
+				return nil, nil // no icon
 			}),
 		DisplayBadge("Tags").
 			Icon(icons.Tag).

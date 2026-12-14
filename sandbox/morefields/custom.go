@@ -28,12 +28,12 @@ func init() {
 	componentFn :=
 		// #region component-fn
 		FormCustom("Greeting").
-			ComponentFn(func(ctx *ctxform.Field[Booking]) templ.Component {
+			ComponentFn(func(ctx *ctxform.Field[Booking]) (templ.Component, error) {
 				name, _ := ctx.GetRaw("Name") // another field's current value
 				if name == "" {
 					name = "stranger"
 				}
-				return templ.Raw(fmt.Sprintf(`<p>Hello, %s.</p>`, templ.EscapeString(name)))
+				return templ.Raw(fmt.Sprintf(`<p>Hello, %s.</p>`, templ.EscapeString(name))), nil
 			}).
 			ReadOnly()
 		// #endregion component-fn
@@ -45,13 +45,13 @@ func init() {
 	picker :=
 		// #region templ-field
 		FormCustom("Plan").
-			ComponentFn(func(ctx *ctxform.Field[Booking]) templ.Component {
+			ComponentFn(func(ctx *ctxform.Field[Booking]) (templ.Component, error) {
 				// This field's own current value
 				selected, _ := ctx.GetRaw("Plan")
 				if selected == "" {
 					selected = "Starter" // always post a value, see below
 				}
-				return planPicker("Plan", selected)
+				return planPicker("Plan", selected), nil
 			})
 		// #endregion templ-field
 	demo("custom-templ-field", picker)

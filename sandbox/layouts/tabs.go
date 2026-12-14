@@ -253,8 +253,8 @@ func tabsCallbacks() {
 
 	// #region aside-fn
 	FormTabs("settings").
-		AsideFn(func(ctx *ctxform.Field[Profile]) bool {
-			return false
+		AsideFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return false, nil
 		})
 	// #endregion aside-fn
 
@@ -265,69 +265,69 @@ func tabsCallbacks() {
 
 	// callback
 	FormTab("profile").
-		TitleFn(func(ctx *ctxform.Field[Profile]) string {
+		TitleFn(func(ctx *ctxform.Field[Profile]) (string, error) {
 			if model, err := ctx.GetModel(); err == nil && model.Name != "" {
-				return model.Name + "'s profile"
+				return model.Name + "'s profile", nil
 			}
-			return "Profile"
+			return "Profile", nil
 		})
 	// #endregion title
 
 	// #region prefix-icon-fn
 	FormTab("profile").
-		PrefixIconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
-			return icons.Atom
+		PrefixIconFn(func(ctx *ctxform.Field[Profile]) (*icon.Icon, error) {
+			return icons.Atom, nil
 		})
 	// #endregion prefix-icon-fn
 
 	// #region postfix-icon-fn
 	FormTab("profile").
-		PostfixIconFn(func(ctx *ctxform.Field[Profile]) *icon.Icon {
-			return icons.Atom
+		PostfixIconFn(func(ctx *ctxform.Field[Profile]) (*icon.Icon, error) {
+			return icons.Atom, nil
 		})
 	// #endregion postfix-icon-fn
 
 	// #region prefix-text-fn
 	FormTab("profile").
-		PrefixTextFn(func(ctx *ctxform.Field[Profile]) string {
-			return "35"
+		PrefixTextFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "35", nil
 		})
 	// #endregion prefix-text-fn
 
 	// #region postfix-text-fn
 	FormTab("notifications").
-		PostfixTextFn(func(ctx *ctxform.Field[Profile]) string {
-			return "35"
+		PostfixTextFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "35", nil
 		})
 	// #endregion postfix-text-fn
 
 	// #region disabled-fn
 	FormTab("billing").
-		DisabledFn(func(ctx *ctxform.Field[Profile]) bool {
+		DisabledFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
 			// only enable billing once the record exists
 			model, err := ctx.GetModel()
-			return err != nil || model.ID == 0
+			return err != nil || model.ID == 0, nil
 		})
 	// #endregion disabled-fn
 
 	// #region hidden-fn
 	FormTab("billing").
-		HiddenFn(func(ctx *ctxform.Field[Profile]) bool {
-			return true
+		HiddenFn(func(ctx *ctxform.Field[Profile]) (bool, error) {
+			return true, nil
 		})
 	// #endregion hidden-fn
 
 	// #region default-tab-fn
 	FormTabs("settings").
-		DefaultTabFn(func(ctx *ctxform.Field[Profile]) string {
-			return "contact"
+		DefaultTabFn(func(ctx *ctxform.Field[Profile]) (string, error) {
+			return "contact", nil
 		})
 	// #endregion default-tab-fn
 
 	// #region shortcut-fn
 	FormTab("profile").
-		ShortcutFn(func(ctx *ctxform.Field[Profile]) *shortcuts.Shortcut {
-			return shortcuts.NewShortcut("1")
+		ShortcutFn(func(ctx *ctxform.Field[Profile]) (*shortcuts.Shortcut, error) {
+			return shortcuts.NewShortcut("1"), nil
 		})
 	// #endregion shortcut-fn
 }

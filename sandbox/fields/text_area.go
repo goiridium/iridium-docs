@@ -60,43 +60,43 @@ func init() {
 func textAreaCallbacks() {
 	// #region placeholder-fn
 	FormTextArea("Notes").
-		PlaceholderFn(func(ctx *ctxform.Field[Account]) string {
-			return "Write your notes here"
+		PlaceholderFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			return "Write your notes here", nil
 		})
 	// #endregion placeholder-fn
 
 	// #region resizable-fn
 	FormTextArea("Notes").
-		ResizableFn(func(ctx *ctxform.Field[Account]) bool {
-			return false
+		ResizableFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return false, nil
 		})
 	// #endregion resizable-fn
 
 	// #region rows-fn
 	FormTextArea("Notes").
-		RowsFn(func(ctx *ctxform.Field[Account]) uint {
-			return 4
+		RowsFn(func(ctx *ctxform.Field[Account]) (uint, error) {
+			return 4, nil
 		})
 	// #endregion rows-fn
 
 	// #region max-length-fn
 	FormTextArea("Notes").
-		MaxLengthFn(func(ctx *ctxform.Field[Account]) int {
-			return 200
+		MaxLengthFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 200, nil
 		})
 	// #endregion max-length-fn
 
 	// #region min-length-fn
 	FormTextArea("Notes").
-		MinLengthFn(func(ctx *ctxform.Field[Account]) int {
-			return 10
+		MinLengthFn(func(ctx *ctxform.Field[Account]) (int, error) {
+			return 10, nil
 		})
 	// #endregion min-length-fn
 
 	// #region spell-check-fn
 	FormTextArea("Notes").
-		SpellCheckFn(func(ctx *ctxform.Field[Account]) bool {
-			return true
+		SpellCheckFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return true, nil
 		})
 	// #endregion spell-check-fn
 }

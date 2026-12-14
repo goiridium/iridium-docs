@@ -62,8 +62,8 @@ func init() {
 			Destructive().
 			RequiresConfirmation().
 			ConfirmationTitle("Delete invoice?").
-			ConfirmationMessageFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
-				return fmt.Sprintf("%s's invoice will be gone for good.", ctx.Model.Name)
+			ConfirmationMessageFn(func(ctx *ctxtable.TableRowAction[Invoice]) (string, error) {
+				return fmt.Sprintf("%s's invoice will be gone for good.", ctx.Model.Name), nil
 			}).
 			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				if err := getDriver().Delete(ctx.Request.Context(), ctx.Model); err != nil {
@@ -108,8 +108,8 @@ func init() {
 		RowAction("Wikipedia").
 			Icon(icons.ExternalLink).
 			Link().
-			URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
-				return "https://en.wikipedia.org/wiki/" + url.PathEscape(strings.ReplaceAll(ctx.Model.Name, " ", "_"))
+			URLFn(func(ctx *ctxtable.TableRowAction[Invoice]) (string, error) {
+				return "https://en.wikipedia.org/wiki/" + url.PathEscape(strings.ReplaceAll(ctx.Model.Name, " ", "_")), nil
 			}).
 			OpenInNewTab()
 		// #endregion link
@@ -120,12 +120,12 @@ func init() {
 		RowAction("Activate").
 			Icon(icons.Check).
 			// Archived invoices don't get the button at all...
-			HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
-				return ctx.Model.Status == "archived"
+			HiddenFn(func(ctx *ctxtable.TableRowAction[Invoice]) (bool, error) {
+				return ctx.Model.Status == "archived", nil
 			}).
 			// ...and active ones can't be activated twice.
-			DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
-				return ctx.Model.Status == "active"
+			DisabledFn(func(ctx *ctxtable.TableRowAction[Invoice]) (bool, error) {
+				return ctx.Model.Status == "active", nil
 			}).
 			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				ctx.Model.Status = "active"
@@ -144,23 +144,23 @@ func init() {
 		Label(""). // icon-only: the tooltip names it
 		Tooltip("Copy the email address").
 		Ghost().
-		AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) templ.Attributes {
-			return templ.Attributes{"@click": fmt.Sprintf("navigator.clipboard.writeText(%q)", ctx.Model.Email)}
+		AttributesFn(func(ctx *ctxtable.TableRowAction[Invoice]) (templ.Attributes, error) {
+			return templ.Attributes{"@click": fmt.Sprintf("navigator.clipboard.writeText(%q)", ctx.Model.Email)}, nil
 		})
 
 	archive := RowAction("Archive").
 		Secondary().
-		LabelFn(func(ctx *ctxtable.TableRowAction[Invoice]) string {
+		LabelFn(func(ctx *ctxtable.TableRowAction[Invoice]) (string, error) {
 			if ctx.Model.Status == "archived" {
-				return "Restore"
+				return "Restore", nil
 			}
-			return "Archive"
+			return "Archive", nil
 		}).
-		IconFn(func(ctx *ctxtable.TableRowAction[Invoice]) *icon.Icon {
+		IconFn(func(ctx *ctxtable.TableRowAction[Invoice]) (*icon.Icon, error) {
 			if ctx.Model.Status == "archived" {
-				return icons.ArchiveRestore
+				return icons.ArchiveRestore, nil
 			}
-			return icons.Archive
+			return icons.Archive, nil
 		}).
 		Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 			if ctx.Model.Status == "archived" {

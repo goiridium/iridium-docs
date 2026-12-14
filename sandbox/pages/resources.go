@@ -88,12 +88,12 @@ func NewLinkedBookResource() BookResource {
 	f := GetBookForm(booksDriver)
 
 	view := ViewPage(f).
-		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) string {
-			return ctx.Model.Title
+		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) (string, error) {
+			return ctx.Model.Title, nil
 		})
 	edit := EditPage(f).
-		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) string {
-			return "Edit " + ctx.Model.Title
+		TitleFn(func(ctx *ctxpanel.PanelPageRecord[Book]) (string, error) {
+			return "Edit " + ctx.Model.Title, nil
 		})
 	view.HeaderActions(
 		RecordAction("Edit").
@@ -155,12 +155,12 @@ func navBooks() BookResource {
 		NavOrder(1).
 		NavTooltip("Every book in the shop").
 		// Resolved each time the sidebar renders, so the count stays fresh.
-		NavLabelFn(func(ctx *ctxpanel.PanelPage) string {
+		NavLabelFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			page, err := booksDriver.Query(ctx.Request.Context(), driver.Query{Limit: 1})
 			if err != nil {
-				return "Books"
+				return "Books", nil
 			}
-			return fmt.Sprintf("Books (%d)", page.Total)
+			return fmt.Sprintf("Books (%d)", page.Total), nil
 		}).
 		Pages(ListPage(GetBookTable(booksDriver)))
 }

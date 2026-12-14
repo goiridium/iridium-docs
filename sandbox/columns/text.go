@@ -31,7 +31,9 @@ func init() {
 			TextColumn("Price").Numeric(),
 			TextColumn("StockPlain").
 				Label("Stock (not numeric)").
-				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string { return strconv.Itoa(ctx.Model.Stock) }),
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
+					return strconv.Itoa(ctx.Model.Stock), nil
+				}),
 		),
 	)
 
@@ -41,24 +43,24 @@ func init() {
 			// #region format-price
 			TextColumn("Price").
 				Numeric().
-				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
-					return fmt.Sprintf("$%.2f", ctx.Model.Price)
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
+					return fmt.Sprintf("$%.2f", ctx.Model.Price), nil
 				}),
 			// #endregion format-price
 			// #region format-date
 			TextColumn("CreatedAt").
 				Label("Added").
-				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
-					return ctx.Model.CreatedAt.Format("Jan 2, 2006")
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
+					return ctx.Model.CreatedAt.Format("Jan 2, 2006"), nil
 				}),
 			// #endregion format-date
 			// #region format-bool
 			TextColumn("Featured").
-				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
 					if featured, _ := strconv.ParseBool(value); featured {
-						return "Yes"
+						return "Yes", nil
 					}
-					return "No"
+					return "No", nil
 				}),
 			// #endregion format-bool
 		),
@@ -70,9 +72,9 @@ func init() {
 			// #region computed
 			// "Listed" isn't a field on Product, so value is always ""
 			TextColumn("Listed").
-				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) string {
+				StateFn(func(value string, ctx *ctxdriver.TableCell[Product]) (string, error) {
 					days := int(time.Since(ctx.Model.CreatedAt).Hours() / 24)
-					return fmt.Sprintf("%d days ago", days)
+					return fmt.Sprintf("%d days ago", days), nil
 				}),
 			// #endregion computed
 		),

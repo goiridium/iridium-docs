@@ -20,14 +20,14 @@ func init() {
 	demo("display-icon-icon",
 		// #region icon-icon
 		DisplayIcon("Light").
-			IconFn(func(value string, ctx *ctxform.Field[Plant]) *icon.Icon {
+			IconFn(func(value string, ctx *ctxform.Field[Plant]) (*icon.Icon, error) {
 				switch value {
 				case "bright":
-					return icons.Sun
+					return icons.Sun, nil
 				case "medium":
-					return icons.CloudSun
+					return icons.CloudSun, nil
 				}
-				return nil // shows the value's text
+				return nil, nil // shows the value's text
 			}),
 		DisplayIcon("Indoor").
 			Label("Ships boxed").
@@ -42,14 +42,14 @@ func init() {
 			Tone(display.ToneWarning),
 		DisplayIcon("Status").
 			Icon(icons.Truck).
-			ToneFn(func(value string, ctx *ctxform.Field[Plant]) display.Tone {
+			ToneFn(func(value string, ctx *ctxform.Field[Plant]) (display.Tone, error) {
 				switch value {
 				case "sold_out":
-					return display.ToneDanger
+					return display.ToneDanger, nil
 				case "low_stock":
-					return display.ToneWarning
+					return display.ToneWarning, nil
 				}
-				return display.ToneSuccess
+				return display.ToneSuccess, nil
 			}),
 		// #endregion icon-tone
 	)
@@ -64,29 +64,29 @@ func init() {
 	demo("display-icon-rating",
 		// #region icon-rating
 		DisplayIcon("Rating").
-			StateArrFn(func(ctx *ctxform.Field[Plant]) []string {
+			StateArrFn(func(ctx *ctxform.Field[Plant]) ([]string, error) {
 				plant, err := ctx.GetModel()
 				if err != nil {
-					return nil
+					return nil, nil
 				}
 				stars := make([]string, 5)
 				for i := range stars {
 					stars[i] = fmt.Sprint(i < plant.Rating) // "true" or "false"
 				}
-				return stars
+				return stars, nil
 			}).
-			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
 				if value == "true" {
-					return "Star" // what a screen reader hears
+					return "Star", nil // what a screen reader hears
 				}
-				return "No star"
+				return "No star", nil
 			}).
 			Icon(icons.Star).
-			ToneFn(func(value string, ctx *ctxform.Field[Plant]) display.Tone {
+			ToneFn(func(value string, ctx *ctxform.Field[Plant]) (display.Tone, error) {
 				if value == "true" {
-					return display.ToneWarning
+					return display.ToneWarning, nil
 				}
-				return display.ToneMuted
+				return display.ToneMuted, nil
 			}),
 		// #endregion icon-rating
 	)

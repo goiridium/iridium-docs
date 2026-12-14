@@ -81,7 +81,7 @@ func init() {
 		f :=
 			// #region tabs-fn
 			TabFilter("Status").
-				TabsFn(func(ctx *ctxdriver.Column) []collections.Pair[string, string] {
+				TabsFn(func(ctx *ctxdriver.Column) ([]collections.Pair[string, string], error) {
 					// Count the tickets in each status.
 					rowsMu.RLock()
 					defer rowsMu.RUnlock()
@@ -94,7 +94,7 @@ func init() {
 						label := fmt.Sprintf("%s (%d)", s.Value, counts[s.Key])
 						tabs = append(tabs, collections.Pair[string, string]{Key: s.Key, Value: label})
 					}
-					return tabs
+					return tabs, nil
 				}).
 				AboveTable()
 			// #endregion tabs-fn

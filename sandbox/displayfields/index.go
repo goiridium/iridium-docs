@@ -11,18 +11,18 @@ import (
 )
 
 // statusName is how the status codes read.
-func statusName(value string, ctx *ctxform.Field[Plant]) string {
-	return map[string]string{"in_stock": "In stock", "low_stock": "Low stock", "sold_out": "Sold out"}[value]
+func statusName(value string, ctx *ctxform.Field[Plant]) (string, error) {
+	return map[string]string{"in_stock": "In stock", "low_stock": "Low stock", "sold_out": "Sold out"}[value], nil
 }
 
-func statusVariant(value string, ctx *ctxform.Field[Plant]) display.BadgeVariant {
+func statusVariant(value string, ctx *ctxform.Field[Plant]) (display.BadgeVariant, error) {
 	switch value {
 	case "sold_out":
-		return display.BadgeDestructive
+		return display.BadgeDestructive, nil
 	case "low_stock":
-		return display.BadgeSecondary
+		return display.BadgeSecondary, nil
 	}
-	return display.BadgePrimary
+	return display.BadgePrimary, nil
 }
 
 func init() {
@@ -76,18 +76,18 @@ func init() {
 		DisplayText("StockValue").
 			Label("Stock value").
 			Money("CAD").
-			StateFn(func(ctx *ctxform.Field[Plant]) string {
+			StateFn(func(ctx *ctxform.Field[Plant]) (string, error) {
 				plant, err := ctx.GetModel()
 				if err != nil {
-					return ""
+					return "", nil
 				}
-				return fmt.Sprint(plant.Price * float64(plant.Stock))
+				return fmt.Sprint(plant.Price * float64(plant.Stock)), nil
 			}),
 		DisplayBadge("Flags").
-			StateArrFn(func(ctx *ctxform.Field[Plant]) []string {
+			StateArrFn(func(ctx *ctxform.Field[Plant]) ([]string, error) {
 				plant, err := ctx.GetModel()
 				if err != nil {
-					return nil
+					return nil, nil
 				}
 				var flags []string
 				if plant.Indoor {
@@ -96,7 +96,7 @@ func init() {
 				if !plant.PetSafe {
 					flags = append(flags, "Keep away from pets")
 				}
-				return flags
+				return flags, nil
 			}),
 		// #endregion state
 	)
@@ -104,12 +104,12 @@ func init() {
 	demo("display-format",
 		// #region format
 		DisplayBadge("Status").
-			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
-				return strings.ReplaceAll(value, "_", " ") // "low_stock" reads "low stock"
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
+				return strings.ReplaceAll(value, "_", " "), nil // "low_stock" reads "low stock"
 			}),
 		DisplayText("Light").
-			FormatFn(func(value string, ctx *ctxform.Field[Plant]) string {
-				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value]
+			FormatFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
+				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value], nil
 			}),
 		// #endregion format
 	)
@@ -138,8 +138,8 @@ func init() {
 			Label("Stock code").
 			Inline(), // label beside the value
 		DisplayText("Indoor").
-			VisibleFn(func(ctx *ctxform.Field[Plant]) bool {
-				return false // leave out what a user may not see
+			VisibleFn(func(ctx *ctxform.Field[Plant]) (bool, error) {
+				return false, nil // leave out what a user may not see
 			}),
 		// #endregion common
 	)

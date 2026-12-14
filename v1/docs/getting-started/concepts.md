@@ -59,6 +59,8 @@ Most options come in pairs: a static method (`Label`, `Required`, `Hidden`, ...)
 
 `Fn` callbacks run on **every** render, live requests included. Keep them cheap and free of side effects: no database calls, no network. Do the heavy lifting in your form's actions instead, see [best practices](./best_practices.md#complex-customization-callbacks-are-a-code-smell).
 
+Every `Fn` callback returns an error after its value (`LabelFn(func(ctx *ctxform.Field[T]) (string, error))`), so a callback that can't decide, after a failed lookup say, can return the error instead of guessing. Iridium then fails the request rather than render or act on a made-up value: an htmx request shows the generic *Something went wrong* toast, a page load shows the error page, and the error is logged with the field and setter it came from (`Email.LabelFn: ...`).
+
 ## Contexts
 Every callback gets a context: the current request, plus whatever it's working on. Which one depends on where the callback lives:
 

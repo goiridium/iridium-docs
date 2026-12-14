@@ -38,12 +38,12 @@ func init() {
 		// Saved to Settings.Age
 		FormInput("Age").
 			Integer().
-			MinValueFn(func(ctx *ctxform.Field[Settings]) float64 {
+			MinValueFn(func(ctx *ctxform.Field[Settings]) (float64, error) {
 				// ...but the switch still decides what Age accepts
 				if over25, _ := ctx.GetAs[bool]("Over25"); over25 {
-					return 25
+					return 25, nil
 				}
-				return 0
+				return 0, nil
 			}),
 		// #endregion orphaned
 	)

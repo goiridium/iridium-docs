@@ -25,16 +25,16 @@ func init() {
 					Stat("in the catalogue").
 						Title("Books").
 						Icon(icons.Library).
-						DescriptionFn(func(ctx *ctxwidget.Widget) string {
+						DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
 							booksMu.RLock()
 							defer booksMu.RUnlock()
-							return strconv.Itoa(len(books))
+							return strconv.Itoa(len(books)), nil
 						}),
 					Stat("ready to ship").
 						Title("In stock").
 						Icon(icons.PackageCheck).
-						DescriptionFn(func(ctx *ctxwidget.Widget) string {
-							return strconv.Itoa(inStock())
+						DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
+							return strconv.Itoa(inStock()), nil
 						}),
 				).
 				SpanFull(), // the whole row

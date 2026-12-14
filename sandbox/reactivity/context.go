@@ -40,7 +40,7 @@ func init() {
 		// The card's description prints whatever the form currently holds,
 		// on every render
 		FormCard("Values").
-			DescriptionFn(func(ctx *ctxform.Field[Person]) string {
+			DescriptionFn(func(ctx *ctxform.Field[Person]) (string, error) {
 				values := ctx.FormValues() // url.Values: RAW and unvalidated
 				keys := slices.Sorted(maps.Keys(values))
 
@@ -48,7 +48,7 @@ func init() {
 				for _, key := range keys {
 					lines = append(lines, fmt.Sprintf("%s=%q", key, values[key]))
 				}
-				return strings.Join(lines, " · ")
+				return strings.Join(lines, " · "), nil
 			}).
 			Schema(
 				FormInput("Name").

@@ -93,9 +93,9 @@ func init() {
 		FormInput("Name").Live(),
 		FormRepeater("Appointments").
 			// Only allow deleting while the person has a name
-			DeletableFn(func(ctx *ctxform.Field[relations.Person]) bool {
+			DeletableFn(func(ctx *ctxform.Field[relations.Person]) (bool, error) {
 				name, _ := ctx.GetAs[string]("Name")
-				return name != ""
+				return name != "", nil
 			}).
 			Schema(
 				FormInput("Name"),

@@ -29,14 +29,14 @@ func NewDashboard() *pages.CustomPanelPage {
 				Stat("titles in the catalog").
 					Title("Books").
 					Icon(icons.BookOpen).
-					DescriptionFn(func(ctx *ctxwidget.Widget) string {
-						return strconv.Itoa(len(allBooks(ctx.Request.Context())))
+					DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
+						return strconv.Itoa(len(allBooks(ctx.Request.Context()))), nil
 					}),
 				Stat("ready to ship").
 					Title("In stock").
 					Icon(icons.Archive).
-					DescriptionFn(func(ctx *ctxwidget.Widget) string {
-						return strconv.Itoa(inStock(ctx.Request.Context()))
+					DescriptionFn(func(ctx *ctxwidget.Widget) (string, error) {
+						return strconv.Itoa(inStock(ctx.Request.Context())), nil
 					}),
 			),
 		).

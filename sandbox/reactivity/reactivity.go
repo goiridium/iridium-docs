@@ -34,10 +34,10 @@ func init() {
 		FormSelect("File").
 			Live().
 			Required().
-			OptionsFn(func(ctx *ctxform.Field[Person]) []Pair {
+			OptionsFn(func(ctx *ctxform.Field[Person]) ([]Pair, error) {
 				files, err := logFiles.ReadDir("logs")
 				if err != nil {
-					return nil
+					return nil, nil
 				}
 				options := make([]Pair, 0, len(files))
 				for _, file := range files {
@@ -45,7 +45,7 @@ func init() {
 						options = append(options, Pair{Key: file.Name(), Value: file.Name()})
 					}
 				}
-				return options
+				return options, nil
 			}).
 			// Iridium only runs this function once `state` passes the rules attached to this
 			// FormSelect. If it fails them, the function is skipped.
@@ -63,9 +63,9 @@ func init() {
 		FormTextArea("Log").
 			Resizable().
 			ReadOnly().
-			HiddenFn(func(ctx *ctxform.Field[Person]) bool {
+			HiddenFn(func(ctx *ctxform.Field[Person]) (bool, error) {
 				val, err := ctx.GetAs[string]("File")
-				return err != nil || val == ""
+				return err != nil || val == "", nil
 			}),
 		// #endregion validation
 	)
@@ -198,18 +198,18 @@ func init() {
 	// or "Description for Part Time jobs" depending on the user's selection.
 	// No selection means a label of "Description"
 	description := FormTextArea("Description").
-		LabelFn(func(ctx *ctxform.Field[Person]) string {
+		LabelFn(func(ctx *ctxform.Field[Person]) (string, error) {
 			val, err := ctx.GetAs[string]("Job")
 			if err != nil {
-				return "Description"
+				return "Description", nil
 			}
 
 			text, ok := jobs[val]
 			if !ok {
-				return "Description"
+				return "Description", nil
 			}
 
-			return fmt.Sprintf("Description for %s jobs", text)
+			return fmt.Sprintf("Description for %s jobs", text), nil
 		})
 	// #endregion callbacks
 	demo("reactivity-callbacks", job, description)
@@ -333,12 +333,12 @@ func init() {
 
 		// Only show if JobType is "full_time"
 		FormGrid("FullTimeInfo").
-			VisibleFn(func(ctx *ctxform.Field[Person]) bool {
+			VisibleFn(func(ctx *ctxform.Field[Person]) (bool, error) {
 				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
-					return false
+					return false, nil
 				}
-				return val == "full_time"
+				return val == "full_time", nil
 			}).
 			Schema(
 				FormInput("Salary").Number(),
@@ -346,12 +346,12 @@ func init() {
 
 		// Only show if JobType is "part_time"
 		FormGrid("PartTimeInfo").
-			VisibleFn(func(ctx *ctxform.Field[Person]) bool {
+			VisibleFn(func(ctx *ctxform.Field[Person]) (bool, error) {
 				val, err := ctx.GetAs[string]("JobType")
 				if err != nil {
-					return false
+					return false, nil
 				}
-				return val == "part_time"
+				return val == "part_time", nil
 			}).
 			Schema(
 				FormInput("HourlyRate").Number(),
@@ -404,12 +404,12 @@ func reactivityExamples(ctx *ctxform.Field[Person]) {
 		OptionsUnordered(map[string]string{"folderA": "Folder A", "folderB": "Folder B"})
 
 	FormFileUpload("Files").
-		PathFn(func(ctx *ctxform.Field[Person]) string {
+		PathFn(func(ctx *ctxform.Field[Person]) (string, error) {
 			path, err := ctx.GetAs[string]("Folder")
 			if err != nil {
-				return "folderA"
+				return "folderA", nil
 			}
-			return path
+			return path, nil
 		})
 	// #endregion why-validate
 }

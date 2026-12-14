@@ -25,11 +25,11 @@ func labels() {
 
 	// callback, resolved on every request
 	FormInput("Name").
-		LabelFn(func(ctx *ctxform.Field[fields.Account]) string {
+		LabelFn(func(ctx *ctxform.Field[fields.Account]) (string, error) {
 			if ctx.Operation == enum.FormOperationEdit.String() {
-				return "Change your name"
+				return "Change your name", nil
 			}
-			return "Your name"
+			return "Your name", nil
 		})
 	// #endregion label
 }
