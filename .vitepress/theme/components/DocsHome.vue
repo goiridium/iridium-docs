@@ -86,7 +86,7 @@ const groups = [
       {
         icon: Wrench, title: 'Advanced', link: '/v1/docs/advanced/overriding/',
         text: 'Replace any view or resolver when the defaults don\'t fit.',
-        subs: [['Attributes', '/v1/docs/advanced/attributes'], ['Overriding', '/v1/docs/advanced/overriding/']],
+        subs: [['Attributes', '/v1/docs/advanced/attributes'], ['Running several apps', '/v1/docs/advanced/multiple_apps'], ['Overriding', '/v1/docs/advanced/overriding/']],
       },
     ],
   },

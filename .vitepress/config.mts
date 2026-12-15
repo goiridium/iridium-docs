@@ -260,6 +260,7 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     { text: 'Attributes', link: '/v1/docs/advanced/attributes' },
+                    { text: 'Running Several Apps', link: '/v1/docs/advanced/multiple_apps' },
                     {
                         text: 'Overriding', items: [
                             { text: 'Introduction', link: '/v1/docs/advanced/overriding/index' },
