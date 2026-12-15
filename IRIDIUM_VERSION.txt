@@ -48,6 +48,12 @@ Reviewed:  2026-12-11, bumped to v0.3.0-alpha.10: alpha.9 (no submit
            page and the inbox swipes on the notifications page; the sandbox
            is rebuilt on alpha.10.
 
+TODO-VERSION: the branch claude/iridium-callback-errors documents the next
+release (callbacks return errors, NewApp's error, per-app state, guards,
+Authorize, context-taking drivers). sandbox/go.mod points at a local Iridium
+checkout until it is tagged: when it is, require the tag, drop the replace,
+add a Reviewed line here and update Version/Commit above.
+
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
     github.com/goiridium/iridium v0.3.0-alpha.10
 

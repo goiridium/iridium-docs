@@ -8,7 +8,7 @@ Your login page is a regular standalone page: register any page at `<panel>/logi
 *Sign in with **demo@example.com** / **password**, or get it wrong to see the error.*
 
 :::info The path is fixed
-`RequireUserAccount` always sends signed out users to `<panel>/login`, and `LogoutUser` back there, so your page must be served at `login`.
+With Iridium's session guard, `RequireUserAccount` always sends signed out users to `<panel>/login`, and `LogoutUser` back there, so your page must be served at `login`. (A [guard of your own](user_auth.md#setting-the-guard) says where its login page is.)
 :::
 
 ## The page
@@ -25,15 +25,16 @@ The form's action passes what the user typed to `ctx.LoginUser(identifier, passw
 
 <<< @/sandbox/auth/login.go#login-form{go}
 
-`LoginUser` finds the account through your user type's `GetByIdentifier`, checks the password against its hash, and writes the [session cookie](user_auth.md#sessions). It returns:
+`LoginUser` signs in through your app's guard: `sessionguard` finds the account through your provider's `FindByIdentifier`, checks the password against its hash, and writes the [session cookie](user_auth.md#sessions). It returns:
 * the user, when the password matches,
 * `ErrInvalidCredentials` for an unknown identifier and a wrong password alike, so the answer doesn't reveal which accounts exist,
 * `ErrTooManyAttempts` when [login throttling](#login-throttling) refuses the attempt,
-* any other error (writing the cookie, say) as it is.
+* `guard.ErrNoPasswordSignIn` when your app's guard doesn't sign in with passwords,
+* any other error (writing the cookie, say) as it is. Return it from your action, rather than showing it as a wrong password.
 
 Every call takes at least half a second, whatever the outcome, so its timing reveals as little as possible about the account. Signing in also replaces the visitor's anonymous session and CSRF token.
 
-Once signed in, send the user on with `ctx.HardRedirect("/")`: a full page load of your panel's home page (the path is relative to the panel).
+Once signed in, send the user on. A guest `RequireUserAccount` sent here came with the page they asked for (`/admin/login?return=...`): `ctx.ReturnPage()` gives it back, when there is one inside your panel, for `ctx.HardRedirectRaw(page)`. Otherwise `ctx.HardRedirect("/")` is a full page load of your panel's home page (the path is relative to the panel).
 
 ## The view
 `ViewFn` returns the whole document:

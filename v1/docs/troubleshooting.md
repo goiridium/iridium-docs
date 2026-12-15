@@ -67,7 +67,7 @@ These panic whatever your `AppEnv`, as your app is built. Iridium's [internal as
 ## Config
 
 ### A config change has no effect
-Iridium takes your config when you create your app with `iridium.NewApp(cfg)`. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding), your [file storage paths](getting-started/global_config.md#file-storage-paths) and a page's [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size). Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks aren't: they run in `NewApp`, so changing them afterwards does nothing.
+Iridium takes your config when you create your app with `iridium.NewApp(cfg)`, which returns an error (`iridium: invalid config: ...`) instead of an app when the config can't run: a missing or short key, a bad cookie prefix. Most settings are read when they're used, so a form, table or panel you built earlier (in a package-level `var`, or an `init`) still gets your [`InputDebounceMs`](getting-started/global_config.md#input-debounce), your app's [name, description & icon](panels/index.md#branding), your [file storage paths](getting-started/global_config.md#file-storage-paths) and a page's [`DefaultScreenSize`](getting-started/global_config.md#default-screen-size). Logging (`EnableInternalLogging`, `InternalLogLevel`) and the key checks aren't: they run in `NewApp`, so changing them afterwards does nothing.
 
 So set up your config, create your app, and then build your panels:
 
@@ -202,8 +202,11 @@ The session cookie isn't coming back:
 * **Your keys change**, at each restart or between instances. A cookie signed with the old key can't be read, and you'll see `Failed to load session, clearing stale cookie` or `CSRF: session decode error` in your log.
 * **Your cookie options don't fit**: a `CookieDomain` or `CookiePath` that doesn't cover your panel. See [Cookie options](getting-started/global_config.md#cookie-options).
 
-### `no user type is registered (user.RegisterType)`
-Every page behind `RequireUserAccount` answers with a 500 and this in your log: it needs your user model registered. See [Registering your user type](authentication/logins/user_auth.md#registering-your-user-type).
+### `RequireUserAccount needs the app's guard (config Guard)`
+Every page behind `RequireUserAccount` answers with a 500 and this in your log: your config has no guard to say who is signed in. Set `cfg.Guard = sessionguard.New(users)` before `iridium.NewApp(cfg)`. See [Setting the guard](authentication/logins/user_auth.md#setting-the-guard).
+
+### Every page answers 500 with `finding the request's user failed`
+Your provider's `FindByID` returned an error. Return `nil, nil` for a user that doesn't exist (map GORM's `gorm.ErrRecordNotFound` to it): an error means the lookup itself failed. See [Finding your users](authentication/logins/user_auth.md#finding-your-users).
 
 ### `RequireUserAccount` sends me to a 404
 It sends visitors to your panel's `/login`, so your panel needs a login page there. See [Securing your panel](authentication/logins/user_auth.md#securing-your-panel).

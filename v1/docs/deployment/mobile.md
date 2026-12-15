@@ -80,17 +80,21 @@ func start(dataDir string) (string, error) {
 	// background, so skip the "Connection lost" toast on the way back.
 	cfg.HideConnectionNotifications = true
 
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return "", err
+	}
 	mux := http.NewServeMux()
-	iridium.NewApp(cfg).
-		RegisterPanels(panel.New(mux).
-			ID("admin").
-			Path("admin").
-			PanelItems(example.GetDefaultDashboard()).
-			Middleware(middleware.Recovery, middleware.SecurityHeaders, middleware.CSRF).
-			PanelMiddleware(middleware.Spa)).
+	app.RegisterPanels(panel.New(mux).
+		ID("admin").
+		Path("admin").
+		PanelItems(example.GetDefaultDashboard()).
+		Middleware(middleware.Recovery, middleware.SecurityHeaders, middleware.CSRF).
+		PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
 
-	handler = mux
+	// Served by http.Serve rather than app.Serve, so give every request the app.
+	handler = app.Middleware(mux)
 	// Port 0 picks any free port.
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

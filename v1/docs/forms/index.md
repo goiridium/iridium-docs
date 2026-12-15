@@ -135,7 +135,7 @@ See our [drivers](../drivers/data/index.md) section for a better understanding o
 
 ### Registering a driver
 You can register a [driver](../drivers/data/index.md) with your form by passing it directly in the `Form()` call. For a GORM-backed
-`Order` you'd get the driver with `gormdriver.New[Order]()`:
+`Order` you'd get the driver with `gormdriver.New[Order](db)`, where `db` is your `*gorm.DB`:
 
 <<< @/sandbox/forms/index.go#register-driver{go}
 

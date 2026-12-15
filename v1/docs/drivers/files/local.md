@@ -65,35 +65,33 @@ We have written a simple janitor that you can enable, or use as a reference for 
 
 Only point it at your temporary directory: it deletes every old file it finds, in every folder below.
 
-There's one janitor per program. Calling `StartJanitor` again (even on another driver) stops the previous one, and `StopJanitor` stops it:
+Each uploader runs its own janitor: calling `StartJanitor` again on the same uploader stops its previous one, and another uploader's (another app's) keeps running. The uploader's `StopJanitor` stops it:
 
 <<< @/sandbox/drivers/files.go#stop-janitor{go}
+
+To run the sweep on a schedule of your own instead (one sweep per server, from your job runner), call `files.SweepTemp(dir, olderThan)` once each time: it's the janitor's sweep, run once.
 
 ## Writing your own
 To store files elsewhere (S3, Google Cloud Storage, a database), write a type that implements `files.FilePondDriver` and pass it to your `FileUpload` instead. Check the [plugins](../../plugins/index.md) first, in case someone already has.
 
 ```go
 type FilePondDriver interface {
-	Process(files []*FileMetadata, tmpDirectory string) (string, error)
-	ProcessForOwner(files []*FileMetadata, tmpDirectory, owner string) (string, error)
-	MoveProcessed(fileUID string, filePath string) error
-	MoveProcessedForOwner(fileUID, filePath, owner string) error
-	Revert(fileUID string, tmpDirectory string) error
-	RevertForOwner(fileUID, tmpDirectory, owner string) error
-	Load(w http.ResponseWriter, r *http.Request, fileUID string, targetedPath string) error
-	Delete(fileUID string, storageDirectory string) error
-	FindFileByUUID(fileUID string, searchDir ...string) (fullPath string, fileName string, err error)
-	ListStorageFiles(storageDirectory string) (map[string]*FileReadData, error)
-	ListTempFiles(tmpDirectory string) (map[string]*FileReadData, error)
-	ListTempFilesForOwner(tmpDirectory, owner string) (map[string]*FileReadData, error)
-	CountStorageFiles(storagePath string) (int, error)
-	CountTmpFiles(tmpDirectory string) (int, error)
+	Process(ctx context.Context, files []*FileMetadata, tmpDirectory, owner string) (string, error)
+	MoveProcessed(ctx context.Context, fileUID, storageDirectory, owner string) error
+	Revert(ctx context.Context, fileUID, tmpDirectory, owner string) error
+	Load(w http.ResponseWriter, r *http.Request, fileUID, storageDirectory string) error
+	Delete(ctx context.Context, fileUID, storageDirectory string) error
+	StatStorageFile(ctx context.Context, fileUID, storageDirectory string) (*FileReadData, error)
+	ListStorageFiles(ctx context.Context, storageDirectory string) (map[string]*FileReadData, error)
+	ListTempFiles(ctx context.Context, tmpDirectory, owner string) (map[string]*FileReadData, error)
 }
 ```
 
-The directory arguments are a field's [path](#directories), not full paths: your driver decides where they live. The `...ForOwner` methods keep each form draft's temporary files apart (`owner` is the draft's ID); Iridium's forms use those, and the others act on the path itself. `Process` gets one file per call, and returns the UUID your other methods look it up by.
+Every method but `Load` (which has the request) runs in `ctx`, the request's context: pass it to your storage service's calls. The directory arguments are a field's [path](#directories), not full paths: your driver decides where they live. Uploads always belong to a form draft (`owner` is the draft's ID), which keeps each draft's temporary files apart. `Process` gets one file per call, and returns the ID your other methods look it up by.
 
-When `MoveProcessed` or `MoveProcessedForOwner` finds the file already in storage (another submit of the same form stored it), return `files.ErrAlreadyStored`. Iridium then knows this save didn't store the file, and won't delete it if the save fails.
+* `StatStorageFile` returns one stored file, or `nil, nil` when there is none: an object store's HEAD, a database's lookup by key. Iridium looks the files a value refers to up this way, one at a time, rather than listing the directory.
+* `ListStorageFiles` lists a directory. Iridium only calls it to enforce a field's [`StorageMaxDirSize`](../../forms/components/fields/file_upload.md).
+* When `MoveProcessed` finds the file already in storage (another submit of the same form stored it), return `files.ErrAlreadyStored`. Iridium then knows this save didn't store the file, and won't delete it if the save fails.
 
 ## Limitations
 * Our driver doesn't support chunked uploads, or filepond's `fetch` and `restore`.

@@ -1,6 +1,6 @@
 # Configuration
 
-Iridium has a single global configuration for the whole application. Its values are shared by all of your [panels](../panels/index.md).
+Each Iridium app has its own configuration, which you give it when you create it. Its values are shared by all of the app's [panels](../panels/index.md). Nothing is global: two apps in one program each keep their own.
 
 ## Creating a config
 
@@ -8,6 +8,7 @@ Start from the defaults with `config.New()`, change what you need, and pass the 
 
 ```go
 import (
+    "log"
     "os"
 
     "github.com/goiridium/iridium/config"
@@ -20,14 +21,20 @@ cfg.AppEnv = config.EnvDevelopment // leave unset (EnvProduction) when you deplo
 cfg.AppKey = os.Getenv("APP_KEY")
 cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-app := iridium.NewApp(cfg)
+app, err := iridium.NewApp(cfg)
+if err != nil {
+    log.Fatal(err) // names what the config is missing
+}
 ```
 
 :::warning
-`AppKey` and `AppEncryptionKey` have no defaults. `NewApp` panics if either is missing or isn't a valid key; see [Keys](#keys).
+`AppKey` and `AppEncryptionKey` have no defaults. `NewApp` returns an error, and no app, if either is missing or isn't a valid key; see [Keys](#keys). `cfg.Validate()` runs the same checks without making an app.
 :::
 
 Configure everything before calling `NewApp`. Iridium reads its configuration as the app starts, so changes made afterwards may not apply.
+
+### Reading the config
+The config belongs to its app, and every request carries it: read it with `ctx.Config()` on an Iridium context, or `config.From(r.Context())` in a handler of your own. Code outside a request (a job, a goroutine) takes it from the app: `app.GetConfig()`, or `app.Context(ctx)` for code that renders or sends notifications. `app.Serve` gives every request the app; a program that serves the mux some other way wraps it in `app.Middleware(mux)`.
 
 ## Keys
 
@@ -63,7 +70,7 @@ Treat both keys as secrets. Load them from the environment or a secret store, ne
 
 **Field:** `AppEnv` · **Default:** `config.EnvProduction`
 
-Names the environment your application runs in: `config.EnvProduction`, `config.EnvDevelopment` or `config.EnvTest`. Iridium runs with production settings unless `AppEnv` is a development value, `EnvDevelopment` or `EnvTest`.
+Names the environment your application runs in: `config.EnvProduction`, `config.EnvStaging`, `config.EnvDevelopment` or `config.EnvTest`. Iridium runs with production settings unless `AppEnv` is a development value, `EnvDevelopment` or `EnvTest`. `EnvStaging` keeps every production default (`cfg.IsProduction()` is true for it), and lets your own code, an error reporter say, tell a staging deployment from production.
 
 Leaving it unset gives you production settings. For local work, set it to `config.EnvDevelopment`, which:
 
@@ -191,7 +198,15 @@ Controls whether Iridium panics when one of its internal invariants is violated,
 * When `true`, Iridium panics so you catch the mistake before shipping
 * When `false`, Iridium logs the error instead
 
-Iridium turns this off automatically unless `AppEnv` is a development value. Until `NewApp` runs, asserts are off too, even in development: one hit while your app is being built (a theme or asset registered before `NewApp`, say) is logged rather than panicking.
+Asserts only panic when this is on and `AppEnv` is a development value (`cfg.InternalAsserts()`); in production they log. Until `NewApp` runs, asserts are off too, even in development: one hit while your app is being built (a theme or asset registered before `NewApp`, say) is logged rather than panicking.
+
+---
+
+### Error Reporter
+
+**Field:** `ErrorReporter` · **Default:** `nil`
+
+A `func(r *http.Request, err error)` that Iridium calls with each error that fails a request, after logging it: a panic `Recovery` caught (a `*report.Panic`, with its stack), a guard, driver or render that failed, a [callback's error](./concepts.md#label-vs-labelfn). Send it to your error tracker. It runs before the response is written, so it mustn't block: queue the error if sending it is slow. Without one, errors are only logged.
 
 ## Interface
 
@@ -361,7 +376,15 @@ With the GORM driver, the selected records are loaded with one `IN` query holdin
 
 How long a signed-in session lasts. Sessions are stored entirely in cookies, so signing out doesn't revoke a copied cookie; it stays valid until this lifetime ends.
 
-The lifetime is fixed from sign-in. To keep active users signed in, see [rolling sessions](../authentication/logins/user_auth.md#rolling-sessions).
+With Iridium's session guard, an active user's session is renewed for another `SessionMaxAge` as they work, up to 24 hours after signing in. See [keeping active users signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in) to change that.
+
+---
+
+### Guard
+
+**Field:** `Guard` · **Default:** `nil`
+
+Says who each request's user is: `sessionguard.New(users)` for users who sign in on your panel's login page, with `users` your `user.Provider`, or a guard of your own for users who sign in elsewhere. Without one nobody is signed in, and `RequireUserAccount` answers with a 500. See [authentication](../authentication/logins/user_auth.md).
 
 ---
 
@@ -451,4 +474,4 @@ if port := os.Getenv("PORT"); port != "" {
 }
 ```
 
-`config.ParseEnv` reads `development`, `dev` or `local` as `EnvDevelopment`, `test` as `EnvTest`, and `production`, `prod` or nothing as `EnvProduction`, in any case. Any other name gives `EnvProduction`, with `ok` false.
+`config.ParseEnv` reads `development`, `dev` or `local` as `EnvDevelopment`, `test` or `testing` as `EnvTest`, `staging` or `stage` as `EnvStaging`, and `production`, `prod` or nothing as `EnvProduction`, in any case. Any other name gives `EnvProduction`, with `ok` false.

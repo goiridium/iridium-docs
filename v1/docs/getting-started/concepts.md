@@ -59,7 +59,12 @@ Most options come in pairs: a static method (`Label`, `Required`, `Hidden`, ...)
 
 `Fn` callbacks run on **every** render, live requests included. Keep them cheap and free of side effects: no database calls, no network. Do the heavy lifting in your form's actions instead, see [best practices](./best_practices.md#complex-customization-callbacks-are-a-code-smell).
 
-Every `Fn` callback returns an error after its value (`LabelFn(func(ctx *ctxform.Field[T]) (string, error))`), so a callback that can't decide, after a failed lookup say, can return the error instead of guessing. Iridium then fails the request rather than render or act on a made-up value: an htmx request shows the generic *Something went wrong* toast, a page load shows the error page, and the error is logged with the field and setter it came from (`Email.LabelFn: ...`).
+Every `Fn` callback returns an error after its value (`LabelFn(func(ctx *ctxform.Field[T]) (string, error))`): a form field's and a form's, a table's, column's and filter's, a page's and resource's, a widget's and an action's alike, and every access check (`Authorize`). So a callback that can't decide, after a failed lookup say, can return the error instead of guessing. Iridium then fails the request rather than render or act on a made-up value: an htmx request shows the generic *Something went wrong* toast, a page load shows the error page, a table's or widget's route answers with the error, and the error is logged with the field and setter it came from (`Email.LabelFn: ...`). An action whose `HiddenFn`, `DisabledFn` or `Authorize` fails runs nothing. A callback that returns `ctx.Halt(msg)`'s error halts a form with its message, as calling `Halt` does. Set [`ErrorReporter`](./global_config.md#error-reporter) to send these errors to your error tracker.
+
+## One app, no globals
+`iridium.NewApp(cfg)` returns your app and an error (a config it can't run with, such as a missing key). Everything Iridium keeps belongs to that app: its config, its SSE broker, its notification inbox, its panels. Nothing is kept in a package variable, so two apps (or two tests) can run in one program.
+
+Each request carries its app: `ctx.Config()` (or `config.From(r.Context())` in a handler) is its config, and `sse.From(r.Context())` its broker. Code outside a request, such as a background job, keeps the app `NewApp` returned and uses `app.Broker()`, or `app.Context(ctx)` to send notifications and render with the app's settings.
 
 ## Contexts
 Every callback gets a context: the current request, plus whatever it's working on. Which one depends on where the callback lives:

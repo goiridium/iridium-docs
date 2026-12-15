@@ -4,11 +4,11 @@ An Iridium app is just an `http.Handler`, so we test it like any other Go web ap
 Every test on this page is real and passes. They live in [`sandbox/testguide`](https://github.com/goiridium/iridium-docs/tree/main/sandbox/testguide) if you want the whole files.
 
 ## Build the app in a function
-The trick is to build your app in a function that both `main` and your tests call. Tests then hand it a test config and an in-memory driver:
+The trick is to build your app in a function that both `main` and your tests call. Tests then hand it a test config and an in-memory driver. It returns `iridium.NewApp`'s error, and wraps the mux in `app.Middleware`, which gives every request the app (`app.Serve` does that for you; a handler served any other way, like a test's, needs it):
 
 <<< @/sandbox/testguide/app.go#app{go}
 
-Your `main` passes it the real config and driver:
+Your `main` passes it the real config, with its [guard](./authentication/logins/user_auth.md#setting-the-guard), and driver:
 
 <<< @/sandbox/testguide/app.go#main{go}
 
@@ -36,16 +36,18 @@ With that, testing a page is a GET and a look at the HTML:
 
 <<< @/sandbox/testguide/app_test.go#list{go}
 
-Each test builds its own app with its own rows, so tests never see each other's data.
+Each test builds its own app with its own rows, so tests never see each other's data. `newApp` is a small helper that builds one on the test config, with the guard the test asks for:
+
+<<< @/sandbox/testguide/helpers_test.go#new-app{go}
 
 ## Signed-in pages
-Behind `RequireUserAccount`, a request without a session is sent to the login page. Rather than sign in through the login form in every test, the function that builds the app takes the panel's auth middleware (the `auth` parameter of `NewApp` [above](#build-the-app-in-a-function)). `main` passes `middleware.RequireUserAccount`; tests pass a middleware that puts the user on the request context under `ctxkeys.User` (from `github.com/goiridium/iridium/core/context/ctxkeys`). That's where `RequireUserAccount` puts the user it loads, and where `ctx.User()` looks first:
+Behind `RequireUserAccount`, a request without a session is sent to the login page. Rather than sign in through the login form in every test, give the test's config a guard of its own. Who is signed in is the guard's to say (`cfg.Guard`): `main` uses `sessionguard`, and tests a guard (a `guard.Guard`, from `github.com/goiridium/iridium/core/auth/guard`) that names the user outright, keeping the panel's real `RequireUserAccount`:
 
 <<< @/sandbox/testguide/helpers_test.go#signed-in{go}
 
-Your pages, menus and access checks then see `u` through `ctx.User()` and `ctx.UserAs`, so one test per role shows what each can open. The tests on this page pass `signedInAs(editor)`.
+Your pages, menus and access checks then see `u` through `ctx.User()` and `ctx.UserAs`, so one test per role shows what each can open. The tests on this page pass `signedInAs{editor}`.
 
-To check the panel really is protected, pass the real middleware and look for the redirect:
+To check the panel really is protected, use the real guard with nobody signed in and look for the redirect:
 
 <<< @/sandbox/testguide/app_test.go#signed-out{go}
 

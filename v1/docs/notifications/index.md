@@ -91,7 +91,7 @@ func (u *User) GetNotificationPosition() enum.NotificationPosition {
 }
 ```
 
-After a user changes it, call `notification.SyncDefaultPosition(u)` to move it on the pages they already have open.
+After a user changes it, call `notification.SyncDefaultPosition(ctx, u)` (with the request's context) to move it on the pages they already have open.
 
 :::info One stack
 All toasts share one stack. A toast with a different position moves the toasts already on screen along with it.
@@ -110,7 +110,7 @@ A toast goes away after 5 seconds, and hovering the stack pauses that timer. You
 
 ## Action Buttons
 A toast can carry buttons that run code on your server, like an *Undo* after archiving something. Create the action once, when your app starts, with `notification.NewAction`
-and `notification.Register`. Its key (lowercase letters, numbers, `-` and `_`) must be unique in your app. Its button takes the usual [action](../actions/index.md) options, like `Label`, `Icon`, the styles and `RequiresConfirmation`, and `Can` refuses users who may not run it (with a 403).
+and `notification.Register`. Its key (lowercase letters, numbers, `-` and `_`) must be unique in your app. Its button takes the usual [action](../actions/index.md) options, like `Label`, `Icon`, the styles and `RequiresConfirmation`, and `Authorize` refuses users who may not run it (with a 403).
 
 <<< @/sandbox/notifications/notifications.go#action-definition{go}
 
@@ -128,7 +128,7 @@ Then attach it to a notification with `Actions(notification.Invoke(action, paylo
 * The button's htmx attributes are trimmed before the toast is shown. It keeps only `hx-post`, `hx-swap`, `hx-push-url`, `hx-target`, `hx-confirm` and `hx-confirm-title`: anything else you add through `Attributes` (like `hx-vals` or `hx-include`) is dropped.
 
 ## Sending to Other Users
-`Send(ctx)` notifies the user making the request. `SendTo` notifies signed-in users by account, from anywhere: a background job, a goroutine, or another user's request. If your user type has a `GetLocale()` method, each user gets the toast in their own language.
+`Send(ctx)` notifies the user making the request. `SendTo(ctx, users...)` notifies signed-in users by account, from anywhere: a background job, a goroutine, or another user's request. Its `ctx` carries your app (its settings and its broker): in a request, the request's context (`r.Context()`, or `ctx.Request.Context()` on a callback context); in a job, `app.Context(ctx)` on the app `iridium.NewApp` returned. If your user type has a `GetLocale()` method, each user gets the toast in their own language.
 
 <<< @/sandbox/notifications/persisted.go#sendto{go}
 
@@ -195,13 +195,12 @@ inbox := notification.NewPersistedCentre(store, func() *notification.DatabaseNot
 })
 ```
 
-Your own model works too: embed `notification.Record` in it for the fields Iridium needs. For a store of your own, implement `notification.PersistedStore`.
+Your own model works too: embed `notification.Record` in it for the fields Iridium needs (its `UserID` is text, like your users' IDs). For a store of your own, implement `notification.PersistedStore`: each method takes the `context.Context` of the request or job it runs for first, to run its queries in, and the user's ID as a `string`.
 
-`PersistedNotifications` on the app turns the inbox on for all of your panels. To turn it on for a single panel, call `PersistedNotifications(inbox)` on that panel instead,
-and `notification.SetPersistedCentre(inbox)` so `Persist` can find it.
+`PersistedNotifications` on the app turns the inbox on for all of your panels. Each app keeps its own inbox, which its requests and `app.Context(ctx)` carry, and `notification.CentreFrom(ctx)` returns it. To turn it on for a single panel, call `PersistedNotifications(inbox)` on that panel instead: that panel's requests carry it, and a job persisting to it passes `notification.NewCentreContext(ctx, inbox)`.
 
 ### Sending to the inbox
-`Persist(users...)` stores a notification in the inbox of each user it's given. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:
+`Persist(ctx, users...)` stores a notification in the inbox of each user it's given, in the inbox of the app `ctx` belongs to, and runs the store's queries in `ctx`: pass the request's context in a request, and `app.Context(ctx)` in a job. Their bell updates right away. It doesn't show a toast, so call `SendTo` as well if you want both:
 
 <<< @/sandbox/notifications/persisted.go#persist{go}
 

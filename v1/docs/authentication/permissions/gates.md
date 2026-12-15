@@ -27,7 +27,7 @@ To create a gate, call `DefineGate` with a name and a callback. The callback ret
 Define your gates once, when your app starts. Gate names must be unique across your application: defining a name twice panics, and the first gate stays.
 
 :::info A panicking gate fails the check
-If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails, `Inspect`'s message says the gate panicked, and the panic is logged as an error. Check your arguments anyway: a panic is still a bug in your gate.
+If your callback panics (an `args[0]` without arguments, or a failed cast without `, ok`), the check fails and the panic is logged as an error. Check your arguments anyway: a panic is still a bug in your gate.
 :::
 
 ### Gates without arguments
@@ -59,18 +59,18 @@ If the first argument is a model with a registered [policy](policies.md), Iridiu
 Both give every ability the same arguments. If each needs its own, call `Can` for each.
 
 ### Inspect
-`Inspect` runs the same check, but returns an `auth.Response` (from `github.com/goiridium/iridium/bootstrap/auth`) that says how it went: `Allowed`, a `Message`, and an optional `Code`.
+`Inspect` runs the same check, but returns an `auth.Response` (from `github.com/goiridium/iridium/bootstrap/auth`): `Allowed`, a `Message`, an optional `Code`, and the status a denial is answered with. It's the answer a page's or action's `Authorize` takes, so `return gate.Inspect(ctx, "view-reports"), nil` is a whole access check.
 
 <<< @/sandbox/auth/gates.go#inspect{go}
 
-It's useful for debugging: the message tells you whether a policy, its `Before` hook, or a gate decided.
+A denial's `Message` is shown to the user, so a gate's own denials (a gate that refused, one that doesn't exist, one that panicked) carry none: why they refused is logged instead. A policy's `AbilityResponse` that returns `auth.Deny("...")` keeps its message.
 
 `gate.HasGate(name)` tells you whether a gate exists, and `gate.GetDefinedGates()` lists them.
 
 ## Where to use them
 Anywhere you have a context. A few common places:
 
-A page's [`CanAccess`](../../pages/common_methods.md#access):
+A page's [`Authorize`](../../pages/common_methods.md#access), with `Inspect`'s answer:
 
 <<< @/sandbox/auth/gates.go#page{go}
 
@@ -78,9 +78,14 @@ That's the **Reports** page of this example: sign in as **demo@example.com** to 
 
 <IridiumDemo id="p/auth-permissions/login" :min-height="520" />
 
-An action's [`Can`](../../actions/index.md#authorization), which also hides the button from users who can't use it:
+An action's [`Authorize`](../../actions/index.md#authorization), which also hides the button from users who can't use it:
 
-<<< @/sandbox/actions/index.go#can{go}
+```go
+Action("Refund").
+    Authorize(func(ctx *ctxpanel.PanelPage) (auth.Response, error) {
+        return gate.Inspect(ctx, "refund", 250), nil
+    })
+```
 
 A field's `HiddenFn` (or `DisabledFn`, ...):
 
@@ -93,7 +98,7 @@ Iridium can cast the user, the context and one argument for you, with `DefineTyp
 
 The type parameters are inferred from your callback:
 * the context: use `ctxbase.CustomContext` to accept any context, or a specific one (like `*ctxpanel.PanelPage`) if the gate is only ever checked there,
-* your user type, exactly as you registered it (`*User` for `user.RegisterType[*User]()`),
+* your user type, exactly as your provider returns it (`*User` when `FindByID` returns a `*User`),
 * the one argument. Typed gates take a single argument: pass a struct if you need more.
 
 If nobody is signed in, a typed gate fails without calling your callback.

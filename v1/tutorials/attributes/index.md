@@ -59,7 +59,7 @@ with Alpine's `$dispatch`:
 <<< @/sandbox/misc/modals.templ#preview-templ{templ}
 
 ### The route
-Pages can serve routes of their own with [`CustomRoutes`](../../docs/pages/custom.md). They sit beneath the page's route, behind its middleware and `CanAccess` checks, so they're as protected as the page itself:
+Pages can serve routes of their own with [`CustomRoutes`](../../docs/pages/custom.md). They sit beneath the page's route, behind its middleware and `Authorize` checks, so they're as protected as the page itself:
 
 <<< @/sandbox/misc/modals.go#preview-page{go}
 

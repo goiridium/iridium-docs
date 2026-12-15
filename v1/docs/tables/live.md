@@ -25,10 +25,10 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 <<< @/sandbox/tables/live.go#live-fn{go}
 
 ## Triggering an update request
-Anywhere in your application you can call Iridium's sse package (`github.com/goiridium/iridium/network/sse`) to send an SSE broadcast to all clients telling them that if
-a component with a specific `FEID` is on their page, they need to trigger its update method.
+Anywhere in your application you can send an SSE broadcast through your app's broker, telling every client that if
+a component with a specific `FEID` is on their page, it needs to trigger its update method. Outside a request, the broker is `app.Broker()`, on the app `iridium.NewApp` returned; in a request, `sse.From(r.Context())` (from `github.com/goiridium/iridium/network/sse`), or `sse.From(ctx.GetRequest().Context())` in a callback.
 
-Here a background job records a sale every couple of seconds, and tells the table each time:
+Here a background job, started with the app, records a sale every couple of seconds, and tells the table each time:
 
 <<< @/sandbox/tables/live.go#job{go}
 
@@ -73,7 +73,7 @@ and refresh them all with `UpdateByFEIDPrefix`:
 `IDFn` computes the id per request instead, for one definition rendered as several independently-scoped tables.
 
 ### Panels
-`sse.GlobalBroker` is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them. Send through a panel's view of the broker to only reach that panel:
+Your app's broker is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them. Send through a panel's view of the broker to only reach that panel:
 
 <<< @/sandbox/tables/live.go#for-panel{go}
 

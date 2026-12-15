@@ -16,7 +16,7 @@ that you call a gate with the types it was defined with. <Tooltip text="Why?" ti
 
 **This means you *MUST* call your gate with the *EXACT* types you provided in the definition.**
 
-That is obvious, but Iridium itself cannot enforce this for you. A typed gate called with the wrong types fails the check. With [internal asserts](../../getting-started/global_config.md#enable-internal-asserts) on (in development), `gate.Inspect`'s message names the mismatch; with them off, the mismatch is logged as an error.
+That is obvious, but Iridium itself cannot enforce this for you. A typed gate called with the wrong types fails the check, and the mismatch is logged (with [internal asserts](../../getting-started/global_config.md#enable-internal-asserts) on, in development, it panics).
 
 Plain gates are your own code: a failed cast without `, ok` panics, and the check fails. Policy checks built with `policy.For` get the record as the model's type: a record of another type fails the check too.
 
@@ -29,7 +29,7 @@ Say you define a gate called `archive`, and also register `accountPolicy` (which
 
 <<< @/sandbox/auth/policies.go#collision{go}
 
-Called with an account, the check finds `accountPolicy` and asks it about `archive`. It has no check for it, so it fails with "Policy found but ability 'archive' not defined". Called without an argument, there's no policy to look up, and your gate runs.
+Called with an account, the check finds `accountPolicy` and asks it about `archive`. It has no check for it, so it fails, and the log says the policy has no check for `archive`. Called without an argument, there's no policy to look up, and your gate runs.
 
 The same goes for a gate named after an ability the policy *does* have: `gate.Can(ctx, "update", account)` always runs the policy's `update` check, never an `update` gate.
 

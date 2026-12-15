@@ -65,7 +65,7 @@ To send your users somewhere, give the action a `URL` (or `URLFn`, which receive
 
 * The URL is used as is. To link to a page of your panel, start from the panel's path (`ctx.PanelPath() + "/invoices"`) or use a page's `URL` method.
 * A `javascript:` URL is refused, and a disabled link has no address.
-* `Hidden`, `HiddenFn` and `Can` hide a link like they hide a button.
+* `Hidden`, `HiddenFn` and `Authorize` hide a link like they hide a button.
 * `Link()` on its own only styles the button like a link: it still runs its callback.
 
 To decide where to go on the server instead, redirect from the callback with `ctx.Redirect("/invoices")`, which takes a path relative to your panel (or `ctx.HardRedirectRaw(url)` for another site).
@@ -84,13 +84,14 @@ An action without a `Callback` (or `ModalForm`) never talks to the server: it's 
 Both are checked again on the server when the action runs: a request for a hidden or disabled action gets a 403, so a hand-crafted request can't run it either.
 
 ### Authorization
-To guard who can run an action, use `Can`. It runs on every request to the action (its callback and its modal form) and refuses with a 403 when it returns `false`:
+To guard who can run an action, use `Authorize`. It runs on every request to the action (its callback and its modal form) and refuses the request when its `auth.Response` denies (a 403 for `auth.AllowIf(false)`):
 
 <<< @/sandbox/tableactions/row_actions.go#can{go}
 
-`Can` also hides the button: it's checked with each row's context as the table renders, and a row whose `Can` returns `false` doesn't show the
-action at all. That means it runs on every render, for every row, so keep it quick. A `Can` that panics while the button renders (one that needs
-something only the action's own request has) hides the button too, and logs the panic.
+`Authorize` also hides the button: it's checked with each row's context as the table renders, and a row whose check denies doesn't show the
+action at all. That means it runs on every render, for every row, so keep it quick. A check that panics while the button renders (one that needs
+something only the action's own request has) hides the button too, and logs the panic. One that returns an error fails the table's request instead,
+as any callback's error does.
 
 ## Styling
 Every visual method has a `*Fn` variant that receives the row, so labels, icons and styles can follow your data. Clearing the label

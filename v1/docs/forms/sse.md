@@ -28,6 +28,8 @@ Your background job then calls `UpdateByFEID` whenever there's something new to 
 
 <<< @/sandbox/forms/report/sse.go#job{go}
 
+The job takes the app's broker from the request that started it (`sse.From`, from `github.com/goiridium/iridium/network/sse`). Code that doesn't start from a request uses the app's own, `app.Broker()`.
+
 The job holds on to the form's context, so when it's done it can still tell the user with a [notification](../notifications/index.md):
 `Send(ctx)` works after the request that started the job has ended.
 
@@ -65,7 +67,7 @@ and refresh them all with `UpdateByFEIDPrefix`:
 `IDFn` computes the id per request instead, for one definition rendered as several independently-scoped forms.
 
 ### Panels
-`sse.GlobalBroker` (from `github.com/goiridium/iridium/network/sse`) is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them.
+Your app's broker (`app.Broker()`) is shared by every panel of your app, and `UpdateByFEID` broadcasts to all of them.
 Send through a panel's view of the broker to only reach that panel:
 
 <<< @/sandbox/forms/report/sse.go#for-panel{go}
@@ -101,13 +103,20 @@ form is refreshed when it reconnects.
 :::
 
 ## Stream limits
-Each open tab holds one SSE stream. To keep them from piling up, Iridium caps them (set these at boot, before your app serves requests):
+Each open tab holds one SSE stream. To keep them from piling up, Iridium caps them. Set the limits on your config's `Streams` (a `config.Streams`):
 
-* `sse.MaxStreams` (`10000`): streams open at once, across every panel.
-* `sse.MaxStreamsPerClient` (`32`): streams open at once for one signed-in user, or one anonymous browser. Raise it if your users keep more tabs open than that.
-* `sse.AnonymousStreamLifetime` (30 minutes): a stream without a signed-in user ends after this long, and its page opens a new one.
+```go
+cfg.Streams = config.Streams{
+    PerClient: 64, // users here keep many tabs open
+}
+```
 
-A stream past either cap is refused with a `503`, and `0` means no limit. Every minute (`sse.RecheckInterval`), each open stream runs your panel's
+* `Max` (`10000`): streams open at once, across every panel of the app.
+* `PerClient` (`32`): streams open at once for one signed-in user, or one anonymous browser. Raise it if your users keep more tabs open than that.
+* `AnonymousLifetime` (30 minutes): a stream without a signed-in user ends after this long, and its page opens a new one.
+* `Recheck` (one minute): how often each open stream is authorized again (below).
+
+A stream past either cap is refused with a `503`. A setting left at `0` takes its default, and a negative limit or lifetime turns it off. Every minute (`Recheck`), each open stream runs your panel's
 middleware again, so a user whose session expired or who lost access stops receiving events and their page reconnects (to the login page, for an expired session).
 Middleware with side effects, like counting visits, runs for these checks too.
 

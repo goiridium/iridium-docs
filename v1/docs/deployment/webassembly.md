@@ -32,6 +32,7 @@ Build your handler once, and serve it in two ways with [build constraints](https
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/goiridium/iridium/config"
@@ -41,7 +42,7 @@ import (
 	"github.com/goiridium/iridium/network/middleware"
 )
 
-func newHandler() http.Handler {
+func newHandler() (http.Handler, error) {
 	cfg := config.New()
 	cfg.AppEnv = config.EnvProduction // the default, spelled out: production settings in the browser
 	cfg.AppName = "My App"
@@ -51,18 +52,29 @@ func newHandler() http.Handler {
 	cfg.AppKey = "bXktYXBwLXJ1bnMtaW4tdGhlLWJyb3dzZXItbm90LWEtc2VjcmV0IQ=="
 	cfg.AppEncryptionKey = "bXktYXBwLWJyb3dzZXIta2V5LW5vdC1hLXNlY3JldCE="
 
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
-	iridium.NewApp(cfg).
-		RegisterPanels(panel.New(mux).
-			ID("admin").
-			Path("admin").
-			PanelItems(example.GetDefaultDashboard()).
-			PanelMiddleware(middleware.Spa)).
+	app.RegisterPanels(panel.New(mux).
+		ID("admin").
+		Path("admin").
+		PanelItems(example.GetDefaultDashboard()).
+		PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
-	return mux
+	// The service worker serves the mux rather than app.Serve, so give
+	// every request the app here.
+	return app.Middleware(mux), nil
 }
 
-func main() { serve(newHandler()) }
+func main() {
+	h, err := newHandler()
+	if err != nil {
+		log.Fatal(err)
+	}
+	serve(h)
+}
 ```
 
 ```go [serve.go]

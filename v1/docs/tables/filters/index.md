@@ -54,7 +54,7 @@ With a custom query, the name of your filter can be anything. It does not need t
 For the [GORM driver](../../drivers/data/gorm.md), your callback is handed the query to extend:
 
 ```go
-tickets := gormdriver.New[Ticket]().
+tickets := gormdriver.New[Ticket](db).
     WithFilter("Name", func(query *gorm.DB, f driver.Filter) *gorm.DB {
         return query.Where("LOWER(name) LIKE LOWER(?)", "%"+f.Get()+"%")
     })

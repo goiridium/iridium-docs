@@ -17,10 +17,12 @@ We recommend defining each panel in its own go file. A panel is created with `pa
 Panels then need to be registered with your app, which registers all of their routes on the mux:
 
 ```go
+app, err := iridium.NewApp(cfg)
+if err != nil {
+    log.Fatal(err)
+}
 mux := http.NewServeMux()
-err := iridium.NewApp(cfg).
-    RegisterPanels(panels.NewAdminPanel(mux)).
-    Serve(mux)
+err = app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux)
 ```
 
 See [manual setup](../getting-started/first_steps/manual.md) for the rest of your `main`, or let the [CLI](../getting-started/first_steps/cli.md) generate it all for you. We'll break down each of the panel's methods (and more) below.
@@ -67,7 +69,7 @@ Groups are shown in the order they first appear, unless you pin them with `NavGr
 <IridiumDemo id="p/panels-groups/customers" :min-height="520" />
 
 ### Access
-A [page's `CanAccess`](../pages/common_methods.md#access) guards that page. To restrict a whole section, call `CanAccess` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
+A [page's `Authorize`](../pages/common_methods.md#access) guards that page. To restrict a whole section, call `Authorize` on a `PanelNavGroup` or a resource: every page beneath it answers a 403 for users it refuses, on every [middleware tier](#middleware).
 
 The checks stack like middleware: a request must pass the group's, any parent group's and the page's own. Each call adds a check.
 
@@ -76,11 +78,11 @@ The checks stack like middleware: a request must pass the group's, any parent gr
 Users don't see what they can't open: a denied page, group or resource leaves the sidebar and the page tabs, and so does everything beneath it. `NavShowDenied()` on the panel shows denied entries greyed out and not clickable instead. A page, group or resource can call `NavShowDenied()` for itself while the panel hides the rest.
 
 :::info
-`NavGroup("...")` only groups entries under a heading in the sidebar, it has no `CanAccess` of its own. Use a `PanelNavGroup` to restrict a section.
+`NavGroup("...")` only groups entries under a heading in the sidebar, it has no `Authorize` of its own. Use a `PanelNavGroup` to restrict a section.
 :::
 
 :::warning Route values in sidebar callbacks
-When the sidebar is refreshed without a page load (after `ctx.RefreshNavigation()`, to update a count in a label, say), it reuses the route values of the last page the user loaded, for up to an hour. A sidebar callback (a label, a badge, `CanAccess`) that reads route values to show data should check the user can still see them itself.
+When the sidebar is refreshed without a page load (after `ctx.RefreshNavigation()`, to update a count in a label, say), it reuses the route values of the last page the user loaded, for up to an hour. A sidebar callback (a label, a badge, `Authorize`) that reads route values to show data should check the user can still see them itself.
 :::
 
 ## Standalone Pages
@@ -105,7 +107,7 @@ Panels have three stacks of middleware. Every request runs them in this order:
 
 1. `Middleware`: wraps *every* route of the panel, public pages included. Use it for cross-cutting concerns like recovering from panics, security headers or CSRF protection.
 2. `PanelMiddleware`: wraps every route except pages that skip both the panel and auth tiers (`SkipPanel()` + `SkipAuth()`, like a bare login page). The request isn't authenticated yet at this point. This is where the response handling goes: `Spa`, `ErrorPages` & `Compression`.
-3. `AuthMiddleware`: authenticates the request, on every route except pages marked `SkipAuth()`. Checks that need the signed in user go here (or in a page's `CanAccess`).
+3. `AuthMiddleware`: authenticates the request, on every route except pages marked `SkipAuth()`. Checks that need the signed in user go here (or in a page's `Authorize`).
 
 <Tooltip tip="Each of these adds to its list: calling one twice runs both, in order."/>
 
@@ -228,10 +230,10 @@ The stream runs beneath your panel's `Middleware` only, so anyone can connect (y
 Panels can show an inbox of notifications kept for your signed in users. It's normally switched on for every panel at once, through your app:
 
 ```go
-iridium.NewApp(cfg).PersistedNotifications(centre)
+app.PersistedNotifications(centre) // app is what iridium.NewApp returned
 ```
 
-`PersistedNotifications(centre)` on a panel does the same for just that panel (also call `notification.SetPersistedCentre(centre)`, so `Persist` can find it). The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
+`PersistedNotifications(centre)` on a panel does the same for just that panel, whose requests then carry it for `Persist`. The inbox button only appears for signed in users. See the [notification inbox](../notifications/index.md#notification-inbox).
 
 ## Multiple Panels
 An app can serve as many panels as you like, each with its own path, navigation & middleware. Here's a second panel for your staff, sharing the customers resource with the admin panel:

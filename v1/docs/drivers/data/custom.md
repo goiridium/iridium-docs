@@ -130,8 +130,7 @@ func (d OrderDriver) Delete(ctx context.Context, orders ...*models.Order) error 
 	return d.GormDriver.Delete(ctx, orders...)
 }
 
-// After gormdriver.SetGlobalDB:
-orders := OrderDriver{gormdriver.New[models.Order]()}
+orders := OrderDriver{gormdriver.New[models.Order](db)}
 ```
 
 :::info

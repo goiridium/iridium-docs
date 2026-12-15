@@ -148,11 +148,12 @@ func main() {
     cfg.AppKey = os.Getenv("APP_KEY")
     cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-    mux := http.NewServeMux()
-    err := iridium.NewApp(cfg).
-        RegisterPanels(panels.NewAdminPanel(mux)).
-        Serve(mux)
+    app, err := iridium.NewApp(cfg) // an error names what the config is missing
     if err != nil {
+        log.Fatal(err)
+    }
+    mux := http.NewServeMux()
+    if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
         log.Fatal(err)
     }
 }

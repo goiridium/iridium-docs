@@ -76,7 +76,7 @@ my-app/
     │   ├── admin_panel.go        # NewAdminPanel: your administrator panel
     │   └── user_panel.go         # one file per panel
     ├── access/
-    │   └── access.go             # CanAccess checks your pages share
+    │   └── access.go             # Authorize checks your pages share
     ├── resources/                # one package per resource
     │   ├── users_resource/
     │   │   ├── resource.go       # the resource, its table and form, and its go:generate line

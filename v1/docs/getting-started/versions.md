@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.3.0-alpha.10
-Everything here is written and checked against **v0.3.0-alpha.10**. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.4.0-alpha.1
+Everything here is written and checked against **v0.4.0-alpha.1**, whose changes are [below](#v0-4-0-alpha-1). If you're on an earlier alpha, read that entry before upgrading. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.3.0-alpha.10
+   go get github.com/goiridium/iridium@v0.4.0-alpha.1
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,20 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.4.0-alpha.1 {#v0-4-0-alpha-1}
+_December 15, 2026_
+
+<Badge type="danger" text="Breaking" /> A large release: callbacks report errors, each app keeps its own state, and signing in goes through a guard. Most of it shows up as compile errors.
+Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) lists every change with its migration, as a checklist; start with its "Do these first" section. The ones most apps meet:
+
+* **Callbacks return errors.** Every `...Fn` callback returns its value and an `error` (`LabelFn(func(ctx) (string, error))`, `HiddenFn(func(ctx) (bool, error))`, ...). An error fails the request: a page or table answers with an error page, an action or form with an error toast, and the error is logged and given to your [error reporter](./global_config.md#error-reporter). See [`Label` vs `LabelFn`](./concepts.md#label-vs-labelfn).
+* **`iridium.NewApp(cfg)` returns `(*IridiumApp, error)`**, and checks your config (keys, cookie prefix, ...) instead of panicking later. See [manual setup](./first_steps/manual.md).
+* **One app, no globals.** The config, the SSE broker and the notification inbox belong to the app. `sse.GlobalBroker` is now `sse.From(ctx)` (or `app.Broker()`), `notification.SetPersistedCentre` is gone (`app.PersistedNotifications(centre)`), and `notification.Persist(ctx, ...)` and `SendTo(ctx, ...)` take a context: the request's, or `app.Context(ctx)` in a background job. A handler you serve without `app.Serve` needs `app.Middleware(mux)`. See [one app, no globals](./concepts.md#one-app-no-globals).
+* **Guards.** `user.RegisterType` is gone: set `cfg.Guard = sessionguard.New(users)`, where `users` is a `user.Provider` that finds your users by ID and by email. User IDs are text (`GetID() string`; `user.FormatID(u.ID)` for a number). Sessions now refresh while they're used (`RefreshWindow`, `MaxLifetime`, `NoRefresh` on the guard), and `middleware.RefreshSession` is gone. See [user authentication](../authentication/logins/user_auth.md).
+* **`Authorize` is the only access check.** `CanAccess` on pages, groups and resources and `Can` on actions are replaced by `Authorize(func(ctx) (auth.Response, error))`; `auth.AllowWhen(check)` wraps a plain `func(ctx) bool`. A denial can be a 403, a 404 or a status of your own. See [a page's access](../pages/common_methods.md#access) and [actions](../actions/index.md#authorization).
+* **Drivers take a context.** Data drivers, upload drivers (`files.FilePondDriver`), rules (`ctxrules.Context(ctx)`) and the inbox's store run in the request's context. `gormdriver.SetGlobalDB`, `NewWithDB` and `Get` are gone: use [`gormdriver.New[T](db)`](../drivers/data/gorm.md). The upload driver lost its `...ForOwner` doubles; see [writing your own](../drivers/files/local.md#writing-your-own).
+* **Validation** lives on the fields: rules can read other fields' typed values with `ctxrules.Value`, and `ValidationMessages` rewords a field's messages. See [validation](../forms/validation.md#custom-messages).
 
 ### v0.3.0-alpha.10
 _December 11, 2026_
@@ -516,7 +530,7 @@ _October 14, 2026_
 _October 14, 2026_
 
 **New**
-* [Rolling sessions](../authentication/logins/user_auth.md#rolling-sessions): the opt-in `middleware.RefreshSession` keeps active users signed in, up to `AbsoluteMax` (24 hours by default).
+* [Rolling sessions](../authentication/logins/user_auth.md#keeping-active-users-signed-in): the opt-in `middleware.RefreshSession` keeps active users signed in, up to `AbsoluteMax` (24 hours by default).
 * Tables move with [Page Up, Page Down, Home and End](../tables/index.md#keyboard).
 * The header checkbox explains itself with a *Select visible rows* tooltip.
 

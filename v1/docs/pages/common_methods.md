@@ -15,7 +15,7 @@ Methods ending in `Fn` take a callback, resolved for each request, receiving a `
 | `SubPages` | Pages beneath this one, sharing a strip of tabs | [Page Tabs](#page-tabs) |
 | `TabLabel`, `TabIcon`, `TabOrder`, `TabHidden`, `TabVisible`, `TabShortcut`, `TabShortcutHidden` | The page's tab | [Page Tabs](#page-tabs) |
 | `NestedPages`, `Route`, `URL` | Pages beneath this one without tabs, the page's route, and links to it | [Nested Pages](#nested-pages) |
-| `CanAccess`, `NavShowDenied` | Who may open the page, and how a denied page shows | [Access](#access) |
+| `Authorize`, `NavShowDenied` | Who may open the page, and how a denied page shows | [Access](#access) |
 | `Middleware`, `CustomRoutes`, `SkipAuth`, `SkipPanel` | The page's middleware and routes of your own | [Middleware & Routes](#middleware-routes) |
 
 `Title`, `Description`, `ContentSize`, `VerticalPadding`, the `Nav` methods (except `NavShowDenied`) and the `Tab` methods (except the shortcut ones) have `Fn` variants: `TitleFn`, `NavIconFn`, `TabLabelFn`, and so on.
@@ -129,15 +129,23 @@ ctx.Redirect(nextURL)
 ```
 
 ## Access
-`CanAccess` decides who may open a page. Return `false` and the request is answered with a 403:
+`Authorize` decides who may open a page. Its check returns an `auth.Response` (from `github.com/goiridium/iridium/bootstrap/auth`) and an error. Deny and the request is answered with a 403:
 
 <<< @/sandbox/pages/pages.go#access{go}
 
-`CanAccess` also guards everything registered beneath the page (its sub-pages, actions, widgets, ...). Each call adds a check, a request must pass all of them.
+The response says how to answer:
+* `auth.AllowIf(ok)` allows when `ok` is true and denies with a 403 otherwise; `auth.Allow()` always allows.
+* `auth.Deny(message)` denies with a 403, and shows your message in place of the generic one (translate it for your users).
+* `auth.DenyAsNotFound()` answers a 404, as though the page didn't exist, and leaves it out of the sidebar even with `NavShowDenied`: for what the user mustn't know exists, like another customer's record.
+* `auth.DenyWithStatus(status, message)` denies with another client error (4xx).
+
+Return an error when the check itself fails (a query for the user's roles that didn't run). The request fails as any [callback's error](../getting-started/concepts.md) fails it, and is never allowed, whatever the response says. A check that can't fail, a plain `func(ctx) bool`, becomes one with `auth.AllowWhen`: `Authorize(auth.AllowWhen(isAdmin))`.
+
+`Authorize` also guards everything registered beneath the page (its sub-pages, actions, widgets, ...). Each call adds a check, a request must pass all of them.
 
 Users the page refuses don't see it: it leaves their sidebar and page tabs, along with whatever sits beneath it. Call `NavShowDenied()` on the page to show it greyed out and not clickable instead (a denied page tab becomes a disabled button), or on the [panel](../panels/index.md#access) to do that for every page.
 
-To restrict a whole section at once, put `CanAccess` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
+To restrict a whole section at once, put `Authorize` on its [navigation group or resource](../panels/index.md#access) rather than on each page.
 
 On record pages the callback gets the record (`*ctxpanel.PanelPageRecord[T]`), so you can check who owns it. Every other page's callback gets the page's context (`*ctxpanel.PanelPage`), [standalone](./index.md#standalone-pages) pages included.
 
@@ -145,7 +153,7 @@ On record pages the callback gets the record (`*ctxpanel.PanelPageRecord[T]`), s
 * `Middleware(...)` adds to the page's own middleware; calling it twice runs both lists, in order. It runs after the panel's middleware, on the page and everything beneath it.
 * `CustomRoutes(func(mux wrapper.IMux) {...})` registers routes of your own beneath the page, behind its middleware. See [Custom Routes](#custom-routes) below.
 * `SkipAuth()` serves the page without the panel's `AuthMiddleware`, and with it, `SkipPanel()` also skips the `PanelMiddleware`. See [panel middleware](../panels/index.md#middleware).
-  These don't carry over to the page's sub-pages and nested pages: each one gets what its own `SkipAuth` & `SkipPanel` ask for. A public page's sub-pages are behind the login unless they call `SkipAuth()` too (they still run the parent's own middleware and `CanAccess`).
+  These don't carry over to the page's sub-pages and nested pages: each one gets what its own `SkipAuth` & `SkipPanel` ask for. A public page's sub-pages are behind the login unless they call `SkipAuth()` too (they still run the parent's own middleware and `Authorize`).
 
 ### Custom Routes
 `CustomRoutes` gives a page a backend of its own: a download, an endpoint for a button's htmx request, a form that posts somewhere. It hands you a `wrapper.IMux` (from `github.com/goiridium/iridium/network/wrapper`), which has the familiar `Handle` & `HandleFunc` methods and Go's [routing patterns](https://pkg.go.dev/net/http#hdr-Patterns) (`"GET /export.csv"`, `"POST /items/{id}"`, ...). Each route is served beneath the page's own route.
@@ -154,4 +162,4 @@ Here a table page gets a CSV export, with a header action linking to it:
 
 <<< @/sandbox/pages/pages.go#custom-routes{go}
 
-The routes sit behind everything that guards the page: the panel's middleware, the page's `Middleware`, and its `CanAccess` checks. A user who can't open the page can't download its export either. For a full example on a [custom page](custom.md#custom-routes), with an htmx button loading a component from its route, see there.
+The routes sit behind everything that guards the page: the panel's middleware, the page's `Middleware`, and its `Authorize` checks. A user who can't open the page can't download its export either. For a full example on a [custom page](custom.md#custom-routes), with an htmx button loading a component from its route, see there.

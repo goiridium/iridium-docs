@@ -11,7 +11,7 @@ The driver is part of Iridium (`core/driver/gormdriver`), so there's nothing ext
 go get gorm.io/driver/postgres # or mysql, sqlite, sqlserver
 ```
 
-Open your database, give it to Iridium once at startup with `SetGlobalDB`, then get a driver for each model with `New`:
+Open your database, then get a driver for each model with `New`, giving it the database:
 ```go
 import (
 	"github.com/goiridium/iridium/core/driver/gormdriver"
@@ -24,28 +24,22 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	gormdriver.SetGlobalDB(db)
 
-	orders := gormdriver.New[models.Order]()
+	orders := gormdriver.New[models.Order](db)
 	// Table(orders), Form(orders), ...
 }
 ```
 
-`New` panics if `SetGlobalDB` hasn't been called yet.
+There's no global database: pass your `*gorm.DB` to the code that builds your panels, and from there to each driver. A driver for another database (a reporting replica, say) is just `gormdriver.New[models.Order](reportingDB)`, and two apps or two tests in one program each read their own.
 
-The driver doesn't hand the database back, so keep your own `*gorm.DB` (a package variable, say) for queries of your own, like the `db` in the examples below.
+The driver doesn't hand the database back, so keep your own `*gorm.DB` for queries of your own, like the `db` in the examples below.
 
 Each call to `New` builds a new driver, so configuring one (with the methods below) never changes another. To share a configuration, keep the driver you configured and pass it around.
-
-For a database other than the global one, use `NewWithDB`:
-```go
-orders := gormdriver.NewWithDB[models.Order](reportingDB)
-```
 
 ## Global queries
 `WithGlobalQuery` adds conditions to everything the driver does: listing, finding, updating, upserting and deleting.
 ```go
-openOrders := gormdriver.New[models.Order]().
+openOrders := gormdriver.New[models.Order](db).
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Where("status = ?", "open")
 	})
@@ -64,7 +58,7 @@ Table().
 		if !ok {
 			return nil, errors.New("not signed in")
 		}
-		return gormdriver.New[models.Order]().
+		return gormdriver.New[models.Order](db).
 			WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 				return q.Where("team_id = ?", u.TeamID)
 			}), nil
@@ -75,7 +69,7 @@ A table's `DriverFn` receives a `*ctxdriver.TableResolve`, which also carries th
 
 A global query can also `Joins` a relationship, to narrow the records by it in SQL:
 ```go
-adaOrders := gormdriver.New[models.Order]().
+adaOrders := gormdriver.New[models.Order](db).
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Joins("Customer").Where("Customer.name = ?", "Ada")
 	})
@@ -95,7 +89,7 @@ A filter naming a column your model doesn't have can't be caught then (only your
 
 `WithFilter`, `WithSearch` and `WithSort` replace the default for one name. Each is handed the query to extend:
 ```go
-orders := gormdriver.New[models.Order]().
+orders := gormdriver.New[models.Order](db).
 	// A partial, case-insensitive match instead of an exact one.
 	WithFilter("Reference", func(q *gorm.DB, f driver.Filter) *gorm.DB {
 		return q.Where("LOWER(reference) LIKE ?", "%"+strings.ToLower(f.Get())+"%")
@@ -110,7 +104,7 @@ orders := gormdriver.New[models.Order]().
 	})
 ```
 
-A custom search is OR-ed with the other searchable columns, like the default. A custom sort is only called with `asc` or `desc`, so `s.Direction.String()` is safe to put in SQL. The defaults are exported as `gormdriver.DefaultSearchQuery` and `gormdriver.DefaultSortQuery` if you want to wrap them.
+A custom search is OR-ed with the other searchable columns, like the default. A custom sort is only called with `asc` or `desc`, so `s.Direction.String()` is safe to put in SQL. The defaults are the functions `gormdriver.DefaultSearchQuery` and `gormdriver.DefaultSortQuery`, if you want to wrap them.
 
 See [Filters](../../tables/filters/index.md) and [Columns](../../tables/columns/index.md) for the table side.
 
@@ -128,7 +122,7 @@ CustomColumn("Customer").
 
 A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads:
 ```go
-orders := gormdriver.New[models.Order]().
+orders := gormdriver.New[models.Order](db).
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Preload("Lines", func(q *gorm.DB) *gorm.DB {
 			return q.Order("id")
@@ -138,7 +132,7 @@ orders := gormdriver.New[models.Order]().
 
 Filtering, searching or sorting by a related record's field needs your own query. Subqueries keep the main query on one table:
 ```go
-orders := gormdriver.New[models.Order]().
+orders := gormdriver.New[models.Order](db).
 	WithFilter("Customer.Name", func(q *gorm.DB, f driver.Filter) *gorm.DB {
 		customers := db.Model(&models.Customer{}).Select("id").Where("name IN ?", f.Values)
 		return q.Where("customer_id IN (?)", customers)
@@ -166,7 +160,7 @@ See [Relationships](../../forms/relationships.md) for forms.
 ### After save
 `WithAfterSave` runs a function for each record after a successful `Create`, `Update` or `Upsert`:
 ```go
-orders := gormdriver.New[models.Order]().
+orders := gormdriver.New[models.Order](db).
 	WithAfterSave(func(o *models.Order) {
 		log.Printf("order %d saved", o.ID)
 	})

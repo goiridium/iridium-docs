@@ -66,7 +66,7 @@ Give an action a `URL` and it becomes a link: it renders as an `<a href>` and go
 
 * The URL is used as given, so start links into your panel with `ctx.PanelPath()`. A page's `URL` method returns its path within the panel, so add that to `ctx.PanelPath()` too. A `javascript:` URL is refused.
 * Links take the same styles, sizes, icons and tooltips as buttons.
-* `Hidden`, `HiddenFn` and `Can` hide a link like a button, and a disabled link has no address.
+* `Hidden`, `HiddenFn` and `Authorize` hide a link like a button, and a disabled link has no address.
 
 ## Label, Icon & Tooltip
 An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix icon, and `Tooltip` shows some help text on hover.
@@ -153,15 +153,17 @@ Both are checked again on the server whenever the action is used: a request for 
 So a hand-crafted request can't run an action your users can't see or click either.
 
 ## Authorization
-To guard who can run an action, use `Can`. It runs on every request to the action (its callback, and its modal form when it opens and when it's submitted) and refuses with a 403 when it returns `false`.
-Where Iridium renders the button, it asks `Can` first and leaves the button out if the answer is no.
+To guard who can run an action, use `Authorize`. It runs on every request to the action (its callback, and its modal form when it opens and when it's submitted) and refuses the request when it denies: with a 403, or the status and message of its `auth.Response` (see a [page's access](../pages/common_methods.md#access) for the responses).
+Where Iridium renders the button, it asks `Authorize` first and leaves the button out if the answer is no.
 
 <<< @/sandbox/actions/index.go#can{go}
 
-Any function of the request works. Keep the permission logic in methods on your [user type](../authentication/logins/user_auth.md), so pages and actions share it.
+Any function of the request works, and `auth.AllowWhen(check)` takes a plain `func(ctx) bool`. Return an error when the check itself fails: the action's route answers with it and runs nothing, and a page showing the button fails rather than show it. Calling `Authorize` again replaces the check. Keep the permission logic in methods on your [user type](../authentication/logins/user_auth.md), so pages and actions share it.
+
+The same goes for `HiddenFn` and `DisabledFn`: one that returns an error refuses the action's routes with that error, and never counts as allowing it.
 
 :::info Bulk actions
-A [bulk action](../tables/actions/bulk_actions.md)'s `Can` needs the selected rows, so its button is always shown and the route refuses instead.
+A [bulk action](../tables/actions/bulk_actions.md)'s `Authorize` needs the selected rows, so its button is always shown and the route refuses instead.
 :::
 
 ## Attributes / Client side

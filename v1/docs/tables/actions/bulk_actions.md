@@ -79,8 +79,8 @@ Bulk action buttons are rendered with the table, before anything is selected. So
 
 <<< @/sandbox/tableactions/bulk_actions.go#hidden{go}
 
-Hidden and disabled bulk actions also refuse their requests with a 403, and `Can` guards them like it does [row actions](./row_actions.md#authorization).
-One difference: a bulk action's `Can` needs the selected rows, which don't exist yet when the button renders, so `Can` never hides a bulk action's button.
+Hidden and disabled bulk actions also refuse their requests with a 403, and `Authorize` guards them like it does [row actions](./row_actions.md#authorization).
+One difference: a bulk action's `Authorize` check needs the selected rows, which don't exist yet when the button renders, so it never hides a bulk action's button.
 The request is refused with a 403 instead. Use `HiddenFn` to hide it.
 
 ## Position

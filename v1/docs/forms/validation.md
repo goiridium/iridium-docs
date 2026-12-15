@@ -444,6 +444,14 @@ and reuse it on any field through `Rules`:
 
 <IridiumDemo id="validation-custom" />
 
+A rule that needs a database (a unique username, say) gets the request's context from `ctxrules.Context(ctx)`, to run its query in. An error that isn't a `rules.NewValidationError` fails the request rather than the field, so a broken query never reads as "that's taken":
+
+<<< @/sandbox/validation/validation.go#query-rule{go}
+
+A rule reads other fields as text through `ctx`. For another field's typed value, as that field decodes it (its format, its time zone), use `ctxrules.Value(ctx, path, type)`; it returns an error when that field fails its own rules:
+
+<<< @/sandbox/validation/validation.go#typed-value{go}
+
 Inside any field callback (a `ValidateFn`, a `MutateStateBeforeValidation` hook, ...) you can also call `ctx.Fail("message")`
 to fail the field with your message without returning an error.
 
@@ -459,6 +467,17 @@ Field level validation can run multiple times from multiple different areas of y
 2. *Validation should be relatively quick*:
     If field level validation requires a long or resource intensive check (like multiple table joins, etc.), it's better to place those in a form hook like `BeforeAction` and stop the submit with [ctx.Halt](./index.md#halt), which shows users your message
     so they know a field or the form in general could not pass validation.
+
+## Custom Messages
+`ValidationMessages` words a field's messages itself. Each key is the catalogue key of the message it replaces (`validation.required`, `validation.max_length`, ...: see Iridium's `i18n/translations/en.go`), and the message can use the rule's arguments as the catalogue does. Keys you leave out keep Iridium's wording:
+
+<<< @/sandbox/validation/validation.go#messages{go}
+
+<IridiumDemo id="validation-messages" />
+
+`ValidationMessagesFn` builds the map per request. A custom rule's message is its own, unless the rule builds it with `rules.Message(ctx, key, args...)`: then a field can replace it by that key too.
+
+There's no form-wide validation hook: put each check on the field it's about (with `ValidateFn` or a rule), so its message shows under that field. For a check that needs the whole record, stop the save from a form hook like `BeforeAction` with [ctx.Halt](./index.md#halt).
 
 ## Cross-field Validation
 Rules often depend on another field. You have a few ways to do this:

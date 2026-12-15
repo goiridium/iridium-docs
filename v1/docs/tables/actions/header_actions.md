@@ -10,7 +10,7 @@ A table definition can accept a list of header actions like so:
 
 ## Methods
 Header actions support the common action configuration methods (labels, icons, styles, confirmation, shortcuts, attributes, ...), which you can learn more about [here](../../actions/index.md).
-As with a [row action](./row_actions.md#authorization), a header action's button is hidden when its `Can` refuses the request.
+As with a [row action](./row_actions.md#authorization), a header action's button is hidden when its `Authorize` check refuses the request.
 
 ## Creating Records
 Header actions can open a [modal form](./row_actions.md#modal-forms) too. There's no row in a header action's route, so a form

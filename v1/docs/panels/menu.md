@@ -23,7 +23,7 @@ Panels don't have one by default. Give yours a menu with `UserMenu`, built from 
 Check the `ok` that `ctx.User()` (or `ctx.UserAs`) returns: on a panel page marked `SkipAuth()`, or a panel with no authentication, nobody may be signed in, and using the missing user panics. To build the menu in a function of its own, its return type is `*menu.MenuResolvable[*ctxpanel.PanelMenu, any]`, from `github.com/goiridium/iridium/core/layout/menu`.
 
 ## Menu actions
-Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Can` and even a `ModalForm`.
+Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Authorize` and even a `ModalForm`.
 
 Their `Callback` receives a `*ctxpanel.PanelMenu`. From there you can:
 * send the user somewhere: `ctx.Redirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
@@ -51,7 +51,7 @@ panel.NewMenuAction("language").Label("Language").Icon(icons.Languages).Submenu(
 )
 ```
 
-The items are ordinary menu actions, and an item can have a submenu of its own. A trigger can't also have a `Callback`, `URL` or `ModalForm`, and its `Can`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
+The items are ordinary menu actions, and an item can have a submenu of its own. A trigger can't also have a `Callback`, `URL` or `ModalForm`, and its `Authorize`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
 
 ## Position
 The menu opens below its button by default, and flips when there isn't room (like at the bottom of the sidebar). `Position` picks another side, using the `menu.MenuOffset...` constants from `github.com/goiridium/iridium/core/layout/menu` (`MenuOffsetBottom`, `MenuOffsetBottomEnd`, `MenuOffsetTopStart`, `MenuOffsetRight`, ...), and `OffsetPx` sets the gap between the button and the menu:
