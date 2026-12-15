@@ -1,7 +1,7 @@
 package testguide
 
 import (
-	"errors"
+	"context"
 
 	"github.com/goiridium/iridium/core/auth/user"
 )
@@ -13,12 +13,15 @@ type User struct {
 	Email string
 }
 
-func (u *User) GetID() uint             { return u.ID }
-func (u *User) GetIdentifier() string   { return u.Email }
-func (u *User) GetPasswordHash() string { return "" }
+func (u *User) GetID() string { return user.FormatID(u.ID) }
 
-func (u *User) GetByID(id uint) (user.IUser, error) { return nil, errNoUser }
+// Users finds the app's users for its sign-in (a user.Provider). A real app
+// queries its database here; the tests sign in through a guard of their own,
+// so this one finds nobody.
+type Users struct{}
 
-func (u *User) GetByIdentifier(string) (user.IUser, error) { return nil, errNoUser }
+func (Users) FindByID(ctx context.Context, id string) (user.IUser, error) { return nil, nil }
 
-var errNoUser = errors.New("no such user")
+func (Users) FindByIdentifier(ctx context.Context, identifier string) (user.IUser, error) {
+	return nil, nil
+}

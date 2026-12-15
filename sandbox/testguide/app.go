@@ -10,7 +10,7 @@ import (
 
 	pagesmodel "github.com/goiridium/iridium-docs/sandbox/pages"
 	"github.com/goiridium/iridium/config"
-	"github.com/goiridium/iridium/core/auth/user"
+	"github.com/goiridium/iridium/core/auth/sessionguard"
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/iridium"
@@ -96,14 +96,19 @@ func NewBookResource(d driver.IDriver[Book]) BookResource {
 
 // #region app
 // NewApp builds the whole app on a fresh mux. main serves it, and the tests
-// call it too, with a test config, an in-memory driver and their own auth.
-func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book], auth func(http.Handler) http.Handler) http.Handler {
+// call it too, with a test config (whose guard says who is signed in) and an
+// in-memory driver.
+func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book]) (http.Handler, error) {
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
 	admin := panel.New(mux).
 		ID("admin").
 		Path("admin").
 		PanelItems(NewBookResource(books)).
-		AuthMiddleware(auth).
+		AuthMiddleware(middleware.RequireUserAccount).
 		Middleware(
 			middleware.Recovery,
 			middleware.SecurityHeaders,
@@ -111,10 +116,9 @@ func NewApp(cfg *config.IridiumConfig, books driver.IDriver[Book], auth func(htt
 		).
 		PanelMiddleware(middleware.Spa)
 
-	iridium.NewApp(cfg).
-		RegisterPanels(admin).
-		Initialize(mux)
-	return mux
+	app.RegisterPanels(admin).Initialize(mux)
+	// Not served through app.Serve, so give each request the app here.
+	return app.Middleware(mux), nil
 }
 
 // #endregion app
@@ -127,8 +131,12 @@ func runApp(books driver.IDriver[Book]) error {
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-	user.RegisterType[*User]()
-	return http.ListenAndServe(":8080", NewApp(cfg, books, middleware.RequireUserAccount))
+	cfg.Guard = sessionguard.New(Users{}) // signs users in with a password
+	app, err := NewApp(cfg, books)
+	if err != nil {
+		return err
+	}
+	return http.ListenAndServe(":8080", app)
 	// #endregion main
 }
 

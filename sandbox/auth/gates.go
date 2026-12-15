@@ -2,6 +2,7 @@ package auth
 
 import (
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/core/context/ctxbase"
 	"github.com/goiridium/iridium/core/context/ctxform"
@@ -69,7 +70,9 @@ func callGates(ctx ctxbase.CustomContext) {
 	// #region inspect
 	response := gate.Inspect(ctx, "refund", 250)
 	if !response.Allowed {
-		logger.Info("refund refused: %s", response.Message) // "Gate 'refund' denied access"
+		// A gate's own denial has no message (why it refused is logged); a
+		// policy's auth.Deny("...") carries the message you gave it.
+		logger.Info("refund refused (%d)", response.HTTPStatus()) // 403
 	}
 	// #endregion inspect
 }
@@ -78,8 +81,9 @@ func callGates(ctx ctxbase.CustomContext) {
 func reportsPage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Reports", "reports").
 		NavIcon(icons.ChartBar).
-		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
-			return gate.Can(ctx, "view-reports")
+		// gate.Inspect answers with the auth.Response Authorize wants.
+		Authorize(func(ctx *ctxpanel.PanelPage) (auth.Response, error) {
+			return gate.Inspect(ctx, "view-reports"), nil
 		}).
 		Content(card("Reports", "Only users who pass the view-reports gate get here."))
 }

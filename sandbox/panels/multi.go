@@ -32,8 +32,12 @@ func NewStaffPanel(mux *http.ServeMux) *panel.Panel {
 
 func serveTwoPanels(cfg *config.IridiumConfig) error {
 	// #region register
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return err
+	}
 	mux := http.NewServeMux()
-	return iridium.NewApp(cfg).
+	return app.
 		RegisterPanels(
 			NewAdminPanel(mux), // /admin/...
 			NewStaffPanel(mux), // /staff/...

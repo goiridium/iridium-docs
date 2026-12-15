@@ -13,7 +13,10 @@ import (
 // Every example the docs embed must render as a whole Iridium page.
 // SANDBOX_DUMP=dir also writes each page there, for a look at the markup.
 func TestExamplesRender(t *testing.T) {
-	h := newHandler()
+	h, err := newHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
 	dump := os.Getenv("SANDBOX_DUMP")
 	for _, e := range examples.All() {
 		rec := httptest.NewRecorder()

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/layout/menu"
 	"github.com/goiridium/iridium/core/page/example"
@@ -68,7 +69,7 @@ func welcomePage() *pages.CustomPanelPage {
 		DescriptionFn(func(ctx *ctxpanel.PanelPage) (string, error) {
 			// ctx.User() gives you the user.IUser.
 			if u, ok := ctx.User(); ok {
-				return "Signed in as " + u.GetIdentifier(), nil
+				return "Signed in as user " + u.GetID(), nil
 			}
 			return "", nil
 		}).
@@ -80,19 +81,19 @@ func welcomePage() *pages.CustomPanelPage {
 
 // #endregion current-user
 
-// #region can-access
+// #region authorize-page
 func teamPage() *pages.CustomPanelPage {
 	return pages.NewCustomPanelPage("Team", "team").
 		Title("Team").
 		NavIcon(icons.Users).
-		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
+		Authorize(func(ctx *ctxpanel.PanelPage) (auth.Response, error) {
 			u, ok := ctx.UserAs[*User]()
-			return ok && u.Role == "admin"
+			return auth.AllowIf(ok && u.Role == "admin"), nil
 		}).
 		Content(card("Team", "Only admins see this page."))
 }
 
-// #endregion can-access
+// #endregion authorize-page
 
 // #region user-menu
 func userMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {

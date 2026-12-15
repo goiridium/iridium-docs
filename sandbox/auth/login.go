@@ -52,7 +52,12 @@ func loginForm() *AccountForm {
 			case err != nil:
 				return err
 			}
-			ctx.HardRedirect("/") // the panel's home page
+			// Back to the page they asked for before signing in, if any...
+			if page, ok := ctx.ReturnPage(); ok {
+				ctx.HardRedirectRaw(page)
+				return nil
+			}
+			ctx.HardRedirect("/") // ...or else the panel's home page
 			return nil
 		})
 }

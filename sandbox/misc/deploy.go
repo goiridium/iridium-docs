@@ -38,9 +38,13 @@ func productionMain() {
 		netip.MustParsePrefix("10.0.0.0/8"),
 	}
 
+	// NewApp refuses a config it can't run with (a missing key, say).
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 	mux := http.NewServeMux()
-	app := iridium.NewApp(cfg).
-		RegisterPanels(newAdminPanel(mux))
+	app.RegisterPanels(newAdminPanel(mux))
 
 	// Serve blocks until SIGINT/SIGTERM, then drains in-flight requests.
 	if err := app.Serve(mux); err != nil {

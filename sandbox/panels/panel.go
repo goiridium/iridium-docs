@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/core/context/ctxaction"
 	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/notification"
@@ -175,8 +176,8 @@ func groupsPanel(mux *http.ServeMux) *panel.Panel {
 func accessPanel(mux *http.ServeMux) *panel.Panel {
 	// #region access
 	isAdmin := func(ctx *ctxpanel.PanelPage) bool {
-		u, ok := ctx.User()
-		return ok && u.GetIdentifier() == "admin@example.com"
+		u, ok := ctx.UserAs[*User]()
+		return ok && u.Role == "admin"
 	}
 
 	return panel.New(mux).
@@ -185,14 +186,14 @@ func accessPanel(mux *http.ServeMux) *panel.Panel {
 		PanelItems(
 			example.GetDefaultDashboard(),
 			// Every page of the resource needs isAdmin.
-			NewCustomerResource().CanAccess(isAdmin),
+			NewCustomerResource().Authorize(auth.AllowWhen(isAdmin)),
 			// Both pages beneath the group need isAdmin, and Billing its own check too.
 			PanelNavGroup("Settings").
-				CanAccess(isAdmin).
+				Authorize(auth.AllowWhen(isAdmin)).
 				Children(
 					PanelCustomPage("Profile").Content(note("Profile", "Admins only.")),
 					PanelCustomPage("Billing").
-						CanAccess(canSeeBilling).
+						Authorize(canSeeBilling).
 						Content(note("Billing", "Admins who can see billing.")),
 				),
 		).
@@ -202,7 +203,7 @@ func accessPanel(mux *http.ServeMux) *panel.Panel {
 	// #endregion access
 }
 
-func canSeeBilling(ctx *ctxpanel.PanelPage) bool { return true }
+func canSeeBilling(ctx *ctxpanel.PanelPage) (auth.Response, error) { return auth.Allow(), nil }
 
 func navTopPanel(mux *http.ServeMux) *panel.Panel {
 	// #region nav-top

@@ -155,14 +155,14 @@ func signedInMenu() *menu.MenuResolvable[*ctxpanel.PanelMenu, any] {
 	// #region user
 	return panel.NewUserMenu().
 		LabelFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
-			if u, ok := ctx.User(); ok {
-				return u.GetIdentifier(), nil // e.g. their email address
+			if u, ok := ctx.UserAs[*User](); ok {
+				return u.Email, nil
 			}
 			return "Guest", nil
 		}).
 		AvatarFn(func(ctx *ctxpanel.PanelMenu) (string, error) {
 			if u, ok := ctx.User(); ok {
-				return fmt.Sprintf("/avatars/%d.png", u.GetID()), nil
+				return fmt.Sprintf("/avatars/%s.png", u.GetID()), nil
 			}
 			return "", nil
 		}).

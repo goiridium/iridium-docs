@@ -1,9 +1,11 @@
 package auth
 
 import (
-	"errors"
+	"context"
 	"strings"
 
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/sessionguard"
 	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxbase"
 )
@@ -13,7 +15,8 @@ import (
 
 // #region user
 // User is the account your users sign in with. Any type that implements
-// user.IUser works.
+// user.IUser works; GetPasswordHash (user.WithPassword) lets it sign in
+// with a password.
 type User struct {
 	ID           uint
 	Name         string
@@ -22,33 +25,38 @@ type User struct {
 	PasswordHash string
 }
 
-func (u *User) GetID() uint             { return u.ID }
-func (u *User) GetIdentifier() string   { return u.Email }
+func (u *User) GetID() string           { return user.FormatID(u.ID) } // "" until saved
 func (u *User) GetPasswordHash() string { return u.PasswordHash }
 
-// GetByID loads the signed in user, on every request.
-func (u *User) GetByID(id uint) (user.IUser, error) {
+// #endregion user
+
+// #region provider
+// Users finds the accounts for Iridium's sign-in: it's the user.Provider
+// the guard is given.
+type Users struct{}
+
+// FindByID loads the signed in user, on every request, by the ID the
+// session keeps.
+func (Users) FindByID(ctx context.Context, id string) (user.IUser, error) {
 	for _, account := range accounts {
-		if account.ID == id {
+		if account.GetID() == id {
 			return account, nil
 		}
 	}
-	return nil, errNoAccount
+	return nil, nil // no such user: not an error
 }
 
-// GetByIdentifier finds the account a sign-in names (here, by email).
-func (u *User) GetByIdentifier(identifier string) (user.IUser, error) {
+// FindByIdentifier finds the account a sign-in names (here, by email).
+func (Users) FindByIdentifier(ctx context.Context, identifier string) (user.IUser, error) {
 	for _, account := range accounts {
 		if strings.EqualFold(account.Email, identifier) {
 			return account, nil
 		}
 	}
-	return nil, errNoAccount
+	return nil, nil
 }
 
-// #endregion user
-
-var errNoAccount = errors.New("no such account")
+// #endregion provider
 
 // #region accounts
 // The docs' two accounts, both with the password "password". The hashes are
@@ -63,9 +71,10 @@ var accounts = []*User{
 
 // #endregion accounts
 
-func init() {
+// Configure sets up sign-in on the sandbox's config; main calls it.
+func Configure(cfg *config.IridiumConfig) {
 	// #region register
-	user.RegisterType[*User]()
+	cfg.Guard = sessionguard.New(Users{})
 	// #endregion register
 }
 

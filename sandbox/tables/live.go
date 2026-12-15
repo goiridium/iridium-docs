@@ -8,7 +8,9 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
-	"github.com/goiridium/iridium/network/sse"
+	"github.com/goiridium/iridium/core/iridium"
+
+	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
 // Examples for v1/docs/tables/live.md, and the polling example of index.md.
@@ -37,13 +39,15 @@ func init() {
 		// #endregion live
 	demo("live-sales", live)
 
-	go recordSales()
+	// The job needs the app, which main makes after the examples register.
+	examples.OnStart(func(app *iridium.IridiumApp) { go recordSales(app) })
 }
 
 // #region job
 // recordSales is a background job. Each time a sale comes in,
-// it tells every open "sales-feed" table to refresh itself.
-func recordSales() {
+// it tells every open "sales-feed" table to refresh itself,
+// through the app's broker.
+func recordSales(app *iridium.IridiumApp) {
 	for {
 		time.Sleep(2 * time.Second) // waiting for customers
 
@@ -52,13 +56,13 @@ func recordSales() {
 		sales[i].Amount += 25 * (1 + rand.IntN(8))
 		salesMu.Unlock()
 
-		sse.GlobalBroker.UpdateByFEID("sales-feed")
+		app.Broker().UpdateByFEID("sales-feed")
 	}
 }
 
 // #endregion job
 
-func liveExamples() {
+func liveExamples(app *iridium.IridiumApp) {
 	// #region prefix
 	// Every copy gets its own id: "sales-1a2b3c4d", "sales-5e6f7a8b", ...
 	Table(tickerDriver()).
@@ -67,12 +71,12 @@ func liveExamples() {
 	// #endregion prefix
 
 	// #region update-prefix
-	sse.GlobalBroker.UpdateByFEIDPrefix("sales")
+	app.Broker().UpdateByFEIDPrefix("sales")
 	// #endregion update-prefix
 
 	// #region for-panel
 	// Only tables open in the panel at /admin refresh
-	sse.GlobalBroker.ForPanel("/admin").UpdateByFEID("sales-feed")
+	app.Broker().ForPanel("/admin").UpdateByFEID("sales-feed")
 	// #endregion for-panel
 
 	// #region live-fn

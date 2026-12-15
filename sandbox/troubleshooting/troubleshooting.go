@@ -27,8 +27,12 @@ func appMain() {
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 	cfg.InputDebounceMs = 300
 
-	// 1. Create the app first: this is when Iridium takes your config.
-	app := iridium.NewApp(cfg)
+	// 1. Create the app first: this is when Iridium takes your config (and
+	// refuses one it can't run with, such as a missing key).
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	// 2. Then build your panels (and with them, your forms and tables).
 	mux := http.NewServeMux()

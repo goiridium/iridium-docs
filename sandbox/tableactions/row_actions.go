@@ -8,6 +8,7 @@ import (
 
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/core/collections"
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/context/ctxtable"
@@ -182,9 +183,9 @@ func init() {
 		RowAction("Refund").
 			// Runs before the callback (and before a modal form opens or
 			// submits). A refused request gets a 403.
-			Can(func(ctx *ctxtable.TableRowAction[Invoice]) bool {
+			Authorize(func(ctx *ctxtable.TableRowAction[Invoice]) (auth.Response, error) {
 				_, signedIn := ctx.User()
-				return signedIn && ctx.Model.Status != "archived"
+				return auth.AllowIf(signedIn && ctx.Model.Status != "archived"), nil
 			}).
 			Callback(func(ctx *ctxtable.TableRowAction[Invoice]) error {
 				// ...

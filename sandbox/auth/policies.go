@@ -12,7 +12,7 @@ import (
 
 // #region policy
 // accountPolicy decides what users may do with accounts: one check per
-// ability. A check gets the account Can was called with as *Account.
+// ability. A check gets the account gate.Can was called with as *Account.
 var accountPolicy = policy.For[Account]().
 	// Admins create accounts. A create check is usually given an empty record.
 	Ability("create", func(ctx ctxbase.CustomContext, _ *Account) bool {
@@ -72,7 +72,7 @@ type UserPolicy struct{}
 func (UserPolicy) Authorize(ctx ctxbase.CustomContext, ability string, args ...any) (auth.Response, bool) {
 	var target *User
 	if len(args) > 0 {
-		target, _ = args[0].(*User) // the record Can was given
+		target, _ = args[0].(*User) // the record gate.Can was given
 	}
 	current, _ := ctx.User()
 	u, signedIn := current.(*User)
@@ -137,8 +137,8 @@ func accountTableParts() {
 	// #region row-action
 	deleteAction := RowAction("delete").
 		Destructive().
-		Can(func(ctx *ctxtable.TableRowAction[Account]) bool {
-			return gate.Can(ctx, "delete", ctx.Model)
+		Authorize(func(ctx *ctxtable.TableRowAction[Account]) (auth.Response, error) {
+			return gate.Inspect(ctx, "delete", ctx.Model), nil // the policy's own denial and message
 		})
 	// #endregion row-action
 

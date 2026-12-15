@@ -2,6 +2,7 @@ package morefields
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"fmt"
 	"io"
@@ -46,7 +47,8 @@ func (d *memoryDriver) put(bucket map[string]map[string]*memoryFile, dir, uid st
 	bucket[dir][uid] = f
 }
 
-func (d *memoryDriver) Process(fs []*files.FileMetadata, tmpDirectory string) (string, error) {
+// Process keeps one upload in owner's namespace under tmpDirectory.
+func (d *memoryDriver) Process(_ context.Context, fs []*files.FileMetadata, tmpDirectory, owner string) (string, error) {
 	if len(fs) != 1 {
 		return "", fmt.Errorf("expected exactly one file, got %d", len(fs))
 	}
@@ -62,46 +64,33 @@ func (d *memoryDriver) Process(fs []*files.FileMetadata, tmpDirectory string) (s
 	uid := rand.Text()
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	d.put(d.temp, tmpDirectory, uid, &memoryFile{name: fs[0].FilenameUnsafe, mime: fs[0].MIMEType, data: data})
+	d.put(d.temp, ownerDir(tmpDirectory, owner), uid, &memoryFile{name: fs[0].FilenameUnsafe, mime: fs[0].MIMEType, data: data})
 	return uid, nil
 }
 
-func (d *memoryDriver) ProcessForOwner(fs []*files.FileMetadata, tmpDirectory, owner string) (string, error) {
-	return d.Process(fs, ownerDir(tmpDirectory, owner))
-}
-
-func (d *memoryDriver) move(fileUID, from, to string) error {
+// MoveProcessed moves an upload from owner's namespace into storage. A file
+// already stored (a resubmission) is files.ErrAlreadyStored.
+func (d *memoryDriver) MoveProcessed(_ context.Context, fileUID, storageDirectory, owner string) error {
+	from := ownerDir(storageDirectory, owner)
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if _, ok := d.storage[to][fileUID]; ok {
-		return nil // a resubmission
+	if _, ok := d.storage[storageDirectory][fileUID]; ok {
+		return files.ErrAlreadyStored
 	}
 	f, ok := d.temp[from][fileUID]
 	if !ok {
 		return fmt.Errorf("no file %s", fileUID)
 	}
 	delete(d.temp[from], fileUID)
-	d.put(d.storage, to, fileUID, f)
+	d.put(d.storage, storageDirectory, fileUID, f)
 	return nil
 }
 
-func (d *memoryDriver) MoveProcessed(fileUID, filePath string) error {
-	return d.move(fileUID, filePath, filePath)
-}
-
-func (d *memoryDriver) MoveProcessedForOwner(fileUID, filePath, owner string) error {
-	return d.move(fileUID, ownerDir(filePath, owner), filePath)
-}
-
-func (d *memoryDriver) Revert(fileUID, tmpDirectory string) error {
+func (d *memoryDriver) Revert(_ context.Context, fileUID, tmpDirectory, owner string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	delete(d.temp[tmpDirectory], fileUID)
+	delete(d.temp[ownerDir(tmpDirectory, owner)], fileUID)
 	return nil
-}
-
-func (d *memoryDriver) RevertForOwner(fileUID, tmpDirectory, owner string) error {
-	return d.Revert(fileUID, ownerDir(tmpDirectory, owner))
 }
 
 func (d *memoryDriver) Load(w http.ResponseWriter, r *http.Request, fileUID, targetedPath string) error {
@@ -117,24 +106,26 @@ func (d *memoryDriver) Load(w http.ResponseWriter, r *http.Request, fileUID, tar
 	return nil
 }
 
-func (d *memoryDriver) Delete(fileUID, storageDirectory string) error {
+func (d *memoryDriver) Delete(_ context.Context, fileUID, storageDirectory string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	delete(d.storage[storageDirectory], fileUID)
 	return nil
 }
 
-func (d *memoryDriver) FindFileByUUID(fileUID string, searchDir ...string) (string, string, error) {
+func readData(f *memoryFile) *files.FileReadData {
+	return &files.FileReadData{Name: f.name, Size: int64(len(f.data)), MIME: f.mime, Extension: filepath.Ext(f.name)}
+}
+
+// StatStorageFile is the stored file fileUID, or nil when there is none.
+func (d *memoryDriver) StatStorageFile(_ context.Context, fileUID, storageDirectory string) (*files.FileReadData, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	for _, bucket := range []map[string]map[string]*memoryFile{d.temp, d.storage} {
-		for dir, fs := range bucket {
-			if f, ok := fs[fileUID]; ok {
-				return filepath.Join(dir, f.name), f.name, nil
-			}
-		}
+	f, ok := d.storage[storageDirectory][fileUID]
+	if !ok {
+		return nil, nil
 	}
-	return "", "", fmt.Errorf("no file %s", fileUID)
+	return readData(f), nil
 }
 
 func (d *memoryDriver) list(bucket map[string]map[string]*memoryFile, dir string) map[string]*files.FileReadData {
@@ -142,27 +133,15 @@ func (d *memoryDriver) list(bucket map[string]map[string]*memoryFile, dir string
 	defer d.mu.Unlock()
 	out := map[string]*files.FileReadData{}
 	for uid, f := range bucket[dir] {
-		out[uid] = &files.FileReadData{Name: f.name, Size: int64(len(f.data)), MIME: f.mime, Extension: filepath.Ext(f.name)}
+		out[uid] = readData(f)
 	}
 	return out
 }
 
-func (d *memoryDriver) ListStorageFiles(storageDirectory string) (map[string]*files.FileReadData, error) {
+func (d *memoryDriver) ListStorageFiles(_ context.Context, storageDirectory string) (map[string]*files.FileReadData, error) {
 	return d.list(d.storage, storageDirectory), nil
 }
 
-func (d *memoryDriver) ListTempFiles(tmpDirectory string) (map[string]*files.FileReadData, error) {
-	return d.list(d.temp, tmpDirectory), nil
-}
-
-func (d *memoryDriver) ListTempFilesForOwner(tmpDirectory, owner string) (map[string]*files.FileReadData, error) {
+func (d *memoryDriver) ListTempFiles(_ context.Context, tmpDirectory, owner string) (map[string]*files.FileReadData, error) {
 	return d.list(d.temp, ownerDir(tmpDirectory, owner)), nil
-}
-
-func (d *memoryDriver) CountStorageFiles(storagePath string) (int, error) {
-	return len(d.list(d.storage, storagePath)), nil
-}
-
-func (d *memoryDriver) CountTmpFiles(tmpDirectory string) (int, error) {
-	return len(d.list(d.temp, tmpDirectory)), nil
 }

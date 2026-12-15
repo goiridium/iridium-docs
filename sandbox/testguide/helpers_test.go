@@ -2,7 +2,6 @@ package testguide
 
 import (
 	"bytes"
-	"context"
 	"encoding/base64"
 	"html"
 	"io"
@@ -16,8 +15,9 @@ import (
 	"time"
 
 	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/auth/guard"
 	"github.com/goiridium/iridium/core/auth/user"
-	"github.com/goiridium/iridium/core/context/ctxkeys"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
 // #region config
@@ -201,18 +201,37 @@ func fieldError(body, field string) string {
 // #endregion form
 
 // #region signed-in
-// signedInAs stands in for RequireUserAccount: it puts u on each request's
-// context where RequireUserAccount puts the user it loads, so pages see u
-// through ctx.User() and ctx.UserAs.
-func signedInAs(u *User) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ctx := context.WithValue(r.Context(), ctxkeys.User, user.IUser(u))
-			next.ServeHTTP(w, r.WithContext(ctx))
-		})
-	}
+// signedInAs is a guard (guard.Guard) that says every request is u's. Given
+// to the test's config in place of sessionguard, it signs u in without a
+// login form: RequireUserAccount lets u through, and pages see u through
+// ctx.User() and ctx.UserAs.
+type signedInAs struct{ user *User }
+
+func (g signedInAs) User(*http.Request) (user.IUser, error) { return g.user, nil }
+
+func (g signedInAs) LoginURL(_ *http.Request, panelPath, _ string) string {
+	return panelPath + "/login"
+}
+
+func (g signedInAs) Logout(http.ResponseWriter, *http.Request, string) (string, error) {
+	return "/", nil
 }
 
 // #endregion signed-in
+
+// #region new-app
+// newApp builds the app for a test over books, with g as its guard.
+func newApp(t *testing.T, g guard.Guard, books *[]Book) http.Handler {
+	t.Helper()
+	cfg := testConfig()
+	cfg.Guard = g
+	app, err := NewApp(cfg, slicedriver.New(books, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return app
+}
+
+// #endregion new-app
 
 var editor = &User{ID: 1, Email: "editor@example.com"}

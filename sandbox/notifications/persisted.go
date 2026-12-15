@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"sync"
@@ -21,7 +22,7 @@ import (
 // a whole app. They're compiled but never run.
 
 // SetUpInbox is shown in the docs only.
-func SetUpInbox(mux *http.ServeMux, cfg *config.IridiumConfig, admin *corepanel.Panel) {
+func SetUpInbox(mux *http.ServeMux, cfg *config.IridiumConfig, admin *corepanel.Panel) error {
 	// #region persisted-setup
 	var (
 		records   []*notification.Record
@@ -32,33 +33,40 @@ func SetUpInbox(mux *http.ServeMux, cfg *config.IridiumConfig, admin *corepanel.
 		func() *notification.Record { return &notification.Record{} },
 	)
 
-	iridium.NewApp(cfg).
-		PersistedNotifications(inbox).
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return err
+	}
+	app.PersistedNotifications(inbox).
 		RegisterPanels(admin).
 		Initialize(mux)
 	// #endregion persisted-setup
+	return nil
 }
 
-// AssignTask is shown in the docs only.
-func AssignTask(assignee user.IUser) error {
+// AssignTask is shown in the docs only. ctx is the request's context, or
+// app.Context(ctx) in a job.
+func AssignTask(ctx context.Context, assignee user.IUser) error {
 	// #region persist
 	n := notification.New("New task assigned").
 		Description("Quarterly report, due Friday.").
 		Info()
 	// Into their inbox...
-	if err := n.Persist(assignee); err != nil {
+	if err := n.Persist(ctx, assignee); err != nil {
 		return err
 	}
 	// ...and as a toast, if they have Iridium open.
-	n.SendTo(assignee)
+	n.SendTo(ctx, assignee)
 	// #endregion persist
 	return nil
 }
 
 // NightlyReport is shown in the docs only.
-func NightlyReport(admins []user.IUser) {
+func NightlyReport(app *iridium.IridiumApp, admins []user.IUser) {
 	// #region sendto
-	notification.New("Nightly report ready").Success().SendTo(admins...)
+	// A job has no request: app.Context gives it the app's settings and broker.
+	ctx := app.Context(context.Background())
+	notification.New("Nightly report ready").Success().SendTo(ctx, admins...)
 	// #endregion sendto
 }
 
@@ -70,7 +78,8 @@ func OpenTaskAction() notification.IAction {
 			if ctx.Persisted {
 				// Clicked in the inbox: mark it read and close the inbox.
 				if u, ok := ctx.User(); ok {
-					if err := notification.GetPersistedCentre().MarkRead(u.GetID(), ctx.NotificationID); err != nil {
+					rctx := ctx.Request.Context() // carries the app's inbox
+					if err := notification.CentreFrom(rctx).MarkRead(rctx, u.GetID(), ctx.NotificationID); err != nil {
 						return err
 					}
 				}

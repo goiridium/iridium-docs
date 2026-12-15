@@ -9,6 +9,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/context/ctxpanel"
 	"github.com/goiridium/iridium/core/context/ctxwidget"
@@ -135,9 +136,9 @@ func AdminPanelWithLogin(mux *http.ServeMux) *corepanel.Panel {
 func AccessExample() *pages.CustomPanelPage {
 	// #region access
 	return pages.NewCustomPanelPage("Payroll", "payroll").
-		CanAccess(func(ctx *ctxpanel.PanelPage) bool {
-			u, ok := ctx.User()
-			return ok && strings.HasSuffix(u.GetIdentifier(), "@example.com")
+		Authorize(func(ctx *ctxpanel.PanelPage) (auth.Response, error) {
+			u, ok := ctx.UserAs[*User]()
+			return auth.AllowIf(ok && strings.HasSuffix(u.Email, "@example.com")), nil
 		}).
 		Content(note("Salaries."))
 	// #endregion access
@@ -162,7 +163,7 @@ func NewCatalogueExportPage() *pages.PanelTablePage[Book] {
 					return ctx.PanelPath() + "/catalogue/export.csv", nil
 				}),
 		).
-		// Served at <panel>/catalogue/export.csv, behind the page's middleware and CanAccess.
+		// Served at <panel>/catalogue/export.csv, behind the page's middleware and Authorize.
 		CustomRoutes(func(mux wrapper.IMux) {
 			mux.HandleFunc("GET /export.csv", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "text/csv")

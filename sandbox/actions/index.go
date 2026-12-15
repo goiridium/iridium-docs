@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/core/action/actions"
 	"github.com/goiridium/iridium/core/blocks/config"
 	"github.com/goiridium/iridium/core/context/ctxaction"
@@ -18,7 +19,6 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
-	"github.com/goiridium/iridium-docs/sandbox/auth"
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
 
@@ -95,11 +95,11 @@ func exportAction() *PageAction {
 	export := Action("Export").
 		Icon(icons.Download).
 		// Checked before the callback runs (and before a modal form opens
-		// or submits): a refused request gets a 403. Where Can says no,
-		// the button is hidden too.
-		Can(func(ctx *ctxpanel.PanelPage) bool {
-			u, ok := ctx.UserAs[*auth.User]()
-			return ok && u.Role == "admin"
+		// or submits): a refused request gets a 403. Where Authorize says
+		// no, the button is hidden too.
+		Authorize(func(ctx *ctxpanel.PanelPage) (auth.Response, error) {
+			u, ok := ctx.UserAs[*User]()
+			return auth.AllowIf(ok && u.Role == "admin"), nil
 		}).
 		Callback(func(ctx *ctxpanel.PanelPage) error {
 			// ...

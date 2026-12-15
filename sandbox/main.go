@@ -5,6 +5,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 
 	iridiumconfig "github.com/goiridium/iridium/config"
@@ -15,7 +16,7 @@ import (
 
 	_ "github.com/goiridium/iridium-docs/sandbox/actions"
 	_ "github.com/goiridium/iridium-docs/sandbox/advanced"
-	_ "github.com/goiridium/iridium-docs/sandbox/auth"
+	sandboxauth "github.com/goiridium/iridium-docs/sandbox/auth"
 	_ "github.com/goiridium/iridium-docs/sandbox/columns"
 	_ "github.com/goiridium/iridium-docs/sandbox/concepts"
 	_ "github.com/goiridium/iridium-docs/sandbox/customization"
@@ -40,7 +41,7 @@ import (
 	_ "github.com/goiridium/iridium-docs/sandbox/widgets"
 )
 
-func newHandler() http.Handler {
+func newHandler() (http.Handler, error) {
 	cfg := iridiumconfig.New()
 	cfg.AppName = "Iridium"
 	cfg.InternalLogLevel = iridiumconfig.LogLevelError
@@ -49,10 +50,16 @@ func newHandler() http.Handler {
 	// form rendered before a restart must still verify after it.
 	cfg.AppKey = "aXJpZGl1bS1kb2NzLXNhbmRib3gtbm90LWEtc2VjcmV0"
 	cfg.AppEncryptionKey = "aXJpZGl1bS1kb2NzLXNhbmRib3gtbm90LXNlY3JldCE="
+	// The examples that sign in share the accounts of the auth examples.
+	sandboxauth.Configure(cfg)
 
 	// The docs' cobalt accent, applied the way an app adds its own theme.
 	asset.Register(asset.CSSURL("docs-theme", "/sandbox/rt/theme.css"))
 
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
 	panels := []*panel.Panel{panel.New(mux).
 		ID("sandbox").
@@ -64,10 +71,18 @@ func newHandler() http.Handler {
 	for _, p := range examples.Panels() {
 		panels = append(panels, p.Build(mux, "sandbox/p/"+p.Slug))
 	}
-	iridium.NewApp(cfg).
-		RegisterPanels(panels...).
-		Initialize(mux)
-	return mux
+	app.RegisterPanels(panels...).Initialize(mux)
+	// The examples' background jobs, which need the app's broker.
+	examples.Start(app)
+	// The service worker serves the mux itself, not through app.Serve, so
+	// every request is given the app here.
+	return app.Middleware(mux), nil
 }
 
-func main() { serve(newHandler()) }
+func main() {
+	h, err := newHandler()
+	if err != nil {
+		log.Fatal(err)
+	}
+	serve(h)
+}

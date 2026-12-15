@@ -3,6 +3,7 @@ package customization
 import (
 	"context"
 	"embed"
+	"log"
 	"net/http"
 	"os"
 
@@ -41,9 +42,15 @@ func exampleMain() {
 	cfg.AppKey = os.Getenv("APP_KEY")
 	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 	mux := http.NewServeMux()
-	app := iridium.NewApp(cfg).RegisterPanels( /* ... */ )
-	app.Serve(mux)
+	app.RegisterPanels( /* ... */ )
+	if err := app.Serve(mux); err != nil {
+		log.Fatal(err)
+	}
 	// #endregion main
 }
 

@@ -7,14 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goiridium/iridium/core/driver/slicedriver"
-	"github.com/goiridium/iridium/network/middleware"
+	"github.com/goiridium/iridium/core/auth/sessionguard"
 )
 
 // #region list
 func TestBookList(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
+	b := newBrowser(t, newApp(t, signedInAs{editor}, &books))
 
 	res := b.get("/admin/books")
 	if res.Code != http.StatusOK {
@@ -32,7 +31,7 @@ func TestBookList(t *testing.T) {
 // #region create
 func TestCreateBook(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
+	b := newBrowser(t, newApp(t, signedInAs{editor}, &books))
 
 	res := b.submit("/admin/books/create", url.Values{
 		"Title":  {"  The Hobbit "},
@@ -56,7 +55,7 @@ func TestCreateBook(t *testing.T) {
 // #region invalid
 func TestCreateBookNeedsATitle(t *testing.T) {
 	var books []Book
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
+	b := newBrowser(t, newApp(t, signedInAs{editor}, &books))
 
 	res := b.submit("/admin/books/create", url.Values{"Author": {"Anonymous"}})
 	if res.Code != http.StatusUnprocessableEntity {
@@ -75,7 +74,7 @@ func TestCreateBookNeedsATitle(t *testing.T) {
 // #region live
 func TestYearInTheFuture(t *testing.T) {
 	var books []Book
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
+	b := newBrowser(t, newApp(t, signedInAs{editor}, &books))
 
 	res := b.live("/admin/books/create", "Year", "3000")
 	if res.Code != http.StatusUnprocessableEntity {
@@ -91,7 +90,7 @@ func TestYearInTheFuture(t *testing.T) {
 // #region halt
 func TestDuplicateTitleIsRefused(t *testing.T) {
 	books := []Book{{ID: 1, Title: "Dune", Author: "Frank Herbert", Year: 1965}}
-	b := newBrowser(t, NewApp(testConfig(), slicedriver.New(&books, nil), signedInAs(editor)))
+	b := newBrowser(t, newApp(t, signedInAs{editor}, &books))
 
 	res := b.submit("/admin/books/create", url.Values{"Title": {"Dune"}, "Author": {"Someone"}})
 	// ctx.Halt answers 422 too, marked with X-Iridium-Halt. Its message is a
@@ -107,13 +106,16 @@ func TestDuplicateTitleIsRefused(t *testing.T) {
 // #region signed-out
 func TestSignedOutVisitorsGoToTheLoginPage(t *testing.T) {
 	var books []Book
-	app := NewApp(testConfig(), slicedriver.New(&books, nil), middleware.RequireUserAccount)
+	// Iridium's own sign-in, with nobody signed in.
+	app := newApp(t, sessionguard.New(Users{}), &books)
 
 	res := httptest.NewRecorder()
 	app.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/admin/books", nil))
 
-	if res.Code < 300 || res.Code > 399 || res.Header().Get("Location") != "/admin/login" {
-		t.Fatalf("got %d to %q, want a redirect to /admin/login", res.Code, res.Header().Get("Location"))
+	// The login page is asked to come back to the page once they sign in.
+	want := "/admin/login?return=%2Fadmin%2Fbooks"
+	if res.Code < 300 || res.Code > 399 || res.Header().Get("Location") != want {
+		t.Fatalf("got %d to %q, want a redirect to %s", res.Code, res.Header().Get("Location"), want)
 	}
 }
 

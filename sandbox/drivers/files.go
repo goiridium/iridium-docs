@@ -38,7 +38,7 @@ func localFileSnippets() {
 	// #endregion janitor
 
 	// #region stop-janitor
-	files.StopJanitor()
+	uploader.StopJanitor() // stops the janitor this uploader started
 	// #endregion stop-janitor
 }
 

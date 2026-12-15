@@ -8,6 +8,7 @@ import (
 
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/pages"
 	"github.com/goiridium/iridium/network/sse"
@@ -52,14 +53,15 @@ func init() {
 // runReport is a long running job. Each time it logs a line,
 // it tells every open "weekly-report" form to refresh itself.
 func runReport(ctx *ctxform.FormSubmit[Report], name string) {
+	broker := sse.From(ctx.Request.Context()) // the app's broker
 	startLog("Generating " + name + "...")
 	for week := 1; week <= 4; week++ {
 		time.Sleep(time.Second) // the hard work
 		appendLog(fmt.Sprintf("Week %d of 4 done", week))
-		sse.GlobalBroker.UpdateByFEID("weekly-report")
+		broker.UpdateByFEID("weekly-report")
 	}
 	appendLog("Finished.")
-	sse.GlobalBroker.UpdateByFEID("weekly-report")
+	broker.UpdateByFEID("weekly-report")
 
 	// The request is long gone, but its context still reaches
 	// the user who started the job
@@ -112,26 +114,26 @@ func snippets(reportDriver driver.IDriver[Report]) []*ReportForm {
 	return []*ReportForm{prefixed, warn}
 }
 
-func broadcasts() {
+func broadcasts(app *iridium.IridiumApp) {
 	// #region update-prefix
 	// Refreshes every form (and table) whose FEID starts with "report"
-	sse.GlobalBroker.UpdateByFEIDPrefix("report")
+	app.Broker().UpdateByFEIDPrefix("report")
 	// #endregion update-prefix
 
 	// #region for-panel
 	// Only streams opened in the panel mounted at /admin receive this
-	sse.GlobalBroker.ForPanel("/admin").UpdateByFEID("weekly-report")
+	app.Broker().ForPanel("/admin").UpdateByFEID("weekly-report")
 	// #endregion for-panel
 
 	// #region record-changed
 	// e.g. at the end of a background job that rewrote report 42
-	sse.GlobalBroker.RecordChanged("report-edit", "42", sse.RecordAdvisory{
+	app.Broker().RecordChanged("report-edit", "42", sse.RecordAdvisory{
 		Title:   "This report was regenerated",
 		Message: "Reload to see the latest numbers before you keep editing.",
 	})
 	// #endregion record-changed
 
 	// #region record-deleted
-	sse.GlobalBroker.RecordDeleted("report-edit", "42")
+	app.Broker().RecordDeleted("report-edit", "42")
 	// #endregion record-deleted
 }

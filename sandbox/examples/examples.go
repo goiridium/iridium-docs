@@ -13,6 +13,7 @@ import (
 	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/enum"
 	"github.com/goiridium/iridium/core/form"
+	"github.com/goiridium/iridium/core/iridium"
 	"github.com/goiridium/iridium/core/notification"
 	"github.com/goiridium/iridium/core/page/pages"
 	panel2 "github.com/goiridium/iridium/core/panel"
@@ -86,6 +87,21 @@ func (p PanelExample) ID() string {
 }
 
 func All() []Example { return all }
+
+var onStart []func(app *iridium.IridiumApp)
+
+// OnStart runs start with the sandbox's app once main has made it: for an
+// example's background job, which needs the app (its broker, say).
+func OnStart(start func(app *iridium.IridiumApp)) {
+	onStart = append(onStart, start)
+}
+
+// Start runs what OnStart registered. main calls it once, with its app.
+func Start(app *iridium.IridiumApp) {
+	for _, start := range onStart {
+		start(app)
+	}
+}
 
 func Pages() []pages.IPanelItem {
 	pages := make([]pages.IPanelItem, len(all))

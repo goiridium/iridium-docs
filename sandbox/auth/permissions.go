@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
+	"github.com/goiridium/iridium/bootstrap/auth"
 	"github.com/goiridium/iridium/bootstrap/auth/gate"
 	"github.com/goiridium/iridium/bootstrap/auth/policy"
 	"github.com/goiridium/iridium/core/context/ctxtable"
@@ -70,8 +71,8 @@ func accountsPage() *pages.PanelTablePage[Account] {
 				Destructive().
 				RequiresConfirmation().
 				// Hidden from users accountPolicy's "delete" refuses.
-				Can(func(ctx *ctxtable.TableRowAction[Account]) bool {
-					return gate.Can(ctx, "delete", ctx.Model)
+				Authorize(func(ctx *ctxtable.TableRowAction[Account]) (auth.Response, error) {
+					return gate.Inspect(ctx, "delete", ctx.Model), nil
 				}).
 				Callback(func(ctx *ctxtable.TableRowAction[Account]) error {
 					if err := teamAccountsDriver.Delete(ctx.Request.Context(), ctx.Model); err != nil {

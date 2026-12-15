@@ -4,6 +4,7 @@ import (
 	"errors"
 	"sync"
 
+	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
@@ -77,16 +78,17 @@ func scopedExamples() {
 	// #region scoped
 	Table().
 		DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[Employee], error) {
-			user, ok := ctx.User()
+			u, ok := ctx.User()
 			if !ok {
 				return nil, errors.New("not signed in")
 			}
-			// Managers only ever see their own reports
+			// Managers only ever see their own reports. User IDs are text:
+			// user.FormatID gives an integer key's.
 			return slicedriver.New(&rows, &rowsMu).
 				WithGlobalQuery(func(get func(i int) *Employee, n int) []int {
 					var visible []int
 					for i := 0; i < n; i++ {
-						if get(i).ManagerID == user.GetID() {
+						if user.FormatID(get(i).ManagerID) == u.GetID() {
 							visible = append(visible, i)
 						}
 					}
