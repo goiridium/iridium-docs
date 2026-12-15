@@ -1,6 +1,8 @@
 package validation
 
 import (
+	"context"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -269,6 +271,19 @@ func init() {
 		// #endregion custom
 	)
 
+	demo("validation-messages",
+		// #region messages
+		FormInput("SKU").
+			Required().
+			MaxLength(12).
+			// Keyed by the catalogue key of the message each replaces.
+			ValidationMessages(map[string]string{
+				"validation.required":   "Every product needs a SKU",
+				"validation.max_length": "A SKU has at most %d characters",
+			}),
+		// #endregion messages
+	)
+
 	demo("validation-cross-field",
 		// #region cross-field
 		FormInput("Password").
@@ -309,3 +324,46 @@ func NotReserved(words ...string) *rules.Rule {
 }
 
 // #endregion reusable-rule
+
+// #region query-rule
+// UniqueHandle is a rule that asks the database. ctxrules.Context gives it
+// the context of the request it validates, for the query (and
+// context.Background() when the rule is called outside a request).
+func UniqueHandle(taken func(ctx context.Context, handle string) (bool, error)) *rules.Rule {
+	return &rules.Rule{
+		ValidationCallback: func(ctx ctxrules.ICtxRule, value []string) error {
+			for _, v := range value {
+				exists, err := taken(ctxrules.Context(ctx), v)
+				if err != nil {
+					return err // the request fails: not a message for the user
+				}
+				if exists {
+					return rules.NewValidationError(v + " is taken")
+				}
+			}
+			return nil
+		},
+	}
+}
+
+// #endregion query-rule
+
+// #region typed-value
+// AfterStart is a rule that reads another field as a time.Time: Value
+// decodes it as that field does (its validation, its format, its zone), as
+// GetAs reads it in a field's callbacks.
+func AfterStart(ctx ctxrules.ICtxRule, value []string) error {
+	start, err := ctxrules.Value(ctx, "StartsAt", reflect.TypeFor[time.Time]())
+	if err != nil {
+		return nil // StartsAt shows its own error
+	}
+	for _, v := range value {
+		end, err := time.Parse(time.DateOnly, v)
+		if err == nil && !end.After(start.(time.Time)) {
+			return rules.NewValidationError("Ends before it starts")
+		}
+	}
+	return nil
+}
+
+// #endregion typed-value
