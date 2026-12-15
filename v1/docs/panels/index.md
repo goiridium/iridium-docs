@@ -158,7 +158,7 @@ panel.New(mux).
 * `panel.SidebarModern` (the default) keeps the sidebar collapsed to its icons until the pointer rests beside it, then opens it over the content without moving it. It closes when the pointer leaves, or on Escape. There's no top bar: the sidebar's bottom row holds a pin button that keeps the sidebar open beside the content, then your [header actions](#header-actions) and the theme and sidebar position switchers. The [notifications](#persisted-notifications) bell sits above the user menu instead, so it stays in sight while the sidebar is collapsed.
 * `panel.SidebarTraditional` keeps the sidebar beside the content, full width or collapsed to its icons, with a [top bar](#top-bar-header) above the content.
 
-`SidebarStyleFn(func(ctx *ctxbase.Context) panel.SidebarStyle)` picks the style for each request (from the signed-in user's settings, say) and takes precedence over `SidebarStyle`. Phones keep a top bar and a drawer in either style.
+`SidebarStyleFn(func(ctx *ctxbase.Context) panel.SidebarStyle)` picks the style for each request (from the signed-in user's settings, say) and takes precedence over `SidebarStyle`. Phones keep a top bar and a drawer in either style. On a phone a sideways swipe opens the drawer and a swipe back closes it. Add `data-no-swipe` to an element whose own touch gestures shouldn't open it.
 
 ## Top Bar & Header
 With left navigation in the traditional [sidebar style](#sidebar-style), your pages get a header bar along the top. It holds the sidebar collapser, your [header actions](#header-actions), and the built-in theme (light/dark) & sidebar position switchers. You can trim it down:
