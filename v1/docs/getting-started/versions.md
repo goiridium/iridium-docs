@@ -1,7 +1,7 @@
 # Versions & Upgrading
 
 ## Where Iridium is
-Iridium is in **alpha**. Releases are tagged `v0.3.0-alpha.N` (earlier ones `v0.2.0-alpha.N`, `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
+Iridium is in **alpha**. Releases are tagged `v0.4.0-alpha.N` (earlier ones `v0.3.0-alpha.N`, `v0.2.0-alpha.N`, `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
 
 What that means for you:
 * APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
