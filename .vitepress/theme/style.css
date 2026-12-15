@@ -261,15 +261,14 @@ body { -webkit-font-smoothing: antialiased; }
 /* callouts */
 .custom-block {
   border: 1px solid var(--ir-line-2);
-  border-left: 3px solid var(--ir-ink-3);
   border-radius: var(--ir-r-sm);
   background: var(--ir-bg-2);
   box-shadow: var(--ir-raise);
   color: var(--ir-ink);
 }
-.custom-block.tip { border-left-color: var(--ir-acc); }
-.custom-block.warning { border-left-color: var(--ir-warn); }
-.custom-block.danger { border-left-color: var(--ir-err); }
+.custom-block.tip { border-color: color-mix(in srgb, var(--ir-acc) 45%, var(--ir-line-2)); }
+.custom-block.warning { border-color: color-mix(in srgb, var(--ir-warn) 45%, var(--ir-line-2)); }
+.custom-block.danger { border-color: color-mix(in srgb, var(--ir-err) 45%, var(--ir-line-2)); }
 .custom-block .custom-block-title {
   font-size: 13px;
   font-weight: 600;
