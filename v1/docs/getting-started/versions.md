@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.4.0-alpha.1
-Everything here is written and checked against **v0.4.0-alpha.1**, whose changes are [below](#v0-4-0-alpha-1). If you're on an earlier alpha, read that entry before upgrading. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.4.0-alpha.2
+Everything here is written and checked against **v0.4.0-alpha.2**, whose changes are [below](#v0-4-0-alpha-2). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.4.0-alpha.1
+   go get github.com/goiridium/iridium@v0.4.0-alpha.2
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,25 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.4.0-alpha.2 {#v0-4-0-alpha-2}
+_December 15, 2026_
+
+* `ctx.PathOf("Items[1].Name")` finds a field by where its value sits in your model and returns the path `Get`, `GetAs` and
+  `Set` take, whatever grids, sections and tabs sit between; in a rule, use `ctxrules.PathOf(ctx, ...)`. When the form has no field
+  there, the error wraps `ctxform.ErrNoField`, as does the error of a `Get` or `Set` whose path leads nowhere: test for it with
+  `errors.Is`. See [by data path](../forms/reactivity.md#by-data-path).
+* With [top navigation](../panels/index.md#navigation-style), the links fade out at each end of the bar that has more links beyond
+  it. The modern sidebar's sheen is about half as strong, and a top bar gets a sheen of its own that runs left to right.
+* In Safari, switching from the top bar back to the sidebar no longer slides the sidebar in twice. On a phone, a swipe from the
+  screen's edge that goes back a page no longer opens the drawer on the page it goes back to.
+* The bundled JavaScript moves to the newest release in each major version: Alpine 3.17.6 (from 3.15.10), DOMPurify 3.5.1, for an
+  advisory about its `SAFE_FOR_TEMPLATES` option (Iridium doesn't set it), Floating UI 1.8.0, Chart.js 4.6.3 and FilePond 4.32.16.
+* <Badge type="danger" text="Breaking" /> In [CSP mode](./global_config.md#csp-mode), Alpine 3.17's CSP build refuses DOM calls
+  that write markup or attributes (`setAttribute`, `appendChild`, `insertBefore`, `createElement`, ...) and reaching a `document`
+  from an expression. Nothing fails to compile: the expression fails in the browser, so search your views and `Attributes(...)`
+  for them and move them into an `Alpine.data()` component. Two limits are gone: an expression can assign to your own data
+  (`x-model="filters.name"`), and it reads `\u0026`-style escapes, so `json.Marshal` output works in one.
 
 ### v0.4.0-alpha.1 {#v0-4-0-alpha-1}
 _December 15, 2026_
