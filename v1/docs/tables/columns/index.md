@@ -193,6 +193,7 @@ A few things to know:
 * `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is disabled, unless your app registers an `update` gate or policy for the model.
 * Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
 * `MutateStateBeforeValidation` and `AfterStateUpdated` run on the value just like in a form.
+* If a callback returns an error, your user gets an error toast, the select goes back to the stored value, and the error goes to your log and [error reporter](../../getting-started/global_config.md#error-reporter).
 
 If you already have the select in a form, hand it over with `Field` instead of configuring it twice. The column takes a copy, so the two don't affect each other:
 

@@ -55,6 +55,36 @@ and it loads the clicked row, so the form edits that record. Saving the form clo
 `ModalTitle`, `ModalDescription` and `ModalSubmitLabel` dress up the modal, and `ModalSize` (or `ModalSM`, `ModalMD`, `ModalLG`, `ModalXL`, `ModalFull`) sets its width.
 See [forms](../../forms/index.md) for everything a form can do.
 
+### A form for another model
+A row's form loads the record with the row's ID. That's what you want to edit the row, but not to add something to it, like a comment to a post: the post's ID
+is some other comment's ID too. Give such a form `Operation("create")`. It always saves a new record, and gets the row's ID from the route:
+
+```go
+tableactions.NewRowAction[Post]("comment").Label("Add comment").
+	ModalTitle("Add comment").
+	ModalForm(form.New[Comment](commentDriver).
+		Operation("create").
+		FillModel(func(ctx *ctxform.FormSubmit[Comment]) (*Comment, error) {
+			return &Comment{PostID: ctx.Param("id")}, nil // the row's ID
+		}).
+		Schema(fields.NewInput[Comment]("Text").Required()).
+		Action(func(ctx *ctxform.FormSubmit[Comment]) error {
+			_, err := ctx.Save()
+			return err
+		}))
+```
+
+If the form is over another struct of the *same* record (a smaller one, say), use `Operation("edit")`. Iridium can't tell the two apart, so a form for another
+model that sets neither stops your app as it starts.
+
+:::warning Newer than v0.4.0-alpha.2
+Up to v0.4.0-alpha.2, this form saves over the comment with the post's ID, even with `Operation("create")`. See [Unreleased](../../getting-started/versions.md#unreleased).
+:::
+
+### A form without a driver
+To ask for something that isn't a record, like the reason for a rejection, give the form no driver (`form.New[Reason](nil)`) and an `Action` of its own. It has no
+record to load, and `ctx.Param("id")` is the row's ID. Up to v0.4.0-alpha.2, such a form needs a [FillModel](../../forms/index.md#fillmodel) that returns an empty struct.
+
 ## Links
 To send your users somewhere, give the action a `URL` (or `URLFn`, which receives the row) instead of a callback. The action renders as an
 `<a href>` and goes straight there, without a round trip to your server, and `OpenInNewTab()` opens it in a new tab:

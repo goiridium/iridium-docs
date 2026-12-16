@@ -39,6 +39,33 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
+### Unreleased {#unreleased}
+_On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn't have these changes._
+
+**Saves that changed data they shouldn't**
+
+* <Badge type="danger" text="Breaking" /> A form with [`Operation("create")`](../forms/index.md#operation) has no record, even when its route names one (a row action, a page at `/{id}/...`): it starts empty, and saving creates. It used to load, and save over, the record with the route's ID, even when that was another model's ID. `ctx.GetRecordID()` is empty in such a form: read the route's value with `ctx.Param("id")`. A "duplicate" form that relied on loading the record returns the copy from [`FillModel`](../forms/index.md#fillmodel), without its ID.
+* <Badge type="danger" text="Breaking" /> Your app doesn't start when an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model) that sets no operation. Set `Operation("create")` to add a new record, or `Operation("edit")` when both structs are the same record.
+* <Badge type="danger" text="Breaking" /> A field's [`DefaultValue`](../forms/components/fields/index.md#defaultvalue) no longer replaces a value your record stores empty. To fill a column you added to existing records, backfill it. A required field that is stored empty now asks for a value on save.
+* A row action's edit form shows the zeros its record stores (`0`, `false`) instead of each field's default.
+* A time that nobody touched is saved as it was, to the fraction of a second, also in the hour that repeats when the clocks go back.
+* On a record page with its own `RecordParam`, the form of a header action loads the page's record. It opened empty and saved a new one.
+* A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and the error is logged
+  and given to your error reporter.
+
+**Layout and everything else**
+
+* A long [right-click menu](../tables/actions/context_menu.md) stays inside the window and scrolls.
+* A row action can open a form without a driver, to ask for a reason for example.
+* [Aside tabs](../forms/components/layouts/tabs.md#aside) show every tab, and sit above their content on a phone.
+* An [image column](../tables/columns/image.md#path) without an image is empty instead of showing a broken one.
+* Long labels, titles and words wrap inside cards, tables, tabs, buttons and modals instead of running out of them.
+* Printing a page prints all of it, without the navigation. A page without the panel scrolls.
+* A refused save opens the tab or wizard step with the first error, and shows the errors again each time.
+* An open modal takes the focus and keeps it, and is named by its title for screen readers.
+* Pages in a right-to-left language line up with the start of the page, and values keep their own direction.
+* A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
+
 ### v0.4.0-alpha.2 {#v0-4-0-alpha-2}
 _December 15, 2026_
 
@@ -52,17 +79,12 @@ _December 15, 2026_
   screen's edge that goes back a page no longer opens the drawer on the page it goes back to.
 * The bundled JavaScript moves to the newest release in each major version: Alpine 3.17.6 (from 3.15.10), DOMPurify 3.5.1, for an
   advisory about its `SAFE_FOR_TEMPLATES` option (Iridium doesn't set it), Floating UI 1.8.0, Chart.js 4.6.3 and FilePond 4.32.16.
-* <Badge type="danger" text="Breaking" /> In [CSP mode](./global_config.md#csp-mode), Alpine 3.17's CSP build refuses DOM calls
-  that write markup or attributes (`setAttribute`, `appendChild`, `insertBefore`, `createElement`, ...) and reaching a `document`
-  from an expression. Nothing fails to compile: the expression fails in the browser, so search your views and `Attributes(...)`
-  for them and move them into an `Alpine.data()` component. Two limits are gone: an expression can assign to your own data
-  (`x-model="filters.name"`), and it reads `\u0026`-style escapes, so `json.Marshal` output works in one.
+* <Badge type="danger" text="Breaking" /> In [CSP mode](./global_config.md#csp-mode), Alpine 3.17's CSP build refuses DOM calls that write markup or attributes (`setAttribute`, `appendChild`, `insertBefore`, `createElement`, ...) and reaching a `document` from an expression. Nothing fails to compile: the expression fails in the browser, so search your views and `Attributes(...)` for them and move them into an `Alpine.data()` component. Two limits are gone: an expression can assign to your own data (`x-model="filters.name"`), and it reads `\u0026`-style escapes, so `json.Marshal` output works in one.
 
 ### v0.4.0-alpha.1 {#v0-4-0-alpha-1}
 _December 15, 2026_
 
-<Badge type="danger" text="Breaking" /> A large release: callbacks report errors, each app keeps its own state, and signing in goes through a guard. Most of it shows up as compile errors.
-Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) lists every change with its migration, as a checklist; start with its "Do these first" section. The ones most apps meet:
+<Badge type="danger" text="Breaking" /> A large release: callbacks report errors, each app keeps its own state, and signing in goes through a guard. Most of it shows up as compile errors. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) lists every change with its migration, as a checklist; start with its "Do these first" section. The ones most apps meet:
 
 * **Callbacks return errors.** Every `...Fn` callback returns its value and an `error` (`LabelFn(func(ctx) (string, error))`, `HiddenFn(func(ctx) (bool, error))`, ...). An error fails the request: a page or table answers with an error page, an action or form with an error toast, and the error is logged and given to your [error reporter](./global_config.md#error-reporter). See [`Label` vs `LabelFn`](./concepts.md#label-vs-labelfn).
 * **`iridium.NewApp(cfg)` returns `(*IridiumApp, error)`**, and checks your config (keys, cookie prefix, ...) instead of panicking later. See [manual setup](./first_steps/manual.md).
@@ -138,9 +160,7 @@ _December 7, 2026_
 
 Superseded by alpha.3; skip it. Everything below is in alpha.3 too.
 
-* <Badge type="danger" text="Breaking" /> Iridium and [iridium-icons](https://github.com/goiridium/iridium-icons) v1.2.0 are built
-  with templ v0.3.1118, which needs Go 1.26. Code generated by an older templ no longer compiles against them (`undefined:
-  templ.RenderAttributes`), so regenerate your own templ files with the version Iridium asks for:
+* <Badge type="danger" text="Breaking" /> Iridium and [iridium-icons](https://github.com/goiridium/iridium-icons) v1.2.0 are built with templ v0.3.1118, which needs Go 1.26. Code generated by an older templ no longer compiles against them (`undefined: templ.RenderAttributes`), so regenerate your own templ files with the version Iridium asks for:
   ```sh
   go get github.com/a-h/templ@v0.3.1118
   go tool templ generate && go build ./...
@@ -149,8 +169,7 @@ Superseded by alpha.3; skip it. Everything below is in alpha.3 too.
   plain string is dropped; Alpine's `@click`, `x-on:` and `:class` are unaffected, and `templ.JSUnsafeFuncCall(...)` passes trusted
   code. URL attributes (`href`, `src`) allow only relative, http(s), mailto, tel and ftp URLs. Iridium's own images still accept
   `data:image/` and `blob:` URLs; in your own templ files use `blocks.ImageSrc(src)` for an image source.
-* <Badge type="danger" text="Breaking" /> Defining a [gate](../authentication/permissions/gates.md) name twice panics, wherever it
-  happens. It used to panic only in development after `NewApp`, and otherwise silently replaced the first gate.
+* <Badge type="danger" text="Breaking" /> Defining a [gate](../authentication/permissions/gates.md) name twice panics, wherever it happens. It used to panic only in development after `NewApp`, and otherwise silently replaced the first gate.
 * A select's [`RemoteSearchDebounce`](../forms/components/fields/select.md) sets how long a remote search waits. It used to be
   ignored in favour of a fixed 300ms; the default is now your app's `InputDebounceMs`.
 * `SearchResultsUsingUnordered` filters its options by the search text (case-insensitive), like `SearchResultsUsing`.
@@ -215,10 +234,7 @@ _December 4, 2026_
 ### v0.2.0-alpha.8
 _December 3, 2026_
 
-* <Badge type="danger" text="Breaking" /> The eleven mixed-case packages have lowercase names, following Go's convention: `ctxAction`, `ctxBase`,
-  `ctxDriver`, `ctxForm`, `ctxNotification`, `ctxPanel`, `ctxRules`, `ctxTable`, `ctxWidget`, `fieldUtil` and `formConfig` are
-  `ctxaction`, `ctxbase`, `ctxdriver`, `ctxform`, `ctxnotification`, `ctxpanel`, `ctxrules`, `ctxtable`, `ctxwidget`, `fieldutil`
-  and `formconfig`, both in import paths (`core/context/ctxform`) and as identifiers (`*ctxform.Field[T]`). In your app's module:
+* <Badge type="danger" text="Breaking" /> The eleven mixed-case packages have lowercase names, following Go's convention: `ctxAction`, `ctxBase`, `ctxDriver`, `ctxForm`, `ctxNotification`, `ctxPanel`, `ctxRules`, `ctxTable`, `ctxWidget`, `fieldUtil` and `formConfig` are `ctxaction`, `ctxbase`, `ctxdriver`, `ctxform`, `ctxnotification`, `ctxpanel`, `ctxrules`, `ctxtable`, `ctxwidget`, `fieldutil` and `formconfig`, both in import paths (`core/context/ctxform`) and as identifiers (`*ctxform.Field[T]`). In your app's module:
   ```sh
   go get github.com/goiridium/iridium@v0.2.0-alpha.8
   perl -pi -e 's/\b(ctxAction|ctxBase|ctxDriver|ctxForm|ctxNotification|ctxPanel|ctxRules|ctxTable|ctxWidget|fieldUtil|formConfig)\b/lc($1)/ge' \

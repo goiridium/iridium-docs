@@ -291,9 +291,25 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 <IridiumDemo id="forms-success-notification" />
 
 ## Other options
-* `Operation("create" | "edit" | "view" | ...)` tags the form with a string you can read back as `ctx.Operation` in your callbacks. `"view"` disables every field, and the server refuses a view form's submits and live updates (a `400`). Iridium's generated pages already set it.
+* `Operation("create" | "edit" | "view" | ...)` tells the form what it's for, see [Operation](#operation).
 * `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
 * `ID` and `IDPrefix` give the form an id the server can address, and `WarnOnRecordChange` warns editors when someone else saves the record, see [SSE](./sse.md).
+
+### Operation
+`Operation` tags the form with a string, which your callbacks read as `ctx.Operation`. Iridium's generated pages already set it. Use a value of your own if you like; these mean something to Iridium:
+
+| Operation | What it does |
+|-----------|--------------|
+| `"create"` | The form has no record, whatever its route names. It starts empty, or from [FillModel](#fillmodel), and saving creates |
+| `"edit"` | The form loads the record its route names, and saves into it |
+| `"view"` | Like `"edit"`, with every field disabled. The server refuses its submits and live updates (a `400`) |
+| *not set* | The form loads the record its route names, if there is one, and saves into it. Otherwise it creates |
+
+In a `"create"` form `ctx.GetRecordID()` is empty. `ctx.Param("id")` still reads the route, so a form that adds a comment to a post gets the post's ID there.
+
+:::warning Newer than v0.4.0-alpha.2
+Up to v0.4.0-alpha.2, a `"create"` form on a route with a record still loads that record and saves over it. See [Unreleased](../getting-started/versions.md#unreleased).
+:::
 
 <br/>
 
@@ -351,7 +367,9 @@ It's the preferred way to load data into a driverless form, since it lets Iridiu
 
 :::info Zero values
 The form shows the model as it is, zeros included: a `Quantity` of `0` renders as `0`. If a field should start empty (showing its `DefaultValue`, say), leave it empty
-in the model, e.g. with a nil pointer. Only a create form *without* `FillModel` skips zero values, since its model is the empty struct.
+in the model, e.g. with a nil pointer. Only a form for a new record *without* `FillModel` skips zero values, since its model is the empty struct.
+
+A record your driver loads keeps its empty values too: they don't turn into the field's [DefaultValue](./components/fields/index.md#defaultvalue).
 :::
 
 ### `FillState`

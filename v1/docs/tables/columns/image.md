@@ -26,7 +26,7 @@ The `Path` method allows you to set the path to fetch the image from, instead of
 
 <IridiumDemo id="image-column-path" />
 
-If the path is empty, the column falls back to the field's value.
+If the path is empty, the column falls back to the field's value. If that's empty too, so is the cell.
 
 ## Alt Text
 You can set the image's [alt](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#alt) text, which screen readers announce and browsers show when the image can't load, using the `AltPath` method (or `AltPathFn` per row):

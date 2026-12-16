@@ -141,6 +141,11 @@ when it's submitted. A successful submit closes the modal and redraws the tables
 
 See [forms](../forms/index.md) for everything a form can do, and [row actions](../tables/actions/row_actions.md#modal-forms) for modal forms that edit a table's rows.
 
+:::warning On a record page
+A header action's form loads the record its route names. If the form is for another model, give it `Operation("create")`, as on a [table's row](../tables/actions/row_actions.md#a-form-for-another-model).
+Iridium checks this as your app starts, except for an action that doesn't name its page's model (`NewHeaderAction[any]`).
+:::
+
 ## Hidden & Disabled
 A hidden action is left out of the page, a disabled one is shown greyed out and can't be clicked. Both have a static version
 (`Hidden()`, `Disabled()`) and a `*Fn` version that decides per request:
