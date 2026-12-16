@@ -46,6 +46,8 @@ You can position your tabs to the left of their content like so:
 
 <IridiumDemo id="tabs-aside" />
 
+On a phone there's no room beside the content, so the tabs sit above it.
+
 ## Tab - Title
 You're able to specify the title of your tab using the `Title` method. Without one, the tab's name is shown.
 

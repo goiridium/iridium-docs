@@ -39,6 +39,33 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
+### Unreleased {#unreleased}
+_On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn't have these changes._
+
+**Saves that changed data they shouldn't**
+
+* <Badge type="danger" text="Breaking" /> A form with [`Operation("create")`](../forms/index.md#operation) has no record, even when its route names one (a row action, a page at `/{id}/...`): it starts empty, and saving creates. It used to load, and save over, the record with the route's ID, even when that was another model's ID. `ctx.GetRecordID()` is empty in such a form: read the route's value with `ctx.Param("id")`. A "duplicate" form that relied on loading the record returns the copy from [`FillModel`](../forms/index.md#fillmodel), without its ID.
+* <Badge type="danger" text="Breaking" /> Your app doesn't start when an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model) that sets no operation. Set `Operation("create")` to add a new record, or `Operation("edit")` when both structs are the same record.
+* <Badge type="danger" text="Breaking" /> A field's [`DefaultValue`](../forms/components/fields/index.md#defaultvalue) no longer replaces a value your record stores empty. To fill a column you added to existing records, backfill it. A required field that is stored empty now asks for a value on save.
+* A row action's edit form shows the zeros its record stores (`0`, `false`) instead of each field's default.
+* A time that nobody touched is saved as it was, to the fraction of a second, also in the hour that repeats when the clocks go back.
+* On a record page with its own `RecordParam`, the form of a header action loads the page's record. It opened empty and saved a new one.
+* A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and the error is logged
+  and given to your error reporter.
+
+**Layout and everything else**
+
+* A long [right-click menu](../tables/actions/context_menu.md) stays inside the window and scrolls.
+* A row action can open a form without a driver, to ask for a reason for example.
+* [Aside tabs](../forms/components/layouts/tabs.md#aside) show every tab, and sit above their content on a phone.
+* An [image column](../tables/columns/image.md#path) without an image is empty instead of showing a broken one.
+* Long labels, titles and words wrap inside cards, tables, tabs, buttons and modals instead of running out of them.
+* Printing a page prints all of it, without the navigation. A page without the panel scrolls.
+* A refused save opens the tab or wizard step with the first error, and shows the errors again each time.
+* An open modal takes the focus and keeps it, and is named by its title for screen readers.
+* Pages in a right-to-left language line up with the start of the page, and values keep their own direction.
+* A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
+
 ### v0.4.0-alpha.2 {#v0-4-0-alpha-2}
 _December 15, 2026_
 

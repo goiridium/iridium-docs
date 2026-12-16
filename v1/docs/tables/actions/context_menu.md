@@ -14,5 +14,6 @@ Everything from the [grouped row actions](./grouped_row_actions.md) page applies
 The `⋮` trigger stays in each row too, so the actions remain reachable for users who don't think to right-click.
 
 A few things to keep in mind:
+* A menu taller than the window scrolls, so every action can be reached.
 * `RightClickContextMenu()` does nothing without `GroupedActions(...)` on the table.
 * It's opt-in, and takes an optional `bool` (`RightClickContextMenu(false)` turns it back off). `RightClickContextMenuFn` decides per request.
