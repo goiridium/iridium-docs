@@ -59,7 +59,7 @@ templ GoodComponent(userValue string) {
 ```
 *Always JSON-encode user values that Alpine will evaluate. See more [here](https://templ.guide/security/injection-attacks)*.
 
-In [CSP mode](./global_config.md#csp-mode), encode them with `csp.AlpineJSON` instead: Alpine's CSP build can't read the `\u0026`-style escapes `json.Marshal` and `templ.JSONString` write for `&`, `<` and `>`.
+The same encoding works in [CSP mode](./global_config.md#csp-mode), which reads the `\u0026`-style escapes `json.Marshal` and `templ.JSONString` write for `&`, `<` and `>`; `csp.AlpineJSON` writes those characters as they are.
 
 Note: this protects against JS injection in `x-data`, `x-on`, etc., but is not sufficient if the value is later rendered as HTML via `x-html`. In that case, sanitize it with [DOMPurify](https://github.com/cure53/DOMPurify) before rendering, or better yet, avoid `x-html` with user-sourced content entirely.
 

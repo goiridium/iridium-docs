@@ -306,9 +306,9 @@ Iridium renders its own `htmx-config` meta tag first in the `<head />`, and htmx
 
 Loads Alpine.js's [CSP build](https://alpinejs.dev/advanced/csp) and htmx's CSP extension, so your panels run under a `Content-Security-Policy` without `'unsafe-eval'`.
 
-Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, assigning to a property (`x-model="filters.name"`), and string escapes other than `\n`, `\t`, `\r`, `\\` and quotes. Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
+Alpine expressions in your views and [attributes](../advanced/attributes.md) (e.g. `x-init`, `@click`) still work, but the CSP build parses them itself and refuses some constructs: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`. As an expression runs, it also refuses DOM calls that write markup or attributes (`setAttribute`, `appendChild`, `insertBefore`, `createElement`, ...), reaching a `document`, and assigning to a DOM object's property (`$el.textContent = ...`). Assigning to your own data (`x-model="filters.name"`) works. Move such logic into a component registered with `Alpine.data()` in a registered script, and call it from the expression.
 
-JSON written into an expression must not use unicode escapes (`\u0026`), which Go's `encoding/json` writes for `&`, `<` and `>`. Build it with `csp.AlpineJSON` (from `github.com/goiridium/iridium/core/security/csp`) instead:
+JSON written into an expression reads as Go's `encoding/json` writes it, `\u0026`-style escapes included, with one exception: a backspace or a form feed, which Go writes as `\b` and `\f`, reads as the letter `b` or `f`. `csp.AlpineJSON` (from `github.com/goiridium/iridium/core/security/csp`) writes `&`, `<` and `>` as they are, which keeps the attribute short:
 
 ```go
 data, err := csp.AlpineJSON(map[string]string{"name": name})
@@ -318,7 +318,7 @@ if err != nil {
 attrs := templ.Attributes{"x-data": "profile(" + data + ")"}
 ```
 
-It's meant for ids, names and similar text: control characters other than `\n`, `\t` and `\r` keep their `\u` escapes, which the CSP build can't read.
+Either way, keep JSON in an expression to ids, names and similar text.
 
 :::warning
 CSP mode needs `middleware.SecurityHeadersCSP` mounted on your panel, in place of `middleware.SecurityHeaders`. It gives each request the nonce the page's scripts and htmx attributes carry, and sends the policy. Without it there is no nonce, htmx refuses to run, and nothing in your panel responds.

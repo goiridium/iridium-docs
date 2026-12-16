@@ -67,7 +67,7 @@ So under CSP mode, avatars from another host, Google Fonts and calls to outside 
 :::warning
 CSP mode needs `middleware.SecurityHeadersCSP` on your panel, in place of `SecurityHeaders`: it creates each request's nonce and sends the policy. Without it, htmx refuses to run and nothing in your panel responds.
 
-Certain Alpine expressions **will no longer work**, in both the attribute system and your custom templ components: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, and assigning to a property (`x-model="filters.name"`).
+Certain Alpine expressions **will no longer work**, in both the attribute system and your custom templ components: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, DOM calls that write markup or attributes (`setAttribute`, `appendChild`, ...), and assigning to a DOM object's property (`$el.textContent = ...`).
 Such behaviour must instead be registered with `Alpine.data()` in a registered script. Your own inline `<script>` and `<style>` tags need the page's nonce, and hand-written htmx elements need `csp.HTMXNonceAttrs(ctx)`.
 
 htmx runs the `<script>` tags in the HTML it swaps in. Under CSP mode they only run if they come from your own site or carry the page's nonce, so never serve user uploads as JavaScript from your own domain.
