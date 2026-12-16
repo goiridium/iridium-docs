@@ -268,7 +268,7 @@ There are no absolute paths: to reach the top of your form, climb out with `..` 
 [repeater reactivity](./components/layouts/repeater.md#reactivity).
 
 A path that doesn't lead to a field is a bug in your form, not something your users can cause. With `EnableInternalAsserts` on (the default in development), Iridium panics
-so you spot the typo straight away; otherwise it logs the problem and `GetAs`/`Set` return an error.
+so you spot the typo straight away; otherwise it logs the problem and `GetAs`/`Set` return an error that wraps `ctxform.ErrNoField`.
 
 ### Inward
 In this example, we'll navigate into a `FormGrid` to set a value:
@@ -290,6 +290,23 @@ Pathing is relative, so if two elements are within the same layout, they can dir
 <<< @/sandbox/reactivity/reactivity.go#path-relative{go}
 
 <IridiumDemo id="reactivity-path-relative" />
+
+### By data path
+Code that knows your model's fields but not your form's layout (a rule shared by several forms, say) can ask for the path rather than spell it out.
+`ctx.PathOf` takes where the field's value sits in your model, struct fields joined with `.` and a repeater's row in brackets, and returns the path
+`GetAs`, `Get` and `Set` take, whatever grids, sections and tabs sit between:
+
+```go
+path, err := ctx.PathOf("Items[1].Name")
+if errors.Is(err, ctxform.ErrNoField) {
+	// the form has no field for Items[1].Name
+}
+name, err := ctx.Get(path)
+```
+
+A model field your form doesn't edit, or a row that doesn't exist, is an answer rather than a bug, so `PathOf` doesn't panic: its error wraps `ctxform.ErrNoField`.
+So does the error of a `Get` or `Set` whose row doesn't exist. Test for it with `errors.Is`, never by its message. In a [rule](./validation.md#custom-rules),
+use `ctxrules.PathOf(ctx, "Items[1].Name")`; `ctxrules.ErrNoField` is the same error.
 
 ## Chains
 When you use `Set` inside one form element to set the value of another, Iridium also runs any `AfterStateUpdated` methods attached to that form element

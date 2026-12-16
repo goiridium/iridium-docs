@@ -452,6 +452,8 @@ A rule reads other fields as text through `ctx`. For another field's typed value
 
 <<< @/sandbox/validation/validation.go#typed-value{go}
 
+A rule that knows the model's field but not where the form puts it gets the path from `ctxrules.PathOf(ctx, "Address.City")`; see [by data path](./reactivity.md#by-data-path).
+
 Inside any field callback (a `ValidateFn`, a `MutateStateBeforeValidation` hook, ...) you can also call `ctx.Fail("message")`
 to fail the field with your message without returning an error.
 
