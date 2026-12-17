@@ -26,6 +26,7 @@ export default defineConfig({
         logo: '/logo.svg',
         nav: [
             { text: 'Docs', link: '/v1/docs/getting-started/', activeMatch: '/v1/docs/' },
+            { text: 'Laravel', link: '/v1/laravel/', activeMatch: '/v1/laravel/' },
             { text: 'Site', link: 'https://goiridium.dev' },
             { text: 'Demo', link: 'https://demo.goiridium.dev/admin/login' },
             { text: 'Plugins', link: '/v1/docs/plugins/' },
@@ -49,6 +50,54 @@ export default defineConfig({
             copyright: 'Copyright © 2025-present August Sosick',
         },
         sidebar: {
+            '/v1/laravel/': [
+                {
+                    text: 'Iridium for Laravel',
+                    items: [
+                        { text: 'Introduction', link: '/v1/laravel/' },
+                        { text: 'Install', link: '/v1/laravel/install' },
+                        { text: 'How It Works', link: '/v1/laravel/how-it-works' },
+                    ],
+                },
+                {
+                    text: 'Users',
+                    items: [
+                        { text: 'Signing In', link: '/v1/laravel/sign-in' },
+                        { text: 'Authorization', link: '/v1/laravel/authorization' },
+                    ],
+                },
+                {
+                    text: 'Data',
+                    items: [
+                        { text: 'Models', link: '/v1/laravel/models' },
+                        { text: 'Validation', link: '/v1/laravel/validation' },
+                        { text: 'Files', link: '/v1/laravel/files' },
+                    ],
+                },
+                {
+                    text: 'Background Work',
+                    items: [
+                        { text: 'Live Updates', link: '/v1/laravel/live-updates' },
+                        { text: 'Notifications & Queues', link: '/v1/laravel/notifications' },
+                        { text: 'Failed Jobs & Workflow Runs', link: '/v1/laravel/queues' },
+                        { text: 'Flags & Cache', link: '/v1/laravel/flags-and-cache' },
+                    ],
+                },
+                {
+                    text: 'Operations',
+                    items: [
+                        { text: 'Logs & Errors', link: '/v1/laravel/logging' },
+                        { text: 'Testing', link: '/v1/laravel/testing' },
+                        { text: 'Known Gaps', link: '/v1/laravel/known-gaps' },
+                    ],
+                },
+                {
+                    text: 'Iridium Docs',
+                    items: [
+                        { text: 'Back to the main docs', link: '/v1/docs/getting-started/' },
+                    ],
+                },
+            ],
             '/v1/docs/' : [
             {
                 text: 'Getting Started',
