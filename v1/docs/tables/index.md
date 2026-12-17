@@ -182,8 +182,8 @@ A table answers these keys while focus is inside it, or anywhere on a page that 
 | --- | --- | --- |
 | Left arrow, Page Up | Previous page | Page Up scrolls up by the visible rows |
 | Right arrow, Page Down | Next page | Page Down scrolls down by the visible rows |
-| Home | First page | Scrolls to the first row, reloading page 1 if the loaded rows have moved past it |
-| End | Last page | Scrolls to the last row, reloading at the last page if the loaded rows haven't reached it |
+| Home | First page | Goes to the first row |
+| End | Last page | Goes to the last row |
 
 ## Infinite Scrolling
 You can enable infinitely scrolling tables by applying the `InfiniteScroll` method:
@@ -192,16 +192,24 @@ You can enable infinitely scrolling tables by applying the `InfiniteScroll` meth
 
 <IridiumDemo id="tables-infinite" :min-height="560" />
 
-*Infinite scroll loads around 30 rows (whole pages) to start, then the first of your [PerPage](#pagination) sizes for each additional request.*
+*The scrollbar stands for every row: drag it anywhere, and the rows there load once you stop.*
+
+Infinite scroll loads around 30 rows (whole pages) to start, then pages of the first of your [PerPage](#pagination) sizes as you scroll.
+The scrollbar covers every row of the result, not only the rows loaded so far, so it keeps its length while you scroll. A drag of it, a click
+in its track, Home and End go straight to their place, and the rows there load in one request once the scrolling pauses, with placeholder
+lines until they arrive. The row you're looking at stays where it is while rows load above it or are dropped.
 
 `InfiniteScrollingBottomBar()` shows the record count below the table. `InfiniteScrollFn` and `InfiniteScrollingBottomBarFn` are their callback aliases, and
-`InfiniteRowAttributes` adds [attributes](../advanced/attributes.md) to the row that asks for the next page.
+`InfiniteRowAttributes` adds [attributes](../advanced/attributes.md) to the two elements that stand in for the rows not loaded, which send the requests for rows
+(an `hx-include` of a form beside the table, say).
 
 ### Notes
 * There are no pagination options while infinitely scrolling.
-* The browser keeps a window of up to 10 pages. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back up.
-* [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, so they play nicely with infinite scroll.
+* The browser keeps a window of up to 10 pages, or 500 rows when pages are large. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back.
+* The scrollbar's length comes from the total your driver reports. A driver whose total only says whether there are more rows gets a scrollbar that grows as rows load.
+* [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, and keep the row you're looking at where it is.
 * Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
+  Rows added or removed above the loaded pages move the rows a live refresh brings by as many.
 * There's no cursor pagination yet. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
 * Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="Restoring them would mean caching the loaded rows. It may come in a later release."/>
 

@@ -24,7 +24,7 @@ Hardcoded attributes you write yourself are fine. To get data into a script, pas
 | [Form fields](../forms/components/fields/index.md#attributes) | `Attributes` / `AttributesFn` | The field's `<input/>` (or `<select/>`, `<textarea/>`, ...) |
 | [Layouts](../forms/components/layouts/index.md) | `Attributes` / `AttributesFn` | The layout's element: a grid, card, fieldset, the tabs, repeater and wizard containers, a wizard step, and a tab's button |
 | [Actions](../actions/index.md#attributes-client-side) | `Attributes` / `AttributesFn` | The action's `<button/>` |
-| [Tables](../tables/index.md) | `Attributes` / `AttributesFn`, `RowAttributes` / `RowAttributesFn`, `InfiniteRowAttributes` / `InfiniteRowAttributesFn` | The table's root element, each `<tr>`, and the row that loads the next page |
+| [Tables](../tables/index.md) | `Attributes` / `AttributesFn`, `RowAttributes` / `RowAttributesFn`, `InfiniteRowAttributes` / `InfiniteRowAttributesFn` | The table's root element, each `<tr>`, and the two elements of an infinite table that stand in for the rows not loaded, which load them |
 | [Columns](../tables/columns/index.md) | `CellAttributes` / `CellAttributesFn`, `ComponentAttributes` / `ComponentAttributesFn` | Each cell's `<td>`, and the element inside it (the text, badge, icon or image) |
 | [Filters](../tables/filters/index.md) | `Attributes`, and `TabsAttributes` / `TabsAttributesFn` on tab filters | The filter's input, or single tab buttons |
 | [Pages](../pages/index.md) | `Attributes`, `HeaderAttributes` | The page's root element and its header |

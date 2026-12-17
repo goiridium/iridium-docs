@@ -53,6 +53,15 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and the error is logged
   and given to your error reporter.
 
+**Infinite tables**
+
+* <Badge type="danger" text="Breaking" /> An [infinite table](../tables/index.md#infinite-scrolling)'s scrollbar stands for every row of the result,
+  not only the rows loaded so far: it keeps its length while you scroll, and a drag of it, a click in its track, Home and End go straight there.
+  The rows load where you stop, with placeholder lines until they arrive. The back-to-top button is gone: Home goes to the top.
+  `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded, which send the requests for rows. No row carries
+  `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
+* A live infinite table whose refresh fails (an error from your server) goes on loading rows and refreshing. It used to stop until the page was reloaded.
+
 **Layout and everything else**
 
 * A long [right-click menu](../tables/actions/context_menu.md) stays inside the window and scrolls.

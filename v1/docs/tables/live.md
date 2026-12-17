@@ -43,7 +43,7 @@ Call `UpdateByFEID` after your change is committed, not before. Otherwise the re
 When a live table refreshes:
 * Only its rows are fetched again, with the user's current search, filters, sorts and page. The rest of the table (and what the user is typing) is left alone.
 * Rows that disappeared are dropped from the user's selection.
-* An infinitely scrolling table re-fetches the pages it has loaded, up to 500 rows in total (the most recent pages, if it has loaded more), and keeps its scroll position.
+* An infinitely scrolling table re-fetches the pages it has loaded, and keeps the row you're looking at where it is, even while you scroll.
 * A burst of updates is coalesced: the table refreshes at most every 400ms or so, and never runs two refreshes at once.
 * A browser tab that's hidden stops listening, and refreshes the table once it's shown again (or after its connection comes back), since the
   updates it missed are gone.
