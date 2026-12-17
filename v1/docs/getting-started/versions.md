@@ -75,6 +75,29 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Pages in a right-to-left language line up with the start of the page, and values keep their own direction.
 * A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
 
+**Uploads**
+
+* A [file upload](../forms/components/fields/file_upload.md) keeps its files through live updates, a field hidden and shown again, a duplicated repeater row, and a modal over a page with the same field. Undoing or replacing an upload, even one still on its way, no longer stops the form from saving.
+* A field with several files keeps them in the order stored, and removing the last one stores an empty list instead of `[""]`.
+* [`MaxSizeBytes`](../forms/components/fields/file_upload.md#max-size-bytes) is checked in the browser to the byte, and sizes are counted in units of 1024 bytes there too. Limits set with a callback follow live updates.
+* More files than a field takes, or a file of a type it doesn't take, get a message that says what the field takes.
+
+**Date pickers**
+
+* A date typed into a picker with [`AllowInput`](../forms/components/fields/time.md#allow-input) is sent when the user leaves the box. Clearing a range is sent too, so a cleared [range filter](../tables/filters/time.md#range) stops filtering.
+* A live update that changes a picker's limits or other settings applies them, and leaves an open calendar, an inline calendar, `altInput` and a phone's own input in place.
+* A stored date outside the [limits](../forms/components/fields/time.md#min-max-date) is shown, and a cleared time stays cleared. In Arabic and Korean, opening a picker no longer turns an afternoon time into a morning one.
+
+**Live fields that lock others**
+
+* A live change that makes a field read-only, disabled or hidden no longer ends with "This form can no longer be continued" when that field had just been edited, held a typed password or a new upload, or was changed and changed back. An edit made while the change was on its way is dropped, and the field shows the server's value.
+
+**Repeaters and selects**
+
+* A [repeater's](../forms/components/layouts/repeater.md) `DeletableFn`, `ReorderableFn`, `DuplicableFn`, `CollapsibleFn` and `DisabledFn`, and those of a key-value field, can read the fields beside it. Rows keep their own state when another row is removed, duplicated or dragged, and a native select works in a row.
+* A select that a live update disables keeps its label, and its list closes.
+* A field's wrapper carries `data-readonly` while the field is read-only, beside `data-disabled`.
+
 ### v0.4.0-alpha.2 {#v0-4-0-alpha-2}
 _December 15, 2026_
 

@@ -64,6 +64,12 @@ Each one has a `*Fn` variant (`ReorderableFn`, `DeletableFn`, `DuplicableFn`) th
 
 <<< @/sandbox/misc/repeater/repeater.go#actions-fn{go}
 
+These callbacks run once for the whole repeater, so they can read the fields beside it, as `Name` here, and every row follows the answer.
+
+:::warning Newer than v0.4.0-alpha.2
+Up to v0.4.0-alpha.2, these callbacks also run inside each row, where the fields beside the repeater can't be found: in development the page answers 500 as soon as the record has a row, and in production each row loses the option. See [Unreleased](../../../getting-started/versions.md#unreleased).
+:::
+
 <IridiumDemo id="repeater-actions-fn" :min-height="360" />
 
 ## Min & Max Count {#min-max-count}

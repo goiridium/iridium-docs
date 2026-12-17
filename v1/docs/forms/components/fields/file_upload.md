@@ -141,6 +141,8 @@ Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../gett
 
 <IridiumDemo id="file-upload-max-size" :min-height="160" />
 
+The browser checks it to the byte as well, and shows sizes in units of 1024 bytes, as the server counts them: a limit of 5 MB is 5,242,880 bytes.
+
 *Checked on every upload.*
 
 ## Storage Max File Count
@@ -153,7 +155,8 @@ The `StorageMaxFileCount` option sets the maximum number of files your field can
 
 <IridiumDemo id="file-upload-max-count" :min-height="220" />
 
-On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted.
+On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted. When more files are
+dropped or picked at once than the field takes, none of them is added, and a message says how many it takes.
 
 *If you don't set a [TempMaxFileCount](#temp-max-file-count), it's 3 times the StorageMaxFileCount.*
 
@@ -276,5 +279,5 @@ Your field's ordinary rules (`Required`, `Rules`, `ValidateFn`, ...) check the f
 <IridiumDemo id="file-upload-required" :min-height="160" />
 
 ### Client side
-FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
+FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. Options set with a callback, such as `MaxSizeBytesFn`, follow live updates. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
 file upload component yourself.

@@ -192,6 +192,9 @@ You can let your users type their dates directly into the input box:
 
 What's typed must match your [display format](#display-format). See flatpickr's [allowInput](https://flatpickr.js.org/options/).
 
+The picker reads a typed date when the user leaves the box, with Tab, Enter, Escape or a click elsewhere, and a live field sends it then. A date
+outside the [bounds](#min-max-date) empties the box.
+
 ## Native Mobile
 By default, Iridium always uses the flatpickr picker, even on mobile devices. You can let mobile browsers use their own native date picker instead:
 
@@ -200,7 +203,8 @@ By default, Iridium always uses the flatpickr picker, even on mobile devices. Yo
 <<< @/sandbox/morefields/time.go#native-mobile-fn{go} [callback]
 :::
 
-This is the inverse of flatpickr's [disableMobile](https://flatpickr.js.org/mobile-support/) option.
+This is the inverse of flatpickr's [disableMobile](https://flatpickr.js.org/mobile-support/) option. The phone's own input takes the field's label,
+error and description, and stays in place through live updates.
 
 ## Min & Max Date
 You can set the earliest and latest dates selectable in your calendar:
@@ -221,6 +225,10 @@ A bound like `time.Now()` above is computed once, when your form is built. Use `
 in a long-running server.
 
 With `ShowTime`, the picker also limits the times on the bound's day: `MinDate(time.Now())` offers today from the current minute on.
+
+Bounds from `MinDateFn` and `MaxDateFn` can follow another field: when a live update changes them, the calendar takes the new ones. A stored date
+outside the bounds is still shown, and the calendar opens on the nearest month with a day that can be chosen. The server's rule applies to it when
+the form is saved.
 
 ## Whitelist Dates
 You can restrict your calendar to a set of allowed dates:
@@ -257,6 +265,9 @@ You can pass your own [flatpickr options](https://flatpickr.js.org/options/) to 
 <IridiumDemo id="time-custom-config" :min-height="380" />
 
 Your options are merged into the ones Iridium generates. Where they conflict, your options win, except for `disableMobile` (use [NativeMobile](#native-mobile)) and `dateFormat` when you've also set a [DisplayFormat](#display-format).
+
+When a live update changes the options `CustomConfigFn` returns, the picker is built again with them. An `inline` calendar and an `altInput` stay in
+place through live updates, and the `altInput` takes the field's label and keys.
 
 :::warning
 Options passed this way are client-side only. Unlike [MinDate](#min-max-date) and friends, Iridium doesn't add a server-side rule for them, so make sure to add the appropriate [rules](../../validation.md) (like `DateAfter`, `DateBeforeOrEqual`, ...).

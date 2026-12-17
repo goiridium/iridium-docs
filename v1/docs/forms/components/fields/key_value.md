@@ -45,9 +45,14 @@ Rows can't be reordered by default. `Reorderable()` (or `ReorderableFn`) adds a 
 <IridiumDemo id="key-value-reorderable" :min-height="380" />
 
 ## Deletable
-Rows can be deleted by default. `Deletable(false)` (or `DeletableFn`) removes the delete buttons, and the server refuses to delete a row:
+Rows can be deleted by default. `Deletable(false)` (or `DeletableFn`) removes the delete buttons, and the server refuses to delete a row. Like the
+other callbacks of the field, `DeletableFn` runs once for the field, so it can read the fields beside it:
 
 <<< @/sandbox/misc/keyvalue/keyvalue.go#deletable{go}
+
+:::warning Newer than v0.4.0-alpha.2
+Up to v0.4.0-alpha.2, these callbacks also run inside each row, where the fields beside the key-value field can't be found: in development the page answers 500 as soon as the record has a row, and in production each row loses the option. See [Unreleased](../../../getting-started/versions.md#unreleased).
+:::
 
 <IridiumDemo id="key-value-deletable" :min-height="380" />
 

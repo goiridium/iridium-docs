@@ -31,7 +31,7 @@ Read them with the filter's `Range()`, which returns the first and last day (the
 
 <IridiumDemo id="filter-time-range" :min-height="420" />
 
-`Range()` reports `false` when the filter holds no days. It also reads the older `2006-01-02 to 2006-01-09` form, so links made before
+Clearing the picker removes the filter. `Range()` reports `false` when the filter holds no days. It also reads the older `2006-01-02 to 2006-01-09` form, so links made before
 ranges were sent as two values keep working.
 
 ## Multiple

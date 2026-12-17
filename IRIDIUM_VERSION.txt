@@ -66,6 +66,13 @@ Updated:   2026-12-16, ahead of the next release: the stress test fixes on
            entry and on the pages they change, marked as newer than
            v0.4.0-alpha.2. The sandbox stays on that tag. When the release
            is tagged, rename the entry and drop the "Newer than" notes.
+Updated:   2026-12-17, ahead of the next release: round two of the stress
+           test fixes, on Iridium's main (c07eddd56), joins the Versions
+           page's Unreleased entry, with the pages it changes: uploads, date
+           pickers, time filters, repeaters, key-value fields and the local
+           file driver. The repeater and key-value pages mark the change to
+           their callbacks as newer than v0.4.0-alpha.2. It sits on dev
+           until the release is tagged.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
     github.com/goiridium/iridium v0.4.0-alpha.2

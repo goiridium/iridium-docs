@@ -91,6 +91,8 @@ Every method but `Load` (which has the request) runs in `ctx`, the request's con
 
 * `StatStorageFile` returns one stored file, or `nil, nil` when there is none: an object store's HEAD, a database's lookup by key. Iridium looks the files a value refers to up this way, one at a time, rather than listing the directory.
 * `ListStorageFiles` lists a directory. Iridium only calls it to enforce a field's [`StorageMaxDirSize`](../../forms/components/fields/file_upload.md).
+* `ListTempFiles` lists one draft's temporary files. Iridium calls it to enforce the temporary limits, to check that a file a form names is one of
+  the draft's uploads, and when it renders a field that holds a file it hasn't stored yet, to describe that upload to the browser.
 * When `MoveProcessed` finds the file already in storage (another submit of the same form stored it), return `files.ErrAlreadyStored`. Iridium then knows this save didn't store the file, and won't delete it if the save fails.
 
 ## Limitations
