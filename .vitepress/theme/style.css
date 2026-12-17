@@ -178,6 +178,15 @@ body { -webkit-font-smoothing: antialiased; }
 .VPNavBarMenuLink:hover,
 .VPNavBarMenuLink.active { color: var(--ir-ink) !important; }
 .VPNavBarMenuLink.active { box-shadow: inset 0 -2px 0 var(--ir-acc); }
+/* room in the top bar for the GitHub button where space is tight */
+@media (min-width: 960px) and (max-width: 1120px) {
+  .VPNavBarMenuLink,
+  .VPNavBarMenuGroup .button { padding: 0 8px !important; }
+  .VPNavBarSearch .DocSearch-Button-Keys { display: none !important; }
+}
+@media (max-width: 420px) {
+  .VPNavBarTitle .title::after { display: none !important; }
+}
 .VPNavBarSearch .DocSearch-Button,
 .VPNavBarSearchButton {
   border: 1px solid var(--ir-line-2) !important;
