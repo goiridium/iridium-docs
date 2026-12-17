@@ -1,6 +1,19 @@
 import { defineConfig } from 'vitepress'
 import { forge } from './shiki-forge'
 
+// Runs before VitePress picks the theme. The docs used to save 'light' for every visitor on their first page, whatever
+// their system's setting, so that value is dropped once. A browser that reports no preference gets dark.
+const themeInit = `;(() => {
+  try {
+    const key = 'vitepress-theme-appearance', done = 'ir-theme-follows-system'
+    if (!localStorage.getItem(done)) {
+      if (localStorage.getItem(key) === 'light') localStorage.removeItem(key)
+      localStorage.setItem(done, '1')
+    }
+    if (!localStorage.getItem(key) && !matchMedia('(prefers-color-scheme: light)').matches && !matchMedia('(prefers-color-scheme: dark)').matches) localStorage.setItem(key, 'dark')
+  } catch { /* storage is blocked */ }
+})()`
+
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
     title: "Iridium Documentation",
@@ -10,8 +23,8 @@ export default defineConfig({
     // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
     // README.md is the repository's readme (how to build this site), not a docs page.
     srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'README.md'],
-    // Light by default, like goiridium.dev; the toggle switches to dark.
-    appearance: { initialValue: 'light' },
+    // Follows the visitor's system, like goiridium.dev; the toggle overrides it.
+    appearance: true,
     markdown: {
         theme: { light: forge, dark: forge },
     },
@@ -305,6 +318,7 @@ export default defineConfig({
         },
     },
     head: [
+        ['script', { id: 'ir-theme-init' }, themeInit],
         ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
         ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
         ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
