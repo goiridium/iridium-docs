@@ -20,11 +20,6 @@ laravel serve   # then open /admin
 
 When `models.User` is a Laravel user (it has `auth.Authenticatable`'s methods), the panel signs users in with Laravel's session. The installer leaves files that already exist alone; `--force` writes them again.
 
-After upgrading the plugin, write the agent skill again without touching anything else:
-```sh
-laravel iridium:install --skill
-```
-
 `iridium:make-resource Post` writes `iridium/resources/post_resource`, a table, forms and pages on [`laraveldriver`](./models.md). It adds the resource to the admin panel's items and runs `go generate` for the typed helpers Iridium's alias generator writes (`TextColumn("Title")`, `FormInput("Title")`, ...). `--no-generate` leaves that step to you.
 
 The table, forms and view page start with the model's fields:
@@ -95,6 +90,15 @@ Each option returns the plugin, so they chain:
 | `WithGORM(...)` | Open a GORM pool for panels still on Iridium's `gormdriver`. [Models](./models.md#panels-on-gorm) |
 | `RelayDatabase()` | Carry live updates between processes. [Live updates](./live-updates.md#across-processes) |
 | `Notifications()` | Give the panels an inbox. [Notifications](./notifications.md) |
+
+`RelayDatabase()` and `Notifications()` each keep a table in your app's database. Run `laravel migrate` after adding one.
+
+## Upgrading
+After upgrading the plugin, bring its tables up to date, and write the agent skill again without touching anything else:
+```sh
+laravel migrate
+laravel iridium:install --skill
+```
 
 ## Run the demo
 ```sh

@@ -67,7 +67,7 @@ Updated:   2026-12-16, ahead of the next release: the stress test fixes on
            v0.4.0-alpha.2. The sandbox stays on that tag. When the release
            is tagged, rename the entry and drop the "Newer than" notes.
 Added:     2026-12-16, the Laravel section (v1/laravel), checked against
-           goiridium/iridium-laravel's main (4128cee), on Laravel Go v0.4.0
+           goiridium/iridium-laravel's main (c7a98eb), on Laravel Go v0.4.0
            and Iridium v0.4.0-alpha.2. The plugin has no tags yet, so check
            the section against its main when any of them moves.
 

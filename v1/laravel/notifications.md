@@ -1,7 +1,7 @@
 # Notifications and queues
 
 ## The inbox
-`Notifications()` gives the panels Iridium's [notification inbox](../docs/notifications/index.md), kept in the `iridium_notifications` table, which the plugin migrates:
+`Notifications()` gives the panels Iridium's [notification inbox](../docs/notifications/index.md), kept in the `iridium_notifications` table, which the plugin's migration creates when you run `laravel migrate`:
 
 ```go
 var admin = iridiumlaravel.New(panels.NewAdminApp).
