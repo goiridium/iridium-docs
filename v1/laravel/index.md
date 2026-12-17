@@ -1,5 +1,7 @@
 # Iridium for Laravel
-`iridium-laravel` serves Iridium admin panels inside a [Laravel for Go](https://github.com/laravel/go-framework) app, as a Laravel package. Iridium core doesn't import Laravel. This module imports both and connects them.
+Iridium is a plain Go library first and was designed not to rely on any framework. That's our intended direction: it will always work on its own, in a simple (or complex) Go project. If you don't use Laravel, start with the [main docs](../docs/getting-started/index.md).
+
+`iridium-laravel` is for teams that want Laravel's backend tooling alongside Iridium's UI. It serves Iridium admin panels inside a [Laravel for Go](https://github.com/laravel/go-framework) app, as a Laravel package. Iridium core doesn't import Laravel. This module imports both and connects them.
 
 :::danger Experimental
 Support for Laravel for Go is evolving and experimental. Its API may change between releases.
