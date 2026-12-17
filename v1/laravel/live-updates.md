@@ -53,7 +53,8 @@ With the relay:
 * every process writes what it sends to the table within a quarter of a second;
 * every server reads the others' rows about once a second and hands them to its browsers;
 * rows are deleted after a minute, so what a toast or notification says sits in the table that long;
-* a server that couldn't read the table for longer has its browsers reload what they show.
+* a server that couldn't read the table for longer has its browsers reload what they show;
+* on MySQL and MariaDB, a message over 64 KB is dropped and reported, and the other servers' browsers reload what they show. A toast takes about 1 KB.
 
 A one-off command runs no ticks. The plugin's own updates (`Live`, `Track`, `Refresh`) are written at once there. If a command sends to Iridium's broker directly, call `Refresh(ctx)` with no FEIDs at its end.
 
