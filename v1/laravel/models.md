@@ -118,13 +118,81 @@ func (p *Post) Creating(ctx context.Context) error {
 On Postgres, an upsert that creates a record with its own ID moves the key's sequence past it.
 
 ## Relationships
-Relationships are saved only when you register them with `Saves`: has-many, has-one and belongs-to.
+Relationships are saved only when you register them with `Saves`:
 
 ```go
 laraveldriver.New[models.Post]().Saves[models.Comment]("Comments")
 ```
 
-An edit that names a relationship you didn't register leaves it alone, with one warning in the log. Many-to-many relationships can't be saved yet.
+An edit that names a relationship you didn't register leaves it alone, with one warning in the log.
+
+The list in a form is the whole list: when a user removes a comment's row, the comment is deleted. So if your form has its own `FillModel`, read the relationships it edits there. When a record was read without a list at all, its rows stay as they are, as long as your model embeds `model.Model`, which remembers what was read.
+
+### Many-to-many
+`Saves` links a post to the tags its list holds, by their IDs. It never creates, changes or deletes the tags themselves:
+
+```go
+laraveldriver.New[models.Post]().Saves[models.Tag]("Tags", visibleTags)
+```
+
+```go
+// visibleTags keeps the tags the signed-in user may see.
+func visibleTags(ctx context.Context, q *model.Builder[models.Tag]) *model.Builder[models.Tag] {
+	return q.Scope(models.TagsFor(models.CurrentUser(ctx)))
+}
+```
+
+* Only the links that changed are written. The others keep their join row and any extra columns on it. A new link gets the join table's defaults.
+* `visibleTags` is optional, and has the same shape as the function [`WithQueryContext`](#scopes) takes. With it, users see and link only the tags it keeps, and links to the others stay when they save. Without it, users can link any tag that exists.
+* Linking a tag that doesn't exist, or one the user can't see, fails the save and writes nothing.
+* A change of links alone fires no model event. If a live table shows the tags, call [`Refresh`](./live-updates.md) after the save.
+
+#### Tags as rows
+Iridium has no field that picks related records yet. A [repeater](../docs/forms/components/layouts/repeater.md) with a select works with `ctx.Save()` as it is:
+
+```go
+FormRepeater("Tags").Deletable().Schema(
+	FormSelect("ID").Label("Tag").Required().OptionsFn(tagOptions),
+)
+```
+
+Offer only the tags `visibleTags` keeps. A saved row's tag can't be changed: users remove the row and add another.
+
+#### Tags in one select
+One select for all the tags takes more code, as your form fills it and saves what was picked:
+
+```go
+Form(posts).Schema(
+	FormSelect("TagIDs").Label("Tags").Multiple().Nullable().OptionsFn(tagOptions).
+		Relationship(field.Relationship{Name: "Tags"}), // reads the post with its tags, for FillState
+).FillState(func(ctx *ctxform.FormSubmit[models.Post]) error {
+	post, err := ctx.Record()
+	if err != nil || post == nil { // nil on a create form
+		return err
+	}
+	ids := make([]string, len(post.Tags))
+	for i, tag := range post.Tags {
+		ids[i] = strconv.FormatInt(tag.ID, 10)
+	}
+	return ctx.SetStateValue("TagIDs", formstate.Present(ids...))
+}).Action(func(ctx *ctxform.FormSubmit[models.Post]) error {
+	picked, _ := ctx.State().Get("TagIDs") // first: Save resets the fields a post doesn't have
+	post, err := ctx.Save()
+	if err != nil {
+		return err
+	}
+	post.Tags = nil
+	for _, id := range picked.Values() {
+		if n, err := strconv.ParseInt(id, 10, 64); err == nil { // "" when none is picked
+			post.Tags = append(post.Tags, models.Tag{ID: n})
+		}
+	}
+	_, err = ctx.Driver.Update(driver.WithRelations(ctx.GetRequest().Context(), "Tags"), post)
+	return err
+})
+```
+
+Read the picks before `ctx.Save()`, which resets every field your model doesn't have. The links are a second save, so the post's other fields are already saved if it fails.
 
 ## Panels on GORM
 Panels still on Iridium's `gormdriver` need a GORM pool. `WithGORM()` opens one on `DATABASE_URL` through Laravel's own driver (SQLite or Postgres), so both pools share Laravel's settings, and writes timestamps in UTC as Laravel does:

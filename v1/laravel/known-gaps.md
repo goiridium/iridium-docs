@@ -1,8 +1,8 @@
 # Known gaps
 What the plugin doesn't do yet, and what to do in the meantime.
 
-## Many-to-many relationships
-`laraveldriver` can't save many-to-many relationships yet. What an Iridium form should hold for one is still an open question. Has-many, has-one and belongs-to work with [`Saves`](./models.md#relationships).
+## Picking related records
+Iridium has no field that picks related records yet, such as a post's tags. `laraveldriver` saves many-to-many links, and a form edits them with a repeater or a multi-select: see [Many-to-many](./models.md#many-to-many).
 
 ## Event streams after a logout
 An open event stream outlives a Laravel logout until it reconnects. The next page request is signed out as expected.
