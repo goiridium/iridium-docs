@@ -90,6 +90,9 @@ The wizard brings its own Submit button, shown on the last step, and hides the f
 The Submit button isn't rendered where the form wouldn't show one (a [disabled](../../index.md#disabled) form, or a record's view page), or when the
 wizard itself is [disabled](./index.md#disabled). Users can still walk through every step to read it.
 
+A create form that stays on its page after a save comes back as a [fresh create form](../../index.md#after-a-submit), and its wizard
+starts again on the first step, ready for the next record.
+
 ## Validation
 There's no validation per step: Next always moves on, even when the current step has errors. The whole form is validated when it's submitted,
 the same way every other Iridium form is.
