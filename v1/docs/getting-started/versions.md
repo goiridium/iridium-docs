@@ -50,6 +50,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A row action's edit form shows the zeros its record stores (`0`, `false`) instead of each field's default.
 * A time that nobody touched is saved as it was, to the fraction of a second, also in the hour that repeats when the clocks go back.
 * On a record page with its own `RecordParam`, the form of a header action loads the page's record. It opened empty and saved a new one.
+* A create form that stays on its page after saving comes back as a [fresh create form](../forms/index.md#after-a-submit). It kept
+  what had been typed and chosen, so a second submit created the record again, and a file it kept made the next save fail.
 * A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and the error is logged
   and given to your error reporter.
 

@@ -275,6 +275,8 @@ After a successful submit, Iridium reloads the page's content so it shows the sa
 * `RerenderAfterSubmit()` sends the form back with the state your hooks left it in, which is useful for summaries or previews that are part of the form.
 * `ReloadModalParentAfterSubmit()` reloads the page hosting a modal form, rather than refreshing its table.
 
+A create form that stays on its page once it has created a record comes back as a fresh create form, ready for the next record.
+
 A redirect from your hooks (e.g. `ctx.Redirect(...)`) always wins.
 
 <<< @/sandbox/forms/index.go#rerender{go}
