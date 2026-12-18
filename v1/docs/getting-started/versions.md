@@ -67,6 +67,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
   `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded, which send the requests for rows. No row carries
   `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
 * A live infinite table whose refresh fails (an error from your server) goes on loading rows and refreshing. It used to stop until the page was reloaded.
+* A live infinite table waits until you stop scrolling to refresh, so the rows you scroll into load first. A refresh used to hold
+  them back for as long as it took to answer.
 
 **Layout and everything else**
 
