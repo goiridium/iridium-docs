@@ -55,6 +55,9 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
   [wizard](../forms/components/layouts/wizard.md#submitting) starts again on the first step: it stayed on the last.
 * A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and the error is logged
   and given to your error reporter.
+* Your [`Action`](../forms/index.md#action) can read an [orphaned](../forms/index.md#orphaned-names) field, such as a select of related IDs,
+  after `ctx.Save()`. `Save` used to reset it at once, so an `Action` that saved first and then stored the picks found none. It's still
+  reset when the `Action` returns, so `AfterAction` and the form shown after the save see what they did.
 
 **Infinite tables**
 
