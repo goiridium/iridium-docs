@@ -35,7 +35,7 @@ By default, the label is your field's name in words: `FormInput("FirstName")` is
 <IridiumDemo id="fields-label" />
 
 ## Tooltip
-`Tooltip` adds a small info icon next to your label, which shows your text on hover (or keyboard focus).
+`Tooltip` adds a small info icon next to your label, which shows your text on hover (or keyboard focus). It stays open while the pointer is on it, so your user can move onto it and read it at any zoom. Put longer help here.
 
 ::: code-group
 <<< @/sandbox/fields/common.go#tooltip{go} [static]

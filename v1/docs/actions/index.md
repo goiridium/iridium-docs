@@ -70,6 +70,7 @@ Give an action a `URL` and it becomes a link: it renders as an `<a href>` and go
 
 ## Label, Icon & Tooltip
 An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix icon, and `Tooltip` shows some help text on hover.
+The tooltip closes as the pointer leaves the button, so that it never covers the next one. Keep it to a few words, and put longer help in a [field's tooltip](../forms/components/fields/index.md#tooltip), which stays open, or in the text around the action.
 
 <<< @/sandbox/actions/index.go#label{go}
 
@@ -100,9 +101,11 @@ Clearing the label (`Label("")`) gives you an icon-only button; add a `Tooltip` 
 `Shortcut` binds a keyboard shortcut to your action, so pressing it is the same as clicking the button. Write it as modifiers and a key joined by `+`:
 `Ctrl`, `Alt` (or `Option`), `Shift`, `Meta` (or `Win`), and `Cmd` (or `Mod`), which is ⌘ on a Mac and Ctrl everywhere else.
 
-The key is a character (`S`, `1`, `?`), or a key by its [browser name](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values): `Escape`, `Enter`, `Delete`, `ArrowUp`, `F2`, and so on. `Space` is the space bar and `Plus` is `+`, as in `Ctrl+Space`.
+The key is a character (`S`, `1`, `?`), or a key by its [browser name](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values): `Escape`, `Enter`, `Delete`, `ArrowUp`, `F2`, and so on. The usual short names work too: `Esc`, `Return`, `Del`, `Ins`, `Up`, `Down`, `Left`, `Right`, `PgUp` and `PgDn`. `Space` is the space bar and `Plus` is `+`, as in `Ctrl+Space`.
 
 The shortcut is printed on the button, the way a keyboard labels it: `Ctrl+ArrowUp` reads *Ctrl+↑*, or *⌃↑* on a Mac. `HideShortcut` leaves it off while keeping it working.
+
+A press runs one action. When several on the page have the same shortcut, an open menu's item goes first, then the one in the row, table, form or widget that has focus, then the first on the page. In development, the browser's console names a shortcut that more than one button has.
 
 <<< @/sandbox/actions/index.go#shortcut{go}
 

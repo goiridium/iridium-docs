@@ -16,6 +16,8 @@ A `MenuAction` gets the same context as a [row action](./row_actions.md#callback
 supports the same methods: `Callback`, `Authorize`, `Label`, `Icon`, `Tooltip`, `Shortcut`, `Hidden`/`Disabled`, `RequiresConfirmation`,
 `Attributes`, `ModalForm` and the `Modal*` methods, `URL` and `OpenInNewTab`. Those that describe the item (its label, icon, tooltip, shortcut, style, confirmation, modal text, attributes, URL, and whether it's hidden or disabled) have `*Fn` variants that receive the row.
 
+A menu action's `Shortcut` runs it on the row that has focus, whether the menu is open or shut, as a [row action's](./row_actions.md) does. It asks for the action's confirmation, or opens its modal form, as a click on the item would.
+
 `Destructive()` colours a menu item as a danger, as the *Delete* item below shows. The other styles look like a plain menu item, and a menu item has one size, so `Small()`, `Large()`, ... change nothing in a menu.
 
 ## Groups
@@ -58,7 +60,7 @@ Table(d).
 * Each item's route sits under its trigger's, so two submenus can each have an item named `delete`, but one trigger's items need different names. Calling `Submenu` again replaces the items.
 * A mistake in a submenu stops your app at startup, with a panic: two items with the same name, an empty `Submenu()`, or an action listed in its own submenu.
 
-On a wide screen the submenu opens beside the menu, on whichever side has room, when the user points at the trigger, clicks it or presses the right arrow. On a screen narrower than 640px it replaces the menu, with a row to go back. The arrow keys, Home, End, Enter and Escape move through it, and running an item closes the whole menu.
+On a wide screen the submenu opens beside the menu, on whichever side has room, when the user points at the trigger, clicks it or presses the right arrow. On a screen narrower than 640px it replaces the menu, with a row to go back. The arrow keys, Home, End and Enter move through it, Escape goes back one level, and running an item closes the whole menu.
 
 ## Keyboard
 Enter, Space or the down arrow on a row's trigger opens its menu at the first item, and the up arrow at the last. In the menu, the arrow keys, Home and End move from item to item, and Enter runs one.

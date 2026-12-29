@@ -25,6 +25,8 @@ Check the `ok` that `ctx.User()` (or `ctx.UserAs`) returns: on a panel page mark
 ## Menu actions
 Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Authorize` and even a `ModalForm`.
 
+An action's `Shortcut` works anywhere in the panel, whether the menu is open or shut.
+
 Their `Callback` receives a `*ctxpanel.PanelMenu`. From there you can:
 * send the user somewhere: `ctx.Redirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
 * send a [notification](../notifications/index.md): `notification.New("...").Send(ctx)`.
