@@ -25,17 +25,20 @@ Forms can send a notification for you once they've saved. See [success notificat
 :::
 
 ## How notifications reach the browser
-Toasts travel over your panel's [SSE stream](../panels/index.md#sse) (`<panel path>/ir/sse`), which every page of your panel opens. `Send` pushes the toast down that stream
-right away (it doesn't wait for your callback's response) to every open page of the current user: a signed-in user is found by their ID, everyone else by the
+A toast takes two ways, and a page that gets it both ways shows it once:
+
+* **With the response**, to the page whose request sent it. So a save's toast reaches the page that saved, whatever the state of its stream.
+* **Over your panel's [SSE stream](../panels/index.md#sse)** (`<panel path>/ir/sse`), to every open page of the current user. `Send` pushes it down the stream right away, without waiting for your callback to finish. A signed-in user is found by their ID, everyone else by the
 anonymous session cookie their browser was given.
 
-So a toast only shows on a page that's listening when it's sent:
+So:
 
-* Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast sent to a hidden tab is lost; it's not replayed.
 * A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
-* [Standalone pages](../pages/index.md#standalone-pages) of a panel open it too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they get no toasts.
+* Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast that another page or a background job sends to a hidden tab is lost; it's not replayed.
+* [Standalone pages](../pages/index.md#standalone-pages) of a panel open the stream too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they only show the toasts of their own requests.
+* A response only carries toasts when htmx made the request (an action, a form, a live field, ...) and it's HTML or empty. For a request of your own, like a `fetch`, the toast takes the stream alone.
 
-`Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast still goes to the user who made the request
+`Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast then takes the stream, to the user who made the request
 (signed in or not), on the pages they have open when it's sent:
 
 <<< @/sandbox/notifications/notifications.go#background{go}
@@ -161,7 +164,7 @@ The event's `detail` takes:
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
 | `position`        | the user's or your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
-| `id`              | a random id                 | Lets you close it later.                                                                                        |
+| `id`              | a random id                 | Lets you close it later. A toast with the `id` of one on screen takes its place and starts its time again, so a message you repeat shows once. |
 | `html`            |                             | Shown instead of `message`, `description` and the icon. It's sanitised first, so scripts and event handlers are dropped. |
 | `padHtml`         | `true`                      | `false` removes the padding around your `html`.                                                                 |
 

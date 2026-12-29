@@ -58,10 +58,15 @@ It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localho
 ### `table model "X" has no exported ID field`
 Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
 
-### `Model X has a self-referential shape at X.Y[].X`
-Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks each model the first time you build a form, table or page for it, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+### `Model X has an interface field at X.Y` {#model-x-has-an-interface-field}
+Iridium turns your model into form values, and can't tell what an interface field holds, so it panics the first time you build a form, table or page for the model. Tag the field `form:"-"`, and Iridium skips it. If your form shows it, map it to typed fields yourself.
 
-A message saying your model `has an interface field` comes from the same check: tag that field `form:"-"` too, and map it to typed fields yourself.
+`Model X embeds itself at X.Y` comes from the same check: a struct that embeds a pointer to its own type has no end of fields. Give the pointer a field name (`Parent *X`), or tag it `form:"-"`.
+
+### `model X holds itself: X.Y is X again`
+A page fails, or shows an error in place of its table, because the record it loaded links back to itself: a category that is its own `Parent`, say. Turning it into form values would never end. Link the two records one way, or tag one of the fields `form:"-"`. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+
+Models that only *can* link back to themselves, like `Book.Reviews []Review` and `Review.Book *Book`, are fine. (Up to v0.4.0-alpha.2, they stopped your app with `Model X has a self-referential shape`.)
 
 ### Other panics while building your app
 Iridium panics on purpose when a misconfiguration would only break later, so you find it before your users do. The message says what's wrong, for example:
@@ -101,7 +106,7 @@ You gave your panel `Path("")` or `Path("/")`, so it panics as it's built. That 
 If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersCSP` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
 
 ### "We encountered an error rendering this component."
-A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. The log says why, in a `failed:` line:
+A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. A [widget that fails](widgets/index.md#when-a-widget-fails) shows it too. The log says why, in a `failed:` line:
 
 ```text
 [ERROR] MustResolveConcreteWithRequest failed: table requires a driver: pass one to table.New/Table, call .Driver(...), or configure .DriverFn(...) to return a driver
@@ -135,14 +140,14 @@ Iridium keeps each form's state in an encrypted token (with a key derived from y
 Your log has two lines about it. The `debug` one, shown once you set `InternalLogLevel` to `config.LogLevelDebug`, says why:
 
 ```text
-[DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control ...
+[DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control control=Kind ...
 [ERROR] form action resolve failed: This form can no longer be continued. Reload it to continue.
 ```
 
 | `reason=` | What happened |
 |---|---|
 | `checkpoint_authentication` | The token doesn't belong to this browser (any more). See below. |
-| `undeclared_control` | The browser posted an input the form didn't render, like an `<input name="...">` in a custom component or view of yours. |
+| `undeclared_control` | The browser posted an input the form didn't render, like an `<input name="...">` in a custom component or view of yours. `control=` is the input's name. In a [repeater](forms/components/layouts/repeater.md)'s row, a [custom field](forms/components/fields/custom.md)'s input needs the row in its name: `Phones[0].Kind`, not `Kind`. |
 | `editable_control_omitted` | A field posted nothing at all, usually a built-in one whose input was removed from the page. (A [custom field](forms/components/fields/custom.md#component) that posts nothing just keeps its value.) |
 | `multiple_values` | A single value field posted several values (two inputs of yours with the field's name, say). |
 | `changed_non_editable` | A [read-only](forms/components/fields/index.md#readonly) field came back with a different value, changed by a script. |
@@ -163,7 +168,7 @@ Reloading the page starts the form over with a fresh token. The other two messag
 ### "form contains duplicate data paths"
 Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it renders the form. Give each field its own name.
 
-### "Invalid CSRF token"
+### "This page is out of date. Reload it to continue."
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
 * Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to htmx requests.
 * The CSRF cookie was dropped, for the same reasons as the session cookie above (a `Secure` cookie over plain HTTP).
@@ -194,7 +199,7 @@ The GORM driver can't see your database at that point, so it only reports time f
 ## Notifications
 
 ### Toasts don't show
-Toasts reach the browser over your panel's [SSE stream](panels/index.md#sse), so a toast only shows on a page that's listening when it's sent:
+The page whose request sent a toast gets it with the response. Every other toast (from another page or user, a goroutine, a job, or a request htmx didn't make) reaches the browser over your panel's [SSE stream](panels/index.md#sse), so it only shows on a page that's listening when it's sent:
 * **The tab was hidden.** Iridium closes the stream while a tab is hidden, and toasts sent meanwhile are lost.
 * **It's a page with a `ViewFn` of its own.** A [standalone page](pages/index.md#standalone-pages)'s default view listens on its panel's stream. The view your `ViewFn` returns has to wrap its content in `root.StandaloneShell`, inside `root.Root`, to do the same.
 * **It's an [external page](pages/index.md#external-pages).** It sits outside every panel, so there's no stream to send to.
