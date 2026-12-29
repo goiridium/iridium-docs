@@ -54,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 A script that's still loading after three seconds (from a slow CDN, say) no longer holds the page up.
 
+Iridium's bundle has Alpine's Anchor, Collapse, Focus and Sort plugins. For another of Alpine's plugins, such as [Persist](https://alpinejs.dev/plugins/persist), register the CDN script from its page: it adds itself on `alpine:init`.
+
 ## Assets for a plugin
 If you're writing a plugin, namespace your assets with `Package` so your ids never clash with the host app's or another plugin's. Without one, assets belong to the `app` package.
 
