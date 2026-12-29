@@ -20,7 +20,7 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 
 <<< @/sandbox/tables/live.go#live{go}
 
-`LiveFn` decides each time the page loads. A search or another page of rows doesn't ask it again:
+`LiveFn` decides each time the page loads. A search or another page of rows doesn't change its answer:
 
 <<< @/sandbox/tables/live.go#live-fn{go}
 
