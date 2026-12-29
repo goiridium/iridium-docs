@@ -15,7 +15,7 @@ To build a resource:
 4. Build the resource, and register it with your [panel](../panels/index.md).
 
 :::tip CLI
-The [CLI](../getting-started/first_steps/cli.md) can scaffold a resource for you: `make:resource Book` writes the package `iridium/resources/book_resource`, with its `//go:generate` line, the list page linked to the view page and the view page to the edit page, and an empty table (`ListTable`) and forms (`RecordForm`, and `Details` for the view page) to fill in. Run `go generate ./...` after it.
+The [CLI](../getting-started/first_steps/cli.md) can scaffold a resource for you: `make:resource Book` writes the package `iridium/resources/book_resource`, with its `//go:generate` line, the four pages and the buttons between them, and an empty table (`ListTable`) and forms (`RecordForm`, and `Details` for the view page) to fill in. Its records live in memory, or in your database with `--driver gorm`. Run `go generate ./...` after it.
 :::
 
 ### Type Generation
@@ -43,6 +43,8 @@ Then register the resource with your panel's `PanelItems`:
 <<< @/sandbox/pages/resources.go#register{go}
 
 The resource's sidebar entry links to its first page the user may open (with `ListPage` first, that's `/books` itself), and its pages are listed beneath it. The record pages (view & edit) are left out of the sidebar, as they need a record to show.
+
+For a sidebar with one line per resource, hide its pages with [`NavHidden`](../pages/common_methods.md#navigation), as the CLI's scaffold does, and give the list a button that opens the create page (see [below](#linking-the-pages)). The resource's entry is then a plain link, which stays marked while the user is on any of its pages.
 
 ## Generated Pages
 The generated pages are shortcuts for the [panel page](../pages/index.md#panel-pages) constructors, preconfigured for each job. They're served beneath the resource's slug:
@@ -83,7 +85,7 @@ A form with an `Action` of its own replaces the default save, so the create page
 A resource is a sidebar entry. You can configure it with:
 
 * `NavLabel`: the text shown. Defaults to the resource's name.
-* `NavIcon`: an icon from `github.com/goiridium/iridium-icons/icon/icons` (e.g. `icons.BookOpen`).
+* `NavIcon`: an icon from `github.com/goiridium/iridium-icons/icon/icons` (e.g. `icons.BookOpen`). Without one, the entry shows the first letter of its name in the icon's place.
 * `NavGroup`: puts the resource under a heading in the sidebar, with the other entries of that group.
 * `NavOrder`: the resource's position among its siblings, lower first.
 * `NavTooltip`: a tooltip shown when hovering the entry.
