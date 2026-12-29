@@ -44,7 +44,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 [What to change](#unreleased-what-to-change) comes first, sorted by where you'd meet it. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) has the same changes as a checklist, in more detail. [New and fixed](#unreleased-new-and-fixed) lists the rest.
 
-#### What to change {#unreleased-what-to-change}
+### What to change {#unreleased-what-to-change}
 
 **Code that no longer compiles**
 
@@ -77,6 +77,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Text inputs** call `GetAutocomplete()`, where they called `IsAutocomplete()`.
 * <Badge type="danger" text="Breaking" /> **Menus:** `MenuAction` gives its item `role="menuitem"`.
 * <Badge type="danger" text="Breaking" /> **Table footers:** `LeftText` is written for the reader's language ("1,234"), and the number is `Paginator.TotalRecords`. `NewTableFooterConcrete` takes the request's context first.
+* <Badge type="danger" text="Breaking" /> **Table rows:** `TableRow` no longer gets `IsInfiniteTrigger`, `InfiniteTriggerURL`, `InfiniteTriggerNextPage` or `InfiniteRowAttributes`. Iridium's own view renders `data-infinite-page` and `aria-rowindex` instead, from `InfinitePage` and `RowNumber`.
 * <Badge type="danger" text="Breaking" /> **Pages:** the widgets `PanelPage` gets are wrapped. Render them as they are, rather than asserting their types.
 
 **Tests and selectors**
@@ -97,7 +98,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Messages name options by their labels, and speak of one value:** "Must be one of: Founders, Research", where a select said "All values must be one of: 1, 2". If your catalogue has words of its own for [`validation.in`](../forms/validation.md#in) or `validation.not_in`, add the new `validation.in_one`, `validation.in_all`, `validation.not_in_one` and `validation.not_in_all`.
 * <Badge type="danger" text="Breaking" /> **An [infinite table](../tables/index.md#infinite-scrolling)'s scrollbar stands for every row,** not only the rows loaded so far, and the rows load where you stop. The back-to-top button is gone: Home goes to the top. `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded. No row carries `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
 
-#### New and fixed {#unreleased-new-and-fixed}
+### New and fixed {#unreleased-new-and-fixed}
 
 **New**
 
@@ -119,7 +120,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **Speed**
 
 * A callback of a field that a request doesn't change usually runs once. The `OptionsFn` of such a select ran twice for an edit page, five times for a live update and six for a save.
-* A select that [searches your server](../forms/components/fields/select.md#search-results-using) only runs your search, not the callbacks of the form's other fields.
+* A search in a select that [searches your server](../forms/components/fields/select.md#search-results-using) runs your `SearchResultsUsing` once. It ran three times: twice for the first options, then for the search.
 * An upload is done as soon as your server has the file. Each one was shown as under way for a second or so longer, and a save waited for it.
 
 **Saving**

@@ -75,9 +75,10 @@ Updated:   2026-12-29, ahead of the next release: the changes on Iridium's
            it builds only against the next release; its go.mod and the
            committed live-example build are still on v0.4.0-alpha.2.
            When the release is tagged: bump sandbox/go.mod, run
-           `npm run sandbox`, rename the entry, move "These docs match" to
-           the new tag and drop the "Newer than" notes. All of this sits on
-           dev until then.
+           `npm run sandbox`, rename the entry (its heading, and the
+           anchors of its two parts), move "These docs match" to the new
+           tag and drop the "Newer than" notes. All of this sits on dev
+           until then.
 
 The sandbox (sandbox/go.mod) builds the live examples against the same release:
     github.com/goiridium/iridium v0.4.0-alpha.2
