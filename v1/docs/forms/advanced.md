@@ -52,9 +52,11 @@ These [config](../getting-started/global_config.md) fields tune form state. The 
 |---|---|---|
 | `FormStateTokenLifetime` | 8 hours | How long each token is valid. A form idle for longer has to be reloaded |
 | `FormStateDraftLifetime` | 24 hours | How long a form can be kept going in all, however active it is. Must be at least `FormStateTokenLifetime` |
-| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A form over a limit is told "Form state is too large. Reload it to continue." |
+| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A form over a limit is told "Form state is too large. Reload it to continue." A value over `MaxStringBytes` (64 KB) is refused on its field instead, and the rest of the form is kept |
 | `FormStateKeyID` | `"app"` | The name of the current key, written into each token |
 | `FormStatePreviousKeys` | none | Up to two older keys (`formstate.Key{ID, Material}`), each with its own ID and 32 bytes of key material, whose tokens still open while you rotate keys. New tokens always use the current key |
+
+When you raise `MaxStringBytes` for [long texts](./components/fields/text_area.md#max-length), raise the limits on the whole form with it if a form holds several: `MaxPlaintextBytes` (768 KB), and `MaxEncodedTokenBytes` (1 MB), which has to be at least a third more than that.
 
 ## Testing Against It
 A test that posts to a form has to send the `_iridium_state` it was given, untouched, with every field the form rendered. See [Testing](../testing.md).

@@ -159,7 +159,7 @@ Your log has two lines about it. The `debug` one, shown once you set `InternalLo
 * **The user signed in or out** (in another tab, say) since the form was opened.
 * **The form was left open too long:** idle (no live request or submit) for more than `FormStateTokenLifetime` (8 hours), or open for more than `FormStateDraftLifetime` (24 hours) in all.
 
-Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form went over `FormStateLimits`) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
+Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form as a whole went over [`FormStateLimits`](forms/advanced.md#configuration): too many values or rows, or too much text) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
 
 ### A field stays empty, or its value never reaches my model
 * **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields and fields tagged `form:"-"` are skipped, and a field with a `form:"other"` tag is named `other` instead (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match is an [orphaned name](./forms/index.md#orphaned-names): it saves without an error and the field stays empty.

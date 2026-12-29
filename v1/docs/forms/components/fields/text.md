@@ -191,6 +191,8 @@ Text inputs have no maximum length by default. You can set one using:
 
 <IridiumDemo id="text-max-length" />
 
+A form holds at most 64 KB of one value, so a `MaxLength` over that stops your app as it starts. See [the text area's](./text_area.md#max-length).
+
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Min Length
