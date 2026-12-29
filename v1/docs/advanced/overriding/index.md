@@ -74,6 +74,8 @@ Every entry is keyed by a name **and** the Go types of its function:
 
 The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (an interface where Iridium uses a pointer type or the reverse, another context) is a separate entry that nothing ever looks up. A type that is neither a pointer nor an interface panics when you register it.
 
+For a view, the compiler tells you: its name knows the type it renders (`views.FormInput` is a `views.Name[*fields.InputConcrete]`), so a function for another type doesn't compile. It can't check a resolver, or the view of a column or a tab filter, which [take your model in their type](./component_views.md#table-column-views).
+
 Iridium walks the steps with its registry's `Resolve*` functions, which are internal to it. A package that adds a component of its own walks them with the `Must*` versions in `bootstrap/extend`. A form does this for each of its inputs:
 
 <<< @/sandbox/advanced/pipeline.go#by-hand{go}

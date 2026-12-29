@@ -123,7 +123,7 @@ See [When something fails](advanced/overriding/index.md#when-something-fails).
 ### My view (or resolver) override isn't used
 Overrides are keyed by name **and** Go types:
 * Registered with `RegisterNamedView`, `RegisterStaticView` or `RegisterContextResolver`? Those are registrations, and the last one wins: Iridium registers its own as it starts (and some lazily, when the first field of a type is built), so it can replace yours. Use `bootstrap.OverrideView`, `OverrideStaticView` or `OverrideResolver`: an override wins whenever you make it.
-* Registered for a slightly different type (another concrete, another context)? That's a separate entry that nothing looks up. Registering a non-pointer type panics with `Iridium Bootstrap Error: ... requires a POINTER`.
+* A resolver, or the view of a column or a tab filter, registered for a slightly different type (another concrete, another context)? That's a separate entry that nothing looks up. (For any other view, [the compiler refuses](advanced/overriding/component_views.md#the-type-has-to-match) another type.) Registering a non-pointer type panics with `Iridium Bootstrap Error: ... requires a POINTER`.
 
 See [Where to register](advanced/overriding/index.md#where-to-register).
 

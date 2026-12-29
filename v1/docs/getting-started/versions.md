@@ -50,6 +50,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **`Autocomplete` takes the browser's tokens, not a bool:** `Autocomplete("username")` tells a password manager what the box is for. `Autocomplete(false)` becomes `Autocomplete("off")`, `Autocomplete(true)` becomes `Autocomplete()`, and an `AutocompleteFn` returns a string. This goes for [text inputs](../forms/components/fields/text.md#autocomplete) and [text filters](../tables/filters/text.md#autocomplete).
 * <Badge type="danger" text="Breaking" /> **`rules.In` and `rules.NotIn` take labels after their values,** to name in [their message](../forms/validation.md#in). Calls stay as they are. Code that keeps one of the two functions in a variable, or passes it on, needs its new type.
+* <Badge type="danger" text="Breaking" /> **A view's name [knows what the view renders](../advanced/overriding/component_views.md#the-type-has-to-match):** a `bootstrap.OverrideView`, `RegisterNamedView` or `ViewFor` for another type doesn't compile, and the error names the type to use. It compiled, and the override never ran. A name kept in a `string` variable needs its type (`views.Name[*fields.InputConcrete](name)`), and one passed to a function that takes a string needs `string(views.FormInput)`.
 
 **An app that no longer starts**
 
