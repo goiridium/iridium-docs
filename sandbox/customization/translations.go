@@ -133,6 +133,17 @@ func customCatalog() {
 	// #endregion catalog
 }
 
+func regionalCatalog() {
+	// #region regional
+	i18n.SetTranslator(i18n.NewTranslator("en", "en", i18n.Catalog{
+		"en": translations.En,
+		"fr": translations.Fr,
+		// Only what Canadian French says differently.
+		"fr-CA": {"ui.actions.submit": "Soumettre"},
+	}))
+	// #endregion regional
+}
+
 var (
 	_ = appLocale
 	_ = userLocalePanel
