@@ -37,11 +37,13 @@ A text column shows its field's value as a string, which isn't always what you w
 `Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder` format a column as they do a [display text field](../../forms/components/display/text.md):
 
 ```go
-TextColumn("CreatedAt").Date(),         // 5 Jan 2026 (or Date("Jan 2, 2006"))
+TextColumn("CreatedAt").Date(),         // 5 Jan 2026, or 5 janv. 2026 to a French reader
 TextColumn("Price").Money("USD"),       // $1,250.00, in your user's locale
 TextColumn("Description").Limit(40),    // cut to 40 characters, the full text in its title
 TextColumn("Stock").Suffix(" left").Placeholder("-"),
 ```
+
+`Date` and `DateTime` write a date the way the [reader's language](../../forms/components/display/text.md#dates) does. A Go [time layout](https://pkg.go.dev/time#Layout) of your own, such as `Date("Jan 2, 2006")`, reads the same in every language, with the month in English.
 
 A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`: map it to a label with [Options](#options).
 

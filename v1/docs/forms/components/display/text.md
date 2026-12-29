@@ -27,13 +27,24 @@ A value that isn't a plain decimal is shown as it is.
 The amount takes the currency's usual decimals (two for USD, none for JPY), and the symbol goes first in every locale. The symbol is the currency's standard one, so CAD reads `CA$` outside Canada. `MoneyFn` picks the currency per request.
 
 ## Dates
-`Date()` shows a time as its date (`2 Jan 2006`), and `DateTime()` as its date and time of day (`2 Jan 2006, 15:04`):
+`Date()` shows a time as its date, and `DateTime()` as its date and time of day, the way the reader's language writes them:
 
 <<< @/sandbox/displayfields/text.go#text-dates{go}
 
 <IridiumDemo id="display-text-dates" :min-height="200" />
 
-Both take an optional Go [time layout](https://pkg.go.dev/time#Layout):
+| Language | `Date()` | `DateTime()` |
+| --- | --- | --- |
+| English | 10 Feb 2024 | 10 Feb 2024, 15:04 |
+| French | 10 févr. 2024 | 10 févr. 2024, 15:04 |
+| German | 10. Feb. 2024 | 10. Feb. 2024, 15:04 |
+| Spanish | 10 feb 2024 | 10 feb 2024, 15:04 |
+| Portuguese | 10 de fev. de 2024 | 10 de fev. de 2024, 15:04 |
+| Japanese, Chinese | 2024年2月10日 | 2024年2月10日 15:04 |
+| Korean | 2024년 2월 10일 | 2024년 2월 10일 15:04 |
+| Arabic | ١٠ فبراير ٢٠٢٤ | ١٠ فبراير ٢٠٢٤، ١٥:٠٤ |
+
+Both take an optional Go [time layout](https://pkg.go.dev/time#Layout), which reads the same in every language, with month and day names in English:
 
 <<< @/sandbox/displayfields/text.go#text-date-layout{go}
 
@@ -41,7 +52,8 @@ Both take an optional Go [time layout](https://pkg.go.dev/time#Layout):
 
 - `DateTime` shows the time in your app's time zone (`TimeZone` in the [configuration](../../../getting-started/global_config.md)).
 - `Date` shows a date stored without a time (at midnight UTC, as a [date field](../fields/time.md) stores it) as that date, so it doesn't fall on the day before in a zone behind UTC. Any other time shows its date in your app's zone.
-- Month and day names are English. Use [`StateFn`](./index.md#state) to show them in the reader's language.
+- For the English form in every language, pass it as the layout: `Date(display.DateLayout)`, `DateTime(display.DateTimeLayout)` (from `github.com/goiridium/iridium/core/field/display`).
+- To change the way a language writes its dates, or to give one to a language you add, see [dates](../../../customization/translations.md#dates) in your catalogue.
 
 A value that isn't a time is shown as it is.
 
