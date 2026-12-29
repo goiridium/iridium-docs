@@ -32,6 +32,8 @@ Their `Callback` receives a `*ctxpanel.PanelMenu`. From there you can:
 
 `Actions` replaces the menu's actions each time it's called.
 
+Your users can open the menu and move through it [from the keyboard](../tables/actions/grouped_row_actions.md#keyboard), like the menu of a table's row.
+
 ## Groups
 Give actions a `GroupName` to split the menu into sections, with a separator between them. `ShowGroupNames()` also prints each group's name above it:
 

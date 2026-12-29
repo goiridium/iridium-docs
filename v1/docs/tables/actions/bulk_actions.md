@@ -67,6 +67,8 @@ Use `RequiresConfirmation` for anything destructive, and send a [notification](.
 
 *Deleted rows stay deleted until you reload this page.*
 
+The dialog says how many rows it's about: "This applies to 3 selected rows." A `ConfirmationMessage` of your own takes its place.
+
 Bulk actions don't have to change anything. This one just adds up the selection:
 
 <<< @/sandbox/tableactions/bulk_actions.go#total{go}

@@ -100,7 +100,9 @@ Clearing the label (`Label("")`) gives you an icon-only button; add a `Tooltip` 
 `Shortcut` binds a keyboard shortcut to your action, so pressing it is the same as clicking the button. Write it as modifiers and a key joined by `+`:
 `Ctrl`, `Alt` (or `Option`), `Shift`, `Meta` (or `Win`), and `Cmd` (or `Mod`), which is ⌘ on a Mac and Ctrl everywhere else.
 
-The shortcut is printed on the button. `HideShortcut` leaves it off while keeping it working. A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users are typing in a field, and while a modal is open only the buttons inside it answer.
+The key is a character (`S`, `1`, `?`), or a key by its [browser name](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values): `Escape`, `Enter`, `Delete`, `ArrowUp`, `F2`, and so on. `Space` is the space bar and `Plus` is `+`, as in `Ctrl+Space`.
+
+The shortcut is printed on the button, the way a keyboard labels it: `Ctrl+ArrowUp` reads *Ctrl+↑*, or *⌃↑* on a Mac. `HideShortcut` leaves it off while keeping it working.
 
 <<< @/sandbox/actions/index.go#shortcut{go}
 
@@ -110,9 +112,13 @@ The shortcut is printed on the button. `HideShortcut` leaves it off while keepin
 
 `ShortcutFn` and `HideShortcutFn` decide per request.
 
+A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users are typing in a field. A checkbox, radio, slider, colour or file input only keeps the keys it uses itself (Space, Enter, the arrows, Home, End, Page Up and Page Down), so `Shift+A` still works right after ticking a row. While a modal is open, only the buttons inside it answer.
+
 ## Requires Confirmation
-`RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. `ConfirmationTitle` and `ConfirmationMessage`
-change its text (the defaults are *Please confirm* and *Are you sure you want to continue?*), and their `*Fn` variants build it per request:
+`RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. The modal names your action: one labelled *Delete* asks "Delete?", then "Are you sure you want to continue?", over a *Delete* button.
+An action without a label goes by its tooltip.
+
+`ConfirmationTitle`, `ConfirmationMessage` and `ConfirmationButtonLabel` change each of these, and their `*Fn` variants build them per request:
 
 <<< @/sandbox/actions/index.go#confirm{go}
 
@@ -122,7 +128,9 @@ change its text (the defaults are *Please confirm* and *Are you sure you want to
 
 `RequiresConfirmationFn` decides per request whether to ask at all.
 
-The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels.
+The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels. The browser's Back button leaves the page and closes the dialog, unanswered.
+
+To word the default title some other way for every action, change `ui.confirm.title_action` in your [catalogue](../customization/translations.md#adding-or-changing-text) (`"%s?"`, where `%s` is the label).
 
 ## Modal Forms
 Pass a form to `ModalForm` and clicking the action opens it in a modal instead of running a callback. The form's own `Action` runs

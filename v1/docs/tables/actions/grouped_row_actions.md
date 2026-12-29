@@ -60,6 +60,12 @@ Table(d).
 
 On a wide screen the submenu opens beside the menu, on whichever side has room, when the user points at the trigger, clicks it or presses the right arrow. On a screen narrower than 640px it replaces the menu, with a row to go back. The arrow keys, Home, End, Enter and Escape move through it, and running an item closes the whole menu.
 
+## Keyboard
+Enter, Space or the down arrow on a row's trigger opens its menu at the first item, and the up arrow at the last. In the menu, the arrow keys, Home and End move from item to item, and Enter runs one.
+Escape closes the menu and puts the focus back on its trigger. Tab closes it too, and goes on to what comes after the trigger.
+
+To a screen reader, and to your [browser tests](../../testing.md#in-a-browser), it's a `menu` of `menuitem`s.
+
 ## Modal Forms
 Menu actions open [modal forms](./row_actions.md#modal-forms) just like row actions do. The form loads the row the menu was opened on:
 

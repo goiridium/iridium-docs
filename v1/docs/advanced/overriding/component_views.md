@@ -75,6 +75,14 @@ An override wins whenever you make it, before or after Iridium registers its own
 Tables, forms and selects are driven by Iridium's JavaScript, which finds its elements by their attributes (`data-col-key` on a cell, `name` on an input, ...). When you replace a view, keep those, ideally by rendering the attributes the concrete gives you, like the `<td>` above. Rendering Iridium's own view inside yours (like the counter) is the safest.
 :::
 
+A few views have something of their own to keep:
+
+* **`FormSelect`, `SelectBlock`**: in the select's Alpine component, `fieldDisabled` says whether the field is disabled. Inside an option, `disabled` says whether that option is.
+* **`FormSelectNative`, `SelectNativeBlock`**: render an option for a stored value that's [no longer offered](../../forms/components/fields/select.md#when-an-option-is-gone) (`HasOption` tells you). Without it, saving the form clears the field.
+* **`MenuAction`**: give the item `role="menuitem"`, as the menu around it is a `role="menu"`.
+* **`TableFooter`**: `LeftText` is already written for the reader's language ("1,234"). The number is `Paginator.TotalRecords`.
+* **`PanelPage`**: render the widgets it gives you as they are, rather than asserting their types. Each is wrapped, so that [one that fails](../../widgets/index.md#when-a-widget-fails) doesn't take the page down.
+
 ## A single form page
 A `PanelFormPage` can render its form in a view of its own with `ViewFn`, without touching any other page. Your function gets the resolved form, `*form.FormConcrete` (`github.com/goiridium/iridium/core/form`), and returns the page's content:
 
