@@ -36,11 +36,13 @@ The hook names are constants in `github.com/goiridium/iridium/bootstrap/views/de
 
 ### Only on some pages
 A hook renders on every page of every panel. Your component renders with the request's context, though, so it can decide for itself.
-Here the banner only shows on the `helpdesk` panel. It also renders what's registered under the hook (with `StaticViewFor`), so if a plugin registered something there, both show:
+Here the banner only shows on the `helpdesk` panel. Below it goes what's registered under the hook (`StaticViewFor` returns it), so a component that a plugin put there with `RegisterStaticView` still shows:
 
 <<< @/sandbox/advanced/views.go#hook{go}
 
 <IridiumDemo id="p/overriding-hook/tickets" :min-height="420" />
+
+A hook has one override, the last one made. If a plugin uses `OverrideStaticView` for the same hook, only one of the two shows.
 
 The context holds the panel (`ctxkeys.Panel`), and everything else your middleware put there.
 
