@@ -194,7 +194,13 @@ With top navigation, these controls sit at the right of the top bar instead.
 
 An action's name is also its route (`<panel>/header-actions/new-customer`), so keep names unique within the panel. `HeaderActions` replaces the panel's header actions each time it's called.
 
-In the modern [sidebar style](#sidebar-style), header actions sit in the sidebar's bottom row. `Priority()` keeps one in sight instead: it becomes an entry above the user menu, with its icon showing while the sidebar is collapsed, so give it an `Icon`. The top bar and the traditional style ignore it.
+The header above your pages keeps to one line. When its controls don't all fit, as on a phone, some go into a **More** menu at its end, where one that has only an icon shows its name. Your header actions go first, starting with the last, then the theme and sidebar switchers and what you [add to the header](../advanced/overriding/static_views.md#view-hooks) yourself. The notifications bell always stays. An action's [shortcut](../actions/index.md#shortcut) works while it's in the menu.
+
+`Priority()` keeps an action in sight:
+* In that header, it's the last to go into the menu.
+* In the modern [sidebar style](#sidebar-style), where header actions sit in the sidebar's bottom row, it becomes an entry above the user menu instead. Its icon shows while the sidebar is collapsed, so give it an `Icon`.
+
+On a desktop with top navigation, it makes no difference.
 
 ### Branding
 The top left of your navigation shows your app's icon, name & description, taken from your [config](../getting-started/global_config.md) (`AppIcon`, `AppName` & `AppDescription`). Clicking it goes to your panel's root. Each panel can override them:

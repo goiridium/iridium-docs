@@ -28,7 +28,7 @@ The hook names are constants in `github.com/goiridium/iridium/bootstrap/views/de
 | `MainTop` | Above the header bar, the full width of the main area |
 | `LeftHeaderActionsBefore`, `LeftHeaderActionsAfter` | In the header bar, either side of the sidebar collapse button |
 | `CentreHeaderActions` | The middle of the header bar |
-| `RightHeaderActionsBefore`, `RightHeaderActionsAfter` | In the header bar, on the right |
+| `RightHeaderActionsBefore`, `RightHeaderActionsAfter` | In the header bar, on the right. When the bar runs out of room, as on a phone, each goes into its [More menu](../../panels/index.md#header-actions) as one piece, where a button or link looks like a menu item |
 | `NavLeftTop`, `NavLeftBottom` | In the sidebar: below its branding, and above the user menu |
 | `ContentWideTop`, `ContentWideBottom` | Above and below the page content, the full width of the main area |
 | `ContentTop`, `ContentBottom` | Above and below the page content, inside its padding |

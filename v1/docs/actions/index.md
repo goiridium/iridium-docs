@@ -207,7 +207,7 @@ the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `
 If the record doesn't exist (anymore), the request fails with a 404 and your callback isn't called.
 
 ## Panel Header Actions
-Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. They're built with `panel.NewHeaderAction`
+Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. On a phone, those that don't fit are in the bar's [More menu](../panels/index.md#header-actions). They're built with `panel.NewHeaderAction`
 (from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxaction.Action`:
 
 <<< @/sandbox/actions/index.go#panel{go}
