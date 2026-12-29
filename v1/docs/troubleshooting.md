@@ -26,8 +26,8 @@ Keep your keys the same across restarts and instances: new keys sign every user 
 
 ### `pattern "..." conflicts with pattern "..."`
 ```text
-panic: pattern "POST /accounts/actions/table/actions/{id}/ping" (registered at ...) conflicts with
-pattern "POST /accounts/actions/table/actions/{id}/ping" (registered at ...)
+panic: pattern "POST /accounts/actions/table/actions/{iridiumRow}/ping" (registered at ...) conflicts with
+pattern "POST /accounts/actions/table/actions/{iridiumRow}/ping" (registered at ...)
 ```
 
 That's Go's `http.ServeMux` refusing to register the same route twice. Iridium builds routes from names, so this means two things got the same name in the same place:
@@ -37,8 +37,9 @@ That's Go's `http.ServeMux` refusing to register the same route twice. Iridium b
 Rename one of them.
 
 ### `the route "..." names {id} twice` {#the-route-names-id-twice}
-A table's own routes name its row `{id}`, so a page that shows a table can't use `{id}` for its own record. Give the page's record another name: `RecordParam("order")` on a
-record page, or `{order}` in the slug of any other page. See [nested pages](pages/common_methods.md#nested-pages). Up to v0.4.0-alpha.2, the message is Go's: `duplicate wildcard name "id"`.
+A record page nested beneath another record's page has both records in its route, so one of them needs a name of its own: `RecordParam("order")` on a record page, or `{order}` in the slug of any other page. See [nested pages](pages/common_methods.md#nested-pages).
+
+Up to v0.4.0-alpha.2, a table on a page at `{id}` stops your app the same way, as the table's own routes name its row `{id}`, and the message is Go's: `duplicate wildcard name "id"`. Give the page's record another name there too.
 
 ### `action "..." opens a form for X from a record of Y, and the form sets no operation`
 The form would load, and save over, the `X` that happens to have the ID of the `Y`. Set `Operation("create")` on the form to add a new `X`, or `Operation("edit")` if both structs are the same record.

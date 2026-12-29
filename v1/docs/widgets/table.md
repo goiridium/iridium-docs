@@ -27,5 +27,25 @@ Row actions work as on a table page. A row action changing your data can call `c
 A form field marked [`Broadcast`](../forms/components/fields/index.md#broadcast) can filter a table widget on the same page as the user edits the form.
 :::
 
+## On a record's page
+A table widget can show what belongs to a record, on that record's page: an order's lines at `/orders/{id}/edit`, say. Pick the rows in the table's [DriverFn](../drivers/data/index.md#picking-a-driver-per-request), where `id` is the page's record:
+
+```go
+TableWidget("lines", Table().
+	DriverFn(func(ctx *ctxdriver.TableResolve) (driver.IDriver[models.OrderLine], error) {
+		orderID, err := ctx.IntParam("id", 1, math.MaxInt)
+		if err != nil {
+			return nil, err
+		}
+		return gormdriver.New[models.OrderLine](db).
+			WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
+				return q.Where("order_id = ?", orderID)
+			}), nil
+	}).
+	Columns(TextColumn("Name")))
+```
+
+In a row's own callbacks (its actions, the form one opens, an inline edit), `ctx.Param("id")` is the row's ID. To read the order there too, name the page's record: with `RecordParam("order")`, `ctx.Param("order")` is the order everywhere.
+
 ## A table per page
 A table widget belongs to one page, as its routes are nested under that page. To show the same table on two pages, build it twice, from a function returning the table definition for example.
