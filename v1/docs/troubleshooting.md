@@ -62,6 +62,8 @@ Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. 
 ### `Model X has an interface field at X.Y` {#model-x-has-an-interface-field}
 Iridium turns your model into form values, and can't tell what an interface field holds, so it panics the first time you build a form, table or page for the model. Tag the field `form:"-"`, and Iridium skips it. If your form shows it, map it to typed fields yourself.
 
+A `map[string]any` holds interfaces too, so it stops your app the same way. A map type with JSON methods of its own, such as `datatypes.JSONMap`, doesn't: a [text area](forms/components/fields/text_area.md) edits it as its JSON.
+
 `Model X embeds itself at X.Y` comes from the same check: a struct that embeds a pointer to its own type has no end of fields. Give the pointer a field name (`Parent *X`), or tag it `form:"-"`.
 
 ### `model X holds itself: X.Y is X again`

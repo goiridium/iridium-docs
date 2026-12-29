@@ -38,7 +38,7 @@ Besides Go's own types, forms, tables and display fields show and save these mod
 |---|---|
 | `sql.NullString`, `sql.NullInt64`, `sql.NullTime`, `sql.Null[T]`, ... | The value it holds. An emptied field saves `NULL` |
 | A type that writes itself as text, like `uuid.UUID` or `decimal.Decimal` | Its text. Text it can't read is refused |
-| A JSON document, like `datatypes.JSON` or `json.RawMessage` | Its JSON text, for a [text area](./components/fields/text_area.md) say. Text that isn't JSON is refused |
+| A JSON document, like `datatypes.JSON`, `datatypes.JSONMap` or `json.RawMessage` | Its JSON text, for a [text area](./components/fields/text_area.md) say. Text that isn't JSON is refused |
 
 So a select over a `uuid.UUID` foreign key takes the ID's text as its option keys, and an amount in a `decimal.Decimal` keeps every digit.
 
