@@ -74,6 +74,8 @@ Filters can be placed in 3 locations on your table. They can also appear in seve
 
 A filter you don't give a position goes in the filter popover.
 
+Filters above the table sit in equal columns, as many as fit beside each other, whatever they hold. [Tabs](./tabs.md) get a row of their own.
+
 <<< @/sandbox/filters/index.go#positions{go}
 
 <IridiumDemo id="filters-positions" :min-height="360" />

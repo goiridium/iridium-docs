@@ -29,7 +29,7 @@ Here's a table page with a title, a description, a header action and a header wi
 <IridiumDemo id="p/pages-header/shelf" :min-height="520" />
 
 * `Title` & `Description` (and `TitleFn` & `DescriptionFn`) sit at the top of the page. The title is also the browser tab's title.
-* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)). An action of the wrong kind (a table's row action, say) compiles here, but is left out of the page, with an error in your log (a panic in development).
+* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)). An action of the wrong kind (a table's row action, say) compiles here, but is left out of the page, with an error in your log (a panic in development). Pass them all in one call: calling it again replaces the first set.
 * `HeaderComponents` renders templ components of your own after the header actions.
 
 ## Widgets

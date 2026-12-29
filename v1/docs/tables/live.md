@@ -20,7 +20,7 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 
 <<< @/sandbox/tables/live.go#live{go}
 
-`LiveFn` decides each time the page loads. A search or another page of rows doesn't change its answer:
+`LiveFn` decides when the page renders. A page that's already open keeps its answer until it's loaded again:
 
 <<< @/sandbox/tables/live.go#live-fn{go}
 
@@ -55,10 +55,10 @@ Tables that aren't `Live` ignore these updates.
 
 ### Pausing
 A live table shows a small dot in its toolbar (or by its title, or in its footer, when it has nothing else up there). Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
-catching up on anything they missed.
+catching up on anything they missed. While it's paused, the dot's tooltip and its name for screen readers say when an update is waiting.
 
 The dot flashes each time a refresh arrives. For a table that refreshes every second or so, the flash never stops; `LivePulse(false)` keeps the dot and
-its pause button but stops the flash (`LivePulseFn` decides each time the page loads):
+its pause button but stops the flash (`LivePulseFn` decides when the page renders):
 
 <<< @/sandbox/tables/live.go#live-pulse{go}
 

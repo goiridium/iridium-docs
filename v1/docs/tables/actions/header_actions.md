@@ -8,6 +8,8 @@ A table definition can accept a list of header actions like so:
 
 <IridiumDemo id="header-actions-intro" />
 
+Pass them all in one call: calling `HeaderActions` again replaces the first set. `RowActions`, `GroupedActions` and `BulkActions` do the same.
+
 ## Methods
 Header actions support the common action configuration methods (labels, icons, styles, confirmation, shortcuts, attributes, ...), which you can learn more about [here](../../actions/index.md).
 As with a [row action](./row_actions.md#authorization), a header action's button is hidden when its `Authorize` check refuses the request.

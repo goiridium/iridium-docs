@@ -162,7 +162,7 @@ Tables are paginated. `PerPage` sets the page sizes your users can pick from, an
 
 <IridiumDemo id="tables-per-page" :min-height="340" />
 
-A page holds at most 500 rows. A larger `PerPage` size is capped at 500.
+These are the only sizes your table shows: a link or a saved state asking for another (`?per_page=7`) gets the default. A page holds at most 500 rows, and a larger `PerPage` size is capped at that.
 
 `PaginationStyle` picks how the page buttons look:
 * `config.PaginationStyleFull` shows numbered pages - default
@@ -307,6 +307,8 @@ Try it on the [Click](#click) example above.
 
 <IridiumDemo id="tables-row-color" :min-height="460" />
 
+Write an opaque colour in hex. The text colour is worked out from a hex colour only: with any other, such as `navy` or `rgb(253 230 138)`, the row keeps your theme's text colour, which may not be readable on it in light or in dark mode. That is what you want of a translucent tint (`#2563eb20`, `color-mix(...)`), as your theme's background shows through it.
+
 For anything else, `Attributes` adds [attributes](../advanced/attributes.md) to the table itself, and `RowAttributes` / `RowAttributesFn` to each row:
 
 <<< @/sandbox/tables/index.go#attributes{go}
@@ -342,7 +344,7 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 
 Give a persisted table a fixed [ID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
-The state that's kept is the last one your user saw, a link's included: open a link to the employees in Toronto, and that's what they come back to.
+The state kept is the last one your user saw, wherever it came from. A link that carries a state, such as one a colleague sent of their filtered table, replaces the state they had: a later plain visit shows the link's filters again. That goes for the browser and for your own store alike.
 
 Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches.
 
@@ -359,9 +361,10 @@ To keep table state on your server instead (e.g. to follow a user between device
 
 <<< @/sandbox/tables/index.go#persist-server{go}
 
-The stored state is shown when a request doesn't say what to show (a plain visit), and saved whenever the user changes it, or opens a link to another one. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
+The stored state is shown when your user opens the table without a link that says what to show, and saved whenever they change it, or open a link to another one. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
 
-* `LoadTableStateUsing` also runs when your user searches, sorts or changes page, to tell whether there's anything new to save. Keep it quick.
+* `LoadTableStateUsing` runs when your user opens the table, and with each request the table sends as they search, filter, sort, page or scroll, so that only a state that changed is saved. Keep it quick.
+* A refresh by [polling](#polling) or by a [live](./live.md) update runs neither.
 * Store `HiddenColumnsSet` along with `HiddenColumns` if you don't store the whole state. It's `false` while a user's columns are your table's defaults, and an empty `HiddenColumns` with it set to `true` means they show every column.
 
 ## On Table Request
