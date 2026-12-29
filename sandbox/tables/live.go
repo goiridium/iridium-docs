@@ -83,7 +83,8 @@ func liveExamples(app *iridium.IridiumApp) {
 	Table(tickerDriver()).
 		ID("sales-feed").
 		LiveFn(func(ctx *ctxdriver.Table) (bool, error) {
-			return ctx.TableRequest.Search == "", nil // not while searching
+			// Not at /sales?live=off
+			return ctx.Request.URL.Query().Get("live") != "off", nil
 		})
 	// #endregion live-fn
 

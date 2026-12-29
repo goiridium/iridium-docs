@@ -20,7 +20,7 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 
 <<< @/sandbox/tables/live.go#live{go}
 
-`LiveFn` decides per request:
+`LiveFn` decides each time the page loads. A search or another page of rows doesn't ask it again:
 
 <<< @/sandbox/tables/live.go#live-fn{go}
 
@@ -42,6 +42,8 @@ Call `UpdateByFEID` after your change is committed, not before. Otherwise the re
 
 When a live table refreshes:
 * Only its rows are fetched again, with the user's current search, filters, sorts and page. The rest of the table (and what the user is typing) is left alone.
+* A row the update adds starts out tinted (in your theme's `info` colour, like the live dot) and fades to its own background over a second and a half, so your users can see why the rows below it moved.
+  Rows they bring up themselves, by scrolling, sorting, filtering or changing page, aren't tinted, nor are rows whose values changed. There's no tint with [motion turned down](../getting-started/global_config.md#animation-mode).
 * Rows that disappeared are dropped from the user's selection.
 * An infinitely scrolling table re-fetches the pages it has loaded, and keeps the row you're looking at where it is, even while you scroll.
   An update that arrives while you scroll waits until you stop, so the rows you scroll into load first.
@@ -56,7 +58,7 @@ A live table shows a small dot in its toolbar (or by its title, or in its footer
 catching up on anything they missed.
 
 The dot flashes each time a refresh arrives. For a table that refreshes every second or so, the flash never stops; `LivePulse(false)` keeps the dot and
-its pause button but stops the flash (`LivePulseFn` decides per request):
+its pause button but stops the flash (`LivePulseFn` decides each time the page loads):
 
 <<< @/sandbox/tables/live.go#live-pulse{go}
 
