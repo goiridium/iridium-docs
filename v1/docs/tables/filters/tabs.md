@@ -82,6 +82,9 @@ If you already have an ordered map (`collections.OrderedMap`), pass its pairs wi
 
 <<< @/sandbox/filters/tabs.go#tabs-ordered-map{go}
 
+## Keyboard
+<kbd>Tab</kbd> stops once at the tabs, on the chosen one. <kbd>←</kbd> and <kbd>→</kbd> move between them, <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last, and <kbd>Enter</kbd> or <kbd>Space</kbd> filters by the tab you're on.
+
 ## Shortcuts
 `TabsShortcuts` gives tabs a keyboard shortcut, by key (`TabsShortcutsFn` decides per request). Shortcuts are written like
 `"Ctrl+K"` or `"Cmd+Shift+P"`, where `Cmd` (or `Mod`) is the platform's main modifier:

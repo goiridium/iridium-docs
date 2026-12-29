@@ -113,6 +113,9 @@ Disabling the `FormTabs` itself, or a layout or form around it, disables the fie
 
 <IridiumDemo id="tabs-hidden" />
 
+## Keyboard
+<kbd>Tab</kbd> stops once at a row of tabs, on the open one. From there <kbd>←</kbd> and <kbd>→</kbd> open the tab before and after (<kbd>↑</kbd> and <kbd>↓</kbd> in an [aside](#aside) container), and <kbd>Home</kbd> and <kbd>End</kbd> the first and last. A disabled tab is passed over.
+
 ## Tab - Shortcut
 You can give a tab a keyboard shortcut with `Shortcut`. Its hint is shown on the tab button, and pressing it switches to that tab.
 Click into the example below (outside a text field), then press `1` or `2`:

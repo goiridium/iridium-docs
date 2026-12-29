@@ -177,8 +177,8 @@ With left navigation in the traditional [sidebar style](#sidebar-style), your pa
 
 *Move your pointer to the top of the example to bring the header in.*
 
-* `HideTopBar()` removes the header entirely (along with everything in it).
-* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxbase.Context) (bool, error))` decides per request.
+* `HideTopBar()` removes the header from a desktop, and what it holds goes too: your [header actions](#header-actions), the notification bell, the theme & sidebar position switchers and the collapse button. Only the user menu, which is in the sidebar, stays. If your panel has header actions or a [notification inbox](../notifications/index.md#notification-inbox), Iridium logs a warning when it starts. `RevealTopBar()` keeps them within reach, and the modern [sidebar style](#sidebar-style) shows them in the sidebar. A phone keeps its header.
+* `RevealTopBar()` keeps it collapsed until the pointer approaches the top of the page, or <kbd>Tab</kbd> reaches one of its controls. A touch screen has no pointer to approach with, so the header stays out there. `RevealTopBarFn(func(ctx *ctxbase.Context) (bool, error))` decides per request.
 * `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls. In the modern style, `HideCollapser()` removes the pin button.
 
 Each of these (apart from `RevealTopBarFn`) takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off. `HideTopBar` and `RevealTopBar` only apply to the traditional style, since the modern style has no top bar on a desktop.

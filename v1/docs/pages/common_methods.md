@@ -65,6 +65,8 @@ Each page's tab is configured separately from its sidebar entry:
 * `TabHidden` hides the page's tab while leaving it in the sidebar, `NavHidden` does the opposite. `TabVisible` shows it again.
 * `TabShortcut("Alt+B")` opens the tab from the keyboard, `TabShortcutHidden` keeps the shortcut but hides its hint.
 
+<kbd>Tab</kbd> stops once at the strip, on the open page's tab. <kbd>←</kbd> and <kbd>→</kbd> move between the tabs, and <kbd>Enter</kbd> or <kbd>Space</kbd> opens the one you're on.
+
 All of them except the shortcut methods have `Fn` variants (`TabLabelFn`, `TabIconFn`, ...). The pages directly inside a [navigation group](../panels/index.md#panel-items) share a strip of tabs too.
 
 ### Nested Pages
