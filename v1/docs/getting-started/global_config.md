@@ -428,6 +428,8 @@ cfg.CookiePrefix = "billing-" // billing-session, billing-csrf, billing-anon-id
 
 Use letters, digits, `-`, `_` and `.`; `NewApp` panics on anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
 
+The prefix also names the table states saved in your users' browsers (`iridium:<prefix>table-state:<table ID>`, see [Persist](../tables/index.md#persist)), so changing it starts those over.
+
 ---
 
 ### Cookie Options

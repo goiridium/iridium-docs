@@ -136,7 +136,7 @@ For checks you reuse, put them in methods on your user type: see [Authorization]
 
 <<< @/sandbox/auth/panel.go#user-menu{go}
 
-It clears the session cookie in that browser, rotates the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an htmx request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the `iridium:table-state:` keys from `localStorage` itself.
+It clears the session cookie in that browser, rotates the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an htmx request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the keys that start with `iridium:<cookie prefix>table-state:` (`iridium:ir-table-state:` unless you set a [prefix](../../getting-started/global_config.md#cookie-prefix)) from `localStorage` itself.
 
 :::warning Signing out doesn't revoke the session
 Sessions are only stored in the cookie. A copy of the cookie taken before signing out (from a stolen laptop, a backup, ...) keeps working until it expires.
