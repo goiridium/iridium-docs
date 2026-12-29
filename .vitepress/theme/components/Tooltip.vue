@@ -32,7 +32,9 @@
       </template>
     </span>
 
-    <div
+    <!-- Spans, not divs: a browser ends a paragraph at a <div>, so a tooltip in
+         a paragraph would leave Vue another page than the one it rendered. -->
+    <span
         class="tooltip-box"
         ref="tooltipEl"
         role="tooltip"
@@ -50,8 +52,8 @@
         @click.stop
     >
       <slot name="tip" v-if="$slots.tip"></slot>
-      <div v-else v-html="tip"></div>
-    </div>
+      <span v-else v-html="tip"></span>
+    </span>
   </span>
 </template>
 
