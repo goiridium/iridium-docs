@@ -77,8 +77,8 @@ When you configure a form input, Iridium often applies a matching server-side ru
 to validate what that configuration allows.
 
 ### Integer Example
-`Integer` not only sets the `<input/>` type to `number` (with a step of 1), but automatically applies both
-the `Numeric` and `Integer` rule on your behalf.
+`Integer` not only sets the `<input/>` type to `number` (with a step of 1), but automatically applies the `Integer`
+rule on your behalf.
 
 <<< @/sandbox/validation/validation.go#implicit-integer{go}
 
@@ -106,8 +106,8 @@ The field pages mention implicit rules where they apply. Here's what each field 
 | `FormInput().Email()` | `Email` |
 | `FormInput().URL()` | `URL` (http and https only) |
 | `FormInput().Pattern(p)` | `Regex`, matched against the whole value like the browser does |
-| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default). On an integer model field, `Number()` also adds `Integer`, with a step of 1 unless you set `NumericStep` |
-| `FormInput().Integer()` | The same as `Number()`, plus `Integer` with a step of 1 |
+| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default). On an integer model field, `Number()` has `Integer`'s rules |
+| `FormInput().Integer()` | `Integer`. A value that passes it is then checked with `NumberBetween(MinValue, MaxValue)` and `Step`, from `NumericStep` (1 by default) |
 | `FormTextArea` | `Single`, plus `MinLength` / `MaxLength` when you set them |
 | `FormSelect` | `In` (the options' keys), `NotIn` (any `DisabledOptions`), `Single`. The messages name the options by their labels, and [say so](./components/fields/select.md#when-an-option-is-gone) when a stored option is gone |
 | `FormSelect().Multiple()` | `In`, `NotIn`, and `ArrayCountBetween(Min, Max)`. `Min` is 1 unless the select is `Nullable()`; `Max` defaults to the number of options |

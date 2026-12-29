@@ -36,8 +36,9 @@ You're also able to set the type to any string of your choosing, statically or v
 
 Each of these tells Iridium the input holds a number, so the `As` builders (like [AfterStateUpdatedAs](./index.md#afterstateupdated)) may read its state as one even when its struct field is a `string`. The type itself comes from your callback, not from these methods: `AfterStateUpdatedAs(func(state int, ...) (int, error))` reads an `int`, and the plain builders still take a `string`. See [Field Types](../../field_types.md).
 
-On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). On a float field it keeps
-its decimals.
+On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). A whole number is read however it's typed: `1e3` is 1000, and `12.0` is 12. On a float field, a `Number` input keeps its decimals.
+
+A number pasted with a true minus sign or a dash (`−5`, `–5`), or in an accountant's brackets (`(5)`), is -5. Chrome and Safari drop any other character a number box can't hold, so `1,234` is 1234.
 
 To tell an empty input apart from a real `0`, read its state as a pointer: an `As` callback that takes a `*int` or `*float32` gets `nil` for an empty input, on any number input. `NullableInteger` and `NullableFloat` mark an input that may be empty, and check its value as `Integer` and `Float` do:
 
