@@ -66,7 +66,6 @@ FormSelect("BookID").
 ```go
 FormSelect("BookID").
 	Label("Book").
-	Searchable().
 	SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 		var books []models.Book
 		err := db.Where("LOWER(title) LIKE ?", "%"+strings.ToLower(ctx.Search)+"%").

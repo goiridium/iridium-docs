@@ -145,7 +145,7 @@ If you're using a `GORM` driver, keep in mind it does not natively support `[]st
 <IridiumDemo id="select-searchable" :min-height="340" />
 
 ### Searchable Notes
-* If you've set `SearchResultsUsing`, your search box searches on the server.
+* [SearchResultsUsing](#search-results-using) adds this box on its own, and it searches on the server.
 * If you've provided `Options` instead, your search box searches in the browser.
 * Spaces around what's typed are ignored, so a pasted `" Beta "` finds *Beta*.
 
@@ -204,7 +204,7 @@ You can provide a message to show when your dropdown has no options to list (eit
 ## Search Results Using
 *Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
 
-`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records.
+`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records. It adds the [search box](#searchable) for you. `Searchable(false)` leaves the box out, so the dropdown lists only what an empty search returns. (Up to v0.4.0-alpha.2, add the box yourself, with `Searchable()`.)
 
 The callback you create will fire whenever a user searches in your dropdown box. `ctx.Search` holds what they typed, without the spaces around it. The results for an empty search are the options the dropdown opens with.
 
