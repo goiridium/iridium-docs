@@ -22,6 +22,8 @@ Without a query of your own, a text filter only matches the **exact** text: type
 See [How a filter matches](./index.md#how-a-filter-matches).
 :::
 
+Spaces around the text don't count, so a pasted `" Ada Lovelace "` matches too, and a box with only spaces in it filters nothing. A query of your own gets the text without them.
+
 ## Partial Matches
 For the usual "contains" search, register a query for your filter on the driver:
 
@@ -104,3 +106,5 @@ A text filter has a clear (X) button by default. `Clearable(false)` removes it (
 Text filters ask the browser not to autocomplete them. You can turn your browser's autocomplete back on like so:
 
 <<< @/sandbox/filters/text.go#autocomplete{go}
+
+As on a [text input](../../forms/components/fields/text.md#autocomplete), you can name what the filter holds instead: `Autocomplete("email")`.

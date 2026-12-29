@@ -255,6 +255,8 @@ Providing `ClickURL` with an empty string will prevent redirects on click. So wi
 
 <<< @/sandbox/tables/index.go#click-record-page{go}
 
+A record without an ID has no page to open, so its row isn't clickable.
+
 ### Click
 `Click` runs a server side callback instead. It gets the same context as a [row action](./actions/row_actions.md), so you can redirect, refresh the table, send a notification, etc.
 
@@ -299,7 +301,7 @@ Try it on the [Click](#click) example above.
 <IridiumDemo id="tables-density" :min-height="420" />
 
 ## Row Styling
-`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and for an opaque hex colour picks a readable (black or white) text colour for you:
+`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and for an opaque hex colour picks a readable (black or white) text colour for you, which the row's link buttons and outline badges use too:
 
 <<< @/sandbox/tables/index.go#row-color{go}
 
@@ -322,6 +324,17 @@ The positions are `HookBeforeTable`, `HookAfterTable`, `HookTitleLeft`, `HookTit
 `HookHeaderActionsAfter`, `HookBeforeContent`, `HookAfterContent`, `HookFooterStart`, `HookFooterCentre` and `HookFooterEnd` (from `github.com/goiridium/iridium/core/table`).
 Add as many hooks to one position as you like.
 
+## Element ids
+The ids of a table's controls hold the table's own [ID](./live.md#getting-started), so two tables on a page never share one. Here they are for a table with `ID("employees")`, for your scripts and browser tests:
+
+| Control | Its id |
+| --- | --- |
+| The search box | `employees-search` |
+| A filter named `Region` | `filter-employees-Region` |
+| The page size select | `pagination-employees` |
+
+`[data-table-search]` finds a table's search box without the id, and `.ir-table-footer [role=combobox]` its page size select.
+
 ## Persist
 A table keeps its state (search, filters, sorts, page, hidden and reordered columns) in the URL. `Persist` also saves it in your user's browser (local storage), and restores it when they come back:
 
@@ -329,17 +342,27 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 
 Give a persisted table a fixed [ID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
-Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
-when the sign-in or sign-out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.
+The state that's kept is the last one your user saw, a link's included: open a link to the employees in Toronto, and that's what they come back to.
 
-A saved state (or a link) naming a filter or a sortable column your table no longer has, say after you renamed it, is ignored.
+Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches.
+
+Your table may have changed since the state was saved, or the link was made. What no longer fits is ignored:
+* a filter, or a sort on a column, that your table no longer has (say after you renamed it),
+* a sort on a column that's no longer [sortable](./columns/index.md#sortable),
+* a value a select or tab filter no longer offers,
+* a value for a filter that's now [disabled](./filters/index.md#disabled), which keeps the value you give it.
+
+Only the columns your user showed or hid themselves stay that way. The others follow your table, so a column you add with `HiddenByDefault` starts out hidden for them too.
 
 ### Load Table State Using / Save Table State Using
 To keep table state on your server instead (e.g. to follow a user between devices), provide `LoadTableStateUsing` and `SaveTableStateUsing` alongside `Persist`:
 
 <<< @/sandbox/tables/index.go#persist-server{go}
 
-The state is loaded when a request doesn't say what to show (a plain visit), and saved whenever the user changes it. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
+The stored state is shown when a request doesn't say what to show (a plain visit), and saved whenever the user changes it, or opens a link to another one. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
+
+* `LoadTableStateUsing` also runs when your user searches, sorts or changes page, to tell whether there's anything new to save. Keep it quick.
+* Store `HiddenColumnsSet` along with `HiddenColumns` if you don't store the whole state. It's `false` while a user's columns are your table's defaults, and an empty `HiddenColumns` with it set to `true` means they show every column.
 
 ## On Table Request
 `OnTableRequest` lets you change what a table shows (its search, filters, sorts, page...) before anything is fetched. See [Data Source](./data_source.md#on-table-request).

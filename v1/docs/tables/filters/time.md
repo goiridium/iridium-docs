@@ -50,8 +50,8 @@ You can use one of our configuration constants (`config.ModeSingle`, `config.Mod
 These mode constants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
 
 ## Show Time
-`ShowTime` lets your users pick a time as well as a date. The value is then written as `2006-01-02 15:04`,
-and `Time24Hr` shows the time in a 24 hour format:
+`ShowTime` lets your users pick a time as well as a date. The box, and the chip in the *Active filters* bar, show the time on the picker's clock: *2:30 PM*,
+or *14:30* with `Time24Hr`. Your query receives `2006-01-02 15:04` either way:
 
 <<< @/sandbox/filters/time.go#show-time{go}
 

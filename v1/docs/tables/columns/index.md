@@ -26,7 +26,7 @@ A later `Columns` call replaces the column of the same name instead.
 Columns have a list of shared methods. Certain methods apply to the `column` itself (its header, sorting, visibility), while others configure each individual `cell` within that `column`. Column level callbacks receive a `*ctxdriver.Column` (the current request). Cell level callbacks receive a `*ctxdriver.TableCell[T]` with the row's `Model` and its `Value`.
 
 ## Label
-The `Label` method allows you to define a custom label for this column. By default, the label is the column's name.
+The `Label` method allows you to define a custom label for this column. By default, the label is the column's name in words: `CreatedAt` reads *Created at*, and `Customer.Name` reads *Name*.
 
 ::: code-group
 <<< @/sandbox/columns/index.go#label{go} [static]
@@ -61,6 +61,8 @@ Iridium's built-in [drivers](../../drivers/data/index.md) sort your rows for you
 
 <IridiumDemo id="columns-sortable" />
 
+The header of a sortable column is a button, so your users can sort from the keyboard too, with Tab, then Enter or Space.
+
 ### Custom sorting
 The default sort compares the field's values. When that's not what you want, register your own sort for the column's name on your [driver](../../drivers/data/index.md) with `WithSort`.
 Here we sort statuses in their workflow order (draft, active, archived) instead of alphabetically:
@@ -75,6 +77,8 @@ With the slice driver your function reports whether `a` comes before `b`, and ha
 The `Searchable` method indicates that this column should be searchable by your user.
 If any column has the `Searchable` method applied, a search box will appear on your table. `Searchable` can be applied
 to as many columns as needed, and all will be searched at the same time.
+
+A search is matched without the spaces around it, so a pasted `" Ada "` finds *Ada*.
 
 :::info
 Iridium's built-in [drivers](../../drivers/data/index.md) search your rows for you.
@@ -114,6 +118,8 @@ The `State` method allows hooking into the cell value before it is rendered, all
 `Toggleable` lets your users show and hide the column themselves, from the columns button above the table. `HiddenByDefault` does the same, but starts with the column hidden.
 
 <<< @/sandbox/columns/index.go#toggleable{go}
+
+What a user shows or hides is kept in the URL, so it stays that way after a reload and in a link they share.
 
 <IridiumDemo id="columns-toggleable" :min-height="300" />
 
@@ -174,7 +180,9 @@ Every column has the methods above, with a few exceptions: `ClickToCopy` and `Ma
 :::
 
 ## Relationship
-A column named with a dot (`Customer.Name`) shows a field of a related record, and the [GORM driver](../../drivers/data/gorm.md#relationships) loads that relationship (`Customer`) with the rows.
+A column named with a dot (`Customer.Name`) shows a field of a related record, and the [GORM driver](../../drivers/data/gorm.md#relationships) loads that relationship (`Customer`) with the rows. A longer name loads each relationship it passes through: `Customer.Company.Name` loads each customer's `Company` too.
+A dot also reaches into a struct embedded in your model (`Address.City`), which is part of the row and needs no loading.
+
 A column that reads a relationship some other way, like a [custom column](./custom.md) building its cell from the whole `Customer`, names it with `Relationship("Customer")` so it's loaded too.
 
 ## Select Column
@@ -193,6 +201,7 @@ A few things to know:
 * `AuthorizeUsing` decides whether a row's select is editable, and whether its update is accepted. Set it: by default every row's select is disabled, unless your app registers an `update` gate or policy for the model.
 * Options, `Placeholder`, `Nullable`, `Disabled`, `ReadOnly` and the [validation rules](../../forms/validation.md) work like they do on a form select. Use `SelectSearchable` to search inside the dropdown (`Searchable` is still the table-wide search), and `FieldHidden` to hide the select but keep the column.
 * `MutateStateBeforeValidation` and `AfterStateUpdated` run on the value just like in a form.
+* The select shows no label of its own. Screen readers name it by the column's header, so give the column a [label](#label) that says what it holds.
 * If a callback returns an error, your user gets an error toast, the select goes back to the stored value, and the error goes to your log and [error reporter](../../getting-started/global_config.md#error-reporter).
 
 If you already have the select in a form, hand it over with `Field` instead of configuring it twice. The column takes a copy, so the two don't affect each other:

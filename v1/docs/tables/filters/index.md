@@ -82,7 +82,7 @@ The filter button shows how many of the popover's filters are set, and the popov
 
 ## Active Filters
 Every filter that has a value shows up as a chip in the *Active filters* bar, labelled with the filter's [label](#label) and the picked value
-(for select and tab filters, the option's label). Clicking a chip removes that filter, and *Clear all* removes them all along with the search.
+(for select and tab filters, the option's label; for a switch, your user's word for *true*). Clicking a chip removes that filter, and *Clear all* removes them all along with the search.
 
 You can move the bar to the table's footer, or hide it, with the table's [ActiveFilterPosition](../index.md#active-filters-position) method.
 
@@ -95,7 +95,7 @@ Handy for a filter with a control of its own, such as [tabs](./tabs.md).
 <IridiumDemo id="filters-hide-from-active" :min-height="360" />
 
 ## Label
-The `Label` method sets the label shown with your filter. It defaults to the filter's name.
+The `Label` method sets the label shown with your filter. By default, it's the filter's name in words: `CountryCode` reads *Country code*.
 
 Use `Description` to show a short line of help next to the label, and `Tooltip` for an info icon with a tooltip.
 
