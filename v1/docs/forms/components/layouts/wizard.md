@@ -29,7 +29,7 @@ A `FormWizard` schema only accepts `WizardStep`s. Passing anything else (say a `
 :::
 
 ## Step - Label
-You're able to specify the label shown under the step's marker using the `Label` method. Without one, the step's name is shown.
+You're able to specify the label shown under the step's marker using the `Label` method. Without one, the step shows its name [in words](../fields/index.md#label).
 
 <<< @/sandbox/layouts/wizard.go#label{go}
 

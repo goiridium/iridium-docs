@@ -36,7 +36,7 @@ A repeater can't contain another repeater, or a [key value](../fields/key_value.
 For a list of common layout component methods (`Hidden`, `Visible`, `ColumnSpan`, ...), see [here](./index.md).
 
 ## Label
-The repeater's header defaults to its name. `Label` (or `LabelFn`) changes it, and an empty label removes the header.
+The repeater's header defaults to its name [in words](../fields/index.md#label). `Label` (or `LabelFn`) changes it, and an empty label removes the header.
 
 <<< @/sandbox/misc/repeater/repeater.go#label{go}
 

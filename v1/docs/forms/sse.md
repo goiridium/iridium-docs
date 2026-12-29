@@ -92,7 +92,7 @@ Editors of report `42` in an open `report-edit` form are warned with your title 
 
 <<< @/sandbox/forms/report/sse.go#record-deleted{go}
 
-To have forms warn each other, add `WarnOnRecordChange`: when one user saves the record, everyone else editing it in that form is warned.
+To have forms warn each other, add `WarnOnRecordChange`: when one user saves the record, everyone else editing it in that form is warned, including someone whose own save is on its way at that moment.
 It needs a fixed `ID` or `IDPrefix`.
 
 <<< @/sandbox/forms/report/sse.go#warn{go}

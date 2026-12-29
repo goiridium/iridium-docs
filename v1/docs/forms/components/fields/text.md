@@ -155,12 +155,30 @@ Write an expression both Go and JavaScript understand. Browsers compile patterns
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Autocomplete
-Autocompletion defaults to false (`autocomplete="off"`). You can enable [autocompletion](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) of your input element using:
+`Autocomplete` tells browsers and password managers what your input holds, so they can fill it in. It takes the tokens of the [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#autocomplete{go} [static]
 <<< @/sandbox/fields/text.go#autocomplete-fn{go} [callback]
 :::
+
+* `Autocomplete()` without tokens is `on`: the browser fills the input in as it sees fit.
+* An input that doesn't call it is `off`, as with `Autocomplete("off")`.
+* `AutocompleteFn` returns the whole attribute: `"on"`, `"off"`, or tokens with a space between them.
+* On a sign-in form, use `username` and `current-password`. Where a user picks a new password, use `new-password`.
+* An `autocomplete` of your own in [Attributes](./index.md#attributes) takes its place.
+
+## Spaces
+A text input saves what's typed without the spaces around it: type `  Ada  ` and your model gets `Ada`. Its rules see that text too, so [Required](./index.md#required) refuses a box with only spaces in it, and [Min Length](#min-length) counts what's saved. Spaces inside the text stay.
+
+If the spaces matter (in a separator or a prefix, say), keep them with `KeepSpaces`:
+
+::: code-group
+<<< @/sandbox/fields/text.go#keep-spaces{go} [static]
+<<< @/sandbox/fields/text.go#keep-spaces-fn{go} [callback]
+:::
+
+`Password` and `VisualPassword` inputs always keep them, and so do [text areas](./text_area.md). A stored value your user doesn't touch is saved as it was.
 
 ## Max Length
 Text inputs have no maximum length by default. You can set one using:

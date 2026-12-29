@@ -28,10 +28,10 @@ Every row needs a key. A row the user adds and leaves without one refuses the sa
 
 Keys are also distinct: a key an earlier row already uses (ignoring spaces around it) is refused on the later row, so the pairs always convert to a map. Try renaming *Bulb* to *Colour* in the first example above.
 
-A value may be empty.
+A value may be empty. Keys and values are saved without the spaces around them, as a [text input](./text.md#spaces)'s text is.
 
 ## Labels & Placeholders
-The field's label defaults to its name, and its columns are headed *Key* and *Value*. `Label`, `KeyLabel` and `ValueLabel` change those (an empty `Label` removes it), `KeyPlaceholder` and `ValuePlaceholder` fill every row's empty inputs, and `AddLabel` names the add button. Each has an `...Fn` variant too:
+The field's label defaults to its name [in words](./index.md#label), and its columns are headed *Key* and *Value*. `Label`, `KeyLabel` and `ValueLabel` change those (an empty `Label` removes it), `KeyPlaceholder` and `ValuePlaceholder` fill every row's empty inputs, and `AddLabel` names the add button. Each has an `...Fn` variant too:
 
 <<< @/sandbox/misc/keyvalue/keyvalue.go#labels{go}
 

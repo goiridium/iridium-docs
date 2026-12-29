@@ -27,6 +27,8 @@ Iridium's file upload component is powered by [FilePond](https://pqina.nl/filepo
 
 Files are uploaded as soon as your user picks them, into a temporary location tied to their form. When the form is saved, Iridium moves the form's files into permanent storage. If the user abandons the form, their temporary files never make it into storage.
 
+Users can also paste a file, such as a screenshot. It goes to the upload field that has the focus, or else to the only one in view. While a modal is open, only the modal's own fields count.
+
 ## Drivers
 The file upload component accepts a driver, which handles storing the files (following FilePond's server protocol).
 

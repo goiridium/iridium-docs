@@ -13,7 +13,7 @@ You can create a fieldset like so:
 For a list of common layout component methods, see [here](./index.md).
 
 ## Label
-You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset's name is shown.
+You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset shows its name [in words](../fields/index.md#label).
 
 ::: code-group
 <<< @/sandbox/layouts/fieldset.go#label{go} [static]

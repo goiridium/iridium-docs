@@ -16,7 +16,7 @@ Add a time component to your form like so:
 
 <IridiumDemo id="time-basic" :min-height="380" />
 
-Back it with a `time.Time` (or `*time.Time`, if it can be empty) field on your model. [Multiple](#multiple) and [Range](#range) pickers use a `[]time.Time` (or `[]*time.Time`).
+Back it with a `time.Time` field on your model, or, if it can be empty, a `*time.Time` or a `sql.NullTime`. [Multiple](#multiple) and [Range](#range) pickers use a `[]time.Time` (or `[]*time.Time`).
 
 :::info Notes on Time in Iridium
 Every selection in your time component posts a full date and time, whatever mode you've put your picker in:
@@ -38,6 +38,12 @@ What that `time.Time` holds depends on what your picker shows:
 A stored value the field doesn't show exactly (a date-only field given a full timestamp, say) is shown as the date or clock it holds, and saved back unchanged
 unless your user changes it.
 :::
+
+### Clearing a date
+A box that holds a date has a × that empties it, unless the field is required, disabled or read-only. <kbd>Backspace</kbd> and <kbd>Delete</kbd> do the same, except in a box your users can [type in](#allow-input), where they edit the text.
+A [range](#range) or [multiple](#multiple) picker loses all of its dates at once.
+
+An emptied field is saved as `nil` in a `*time.Time` and `NULL` in a `sql.NullTime`. A plain `time.Time` can't be empty: it gets Go's zero time.
 
 
 ## Single
@@ -96,6 +102,8 @@ distinct from an empty value.
 
 A time only value is a wall clock: Iridium keeps the hour and minute exactly as your user picked them, and never converts it between timezones. Use only its clock
 (`t.Clock()`) in your own code, and build a time you compare it with in UTC too (`time.Date(0, 1, 1, 9, 0, 0, 0, time.UTC)`).
+
+A stored time is read in UTC as well, whatever zone your database's driver hands it back in, so 08:00 stays 08:00. Read it the same way in your own code: `t.UTC().Clock()`.
 :::
 
 ## Timezone
@@ -128,8 +136,10 @@ You can specify the format flatpickr displays your user's selection in, using a 
 
 This display format is the [flatpickr format](https://flatpickr.js.org/formatting/), not a Go format. It only changes what your user sees; what's posted to your server is always the format from [above](#getting-started).
 
+Without one, a date is shown as `2026-06-15`, and a time as the picker's clock has it: `2:30 PM`, or `14:30` with [Time24Hr](#time24hr).
+
 ## Time24Hr
-You can display the time in a 24-hour format:
+A picker's clock has AM and PM by default, and its box shows the time the same way. `Time24Hr` gives both 24 hours:
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#time-24hr{go} [static]
@@ -137,6 +147,8 @@ You can display the time in a 24-hour format:
 :::
 
 <IridiumDemo id="time-24hr" :min-height="420" />
+
+To show 24 hours in the box alone, set its [format](#display-format): `DisplayFormat("H:i")`, or `DisplayFormat("Y-m-d H:i")` with a date. What's posted and saved is the same in every case.
 
 ## Show Seconds
 You can let users pick seconds too:
@@ -171,7 +183,7 @@ You can set the hour and minute your time selector starts on:
 <IridiumDemo id="time-default-time" :min-height="420" />
 
 ## Week Numbers
-You can show week numbers in your calendar:
+You can show week numbers in your calendar, under a heading in your user's language ("Wk", "Sem", ...):
 
 ::: code-group
 <<< @/sandbox/morefields/time.go#week-numbers{go} [static]
@@ -190,10 +202,10 @@ You can let your users type their dates directly into the input box:
 
 <IridiumDemo id="time-allow-input" :min-height="380" />
 
-What's typed must match your [display format](#display-format). See flatpickr's [allowInput](https://flatpickr.js.org/options/).
+What's typed must match your [display format](#display-format), but a time can be typed either way (`2:30 PM` or `14:30`). See flatpickr's [allowInput](https://flatpickr.js.org/options/).
 
-The picker reads a typed date when the user leaves the box, with Tab, Enter, Escape or a click elsewhere, and a live field sends it then. A date
-outside the [bounds](#min-max-date) empties the box.
+The picker reads a typed date when the user leaves the box, with Tab, Enter, Escape or a click elsewhere, and a live field sends it then. Text that isn't one of the field's dates
+puts back what the box held: a date that doesn't exist, one in another format (`06/15/2026` in a box that shows the day first), or one outside the [bounds](#min-max-date) or the [allowed days](#whitelist-dates). An emptied box clears the field.
 
 ## Native Mobile
 By default, Iridium always uses the flatpickr picker, even on mobile devices. You can let mobile browsers use their own native date picker instead:

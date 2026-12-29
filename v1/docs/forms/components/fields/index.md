@@ -20,10 +20,12 @@ To show a value rather than edit it, see [Display Fields](../display/index.md).
 Every field shares the methods below, except the [Custom](./custom.md#common-methods) and [Key Value](./key_value.md#common-methods) fields, which have a subset.
 Almost every method has a callback variant ending in `Fn`, which receives the field's context (`*ctxform.Field[T]`) and is resolved on every request.
 
+A callback can run more than once in a request. When a user changes a field, for example, Iridium checks the change against the form as it was and as it is now, then shows the result, and runs that field's callbacks each time. So keep them quick, and don't let them change anything.
+
 ## Label
 Set the label of your component.
 
-By default, the label is your field's name exactly as you wrote it: `FormInput("Username")` is labelled `Username`.
+By default, the label is your field's name in words: `FormInput("FirstName")` is labelled *First name*, `CategoryID` *Category ID* and `Address.City` *City*. A name that isn't a Go name, like `Paid?` or `Full name`, is shown as you wrote it.
 
 ::: code-group
 <<< @/sandbox/fields/common.go#label{go} [static]
@@ -192,7 +194,7 @@ The other typed builders (`MutateStateBeforeFill`, `MutateStateBeforeValidation`
 <<< @/sandbox/fields/common.go#after-state-updated-arr{go}
 
 ## Debounce
-`Debounce` takes a `time.Duration`: how long a [Live](#live) field waits after the user stops typing before it updates. It defaults to the global [InputDebounceMs](../../../getting-started/global_config.md#input-debounce) setting (500ms out of the box). Fields that change in a single action, like switches and selects, are not debounced. (A searchable select's server search is separate: it waits 300ms after the user stops typing.)
+`Debounce` takes a `time.Duration`: how long a [Live](#live) field waits after the user stops typing before it updates. It defaults to the global [InputDebounceMs](../../../getting-started/global_config.md#input-debounce) setting (500ms out of the box). Fields that change in a single action, like switches and selects, are not debounced. (A select that searches on the server has a wait of its own, [RemoteSearchDebounce](./select.md#search-results-using).)
 
 <<< @/sandbox/fields/common.go#debounce{go}
 
@@ -247,6 +249,11 @@ This input logs the word `hello` whenever it's clicked, using [Alpine.js](https:
 <<< @/sandbox/fields/common.go#attributes-fn{go} [callback]
 :::
 
+### Element ids
+A field's input has the field's name as its `id`, so your CSS, scripts and browser tests can find it: `#FirstName`. The ids of its other parts start with it (`FirstName-label`, `FirstName-error`).
+
+In an action's [modal form](../../../actions/index.md#modal-forms), the ids start with the action's name, and in a [form widget](../../../widgets/index.md#form-widgets) with the widget's, so two forms on a page never share one: `#edit-FirstName` in the modal of an `edit` action, `#notes-FirstName` in the widget `notes`.
+The input's `name` is the same everywhere: `[name="FirstName"]`.
 
 ## MutateStateBeforeFill
 `MutateStateBeforeFill` allows you to change the state of the component when the form is first filled, e.g. from your model.
@@ -282,3 +289,8 @@ Its main use is filtering a nearby [table widget](../../../widgets/table.md). If
 named `Status`, the table applies the select's value to that filter as the user edits the form.
 
 <<< @/sandbox/fields/common.go#broadcast{go}
+
+A radio group announces its checked option, a checkbox list every box that's checked, and a date field its dates once they're all chosen (a range when its second date is).
+
+* **Only changes are announced,** not the value the field starts with: until the user changes it, the table shows its own filters. If both should start on `open`, give the filter that [default](../../../tables/filters/index.md#default-value) too.
+* **A [disabled](../../../tables/filters/index.md#disabled) filter keeps its value,** whatever a field announces.

@@ -51,7 +51,8 @@ func init() {
 				if selected == "" {
 					selected = "Starter" // always post a value, see below
 				}
-				return planPicker("Plan", selected), nil
+				// The name its input posts under: "Plan"
+				return planPicker(ctx.FieldPath(), selected), nil
 			})
 		// #endregion templ-field
 	demo("custom-templ-field", picker)
