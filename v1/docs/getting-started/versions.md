@@ -54,12 +54,14 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **An app that no longer starts**
 
 * <Badge type="danger" text="Breaking" /> **A form for another model says what it does.** When an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model), set `Operation("create")` on it to add a new record, or `Operation("edit")` when both structs are the same record. Without one, your app doesn't start.
+* <Badge type="danger" text="Breaking" /> **A [`MaxLength`](../forms/components/fields/text_area.md#max-length) over 64 KB** is more than a form holds of one value, so your app doesn't start. Lower it, or raise `FormStateLimits.MaxStringBytes`.
 
 **What a form loads and saves**
 
 * <Badge type="danger" text="Breaking" /> **A create form has no record,** even when its route names one (a row action, a page at `/{id}/...`): with [`Operation("create")`](../forms/index.md#operation), it starts empty, and saving creates. It used to load, and save over, the record with the route's ID, even another model's. `ctx.GetRecordID()` is empty in such a form: read the route's value with `ctx.Param("id")`. A "duplicate" form returns the copy from [`FillModel`](../forms/index.md#fillmodel), without its ID.
 * <Badge type="danger" text="Breaking" /> **A default no longer replaces a value your record stores empty.** To fill a column you added to existing records, backfill it: a field's [`DefaultValue`](../forms/components/fields/index.md#defaultvalue) is for new ones. A required field that's stored empty now asks for a value on save.
 * <Badge type="danger" text="Breaking" /> **Text inputs drop the spaces around what's typed,** and their rules see the text without them. Call [`KeepSpaces()`](../forms/components/fields/text.md#spaces) on a field whose spaces matter, such as a separator or a prefix. Text areas and passwords keep theirs.
+* <Badge type="danger" text="Breaking" /> **A field on the record's key is [read-only on an edit form](../forms/index.md#operation).** A change to it was dropped without a word, or saved over the record that has the new key. If your app renames keys, write an [action](../actions/index.md) for it.
 
 **Callbacks and middleware**
 
@@ -103,15 +105,26 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Counts are a label and a number, in the reader's language:** a table's total is "Records: 1,234" in English and "Datensätze: 1.234" in [German](../customization/translations.md#per-reader-language), where it said "Total: 1234 records". If your catalogue sets `ui.table.total_records` or `ui.notifications.count_many`, word it for any number, one included: `ui.table.total_records_one` and `ui.notifications.count_one` are gone.
 * <Badge type="danger" text="Breaking" /> **Dates in the reader's language:** `Date()` and `DateTime()`, on a [text column](../tables/columns/text.md#formatting-values) or a [display field](../forms/components/display/text.md#dates), write "10 févr. 2024" for a French reader, where it was "10 Feb 2024" in every language. To keep the English form, pass it as the layout: `Date(columns.DateLayout)`, `DateTime(columns.DateTimeLayout)`.
 * <Badge type="danger" text="Breaking" /> **Messages name options by their labels, and speak of one value:** "Must be one of: Founders, Research", where a select said "All values must be one of: 1, 2". If your catalogue has words of its own for [`validation.in`](../forms/validation.md#in) or `validation.not_in`, add the new `validation.in_one`, `validation.in_all`, `validation.not_in_one` and `validation.not_in_all`.
+* <Badge type="danger" text="Breaking" /> **A whole number field says "Must be an integer", once,** of a value that isn't one, where it showed up to four messages. If a field [words](../forms/validation.md#custom-messages) `validation.numeric`, `validation.step_from` or `validation.decimal` itself for such a value, word `validation.integer` instead.
 
-**Fields, tables and the top bar**
+**Fields**
 
 * <Badge type="danger" text="Breaking" /> **Time pickers show the clock they're set to:** 2:30 PM, where the box of a field or a filter showed 14:30. [`Time24Hr()`](../forms/components/fields/time.md#time24hr) gives the box and the clock 24 hours. What's posted and stored is the same.
+* <Badge type="danger" text="Breaking" /> **A date typed wrongly stays in its box,** [with a message](../forms/components/fields/time.md#allow-input), and the form isn't saved until it's corrected. It was read as another date, or the box and the field were emptied. Until then, a callback that reads the field with `GetRaw` gets an empty value.
 * <Badge type="danger" text="Breaking" /> **A select says when its option is gone:** ["No longer available"](../forms/components/fields/select.md#when-an-option-is-gone), where it showed the stored key. Saving asks for another option.
+* <Badge type="danger" text="Breaking" /> **A select with [`SearchResultsUsing`](../forms/components/fields/select.md#search-results-using) shows its search box** without `Searchable()`. It had none, and no way to search. `Searchable(false)` leaves it out.
+
+**Tables**
+
 * <Badge type="danger" text="Breaking" /> **A column shows every item of a [list](../tables/columns/index.md#lists),** such as a `[]string`, where it showed the first: a text column joins them with commas, and a badge column shows a badge for each. `Limit` or `MaxTextWidth` keeps a long list short.
 * <Badge type="danger" text="Breaking" /> **A click-to-copy cell [copies the text it shows](../tables/columns/index.md#click-to-copy),** such as "$1,250.00". A date or an amount copied its stored value, which for a date could be the day before. To go on copying that, name it in the cell's `data-copy-value`.
 * <Badge type="danger" text="Breaking" /> **A table shows only the [page sizes](../tables/index.md#pagination) it offers.** A link or a saved state could ask for any up to 500; another size gets the default now. Add a size your links use to `PerPage`.
 * <Badge type="danger" text="Breaking" /> **An [infinite table](../tables/index.md#infinite-scrolling)'s scrollbar stands for every row,** not only the rows loaded so far, and the rows load where you stop. The back-to-top button is gone: Home goes to the top. `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded. No row carries `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
+
+**Shortcuts and the top bar**
+
+* <Badge type="danger" text="Breaking" /> **One key press runs one button.** It clicked every button with that [shortcut](../actions/index.md#shortcut). Now it's the one where the focus is, else the first on the page. To run several things with one key, give one action the shortcut and have it do the work of all.
+* <Badge type="danger" text="Breaking" /> **A menu item's shortcut works with its menu shut:** a [row menu's](../tables/actions/grouped_row_actions.md#menu-actions) on the row that has focus, and the [user menu's](../panels/menu.md#menu-actions) anywhere. If a key shouldn't answer outside its menu, such as a plain letter on an item that deletes, take the `Shortcut` off or add `RequiresConfirmation()`.
 * <Badge type="danger" text="Breaking" /> **The top bar keeps one line on a phone.** Header actions and other controls that don't fit go into a [More menu](../panels/index.md#header-actions) at its end, where they wrapped onto more lines. `Priority()` keeps an action in the bar longest.
 
 ### New and fixed {#unreleased-new-and-fixed}
@@ -121,12 +134,12 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * [`Unique()`](../forms/validation.md#unique) on a field refuses a value that another record has, with a message beside the field.
 * [`Options`](../forms/components/display/index.md#options) on a text or badge column, or a display field, shows the label of the key it holds, as your select does.
 * A date field that isn't required has a × that [clears it](../forms/components/fields/time.md#clearing-a-date).
-* Forms and tables show and save [more types](../forms/field_types.md#your-model-s-types): `database/sql`'s null types, types that write themselves as text (a UUID, a decimal), and JSON documents.
+* Forms and tables show and save [more types](../forms/field_types.md#your-model-s-types): `database/sql`'s null types, types that write themselves as text (a UUID, a decimal), and JSON documents, `datatypes.JSONMap` included.
 * Models that [point back at each other](../forms/relationships.md#relationships-that-point-back) work, such as a category with its parent and its children. An app with one didn't start.
 * A page at `{id}` [can show a table](../widgets/table.md#on-a-record-s-page) without a `RecordParam`, such as an order's page listing its lines. An app with one didn't start.
 * A row that an update adds to a [live table](../tables/live.md#triggering-an-update-request) is tinted for a moment, so your users can see why the rows below it moved.
 * A [regional language](../customization/translations.md#regional-languages) only needs the words that differ from its language's.
-* `Space` and `Plus` can be part of a [shortcut](../actions/index.md#shortcut), and its hint shows keys the way a keyboard labels them (`Ctrl+↑`).
+* `Space` and `Plus` can be part of a [shortcut](../actions/index.md#shortcut), and so can a key's short name (`Esc`, `Up`, `Del`). Its hint shows keys the way a keyboard labels them (`Ctrl+↑`).
 
 **The scaffold and the example pages**
 
@@ -150,9 +163,11 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Your [`Action`](../forms/index.md#action) can read an [orphaned](../forms/index.md#orphaned-names) field, such as a select of related IDs, after `ctx.Save()`. `Save` used to reset it at once, so an `Action` that saved first and then stored the picks found none. It's still reset when the `Action` returns.
 * A form that's submitted before Iridium's scripts have loaded is posted. The browser put its values in the address, a password included.
 * When your user cancels a form's confirmation, puts a field back as it was and saves, the field stays as it was. The form saved the value it had asked about.
+* A [number](../forms/components/fields/text.md#numbers) pasted as `−5`, `–5` or `(5)` is -5. The browser dropped the sign, and 5 was saved.
+* A whole number field takes `1e3` and `12.0`, as browsers do, and saves 1000 and 12. It refused both.
+* When two packages each have a model of the same name, a number field takes decimals if its own model's field does. The form opened first decided for both, so a field could refuse 2.5, or take it and fail to store it.
 * Once a record is saved and its form closes or its page reloads, a callback that fails no longer makes the save look failed.
 * A save whose record was deleted in the meantime answers 404, not 500.
-* When a model has a `GetID` method, but no `SetID` and no [`ID` field](../drivers/data/index.md#ids), a save that would change its key is refused. It was written over the record that has the new key.
 * When two people save the same record at the same moment, both get the form's [change warning](../forms/sse.md#record-change-warnings). Neither did.
 
 **Errors**
@@ -162,6 +177,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Your log names the route that failed: `form action failed: ... (POST /teams/create/form/action)`.
 * A field or column whose [resolver](../advanced/overriding/resolvers.md) fails, an override's say, fails the request with that error instead of a panic.
 * A change from a page that was opened before your user signed in or out is refused with "[This page is out of date. Reload it to continue.](../troubleshooting.md#this-page-is-out-of-date-reload-it-to-continue)", where it said "Invalid CSRF token".
+* A text [longer than a form holds](../forms/components/fields/text_area.md#max-length) (64 KB) is refused on its field, with its size, and the rest of the form is kept. It had every live update and save of the form refused, and your user told to reload.
 * A number field with only a minimum says "Must be at least 1". It said "Must be between 1 and" a number of 309 digits.
 * A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
 
@@ -172,14 +188,17 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A [repeater's](../forms/components/layouts/repeater.md) `DeletableFn`, `ReorderableFn`, `DuplicableFn`, `CollapsibleFn` and `DisabledFn`, and those of a key-value field, can read the fields beside it. Rows keep their own state when another row is removed, duplicated or dragged, and a native select works in a row.
 * A copy of a [repeater](../forms/components/layouts/repeater.md), a [key-value field](../forms/components/fields/key_value.md) or a [displayed repeater](../forms/components/display/repeater.md) has row fields of its own. It shared them, so two forms made from one definition could show each other's settings, and a row's live update could go to the other form.
 * A select that a live update disables keeps its label, and its list closes. A select in a modal searches through its own form, even when the page behind has a field with the same name.
+* A select's list is no wider than 32rem, and a long option wraps in it. One long option made the list as wide as the window.
+* While a live update is on its way, the pointer over a switch, a select or another field that is locked until it's done shows that it waits.
 * A radio group or checkbox list marked [`Broadcast`](../forms/components/fields/index.md#broadcast) sends the options that are checked. A date field sends its dates once, when they're all chosen.
 * A field's wrapper carries `data-readonly` while the field is read-only, beside `data-disabled`.
 
 **Date pickers**
 
-* A date typed into a picker with [`AllowInput`](../forms/components/fields/time.md#allow-input) is sent when the user leaves the box. Text that isn't one of the field's dates puts back the date it had: `06/15/2026`, typed into a picker that shows the day first, was saved as 6 March 2027.
+* A date typed into a picker with [`AllowInput`](../forms/components/fields/time.md#allow-input) is sent when the user leaves the box. Text that isn't one of the field's dates stays in the box, with a message such as "Type a date like 15/12/2026": `06/15/2026`, typed into a picker that shows the day first, was saved as 6 March 2027.
 * Clearing a range is sent too, so a cleared [range filter](../tables/filters/time.md#range) stops filtering.
 * The [limits](../forms/components/fields/time.md#min-max-date) hold with every `DisplayFormat`. With `d/m/Y` they were misread, and a picker could offer no day at all.
+* The clock of a time only picker stops at its limits. It went past them, and with a `MaxDate` the picker refused every time typed into it.
 * A live update that changes a picker's limits or other settings applies them, and leaves an open calendar, an inline calendar, `altInput` and a phone's own input in place.
 * A stored date outside the limits is shown, and a cleared time stays cleared. In Arabic and Korean, opening a picker no longer turns an afternoon time into a morning one.
 * A time of day from Postgres shows as it was stored when your server's zone isn't UTC.
@@ -234,26 +253,33 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Leaving a form with [unsaved changes](./global_config.md#warn-on-unsaved-changes) asks once, where the browser could ask a second time. When your user presses Back and then Cancel, the address stays the form's.
 * A page the server refuses leaves the address and the page on screen as they were. The address changed, and the page's charts, selects and tables stopped working.
 * A resource with one entry in the [sidebar](../resources/index.md#navigation) stays marked there on its create, view and edit pages. An entry without an icon shows its name's first letter in the icon's place.
+* A top bar that [waits for the pointer](../panels/index.md#top-bar-header) also comes out for Tab, and stays out on a touch screen. If `HideTopBar` takes your header actions or the notification bell with it, Iridium logs a warning when it starts.
+* The collapsed sidebar has no line above its first group, and no empty row under the user's button. The initial in the user menu is a whole character, such as an "É" or an emoji with a skin tone.
 * Staying on a page at the browser's "Leave site?" keeps its live updates.
 * Iridium leaves `/favicon.ico` to your app when you register no [favicon](../customization/assets.md#favicon). An app with a route of its own there didn't start.
 * Printing a page prints all of it, without the navigation. A page without the panel scrolls.
 
-**Keyboard and screen readers**
+**Keyboard, screen readers and contrast**
 
-* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back.
+* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level.
+* [Tabs](../forms/components/layouts/tabs.md#keyboard), a table's [tab filter](../tables/filters/tabs.md#keyboard) and a [page's tabs](../pages/common_methods.md#page-tabs) are one stop for Tab, and the arrow keys, Home and End move between them.
 * Columns sort from the keyboard and say how they're sorted, and the pager keeps the focus from one page to the next.
 * A [paused live table](../tables/live.md#pausing) tells a screen reader when an update is waiting, as its dot's tooltip does.
 * An open modal takes the focus and keeps it, and is named by its title. After a save that stays on the page, the focus returns to where it was.
 * A shortcut like `Shift+A` works right after ticking a row's checkbox.
 * On a phone, Tab passes over the closed sidebar, and Escape closes the open one.
-* Selects in a table's cells and footer have names, and the Filters and Columns buttons say whether their panels are open.
+* Selects in a table's cells and footer have names, and the Filters and Columns buttons say whether their panels are open. A menu is named after its button, and the icon of an [icon column](../tables/columns/icon.md#icon) after its tooltip.
+* A screen reader reads an error toast at once. It waited its turn.
+* The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. In a high contrast mode such as Windows', buttons, links and selects show that they have the focus.
+* Icons grow with the browser's text size, as the text beside them does. A success badge can be read in the dark theme.
 
-**Small windows and right-to-left pages**
+**Phones, small windows and right-to-left pages**
 
 * Long labels, titles and words wrap inside cards, tables, tabs, buttons and modals instead of running out of them.
 * In a short or narrow window, or at 400% zoom, confirmations, [right-click menus](../tables/actions/context_menu.md), row menus, tooltips, a select's options and a field's errors stay on screen, and scroll when they have to.
 * In a window too short for them, such as a phone on its side, a select's options and a table's filter and column panels show whole, over their button. They ran off the window's edge.
 * [Aside tabs](../forms/components/layouts/tabs.md#aside) show every tab, and sit above their content on a phone.
+* On a touch screen, a checkbox, radio or switch takes a tap that lands just beside it.
 * Pages in a right-to-left language line up with the start of the page, and values keep their own direction.
 
 ### v0.4.0-alpha.2 {#v0-4-0-alpha-2}

@@ -73,8 +73,10 @@ Updated:   2026-12-29, ahead of the next release: the changes on Iridium's
            starts with what to change when upgrading, and on the pages they
            concern. That is dev at 9e79e0e7a, and what follows it: the table
            fixes from click-to-copy on, dates in the reader's language, the
-           top bar's More menu, and popups that show whole in a short
-           window. The sandbox's code uses that branch's API, so it
+           top bar's More menu, popups that show whole in a short window,
+           shortcuts, tabs and icons, and the fields' fixes (numbers, long
+           texts, the record's key, typed dates, a select's search box).
+           The sandbox's code uses that branch's API, so it
            builds only against the next release; its go.mod and the
            committed live-example build are still on v0.4.0-alpha.2.
            When the release is tagged: bump sandbox/go.mod, run
