@@ -7,7 +7,9 @@ You can create a badge column like so:
 
 <IridiumDemo id="badge-intro" />
 
-Cells with an empty value show no badge at all.
+Cells with an empty value, or one of nothing but spaces and invisible characters, show no badge at all.
+
+A field that holds a list shows a badge for each item, on one line that is cut when it's too long for its cell. The callbacks about a badge (`VariantFn`, `CustomColorFn`, `PrefixIconFn`, `PostfixIconFn`) are asked about each: `ctx.Value` is that badge's item.
 
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).

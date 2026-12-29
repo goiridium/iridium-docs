@@ -80,6 +80,7 @@ A few views have something of their own to keep:
 * **`FormSelect`, `SelectBlock`**: in the select's Alpine component, `fieldDisabled` says whether the field is disabled. Inside an option, `disabled` says whether that option is.
 * **`FormSelectNative`, `SelectNativeBlock`**: render an option for a stored value that's [no longer offered](../../forms/components/fields/select.md#when-an-option-is-gone) (`HasOption` tells you). Without it, saving the form clears the field.
 * **`MenuAction`**: give the item `role="menuitem"`, as the menu around it is a `role="menu"`.
+* **`BadgeColumn`**: when `BadgesArr` isn't empty, the cell holds a [list](../../tables/columns/index.md#lists), with a badge for each of its items. Draw them all: each has a `DisplayValue(ctx)`, `GetBadgeClasses()` and `GetCustomStyle()` of its own.
 * **`TableFooter`**: `LeftText` is already written for the reader's language ("1,234"). The number is `Paginator.TotalRecords`.
 * **`PanelPage`**: render the widgets it gives you as they are, rather than asserting their types. Each is wrapped, so that [one that fails](../../widgets/index.md#when-a-widget-fails) doesn't take the page down.
 

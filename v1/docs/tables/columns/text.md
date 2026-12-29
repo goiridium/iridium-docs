@@ -45,6 +45,8 @@ TextColumn("Stock").Suffix(" left").Placeholder("-"),
 
 A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`: map it to a label with [Options](#options).
 
+A list's items are formatted one by one, then joined with commas: `TextColumn("Prices").Money("USD")` shows "$1.50, $1,200.00". `Prefix` and `Suffix` go around each item, and `Limit` cuts the whole text.
+
 For anything else, use [StateFn](./index.md#state). The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
 
 ::: code-group
@@ -56,6 +58,8 @@ For anything else, use [StateFn](./index.md#state). The callback gets the cell's
 <IridiumDemo id="text-column-formatting" />
 
 `StateFn` and the formats above only change what's displayed. Sorting and searching still use the field's real value.
+
+A cell shows its `Placeholder` when its value is empty, or nothing but spaces and invisible characters, such as the no-break and zero-width spaces that imported data often holds.
 
 ## Computed columns
 A text column doesn't need a matching field. Give it any name and build its value in `StateFn`:
