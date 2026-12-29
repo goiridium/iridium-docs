@@ -57,7 +57,7 @@ Front-end: http://localhost:3334 due to port 3333 not being available
 It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localhost are all in use`. In production it never moves: your proxy only knows the one port. See [Environment](getting-started/global_config.md#environment).
 
 ### `table model "X" has no exported ID field`
-Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
+Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. If your key has another name in the database, a tag keeps that name: ``ID string `gorm:"primaryKey;column:code"` ``. `GetID` and `SetID` methods don't replace the field. See [IDs](drivers/data/index.md#ids).
 
 ### `Model X has an interface field at X.Y` {#model-x-has-an-interface-field}
 Iridium turns your model into form values, and can't tell what an interface field holds, so it panics the first time you build a form, table or page for the model. Tag the field `form:"-"`, and Iridium skips it. If your form shows it, map it to typed fields yourself.

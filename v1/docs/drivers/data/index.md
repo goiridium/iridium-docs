@@ -61,11 +61,20 @@ Users choose their table filters, so never use a filter to hide rows a user must
 ## IDs
 Drivers find your model's ID through `core.GetID` and `core.SetID`. By default they read a field named `ID` (or `Id`) through reflection, and integer IDs use `0` for "not saved yet", as GORM does.
 
-If your model implements `core.IDAware`, drivers call its methods instead, which is much faster than reflection:
+A [table](../../tables/index.md) needs that field. When the key has another name in your database, keep the name with a tag:
+
+```go
+type Country struct {
+	ID   string `gorm:"primaryKey;column:code"`
+	Name string
+}
+```
+
+If your model implements `core.IDAware` as well, drivers call its methods instead, which is much faster than reflection:
 
 <<< @/sandbox/drivers/planet.go#id-aware{go}
 
-Implement both methods when your model's key has another name. With `GetID` alone, Iridium can't write a key, so an edit form whose fields change it refuses to save: otherwise changing one country's `Code` from `de` to `fr` would write Germany over France.
+The methods only make reading a key faster. They don't stand in for the field.
 
 ## Limits of Iridium's prebuilt drivers
 Iridium's drivers need to be able to save, read, sort, etc. a struct they've never seen before, so you can plug and play with them immediately and wire up your data layer without writing any custom code.
