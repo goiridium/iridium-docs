@@ -104,7 +104,7 @@ The attributes applied to a live field are similar to the following:
 <!-- For inputs like a switch, there is no included delay: hx-trigger="change" -->
 ```
 
-While a request is in flight, text fields stay editable and their newest value is sent once it finishes. Switches, selects and other click-to-change fields are locked until it does.
+While a request is in flight, text fields stay editable and their newest value is sent once it finishes. Switches, selects and other click-to-change fields are locked until it does, and the pointer over them shows that they wait.
 :::
 
 ## AfterStateUpdated
