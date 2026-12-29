@@ -16,10 +16,10 @@ The examples on this page use these GORM models:
 <<< @/sandbox/forms/relations/person.go#models{go}
 
 :::info How relationships are loaded
-When a form loads its record through a driver, it asks the driver to load every relationship its fields name. The relationship is the part of the
-field's name before the first `.`, without any index: `Car.Make` loads `Car`, and `Appointments[0].Name` loads `Appointments`. A
+When a form loads its record through a driver, it asks the driver to load every relationship its fields pass through, which is every part of the
+field's name before its last `.`, without any index: `Car.Make` loads `Car`, `Customer.Company.Name` loads `Customer` and `Customer.Company`, and `Appointments[0].Name` loads `Appointments`. A
 [repeater](#one-to-many) loads the relationship its rows come from.
-The [GORM driver](../drivers/data/gorm.md) preloads them for you, skipping any name that isn't a relationship (an embedded struct, say).
+The [GORM driver](../drivers/data/gorm.md) preloads them for you, skipping any name that isn't a relationship (an embedded struct, say). A list comes in the order of its rows' keys.
 
 The live examples below have no database, so they load their `Person` with [FillModel](./index.md#fillmodel) instead.
 :::
@@ -139,31 +139,41 @@ A driver with a [global query](../drivers/data/gorm.md#global-queries) skips rel
 After an update, the model `Save` returns (and `ctx.Record()` after it) is reloaded with the relationships the form uses. To write related records the form doesn't bind (such as the languages above), do it in your form's [Action](./index.md#action) after `ctx.Save()`.
 
 ## Relationships that point back
-Iridium turns your model into form values (and a table's rows into cells) by walking its fields, so it refuses a model whose fields lead back to
-itself. A has-many with a belongs-to back, like `Book.Reviews []Review` and `Review.Book Book`, makes your app panic when it starts:
-
-```text
-Model Book has a self-referential shape at Book.Reviews[].Book. Serialising it to form values would recurse forever ...
-```
-
-Tag one side of the pair with `form:"-"` to break the loop. Iridium then skips that field entirely: no form field or column can read through it,
-so tag the side you don't show. If your reviews' table shows `Book.Title`, tag the list:
+Two models can point at each other, like `Book.Reviews []Review` and `Review.Book *Book`, and a model can point at itself, like a category with its parent and its children:
 
 ```go
-type Book struct {
-	ID      uint `gorm:"primaryKey"`
-	Title   string
-	Reviews []Review `form:"-"`
-}
-
-type Review struct {
-	ID     uint `gorm:"primaryKey"`
-	BookID uint
-	Book   Book
-	Body   string
+type Category struct {
+	ID       uint `gorm:"primaryKey"`
+	Name     string
+	ParentID *uint
+	Parent   *Category
+	Children []Category `gorm:"foreignKey:ParentID"`
 }
 ```
 
-If you'd rather edit a book's reviews in a [repeater](./components/layouts/repeater.md), tag `Review.Book` instead. GORM ignores the `form` tag, so the
-relationship still works in your own queries. Iridium doesn't read `json` tags; add `json:"-"` only if your own code encodes these models as JSON and
-could meet a loop.
+Forms and tables turn everything a record holds into form values, so a record is shown and saved with whatever it was loaded with: a `Parent.Name` column loads each category's parent, and nothing further up.
+
+What can't work is a record that holds **itself**: a category that is its own `Parent`, or one whose `Children` have their `Parent` pointing back at it. Following it would never end, so its form or view page fails, a table shows an error in its place, and your log says where:
+
+```text
+model Category holds itself: Category.Children[0].Parent is Category again. Forms and tables write all that a
+record holds, which would never end: leave one of the two out of the record, or tag its field `form:"-"`
+```
+
+GORM's preloads never make such a record, since each one loads new values. Your own code can, when it links records it keeps in memory both ways. Link one side of the two, or tag one with `form:"-"`:
+
+```go
+type Review struct {
+	Title string
+	Book  *Book `form:"-"`
+}
+```
+
+Iridium then skips that field entirely: no form field or column can read through it, so tag the side you don't show. GORM ignores the `form` tag, so the relationship still works in your own queries. Iridium doesn't read `json` tags; add `json:"-"`
+only if your own code encodes these models as JSON and could meet a loop.
+
+:::info Up to v0.4.0-alpha.2
+Your app panicked when it started with a model like these, unless one side was tagged `form:"-"`. You can now remove that tag to show both sides.
+:::
+
+Two shapes still stop your app as it starts: a struct that **embeds** a pointer to itself (give it a field name: `Parent *Category`), and a model with an [interface field](../troubleshooting.md#model-x-has-an-interface-field).

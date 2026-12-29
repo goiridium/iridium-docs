@@ -65,6 +65,8 @@ If your model implements `core.IDAware`, drivers call its methods instead, which
 
 <<< @/sandbox/drivers/planet.go#id-aware{go}
 
+Implement both methods when your model's key has another name. With `GetID` alone, Iridium can't write a key, so an edit form whose fields change it refuses to save: otherwise changing one country's `Code` from `de` to `fr` would write Germany over France.
+
 ## Limits of Iridium's prebuilt drivers
 Iridium's drivers need to be able to save, read, sort, etc. a struct they've never seen before, so you can plug and play with them immediately and wire up your data layer without writing any custom code.
 

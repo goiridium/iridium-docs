@@ -27,7 +27,7 @@ type IDriver[T core.Model] interface {
 
 What Iridium expects of each method:
 * `Query(ctx, q)` returns one page of records and the total number of records matching (the total drives the table's pagination).
-* `FindByID(ctx, id, relations...)` returns one record, or an error wrapping `driver.ErrNotFound` when there's none. `relations` names the relationships the form shows (`"Customer"`, `"Lines"`), for drivers that load them separately; ignore it if yours doesn't.
+* `FindByID(ctx, id, relations...)` returns one record, or an error wrapping `driver.ErrNotFound` when there's none. `relations` names the relationships the form shows, for drivers that load them separately; ignore it if yours doesn't. One reached through another goes by its path: for a field named `Customer.Company.Name`, you're given `"Customer"` and `"Customer.Company"`. Skip a name that isn't a relationship, since a field inside an embedded struct (`Address.City`) names `"Address"` too.
 * `Create(ctx, models...)` saves new records and fills in their IDs.
 * `Update(ctx, models...)` replaces existing records, matched by ID. A record that doesn't exist is an error wrapping `driver.ErrNotFound`.
 * `Upsert(ctx, models...)` creates the records that don't exist and updates the rest.
@@ -93,6 +93,7 @@ And here's a small read-only driver that answers it by hand, for a fixed list of
 A few things worth copying from it:
 * **Skip filters without values.** A filter the user hasn't set can still arrive, with no values.
 * **Refuse what you can't do.** An error for a filter you don't know beats silently showing every record. The table shows an error in its place (with your error's text in development).
+* **Match exactly when you're asked to.** A form field marked [`Unique`](../../forms/validation.md#unique) looks for its value with a filter named after the field, whose `Exact` is `true`. If you answer that filter name in a way of your own, such as matching part of the text, compare the whole value instead when `Exact` is set.
 * **Break ties.** Finish your ordering with something unique (the ID), or records that sort equal can jump between pages.
 * **Clamp the window.** Treat a negative `Offset` as 0 and a `Limit` under 1 as 1, like the built-in drivers.
 * **Use the window you're given.** Read `Offset` and `Limit` from the query rather than working them out from the table's page and page size: a live refresh asks for several pages at once. In a column or filter callback, `ctx.PaginationBounds()` gives the same offset and limit.
@@ -105,7 +106,11 @@ type IFilterChecker interface {
 	CheckFilter(name string) error
 }
 ```
-A table given your driver with `Driver` (not `DriverFn`) calls `CheckFilter` for each of its filters when your app starts, and an error stops the app in development (it's logged in production). Both built-in drivers implement it.
+A table given your driver with `Driver` (not `DriverFn`) calls `CheckFilter` for each of its filters when your app starts, and an error stops the app in development (it's logged in production).
+
+`driver.IColumnChecker` does the same for forms. Its `CheckColumn(name string) error` returns an error for a field your driver doesn't store, and a form that marks that field `Unique` stops the app when it starts.
+
+Both built-in drivers have `CheckFilter`, and the GORM driver has `CheckColumn` too.
 
 ## Testing your driver
 Iridium ships the behavioural suite its own drivers pass, in `core/driver/drivertest`. It creates, finds, updates, upserts and deletes records, and checks paging, search, sorting and the default filters against the same expectations as the slice and GORM drivers. Run it from a test:
