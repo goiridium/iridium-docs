@@ -62,6 +62,8 @@ The same resource can be registered across multiple panels. Each time it is regi
 ### Navigation groups & ordering
 Resources and pages can also be grouped under a heading in the sidebar with `NavGroup`, without changing their routes. `NavOrder`, `NavIcon`, `NavLabel` & `NavTooltip` control the entry itself.
 
+Give each entry a `NavIcon`: a collapsed sidebar shows nothing else. An entry without one shows the first letter of its name instead, so *Customers* is a "C".
+
 Groups are shown in the order they first appear, unless you pin them with `NavGroupOrder`. Lower numbers come first, groups you leave out count as `0` (that includes the entries with no group, under the name `""`), so use negative values to lift a group up and positive ones to push it down:
 
 <<< @/sandbox/panels/panel.go#groups{go}
@@ -118,14 +120,18 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 | Middleware | What it does |
 |---|---|
 | `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to htmx requests. Without it your pages render bare. |
-| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
+| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. A panic beneath it gets the 500 page too. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
 | `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
-| `middleware.Recovery` | Turns a panic in a handler into a 500 instead of a dropped connection (once part of the response is sent, it aborts the connection instead). |
+| `middleware.Recovery` | Turns a panic into a 500 with a plain message instead of a dropped connection (once part of the response is sent, it aborts the connection instead). List it first in `Middleware`: it catches what `ErrorPages` can't, such as a panic on a route `ErrorPages` doesn't wrap. |
 | `middleware.SecurityHeaders` | Sends the usual security headers (no framing from other sites, no MIME sniffing, HSTS in production, ...). With `config.CSPMode` on, use `middleware.SecurityHeadersCSP` in its place: it also sends the Content-Security-Policy that mode needs. |
 | `middleware.CSRF` | Protects your forms & actions against cross-site request forgery. |
 | `middleware.RequireUserAccount` | Sends anyone who isn't signed in to the panel's `/login` page. Goes in `AuthMiddleware`. |
 
 `middleware.Lang`, `middleware.CORS`, `middleware.MaxRequestBodySize` & `middleware.RemoveTrailingSlash` are also there if you need them. If you use `Lang`, list it before `Spa` in `PanelMiddleware`, see [translations](../customization/translations.md#per-reader-language).
+
+:::info Your own middleware and panics
+`ErrorPages` and `Recovery` both send a panic to your [`ErrorReporter`](../getting-started/global_config.md#error-reporter), once. A middleware of your own that recovers panics to report them only sees the ones from your pages when you list it after `ErrorPages`, so setting `ErrorReporter` is simpler.
+:::
 
 ### Authentication
 To make users sign in, register your user model, give the panel a login page and put `RequireUserAccount` in its auth middleware:
