@@ -203,8 +203,14 @@ You can let your users type their dates directly into the input box:
 
 What's typed must match your [display format](#display-format), but a time can be typed either way (`2:30 PM` or `14:30`). See flatpickr's [allowInput](https://flatpickr.js.org/options/).
 
-The picker reads a typed date when the user leaves the box, with Tab, Enter, Escape or a click elsewhere, and a live field sends it then. Text that isn't one of the field's dates
-puts back what the box held: a date that doesn't exist, one in another format (`06/15/2026` in a box that shows the day first), or one outside the [bounds](#min-max-date) or the [allowed days](#whitelist-dates). An emptied box clears the field.
+The picker reads a typed date when the user presses Enter or leaves the box, and a live field sends it then. An emptied box clears the field. Text that isn't one of the field's dates stays in the box, and a message under the field says what's wrong:
+
+* For a date that doesn't exist (`31/02/2026`), or one in another format (`06/15/2026` in a box that shows the day first), it gives an example in your display format: *Type a date like 15/12/2026*.
+* For a date outside the [bounds](#min-max-date), it gives the bound: *Must be before or equal to 20/06/2026*. For one that isn't among the [allowed days](#whitelist-dates): *This date isn't available. Choose another.*
+
+The form isn't saved until your user corrects the date, picks one, or empties the box. To word the example's message yourself, set `validation.datetime` in the field's [validation messages](../../validation.md#custom-messages).
+
+Until then your callbacks don't see that text: `AfterStateUpdated` doesn't run for it, and another field's `GetRaw` reads the field as empty.
 
 ## Native Mobile
 By default, Iridium always uses the flatpickr picker, even on mobile devices. You can let mobile browsers use their own native date picker instead:
@@ -235,7 +241,7 @@ The bounds are compared the way the field holds its values: a date picker compar
 A bound like `time.Now()` above is computed once, when your form is built. Use `MinDateFn` and `MaxDateFn` for bounds that move with each request, like "today"
 in a long-running server.
 
-With `ShowTime`, the picker also limits the times on the bound's day: `MinDate(time.Now())` offers today from the current minute on.
+With `ShowTime`, the picker also limits the times on the bound's day: `MinDate(time.Now())` offers today from the current minute on. A time only picker's clock stops at the bounds, and a typed time has to be between them.
 
 Bounds from `MinDateFn` and `MaxDateFn` can follow another field: when a live update changes them, the calendar takes the new ones. A stored date
 outside the bounds is still shown, and the calendar opens on the nearest month with a day that can be chosen. The server's rule applies to it when

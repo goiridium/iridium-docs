@@ -102,6 +102,7 @@ By default, phones get the same picker as everyone else. `NativeMobile` uses the
 
 ## Allow Input
 `AllowInput` lets your users type their dates directly into the input box. See more [here](https://flatpickr.js.org/options/).
+Text that isn't one of the filter's dates stays in the box, with [a message](../../forms/components/fields/time.md#allow-input) that says what's wrong, and the table keeps the dates it had.
 
 <<< @/sandbox/filters/time.go#allow-input{go}
 
