@@ -45,7 +45,6 @@ A [range](#range) or [multiple](#multiple) picker loses all of its dates at once
 
 An emptied field is saved as `nil` in a `*time.Time` and `NULL` in a `sql.NullTime`. A plain `time.Time` can't be empty: it gets Go's zero time.
 
-
 ## Single
 Allow your users to select a single date:
 

@@ -169,7 +169,7 @@ Write an expression both Go and JavaScript understand. Browsers compile patterns
 * An `autocomplete` of your own in [Attributes](./index.md#attributes) takes its place.
 
 ## Spaces
-A text input saves what's typed without the spaces around it: type `  Ada  ` and your model gets `Ada`. Its rules see that text too, so [Required](./index.md#required) refuses a box with only spaces in it, and [Min Length](#min-length) counts what's saved. Spaces inside the text stay.
+A text input saves what's typed without the spaces around it: from a pasted `" Ada "`, your model gets `"Ada"`. Its rules see that text too, so [Required](./index.md#required) refuses a box with only spaces in it, and [Min Length](#min-length) counts what's saved. Spaces inside the text stay.
 
 If the spaces matter (in a separator or a prefix, say), keep them with `KeepSpaces`:
 
