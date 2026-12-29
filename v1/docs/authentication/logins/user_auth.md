@@ -103,7 +103,7 @@ The quickest start is Iridium's example login page:
 
 <<< @/sandbox/auth/panel.go#default-login{go}
 
-It signs users in with `ctx.LoginUser`, shows a toast when that fails, and redirects to your panel's home page when it works. It has no link to reset a password, and its look is Iridium's: for your own branding (and links), build [your own login page](login_page.md). It isn't much code, and it's what the demo above uses.
+It signs users in with `ctx.LoginUser`, then sends them to the page they asked for, or your panel's home page. When a sign-in fails, it shows a toast, keeps the email and empties the password. Password managers can fill it in, and its text follows the user's [language](../../customization/translations.md). It has no link to reset a password, and its look is Iridium's: for your own branding (and links), build [your own login page](login_page.md). It isn't much code, and it's what the demo above uses.
 
 ## Securing your panel
 Put `middleware.RequireUserAccount` in your panel's `AuthMiddleware`:

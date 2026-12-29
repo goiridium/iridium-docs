@@ -12,9 +12,9 @@ import templruntime "github.com/a-h/templ/runtime"
 import "github.com/goiridium/iridium/view/root"
 
 // #region login-templ
-// loginLayout is the whole document of the login page. root.Root adds
-// Iridium's <html>, <head>, scripts and styles. root.StandaloneShell connects
-// the page to the panel's notification stream, so the form's toasts show.
+// loginLayout is the whole document of the login page: root.Root adds
+// Iridium's <html>, <head>, scripts and styles, root.StandaloneShell the
+// #content a reload replaces and the panel's notification stream.
 func loginLayout(form templ.Component) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

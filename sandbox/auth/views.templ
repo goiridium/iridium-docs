@@ -3,9 +3,9 @@ package auth
 import "github.com/goiridium/iridium/view/root"
 
 // #region login-templ
-// loginLayout is the whole document of the login page. root.Root adds
-// Iridium's <html>, <head>, scripts and styles. root.StandaloneShell connects
-// the page to the panel's notification stream, so the form's toasts show.
+// loginLayout is the whole document of the login page: root.Root adds
+// Iridium's <html>, <head>, scripts and styles, root.StandaloneShell the
+// #content a reload replaces and the panel's notification stream.
 templ loginLayout(form templ.Component) {
 	@root.Root() {
 		@root.StandaloneShell() {
