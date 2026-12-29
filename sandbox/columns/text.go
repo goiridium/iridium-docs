@@ -2,9 +2,10 @@ package columns
 
 import (
 	"fmt"
-	"github.com/goiridium/iridium/core/context/ctxdriver"
 	"strconv"
 	"time"
+
+	"github.com/goiridium/iridium/core/context/ctxdriver"
 )
 
 // Examples for v1/docs/tables/columns/text.md. Each region is what the page
@@ -36,6 +37,17 @@ func init() {
 				}),
 		),
 	)
+
+	// #region options
+	// The options the form's Status select offers too
+	statuses := []Pair{
+		{Key: "active", Value: "For sale"},
+		{Key: "draft", Value: "In progress"},
+		{Key: "archived", Value: "Retired"},
+	}
+
+	TextColumn("Status").Options(statuses) // "draft" shows as "In progress"
+	// #endregion options
 
 	demo("text-column-formatting",
 		Table(getDriver()).Columns(

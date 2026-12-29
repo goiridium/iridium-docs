@@ -64,8 +64,18 @@ With no related record, the field shows its [placeholder](#placeholder). To list
 
 <IridiumDemo id="display-state" :min-height="200" />
 
+### Options
+A field that stores a key shows the key (`low_stock`). Give a text or badge the options its [select](../fields/select.md#options) offers, and it shows the label:
+
+<<< @/sandbox/displayfields/index.go#options{go}
+
+A value that isn't among them shows as it is. `OptionsFn` builds them per request, for labels in the reader's language or from your database. A badge's variant and colour and a link's address are still picked from the stored key.
+
+### True and False
+A boolean field of your model shows as a word in the reader's language: `true` in English, `vrai` in French. Your callbacks still get `true` or `false`. Options with those two keys show other words, and an [icon](./icon.md) shows a check or a cross.
+
 ### Format
-`FormatFn` turns each value into the text shown for it, such as a status code into its name:
+`FormatFn` turns each value into the text shown for it, such as a height in centimetres into metres. Its text wins over an [option](#options)'s label:
 
 <<< @/sandbox/displayfields/index.go#format{go}
 

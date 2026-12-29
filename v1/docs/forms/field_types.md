@@ -29,7 +29,18 @@ Use the `As` builders instead, and your callbacks get and return `int` values. T
 | `FormFileUpload` | `string` | With `Multiple()` or `MultipleFn(...)`, only a list: `[]string` |
 
 The type is about your callbacks, not your model. The value is still saved into your model field in that field's own type: `Number()` on a `float64` field keeps its decimals when it's saved, whatever type your callbacks read it as.
-A model field of your own string type (`type Genre string`) works like a `string` one, in fields and in [table filters](../tables/filters/index.md). Columns and [display fields](./components/display/text.md) show its stored value, so map it to a label with `StateFn` (see [formatting text](../tables/columns/text.md#formatting-values)).
+A model field of your own string type (`type Genre string`) works like a `string` one, in fields and in [table filters](../tables/filters/index.md). Columns and [display fields](./components/display/index.md#options) show its stored value, or its label when you give them the field's [Options](../tables/columns/text.md#options).
+
+### Your model's types
+Besides Go's own types, forms, tables and display fields show and save these model fields as one value:
+
+| Model field | As |
+|---|---|
+| `sql.NullString`, `sql.NullInt64`, `sql.NullTime`, `sql.Null[T]`, ... | The value it holds. An emptied field saves `NULL` |
+| A type that writes itself as text, like `uuid.UUID` or `decimal.Decimal` | Its text. Text it can't read is refused |
+| A JSON document, like `datatypes.JSON` or `json.RawMessage` | Its JSON text, for a [text area](./components/fields/text_area.md) say. Text that isn't JSON is refused |
+
+So a select over a `uuid.UUID` foreign key takes the ID's text as its option keys, and an amount in a `decimal.Decimal` keeps every digit.
 
 :::warning Number limits
 The checks on a number input are narrower than some model fields. `Integer()` and `NullableInteger()` check the input as Go's `int`, so a `uint64` field refuses values above `math.MaxInt64` (and an `int64` field values above 2,147,483,647 on 32-bit platforms). `Float()` checks as a `float32`, so a `float64` field refuses values beyond about 3.4e38. `MinValue`, `MaxValue`, `NumberBetween` and `Step` are `float64`, which is exact only up to 2^53. For larger numbers or exact decimals, use a text input with a pattern rule.

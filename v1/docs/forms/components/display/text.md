@@ -1,5 +1,5 @@
 # Text
-The text display field shows a value as text: plain, or formatted as a number, an amount of money, a date, a link or a list.
+The text display field shows a value as text: plain, as the label of a stored key ([Options](./index.md#options)), or formatted as a number, an amount of money, a date, a link or a list.
 
 ## Getting Started
 Name the field after the value to show:
@@ -46,7 +46,7 @@ Both take an optional Go [time layout](https://pkg.go.dev/time#Layout):
 A value that isn't a time is shown as it is.
 
 ## Limit
-`Limit` cuts each value to at most that many characters, ending it with an ellipsis. The full text is in its title, so hovering shows it:
+`Limit` cuts each value to at most that many characters, ending it with an ellipsis. It counts what your reader sees as one character, so it never cuts an emoji or an accented letter in two. The full text is in its title, so hovering shows it:
 
 <<< @/sandbox/displayfields/text.go#text-limit{go}
 

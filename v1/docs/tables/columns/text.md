@@ -22,8 +22,17 @@ Only plain numbers (like `1250` or `-12.5`) are regrouped. Anything else, say `$
 
 Leave `Numeric` off numbers that aren't amounts, such as years, IDs and codes: `2024` would show as `2,024`.
 
+## Options
+A column whose field stores a key (`draft`) shows the key. Give it the options the field's [select](../../forms/components/fields/select.md#options) offers, and it shows the label:
+
+<<< @/sandbox/columns/text.go#options{go}
+
+A value that isn't among them shows as it is. `OptionsFn` builds them once per request, for labels in the reader's language or from your database. Sorting, searching and the column's callbacks still use the stored key.
+
+[Badge columns](./badge.md) have both too.
+
 ## Formatting values
-A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, booleans read `true`/`false`, and times look like `2026-01-05T09:00:00.000`.
+A text column shows its field's value as a string, which isn't always what you want to read: floats keep however many decimals they have, and times look like `2026-01-05T09:00:00.000`. A boolean shows as a word in the reader's language: `true` in English, `vrai` in French.
 
 `Date`, `DateTime`, `Money`, `Limit`, `Prefix`, `Suffix` and `Placeholder` format a column as they do a [display text field](../../forms/components/display/text.md):
 
@@ -34,15 +43,7 @@ TextColumn("Description").Limit(40),    // cut to 40 characters, the full text i
 TextColumn("Stock").Suffix(" left").Placeholder("-"),
 ```
 
-A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`. Map it to a label in `StateFn`:
-
-```go
-var genreLabels = map[string]string{"sci_fi": "Science fiction", "fantasy": "Fantasy"}
-
-TextColumn("Genre").StateFn(func(value string, ctx *ctxdriver.TableCell[models.Book]) (string, error) {
-	return genreLabels[value], nil
-})
-```
+A field of your own string type (`type Genre string`) shows its stored value, such as `sci_fi`: map it to a label with [Options](#options).
 
 For anything else, use [StateFn](./index.md#state). The callback gets the cell's current value and its row's `Model`, so you can work with the real type:
 

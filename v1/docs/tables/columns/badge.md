@@ -12,6 +12,11 @@ Cells with an empty value show no badge at all.
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).
 
+## Options
+A badge on a field that stores a key (`on_hold`) shows the key. `Options` shows its label instead, as on a [text column](./text.md#options), while `VariantFn`, `CustomColorFn` and the icon callbacks still get the key:
+
+<<< @/sandbox/columns/badge.go#options{go}
+
 ## Prefix Icon
 The `PrefixIcon` method allows you to specify an icon to precede the text of your badge:
 

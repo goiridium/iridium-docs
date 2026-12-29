@@ -2,6 +2,7 @@ package displayfields
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/goiridium/iridium/core/context/ctxform"
@@ -9,11 +10,6 @@ import (
 
 	"github.com/goiridium/iridium-docs/sandbox/examples"
 )
-
-// statusName is how the status codes read.
-func statusName(value string, ctx *ctxform.Field[Plant]) (string, error) {
-	return map[string]string{"in_stock": "In stock", "low_stock": "Low stock", "sold_out": "Sold out"}[value], nil
-}
 
 func statusVariant(value string, ctx *ctxform.Field[Plant]) (display.BadgeVariant, error) {
 	switch value {
@@ -26,6 +22,17 @@ func statusVariant(value string, ctx *ctxform.Field[Plant]) (display.BadgeVarian
 }
 
 func init() {
+	// #region options
+	// The options the form's Status select offers too
+	statuses := []Pair{
+		{Key: "in_stock", Value: "In stock"},
+		{Key: "low_stock", Value: "Low stock"},
+		{Key: "sold_out", Value: "Sold out"},
+	}
+
+	DisplayBadge("Status").Options(statuses) // "low_stock" shows as "Low stock"
+	// #endregion options
+
 	view :=
 		// #region view
 		Form().
@@ -36,7 +43,7 @@ func init() {
 						DisplayImage("Photo").Label("").Alt("Monstera").Size("xl").ColumnSpanFull(),
 						DisplayText("Name"),
 						DisplayText("SKU").Copyable(),
-						DisplayBadge("Status").FormatFn(statusName).VariantFn(statusVariant),
+						DisplayBadge("Status").Options(statuses).VariantFn(statusVariant),
 						DisplayText("Price").Money("CAD"),
 						DisplayText("Stock").Numeric().Suffix(" in stock"),
 						DisplayIcon("PetSafe").Label("Pet safe"),
@@ -53,7 +60,7 @@ func init() {
 		// #region mixed
 		Form().
 			Schema(
-				DisplayBadge("Status").FormatFn(statusName).VariantFn(statusVariant),
+				DisplayBadge("Status").Options(statuses).VariantFn(statusVariant),
 				DisplayText("SKU").Inline(),
 				FormInput("Name"),
 				FormInput("Price"),
@@ -107,9 +114,10 @@ func init() {
 			FormatFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
 				return strings.ReplaceAll(value, "_", " "), nil // "low_stock" reads "low stock"
 			}),
-		DisplayText("Light").
+		DisplayText("Height").
 			FormatFn(func(value string, ctx *ctxform.Field[Plant]) (string, error) {
-				return map[string]string{"low": "Low light", "medium": "Part shade", "bright": "Bright, indirect"}[value], nil
+				cm, err := strconv.Atoi(value)
+				return fmt.Sprintf("%.2f m", float64(cm)/100), err // "65" reads "0.65 m"
 			}),
 		// #endregion format
 	)

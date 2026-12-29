@@ -21,6 +21,22 @@ func init() {
 		),
 	)
 
+	_ =
+		// #region options
+		BadgeColumn("Status").
+			Options([]Pair{
+				{Key: "active", Value: "For sale"},
+				{Key: "draft", Value: "In progress"},
+				{Key: "archived", Value: "Retired"},
+			}).
+			VariantFn(func(ctx *ctxdriver.TableCell[Product]) (config.BadgeVariant, error) {
+				if ctx.Model.Status == "active" { // the key, not "For sale"
+					return config.BadgeSuccess, nil
+				}
+				return config.BadgeSecondary, nil
+			})
+	// #endregion options
+
 	prefix :=
 		// #region prefix-icon
 		BadgeColumn("Category").
