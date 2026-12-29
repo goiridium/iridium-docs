@@ -91,6 +91,12 @@ Each `Resolve*` function returns an error: nothing registered under the key, a n
 
 The `Must*` versions (`extend.MustResolveConcreteWithContext`, `extend.MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
 
+So when a resolver of yours returns an error, what your users see depends on the component:
+* **A form field, a display field or a column**: the request fails, as it does for a [callback's error](../../getting-started/concepts.md). A page load gets the error page, anything else an error toast, and your log names the field or column: `page "/people/{id}/edit" failed: Email: its resolver failed`.
+* **A table's cell**: the rendering error shows in that cell.
+* **An action**: its button is left out.
+* **A [widget](../../widgets/index.md)**: the rendering error shows in its place, and the rest of the page is fine.
+
 ## What you can override
 
 | What | Overridden with | Read more |

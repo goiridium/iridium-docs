@@ -29,6 +29,33 @@ Widgets are resolved on every request: the callbacks above (`DescriptionFn`, the
 A widget object belongs to one page: its routes are nested under that page's route. Build a new widget (and table or form definition) for each page you show it on, a function returning the widget is the easy way.
 :::
 
+## Loading together
+A page loads its widgets at the same time, up to eight at once, so it takes as long as its slowest widget. A dashboard of six charts that each wait a second for another service opens in about a second, not six.
+
+This means that the callbacks of two widgets can run at the same moment. Each widget has its own copy of the request, its form values and cookie sessions included, but look out for what they share beyond that:
+* **A database transaction, or a cache, that your middleware puts in the request's context**, or a variable of your own: guard it with a lock. Go ends the whole program when two goroutines write to one map at once.
+* **A field your user model fills in the first time it's asked for**, like the user's roles.
+* **A header, cookie or session**: when two widgets set the same one, the later widget on the page wins.
+
+If your widgets can't share what they need, call `WidgetsOneAtATime()` on the page, and they load one after another:
+
+```go
+PanelCustomPage("Dashboard").
+	HeaderWidgets(sales, orders, stock).
+	WidgetsOneAtATime()
+```
+
+:::tip Tests on SQLite's `:memory:`
+Each connection to a `:memory:` database gets an empty database of its own. Call `SetMaxOpenConns(1)` on your `*sql.DB`, so every widget reads the one you filled.
+:::
+
+## When a widget fails
+When a widget's callback returns an error or panics (the service behind a chart is down, say), your users see "We encountered an error rendering this component." under that widget's label, and the rest of the page as usual. The error goes to your log and your [error reporter](../getting-started/global_config.md#error-reporter), with the widget it came from: `widget "/dashboard/sales" failed: ...`.
+
+* The page still answers `200`. If something should stop the whole page (the record it's about doesn't exist, say), check it in the page's [Authorize](../pages/common_methods.md#access), and return `auth.DenyAsNotFound()`, `auth.Deny(...)` or an error.
+* A widget is left out instead when its `HiddenFn` or `VisibleFn` failed, or the error declares a 401 or a 403, so your users don't learn of a widget they may not see.
+* A widget's own routes (a table's data, a form's submit) still answer with the error.
+
 ## Layout
 By default, widgets are stacked, each taking the page's full width.
 

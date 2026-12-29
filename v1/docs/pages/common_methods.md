@@ -8,6 +8,7 @@ Methods ending in `Fn` take a callback, resolved for each request, receiving a `
 | `HeaderActions`, `HeaderComponents` | Buttons, and components of your own, to the right of the title | [Header Actions](#header-actions) |
 | `HeaderWidgets`, `FooterWidgets` | Widgets above and below the content | [Widgets](#widgets) |
 | `HeaderColumns`, `HeaderColumnsFixed`, `FooterColumns`, `FooterColumnsFixed` | Lay those widgets out in a grid | [Widgets](#widgets) |
+| `WidgetsOneAtATime` | Loads those widgets one after another, instead of at the same time | [Loading together](../widgets/index.md#loading-together) |
 | `ContentSize` | The page's maximum width | [Content Size](#content-size) |
 | `VerticalPadding`, `CompactVerticalPadding`, `NoVerticalPadding` | The spacing around and within the page | [Content Size](#content-size) |
 | `Attributes`, `HeaderAttributes` | HTML attributes on the page and its header | [Attributes](#attributes) |
@@ -34,6 +35,8 @@ Here's a table page with a title, a description, a header action and a header wi
 ## Widgets
 `HeaderWidgets` shows [widgets](../widgets/index.md) between the header and the content, and `FooterWidgets` below the content (beneath the submit button of a form page).
 They're stacked by default: `HeaderColumns(map[string]int{"md": 2, "xl": 3})` (or `HeaderColumnsFixed(3)`) lays them out in a grid, `FooterColumns` & `FooterColumnsFixed` do the same for the footer.
+
+A page loads its widgets [at the same time](../widgets/index.md#loading-together), and one that [fails](../widgets/index.md#when-a-widget-fails) doesn't take the page down.
 
 ## Content Size
 `ContentSize` sets the page's maximum width, from `enum.PageSize3xs` up to `enum.PageSize12Xl`, or `enum.PageSizeFull`. It defaults to your config's `DefaultScreenSize` (`8xl`), the generated `ListPage` uses `6xl`. `ContentSizeFn` picks it per request.
