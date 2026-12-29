@@ -87,6 +87,15 @@ Go cross-compiles, so you can build for your server from your own machine, e.g. 
 The binary needs nothing else at runtime, apart from what your app brings: a database, and a writable folder if you use the default [file uploader](../drivers/files/local.md)
 (`./storage/files` by default, so keep it on a persistent disk).
 
+## Shipping a new version
+Some of your users will have your panel open while you deploy. Their page keeps the scripts and styles it was loaded with, so when those have changed, Iridium moves them to the new ones:
+
+* The next link they follow in the panel loads the page in full.
+* If they stay where they are (to sort a table or save a form, say), it goes on working, and a notice tells them once that a new version is available, with a button that reloads the page. The notice waits while they're typing.
+
+Iridium tells one version from another by its own bundle and the [assets you register](../customization/assets.md): a file by its content, and an external one (`asset.CSSURL`, `asset.JSURL`) by its URL.
+So keep such a URL the same from one start of your app to the next. With a start time in it (`app.js?v=<start time>`), every restart counts as a new version, and so does each of your servers.
+
 ## Behind a reverse proxy
 `Serve` speaks plain HTTP. Put a reverse proxy (Caddy, nginx, a load balancer, ...) in front of it to handle HTTPS, and forward requests to `AppPort`.
 

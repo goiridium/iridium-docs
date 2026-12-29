@@ -32,6 +32,28 @@ Our live examples use this exact mechanism: the docs' blue accent is a styleshee
 
 <<< @/sandbox/customization/assets.go#js{go}
 
+### Alpine components
+Alpine starts once the page's scripts have run, whether a script is plain, `Module()` or `Defer()`. Add your components when Alpine fires `alpine:init`:
+
+```js
+document.addEventListener('alpine:init', () => {
+    Alpine.data('counter', () => ({
+        count: 0,
+        add() { this.count++ },
+    }));
+});
+```
+
+The panel is hidden until Alpine has started. A script that measures or draws in the page does it after that, on `DOMContentLoaded`:
+
+```js
+document.addEventListener('DOMContentLoaded', () => {
+    drawMap(document.getElementById('map'));
+});
+```
+
+A script that's still loading after three seconds (from a slow CDN, say) no longer holds the page up.
+
 ## Assets for a plugin
 If you're writing a plugin, namespace your assets with `Package` so your ids never clash with the host app's or another plugin's. Without one, assets belong to the `app` package.
 
@@ -70,7 +92,7 @@ body       { background-image: var(--background-image); }
 They're rendered into a `<style>:root{ ... }</style>` block in the `<head>`. A name that isn't a valid custom property name (letters, digits, `-` and `_`) is skipped with a warning.
 
 ## Favicon
-`asset.Favicon` serves your icon at `/favicon.ico` and links it in the `<head>`; `asset.FaviconURL` only links it.
+`asset.Favicon` serves your icon at `/favicon.ico` and links it in the `<head>`; `asset.FaviconURL` only links it. Without a registered file, Iridium leaves `/favicon.ico` alone, so your app can serve its own there.
 
 <<< @/sandbox/customization/assets.go#favicon{go}
 
@@ -86,6 +108,8 @@ Each registered file gets a version from its content, and the URLs Iridium links
 The plain path without `?v=` is cached for an hour in production, and not at all while `AppEnv` is a development value.
 
 Link your files with `StyleHref`/`ScriptSrc` rather than writing their paths by hand, so the version is on the URL.
+
+Pages that were open before a deploy [move to the new files](../deployment/index.md#shipping-a-new-version) too.
 :::
 
 ## Themes
