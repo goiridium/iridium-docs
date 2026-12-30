@@ -27,6 +27,8 @@ Set the label of your component.
 
 By default, the label is your field's name in words: `FormInput("FirstName")` is labelled *First name*, `CategoryID` *Category ID* and `Address.City` *City*. A name that isn't a Go name, like `Paid?` or `Full name`, is shown as you wrote it.
 
+`Label("")` shows no label, and no asterisk on a [required](#required) field. A screen reader still needs a name for the input, so it reads the field's name in words. To give it another, set `Attributes(templ.Attributes{"aria-label": "Search the archive"})`.
+
 ::: code-group
 <<< @/sandbox/fields/common.go#label{go} [static]
 <<< @/sandbox/fields/common.go#label-fn{go} [callback]
