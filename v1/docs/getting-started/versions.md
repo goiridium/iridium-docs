@@ -191,6 +191,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A page with something typed on it that isn't saved [stays open](../authentication/logins/user_auth.md#when-a-session-ends) when its user has to log in again. It says "You are no longer logged in", with a link that opens the login page in a new tab, and saves once they're back. A save, a live field or a polled table took the page to the login page, and what was typed was lost.
 * A form left open in a tab whose user signed out in another says nothing until they do something on it. It said "This page is out of date. Reload it to continue."
 * Signing out ends the [event streams](../forms/sse.md) of the browser's other tabs. They went on showing the user's notifications, even once someone else had signed in there.
+* Signing out clears the tables' saved searches, filters and sorts from the browser, also when the menu has closed before the answer is back. They stayed until the next page of the panel.
 
 **Speed**
 
@@ -257,6 +258,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * The [limits](../forms/components/fields/time.md#min-max-date) hold with every `DisplayFormat`. With `d/m/Y` they were misread, and a picker could offer no day at all.
 * The clock of a time only picker stops at its limits. It went past them, and with a `MaxDate` the picker refused every time typed into it.
 * A live update that changes a picker's limits or other settings applies them, and leaves an open calendar, an inline calendar, `altInput` and a phone's own input in place.
+* A date box exactly 14rem wide, such as a third of a [repeater's](../forms/components/layouts/repeater.md) row, no longer prints the date over its icon.
 * A stored date outside the limits is shown, and a cleared time stays cleared. In Arabic and Korean, opening a picker no longer turns an afternoon time into a morning one.
 * A time of day from Postgres shows as it was stored when your server's zone isn't UTC.
 
@@ -330,7 +332,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A click on a toast over a modal leaves the modal open. It closed the modal, and what was typed in it was lost.
 * Back closes an open modal or confirmation along with its page.
 * The sidebar and the notification bell refresh after a save whose modal was closed before the answer came. They stayed as they were until the next page.
-* A double-click on the arrow of a section, a repeater's row or a sidebar group leaves it as it was. On a slow device it could stay open with nothing in it.
+* A double-click on the arrow of a section, a repeater's row or a sidebar group leaves it as it was. On a slow device it could stay open with nothing in it. Shift+click on a section's arrow folds it, as it does on the rest of its header.
 * A panel [without a page at its root](../panels/dashboard.md) opens the first page of its sidebar there. The logo, and an error page's "Back to home", led to a 404.
 * After [`RecordDeleted`](../forms/sse.md#record-change-warnings) without a `Url`, a deleted record's page goes to your panel's root. It offered to reload the page, which answered with a 404.
 * Leaving a form with [unsaved changes](./global_config.md#warn-on-unsaved-changes) asks once, where the browser could ask a second time. When your user presses Back and then Cancel, the address stays the form's.
@@ -346,6 +348,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **Keyboard, screen readers and contrast**
 
 * The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level, and a submenu's `Shortcut` opens it. The key was shown and did nothing. In Safari, a submenu opened by a key now has the focus on its first item.
+* A menu, a select's list, a calendar or the Filters popup opened from the keyboard stays open when the mouse is nudged. It closed at the first move of a mouse that wasn't on it.
 * Escape in a modal closes what's open in it first, such as a select's list or a calendar. It closed the modal along with it.
 * [Tabs](../forms/components/layouts/tabs.md#keyboard), a table's [tab filter](../tables/filters/tabs.md#keyboard) and a [page's tabs](../pages/common_methods.md#page-tabs) are one stop for Tab, and the arrow keys, Home and End move between them.
 * The up and down arrow keys on the drag handle of a [repeater's card](../forms/components/layouts/repeater.md#reorderable-deletable-duplicable) or a [key-value row](../forms/components/fields/key_value.md#reorderable) move it, and a screen reader hears its new place. They could only be dragged. The handle's name mentions the keys: if your catalogue sets `ui.repeater.reorder_item` or `ui.key_value.reorder_row`, mention them there too.
@@ -360,7 +363,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A screen reader reads an error toast at once. It waited its turn.
 * The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. An upload field shows that it has the focus.
 * In a high contrast mode such as Windows', buttons, links, selects and the buttons of an upload show that they have the focus, and the current tab of a strip can be told from the others.
-* All text grows with the browser's text size, and so do icons. What's typed on a phone, a toast's title, the bell's count and the number of a repeater's row stayed small. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
+* All text grows with the browser's text size, and so do icons. What's typed on a phone, a toast's title, the bell's count and the number of a repeater's row stayed small. A calendar grows too; at 200% its weekdays ran into each other. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
 
 **Phones, small windows and right-to-left pages**
 
