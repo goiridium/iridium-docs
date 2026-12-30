@@ -262,6 +262,8 @@ The `AllowedMIMETypes` option sets the MIME types that can be uploaded. Wildcard
 The server detects the MIME type from the file's contents (with Go's `http.DetectContentType`), so prefer this option over extension rules, which can
 be spoofed.
 
+A file whose name passes but whose content doesn't, such as a text file named `photo.png`, is refused with the types your field takes: "The file's content isn't of the expected type: .jpg, .png". They have the same names as in the browser's own message, your [`AcceptLabels`](#accept) included.
+
 Content sniffing can't tell every format apart, so a few types also allow what they sniff as: text formats like `text/csv` or `application/json` allow plain text, XML formats like `image/svg+xml` allow XML, and Office documents allow zip archives (or any binary data, for the legacy formats). A file matched that way must also carry one of the type's usual extensions (`.csv`, `.json`, `.svg`, `.docx`, `.doc`, ...): `application/msword` takes `letter.doc`, but not a program named `setup.exe`. To take any file of the generic kind whatever its name, list the generic type itself (`text/plain`, `application/zip`, `application/octet-stream`).
 
 ## File Rules

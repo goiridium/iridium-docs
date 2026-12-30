@@ -57,7 +57,9 @@ You can set a maximum length for your text area:
 
 Text areas have no maximum length by default. `MaxLength` sets the browser's [maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength) attribute *and* adds an implicit [Max Length](../../validation.md#max-length) rule, so it's checked again on the server.
 
-However long you let a text be, a form holds at most 64 KB (65,536 bytes) of one value. A longer one is refused on its field, with a message that gives its size: *This is too long: it takes up 83.1 KB, and the limit is 64 KB*. The limit counts bytes, so accented letters and other scripts reach it in fewer characters.
+However long you let a text be, a form takes at most 64 KB (65,536 bytes) of one value. A longer one is refused on its field, with a message that gives its size: *This is too long: it takes up 83.1 KB, and the limit is 64 KB*. The limit counts bytes, so accented letters and other scripts reach it in fewer characters.
+
+A record can hold a longer text than that, such as one your own code imported. Its form shows the text, and a save keeps it as it is until someone changes it. The new text is then held to the limit.
 
 A `MaxLength` over the limit stops your app as it starts. To take longer texts, raise [`FormStateLimits.MaxStringBytes`](../../advanced.md#configuration) first.
 

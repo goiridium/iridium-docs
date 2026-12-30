@@ -86,7 +86,7 @@ A badge's variant and colour and an icon are still picked from the value itself 
 `StateFn`, `StateArrFn` and `FormatFn` run when the field renders, not while the form validates or saves, so they can do work a save shouldn't pay for.
 
 ### Placeholder
-A field with nothing to show shows its `Placeholder`, or nothing at all:
+A field with nothing to show shows its `Placeholder`, or nothing at all. As in a table's [cell](../../../tables/columns/text.md#formatting-values), a value of only spaces or invisible characters counts as nothing:
 
 <<< @/sandbox/displayfields/index.go#placeholder{go}
 

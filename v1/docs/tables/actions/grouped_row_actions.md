@@ -55,7 +55,7 @@ Table(d).
 ```
 
 * The items are ordinary menu actions, with callbacks, links, modal forms, confirmations, groups and the row's record in `ctx.Model`. An item can have a submenu of its own.
-* A trigger runs nothing: giving it a `Callback`, `URL` or `ModalForm` panics when your app starts.
+* A trigger runs nothing: giving it a `Callback`, `URL` or `ModalForm` panics when your app starts. Its `Shortcut` opens the submenu, and the menu first if it's shut.
 * The trigger's `Authorize`, `Hidden` and `Disabled` cover every item beneath it: an item refuses a request its trigger refuses with a 403, and a trigger with no item left to show is left out of the menu.
 * Each item's route sits under its trigger's, so two submenus can each have an item named `delete`, but one trigger's items need different names. Calling `Submenu` again replaces the items.
 * A mistake in a submenu stops your app at startup, with a panic: two items with the same name, an empty `Submenu()`, or an action listed in its own submenu.

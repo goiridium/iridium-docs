@@ -95,6 +95,8 @@ Every field of a form opened with the `view` operation is disabled.
 `ReadOnly` applies the [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) attribute to your component.
 Like a disabled field, a readonly field skips validation and isn't written to your model, unless it's also [Dehydrated](#dehydrated).
 
+Its box is filled, so it doesn't look like one to type in. Its text isn't faded, so it's easy to read and copy. A [disabled](#disabled) field is faded as a whole.
+
 ::: code-group
 <<< @/sandbox/fields/common.go#read-only{go} [static]
 <<< @/sandbox/fields/common.go#read-only-fn{go} [callback]

@@ -65,7 +65,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **An app that no longer starts**
 
 * <Badge type="danger" text="Breaking" /> **A form for another model says what it does.** When an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model), set `Operation("create")` on it to add a new record, or `Operation("edit")` when both structs are the same record. Without one, your app doesn't start.
-* <Badge type="danger" text="Breaking" /> **A [`MaxLength`](../forms/components/fields/text_area.md#max-length) over 64 KB** is more than a form holds of one value, so your app doesn't start. Lower it, or raise `FormStateLimits.MaxStringBytes`.
+* <Badge type="danger" text="Breaking" /> **A [`MaxLength`](../forms/components/fields/text_area.md#max-length) over 64 KB** is more than a form takes of one value, so your app doesn't start. Lower it, or raise `FormStateLimits.MaxStringBytes`.
 * <Badge type="danger" text="Breaking" /> **A widget of your own that registers `GET <slug>/widget`** needs another path for that route. Iridium answers [`ctx.RefreshWidget`](../widgets/custom.md#the-widget) there now.
 
 **Tests and selectors**
@@ -112,6 +112,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Booleans in the reader's language.** `true` shows as "vrai" to a French reader. For other words, such as "Yes" and "No", change [`ui.display.true` and `ui.display.false`](../forms/components/display/index.md#true-and-false) in your catalogue. The check and cross of a display icon are read out with the same words.
 * <Badge type="danger" text="Breaking" /> **Messages name options by their labels, and speak of one value:** "Must be one of: Founders, Research", where a select said "All values must be one of: 1, 2". If your catalogue has words of its own for [`validation.in`](../forms/validation.md#in) or `validation.not_in`, add the new `validation.in_one`, `validation.in_all`, `validation.not_in_one` and `validation.not_in_all`.
 * <Badge type="danger" text="Breaking" /> **A length is told as a label and a number:** "Minimum number of characters: 8", where it was "Minimum length is 8 characters". That was wrong for 1, and in Arabic for most numbers.
+* <Badge type="danger" text="Breaking" /> **A file refused for its content is told which [types the field takes](../forms/components/fields/file_upload.md#allowed-mime-types):** "The file's content isn't of the expected type: .jpg, .png", where it was told the type the server found. If your catalogue or a field words `validation.file_mime_not_allowed`, its `%s` is now what the field takes: "%s files can't be uploaded" becomes "Only %s files can be uploaded".
 * <Badge type="danger" text="Breaking" /> **A whole number field says "Must be an integer", once,** of a value that isn't one, where it showed up to four messages. If a field [words](../forms/validation.md#custom-messages) `validation.numeric`, `validation.step_from` or `validation.decimal` itself for such a value, word `validation.integer` instead.
 
 **Signing in and sessions**
@@ -139,6 +140,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **Alpine starts on `DOMContentLoaded`,** once your scripts have run, so a module can add [components](../customization/assets.md#alpine-components) too. A module or deferred script that measures or draws in the page waits for `DOMContentLoaded` as well.
 * <Badge type="danger" text="Breaking" /> **Alpine's Persist and Resize plugins are no longer in the bundle.** If your views use `$persist` or `x-resize`, [register the plugin yourself](../customization/assets.md#alpine-components).
+* <Badge type="danger" text="Breaking" /> **The sidebar and the notification bell listen on the document,** and so does a form that a live update refreshes, where they listened on the body. `ctx.Trigger`, an `HX-Trigger` header and `htmx.trigger` work as before. A script that dispatches `iridium-nav-refresh`, `persisted-notifications-changed` or `sync-<id>` on the body itself adds `bubbles: true`.
+* <Badge type="danger" text="Breaking" /> **Each strip of tab buttons (`blocks.NewTabButtonsConcrete`) keeps its own `currentTab`.** Two strips on a page changed together. If markup of yours around a strip reads its tab, give the strip an `x-effect` that copies it: `tab = currentTab`.
 * <Badge type="danger" text="Breaking" /> **An external script's URL tells one version of your app from the next.** A page that's open while you deploy [moves to the new version](../deployment/index.md#shipping-a-new-version) with its next link. If an `asset.JSURL` or `asset.CSSURL` changes at every start (`app.js?v=<start time>`), every start counts as a new version: put the file's own version in it.
 * <Badge type="danger" text="Breaking" /> **The table states saved in the browser are named for your app:** `iridium:<cookie prefix>table-state:<table ID>`. Two apps on one origin, each with a [cookie prefix](./global_config.md#cookie-prefix) of its own, no longer read or clear each other's. The states saved before are dropped once. A script of yours that clears them, on a [signed-out page](../authentication/logins/user_auth.md#signing-out) for example, needs the new names.
 * <Badge type="danger" text="Breaking" /> **A [`notify` event](../notifications/index.md#client-side) shows no HTML.** Its `html` is ignored, also when an `HX-Trigger` header sends the event. Send a toast with markup of its own from Go, or give the event a `message` and a `description`.
@@ -148,7 +151,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **Selects:** `FormSelectNative` and `SelectNativeBlock` render an option for a stored value that's [no longer offered](../forms/components/fields/select.md#when-an-option-is-gone). Without it, saving clears the field. In `FormSelect` and `SelectBlock`, Alpine's `fieldDisabled` says whether the field is disabled, where `disabled` did.
 * <Badge type="danger" text="Breaking" /> **Text inputs** call `GetAutocomplete()`, where they called `IsAutocomplete()`.
-* <Badge type="danger" text="Breaking" /> **Menus:** `MenuAction` gives its item `role="menuitem"`.
+* <Badge type="danger" text="Breaking" /> **Menus:** `MenuAction` gives its item `role="menuitem"`, and a button `type="button"`, so a menu inside a form doesn't send it. An item of yours that sends a form through a `form` attribute needs `"type": "submit"` beside it.
 * <Badge type="danger" text="Breaking" /> **Wizards** show a Submit only where `blocks.FormSubmitOf(ctx).Shown` says so, and `data-form-hide-footer-when-wizard` hides nothing any more. A layout of your own that shows the form's Submit gives its resolved type the method `ShowsFormSubmit()`.
 * <Badge type="danger" text="Breaking" /> **Badge columns** draw the badges in `BadgesArr` when the cell has any: one for each item of a [list](../tables/columns/index.md#lists).
 * <Badge type="danger" text="Breaking" /> **Tables:** a view that renders `BulkActionSection` renders `SelectionBar` too, right above the rows. Styles for `.ir-table-selection-summary`, which is gone, go on `.ir-table-selection-bar`.
@@ -210,6 +213,9 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * When two packages each have a model of the same name, a number field takes decimals if its own model's field does. The form opened first decided for both, so a field could refuse 2.5, or take it and fail to store it.
 * Once a record is saved and its form closes or its page reloads, a callback that fails no longer makes the save look failed.
 * A save whose record was deleted in the meantime answers 404, not 500.
+* A record with a [stored text over 64 KB](../forms/components/fields/text_area.md#max-length) opens in a form, and a save leaves that text as it is until someone changes it. Its page showed an error, "Something went wrong", even where the form only displayed the text.
+* A JSON document in a [repeater's](../forms/components/layouts/repeater.md) row, such as a `datatypes.JSONMap`, is saved as it was when nobody changed it. Every save of the form read it back, which rounds a number of more than 15 digits.
+* A form that stays after a submit shows what your `Action` set with `ctx.SetStateValue`, also when the `Action` read `ctx.FormModel()` after it. It showed the values from before. The same goes for `AfterAction` and `AfterFill`.
 * A [key-value field](../forms/components/fields/key_value.md#keys-values) refuses two keys that look the same, such as *Café* typed in two ways, or one with a zero-width space in it. It saved both.
 * The [slice driver](../drivers/data/slice.md#ids) numbers new records past the IDs of the records saved with them. One `Create` with a new record, and after it one that carried the next ID, stored both under that ID.
 * When two people save the same record at the same moment, both get the form's [change warning](../forms/sse.md#record-change-warnings). Neither did.
@@ -223,6 +229,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Your [error reporter](./global_config.md#error-reporter) is also told of an upload that couldn't be stored, a select's options or a table's saved state that couldn't be loaded, a notification's action that couldn't be built, and a gate or policy check that panicked. They were only logged.
 * A change from a page that was opened before anyone signed in, or before someone else did, is refused with "[This page is out of date. Reload it to continue.](../troubleshooting.md#this-page-is-out-of-date-reload-it-to-continue)", where it said "Invalid CSRF token".
 * A text [longer than a form holds](../forms/components/fields/text_area.md#max-length) (64 KB) is refused on its field, with its size, and the rest of the form is kept. It had every live update and save of the form refused, and your user told to reload.
+* A form whose texts are too much together (768 KB) is refused before anything is stored, and says to shorten or remove some. The record was stored, and then the save refused, so another try made a second record. The message said to reload the page, which lost what your user had written.
 * A number field with only a minimum says "Must be at least 1". It said "Must be between 1 and" a number of 309 digits.
 * A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
 
@@ -231,13 +238,16 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A live change that makes a field read-only, disabled or hidden no longer ends with "This form can no longer be continued" when that field had just been edited, held a typed password or a new upload, or was changed and changed back. An edit made while the change was on its way is dropped, and the field shows the server's value.
 * A hook that rewrites the field your user is typing in leaves the cursor where it was.
 * A [repeater's](../forms/components/layouts/repeater.md) `DeletableFn`, `ReorderableFn`, `DuplicableFn`, `CollapsibleFn` and `DisabledFn`, and those of a key-value field, can read the fields beside it. Rows keep their own state when another row is removed, duplicated or dragged, and a native select works in a row.
-* Cards your user adds or removes while the page waits for the server are kept as far as the repeater's [limits](../forms/components/layouts/repeater.md#min-max-count) allow, and a message explains the rest. One click too many undid them all, and skipped the hooks of the fields edited meanwhile.
+* Cards your user adds or removes while the page waits for the server are kept as far as the repeater's [limits](../forms/components/layouts/repeater.md#min-max-count) allow, and a message explains the rest. One click too many undid them all, and skipped the hooks of the fields edited meanwhile. A card moved right after another was added, copied or removed takes its new place too.
 * A copy of a [repeater](../forms/components/layouts/repeater.md), a [key-value field](../forms/components/fields/key_value.md) or a [displayed repeater](../forms/components/display/repeater.md) has row fields of its own. It shared them, so two forms made from one definition could show each other's settings, and a row's live update could go to the other form.
 * A select that a live update disables keeps its label, and its list closes. A select in a modal searches through its own form, even when the page behind has a field with the same name.
 * A select's list is no wider than 32rem, and a long option wraps in it. One long option made the list as wide as the window.
+* A select whose [search](../forms/components/fields/select.md#search-results-using) fails logs the error once, where it was twice. A search that your user has typed past is no longer logged as an error.
 * While a live update is on its way, the pointer over a switch, a select or another field that is locked until it's done shows that it waits.
 * A radio group or checkbox list marked [`Broadcast`](../forms/components/fields/index.md#broadcast) sends the options that are checked. A date field sends its dates once, when they're all chosen.
 * A field's wrapper carries `data-readonly` while the field is read-only, beside `data-disabled`.
+* A [read-only](../forms/components/fields/index.md#readonly) text box, text area, select or date box is filled, so your users can tell it from one they can edit. They looked the same.
+* A read-only [slider](../forms/components/fields/range.md) stays where it is. It moved with the mouse and the arrow keys, and the save was refused: "This form can no longer be continued".
 
 **Date pickers**
 
@@ -261,6 +271,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * [`MaxSizeBytes`](../forms/components/fields/file_upload.md#max-size-bytes) is checked in the browser to the byte, and sizes are written there as in the server's messages: a file of 4,000 bytes is 3.9 KB, where the field said 3 KB. Limits set with a callback follow live updates.
 * More files than a field takes, or a file of a type it doesn't take, get a message that says what the field takes. It names the types [by their extensions](../forms/components/fields/file_upload.md#accept), ".pdf or .docx" for example.
 * A file that the server refuses for its type or size no longer offers to try again. Your user can always remove a new file, also from a field whose stored files can't be deleted.
+* Taking a file back once the session has ended no longer blocks the form. Every save after it was refused with "This page is out of date. Reload it to continue."
+* The ring around a file that's uploading can be seen in the light theme. It was white on white.
 * An upload field on a page in Portuguese speaks Brazilian Portuguese, as the rest of the page does. Its own texts were European.
 
 **Tables**
@@ -271,11 +283,14 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Filters [above a table](../tables/filters/index.md#position) sit in equal columns, whatever they hold.
 * [`Persist`](../tables/index.md#persist) keeps the columns your users showed or hid themselves. The others follow your table, so a column you add with `HiddenByDefault` starts out hidden for them too.
 * A [select column](../tables/columns/index.md#select-column) goes back to the stored value when its update fails, and your error reporter gets the error. A reload that fails leaves the table and its address as they were.
+* A select in a cell can be changed again after its first change. In a panel at a path, such as `/admin`, the second change failed and the old value came back, until the page was loaded again.
+* When the session has ended, a table goes back to what it shows: its sort, its filters, a select's stored value and the selected rows. It said that it was sorted while its rows were as before, and a select kept a value nothing had stored.
 * A live infinite table whose refresh fails goes on loading rows and refreshing. It used to stop until the page was reloaded.
 * A live infinite table waits until you stop scrolling to refresh, so the rows you scroll into load first.
 * A row whose record has no key shows without a link. It failed the whole table.
+* A record whose key is `.` or `..` can be opened and saved, and its row's actions work. Browsers take such a path for a folder, so its row had no link and its actions answered with a 404.
 * Rows whose keys differ only in characters an HTML id can't hold, such as two names in Japanese, have ids of their own for their checkboxes and selects.
-* A cell whose value is nothing but spaces or invisible characters, as imported data can hold, counts as empty: it shows its [`Placeholder`](../tables/columns/text.md#formatting-values), or no badge.
+* A cell whose value is nothing but spaces or invisible characters, as imported data can hold, counts as empty: it shows its [`Placeholder`](../tables/columns/text.md#formatting-values), or no badge. So does a [display field](../forms/components/display/index.md#placeholder).
 * A row action can open a form [without a driver](../tables/actions/row_actions.md#a-form-without-a-driver), to ask for a reason for example.
 * Acting on a record that someone else has deleted says "This record no longer exists. It may have been deleted.", and the table refreshes, so its row goes. It said "Page not found", and the row stayed.
 * Selecting a row no longer pushes the rows down. The page scrolls by as much as the bars above them take, so the next row is where your user saw it.
@@ -311,6 +326,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * The `Tooltip` of a toast's [action button](../notifications/index.md#action-buttons) works, and so do Alpine and every htmx attribute in a toast. Alpine's attributes, and all but a few of htmx's, were taken out.
 * A click on a toast over a modal leaves the modal open. It closed the modal, and what was typed in it was lost.
 * Back closes an open modal or confirmation along with its page.
+* The sidebar and the notification bell refresh after a save whose modal was closed before the answer came. They stayed as they were until the next page.
+* A double-click on the arrow of a section, a repeater's row or a sidebar group leaves it as it was. On a slow device it could stay open with nothing in it.
 * A panel [without a page at its root](../panels/dashboard.md) opens the first page of its sidebar there. The logo, and an error page's "Back to home", led to a 404.
 * After [`RecordDeleted`](../forms/sse.md#record-change-warnings) without a `Url`, a deleted record's page goes to your panel's root. It offered to reload the page, which answered with a 404.
 * Leaving a form with [unsaved changes](./global_config.md#warn-on-unsaved-changes) asks once, where the browser could ask a second time. When your user presses Back and then Cancel, the address stays the form's.
@@ -325,7 +342,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 **Keyboard, screen readers and contrast**
 
-* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level.
+* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level, and a submenu's `Shortcut` opens it. The key was shown and did nothing.
+* Escape in a modal closes what's open in it first, such as a select's list or a calendar. It closed the modal along with it.
 * [Tabs](../forms/components/layouts/tabs.md#keyboard), a table's [tab filter](../tables/filters/tabs.md#keyboard) and a [page's tabs](../pages/common_methods.md#page-tabs) are one stop for Tab, and the arrow keys, Home and End move between them.
 * The up and down arrow keys on the drag handle of a [repeater's card](../forms/components/layouts/repeater.md#reorderable-deletable-duplicable) or a [key-value row](../forms/components/fields/key_value.md#reorderable) move it, and a screen reader hears its new place. They could only be dragged. The handle's name mentions the keys: if your catalogue sets `ui.repeater.reorder_item` or `ui.key_value.reorder_row`, mention them there too.
 * Columns sort from the keyboard and say how they're sorted, and the pager keeps the focus from one page to the next.
@@ -337,8 +355,9 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A field with [`Label("")`](../forms/components/fields/index.md#label) has a name for screen readers: its own, in words. When it's required, it no longer shows an asterisk with nothing beside it.
 * "Browse" in an upload field is a button to a screen reader.
 * A screen reader reads an error toast at once. It waited its turn.
-* The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. In a high contrast mode such as Windows', buttons, links and selects show that they have the focus.
-* Icons grow with the browser's text size, as the text beside them does. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
+* The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. An upload field shows that it has the focus.
+* In a high contrast mode such as Windows', buttons, links, selects and the buttons of an upload show that they have the focus, and the current tab of a strip can be told from the others.
+* All text grows with the browser's text size, and so do icons. What's typed on a phone, a toast's title, the bell's count and the number of a repeater's row stayed small. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
 
 **Phones, small windows and right-to-left pages**
 

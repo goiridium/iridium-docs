@@ -108,7 +108,7 @@ By default bulk actions sit in the table's header. `BulkActionPosition` moves th
 * `BulkActionsFooter`: below the rows
 * `BulkActionsHidden`: not shown
 
-The bar that counts the selected rows stays above the rows, wherever the bulk actions are.
+The bar that counts the selected rows stays above the rows, wherever the bulk actions are. When the top of the table is scrolled out of view, the bar stays right below the top bar, over the rows.
 
 <<< @/sandbox/tableactions/bulk_actions.go#position{go}
 

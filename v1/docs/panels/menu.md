@@ -55,7 +55,7 @@ panel.NewMenuAction("language").Label("Language").Icon(icons.Languages).Submenu(
 )
 ```
 
-The items are ordinary menu actions, and an item can have a submenu of its own. A trigger can't also have a `Callback`, `URL` or `ModalForm`, and its `Authorize`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
+The items are ordinary menu actions, and an item can have a submenu of its own. A trigger's `Shortcut` opens its submenu. The trigger can't have a `Callback`, `URL` or `ModalForm`, and its `Authorize`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
 
 ## Position
 The menu opens below its button by default, and flips when there isn't room (like at the bottom of the sidebar). `Position` picks another side, using the `menu.MenuOffset...` constants from `github.com/goiridium/iridium/core/layout/menu` (`MenuOffsetBottom`, `MenuOffsetBottomEnd`, `MenuOffsetTopStart`, `MenuOffsetRight`, ...), and `OffsetPx` sets the gap between the button and the menu:

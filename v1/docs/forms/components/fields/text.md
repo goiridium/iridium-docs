@@ -193,7 +193,7 @@ Text inputs have no maximum length by default. You can set one using:
 
 Iridium doesn't know the size of your database's columns. For one that has a size, such as a `varchar(100)`, set `MaxLength(100)` on its field: a longer text then gets a message on the field, where your database would refuse it and fail the whole save.
 
-A form holds at most 64 KB of one value, so a `MaxLength` over that stops your app as it starts. See [the text area's](./text_area.md#max-length).
+A form takes at most 64 KB of one value, so a `MaxLength` over that stops your app as it starts. See [the text area's](./text_area.md#max-length).
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 

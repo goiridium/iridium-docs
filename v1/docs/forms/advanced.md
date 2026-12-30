@@ -52,7 +52,7 @@ These [config](../getting-started/global_config.md) fields tune form state. The 
 |---|---|---|
 | `FormStateTokenLifetime` | 8 hours | How long each token is valid. A form idle for longer has to be reloaded |
 | `FormStateDraftLifetime` | 24 hours | How long a form can be kept going in all, however active it is. Must be at least `FormStateTokenLifetime` |
-| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A form over a limit is told "Form state is too large. Reload it to continue." A value over `MaxStringBytes` (64 KB) is refused on its field instead, and the rest of the form is kept |
+| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A person whose form goes over a limit is told "This form holds too much. Shorten or remove some of it and try again.", and your log names the limit. A value over `MaxStringBytes` (64 KB) that a browser sends is refused on its field instead, and the rest of the form is kept. A longer text that a record already holds counts only towards `MaxPlaintextBytes` (768 KB), which bounds all of a form's values together |
 | `FormStateKeyID` | `"app"` | The name of the current key, written into each token |
 | `FormStatePreviousKeys` | none | Up to two older keys (`formstate.Key{ID, Material}`), each with its own ID and 32 bytes of key material, whose tokens still open while you rotate keys. New tokens always use the current key |
 
