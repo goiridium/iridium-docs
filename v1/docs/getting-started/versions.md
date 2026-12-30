@@ -284,6 +284,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 **The GORM driver**
 
+* On MySQL, a record without an `UpdatedAt` can be saved with nothing changed, or with only its related rows changed. MySQL counts no rows for such an update, and the driver answered with a 404 and saved nothing.
 * A row added on an edit is saved when it has a [key of its own](../drivers/data/gorm.md#saving-related-records), such as an order's line with its number or a tag with its code. It was refused, though a new order could have it. A row given another one's key is refused, where it was written over the first.
 * A row taken out of a list and added again in one edit is saved, where a column holds a value only one row may have (a guest's email, once a party). The driver added the new row before it deleted the old one.
 * A row added on an edit and left blank is saved, as it is with a new record.
