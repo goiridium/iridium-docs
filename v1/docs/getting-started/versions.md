@@ -348,7 +348,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * The collapsed sidebar has no line above its first group, and no empty row under the user's button. The initial in the user menu is a whole character, such as an "É" or an emoji with a skin tone.
 * Staying on a page at the browser's "Leave site?" keeps its live updates.
 * Iridium leaves `/favicon.ico` to your app when you register no [favicon](../customization/assets.md#favicon). An app with a route of its own there didn't start.
-* Printing a page prints all of it, without the navigation. On paper, a table's footer comes after its last row, and every sheet names all of its columns. The footer was printed over the last rows, and a sortable column had its name on the first sheet only. Ticks, switches, sliders and colours show on paper: they printed blank. A page without the panel scrolls.
+* Printing a page prints all of it, without the navigation. On paper, a table's footer comes after its last row, and every sheet names all of its columns. The footer was printed over the last rows, and a sortable column had its name on the first sheet only. Ticks, switches, sliders and colours show on paper: they printed blank. A page prints in [light mode](../customization/themes.md#dark-mode), also from the dark one, which printed as pale grey text without any lines. A page without the panel scrolls.
 
 **Keyboard, screen readers and contrast**
 
@@ -375,7 +375,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **Phones, small windows and right-to-left pages**
 
 * Long labels, titles and words wrap inside cards, tables, tabs, buttons and modals instead of running out of them.
-* In a short or narrow window, or at 400% zoom, confirmations, [right-click menus](../tables/actions/context_menu.md), row menus, tooltips, a select's options and a field's errors stay on screen, and scroll when they have to.
+* In a short or narrow window, or at 400% zoom, confirmations, [right-click menus](../tables/actions/context_menu.md), row menus, tooltips, a select's options and a field's errors stay on screen, and scroll when they have to. A table's Filters popup opens clear of the top bar, which could cover its title and Reset.
 * In a window too short for them, such as a phone on its side, a select's options and a table's filter and column panels show whole, over their button. They ran off the window's edge.
 * [Aside tabs](../forms/components/layouts/tabs.md#aside) show every tab, and sit above their content on a phone.
 * The steps of a long [wizard](../forms/components/layouts/wizard.md) go onto a second line on a phone. The markers of twelve lay over one another.
