@@ -1,22 +1,22 @@
 # Versions & Upgrading
 
 ## Where Iridium is
-Iridium is in **alpha**. Releases are tagged `v0.4.0-alpha.N` (earlier ones `v0.3.0-alpha.N`, `v0.2.0-alpha.N`, `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
+Iridium is in **alpha**. Releases are tagged `v0.4.1-alpha.N` (earlier ones `v0.4.0-alpha.N`, `v0.3.0-alpha.N`, `v0.2.0-alpha.N`, `v0.1.0-alpha.N` and `v0.1.1-alpha.1`), and each one is a snapshot of the code at the time.
 
 What that means for you:
 * APIs can change between alphas. We rename and remove things when we find a better shape for them, and we'll call it out below when we do.
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.4.0-alpha.2
-Everything here is written and checked against **v0.4.0-alpha.2**, whose changes are [below](#v0-4-0-alpha-2). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
+::: tip These docs match v0.4.1-alpha.1
+Everything here is written and checked against **v0.4.1-alpha.1**, whose changes are [below](#v0-4-1-alpha-1). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
 against that exact version, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.4.0-alpha.2
+   go get github.com/goiridium/iridium@v0.4.1-alpha.1
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -39,12 +39,12 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
 
-### Unreleased {#unreleased}
-_On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn't have these changes._
+### v0.4.1-alpha.1 {#v0-4-1-alpha-1}
+_December 30, 2026_
 
-[What to change](#unreleased-what-to-change) comes first. Most apps meet the few at its top; the others are sorted by where you'd meet them, so skip the parts you don't use. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) has the same changes as a checklist, in more detail. [New and fixed](#unreleased-new-and-fixed) lists the rest.
+[What to change](#v0-4-1-alpha-1-what-to-change) comes first. Most apps meet the few at its top; the others are sorted by where you'd meet them, so skip the parts you don't use. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) has the same changes as a checklist, in more detail. [New and fixed](#v0-4-1-alpha-1-new-and-fixed) lists the rest.
 
-### What to change {#unreleased-what-to-change}
+### What to change {#v0-4-1-alpha-1-what-to-change}
 
 **In most apps**
 
@@ -159,7 +159,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Toasts:** the HTML of your `Notification` view is shown as it is, so [escape what your users typed](../notifications/index.md#customizing-the-toast) in it. templ does in `{ }`, but not in `templ.Raw`. In CSP mode, its htmx elements need `csp.HTMXNonceAttrs(ctx)`. The `x-safe-html` directive is gone: a copy of Iridium's `NotificationCentre` writes `x-toast-html="toast.html"` instead.
 * <Badge type="danger" text="Breaking" /> **Pages:** the widgets `PanelPage` gets are wrapped. Render them as they are, rather than asserting their types.
 
-### New and fixed {#unreleased-new-and-fixed}
+### New and fixed {#v0-4-1-alpha-1-new-and-fixed}
 
 **New**
 
@@ -169,7 +169,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * [`Options`](../forms/components/display/index.md#options) on a text or badge column, or a display field, shows the label of the key it holds, as your select does.
 * A date field that isn't required has a × that [clears it](../forms/components/fields/time.md#clearing-a-date).
 * Forms and tables show and save [more types](../forms/field_types.md#your-model-s-types): `database/sql`'s null types, types that write themselves as text (a UUID, a decimal), and JSON documents, `datatypes.JSONMap` included.
-* Models that [point back at each other](../forms/relationships.md#relationships-that-point-back) work, such as a category with its parent and its children. An app with one didn't start.
+* Models that [point back at each other](../forms/relationships.md#relationships-that-point-back) work, such as a category with its parent and its children. An app with one didn't start. If you tagged one side `form:"-"` for that, take the tag off to show both.
 * A page at `{id}` [can show a table](../widgets/table.md#on-a-record-s-page) without a `RecordParam`, such as an order's page listing its lines. An app with one didn't start.
 * A row that an update adds to a [live table](../tables/live.md#triggering-an-update-request) is tinted for a moment, so your users can see why the rows below it moved.
 * [`AcceptLabels`](../forms/components/fields/file_upload.md#accept) names the types an upload field takes, for a user who picked a file of another.

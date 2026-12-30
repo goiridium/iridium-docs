@@ -67,7 +67,7 @@ By default, the label is your field's name in words: `FormInput("FirstName")` is
 ## DefaultValue
 Set the default value of your component. It's used when there's no stored value yet: on a create page, in a row your user adds to a [repeater](../layouts/repeater.md), or for a field your [FillModel](../../index.md#fillmodel) leaves empty.
 
-When you edit a stored record, a value that is stored empty stays empty, so saving another field never fills it in. (Up to v0.4.0-alpha.2, an empty text or select showed its default there.)
+When you edit a stored record, a value that is stored empty stays empty, so saving another field never fills it in.
 
 ::: code-group
 <<< @/sandbox/fields/common.go#default-value{go} [static]

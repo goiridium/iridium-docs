@@ -77,13 +77,9 @@ tableactions.NewRowAction[Post]("comment").Label("Add comment").
 If the form is over another struct of the *same* record (a smaller one, say), use `Operation("edit")`. Iridium can't tell the two apart, so a form for another
 model that sets neither stops your app as it starts.
 
-:::warning Newer than v0.4.0-alpha.2
-Up to v0.4.0-alpha.2, this form saves over the comment with the post's ID, even with `Operation("create")`. See [Unreleased](../../getting-started/versions.md#unreleased).
-:::
-
 ### A form without a driver
 To ask for something that isn't a record, like the reason for a rejection, give the form no driver (`form.New[Reason](nil)`) and an `Action` of its own. It has no
-record to load, and `ctx.Param("id")` is the row's ID. Up to v0.4.0-alpha.2, such a form needs a [FillModel](../../forms/index.md#fillmodel) that returns an empty struct.
+record to load, and `ctx.Param("id")` is the row's ID.
 
 ## Links
 To send your users somewhere, give the action a `URL` (or `URLFn`, which receives the row) instead of a callback. The action renders as an

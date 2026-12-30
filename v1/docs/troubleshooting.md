@@ -39,8 +39,6 @@ Rename one of them.
 ### `the route "..." names {id} twice` {#the-route-names-id-twice}
 A record page nested beneath another record's page has both records in its route, so one of them needs a name of its own: `RecordParam("order")` on a record page, or `{order}` in the slug of any other page. See [nested pages](pages/common_methods.md#nested-pages).
 
-Up to v0.4.0-alpha.2, a table on a page at `{id}` stops your app the same way, as the table's own routes name its row `{id}`, and the message is Go's: `duplicate wildcard name "id"`. Give the page's record another name there too.
-
 ### `action "..." opens a form for X from a record of Y, and the form sets no operation`
 The form would load, and save over, the `X` that happens to have the ID of the `Y`. Set `Operation("create")` on the form to add a new `X`, or `Operation("edit")` if both structs are the same record.
 See [a form for another model](tables/actions/row_actions.md#a-form-for-another-model).
@@ -69,7 +67,7 @@ A `map[string]any` holds interfaces too, so it stops your app the same way. A ma
 ### `model X holds itself: X.Y is X again`
 A page fails, or shows an error in place of its table, because the record it loaded links back to itself: a category that is its own `Parent`, say. Turning it into form values would never end. Link the two records one way, or tag one of the fields `form:"-"`. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
 
-Models that only *can* link back to themselves, like `Book.Reviews []Review` and `Review.Book *Book`, are fine. (Up to v0.4.0-alpha.2, they stopped your app with `Model X has a self-referential shape`.)
+Models that only *can* link back to themselves, like `Book.Reviews []Review` and `Review.Book *Book`, are fine.
 
 ### Other panics while building your app
 Iridium panics on purpose when a misconfiguration would only break later, so you find it before your users do. The message says what's wrong, for example:

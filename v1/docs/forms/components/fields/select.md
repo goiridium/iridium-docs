@@ -204,7 +204,7 @@ You can provide a message to show when your dropdown has no options to list (eit
 ## Search Results Using
 *Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
 
-`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records. It adds the [search box](#searchable) for you. `Searchable(false)` leaves the box out, so the dropdown lists only what an empty search returns. (Up to v0.4.0-alpha.2, add the box yourself, with `Searchable()`.)
+`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records. It adds the [search box](#searchable) for you. `Searchable(false)` leaves the box out, so the dropdown lists only what an empty search returns.
 
 The callback you create will fire whenever a user searches in your dropdown box. `ctx.Search` holds what they typed, without the spaces around it. The results for an empty search are the options the dropdown opens with.
 

@@ -52,10 +52,6 @@ other callbacks of the field, `DeletableFn` runs once for the field, so it can r
 
 <<< @/sandbox/misc/keyvalue/keyvalue.go#deletable{go}
 
-:::warning Newer than v0.4.0-alpha.2
-Up to v0.4.0-alpha.2, these callbacks also run inside each row, where the fields beside the key-value field can't be found: in development the page answers 500 as soon as the record has a row, and in production each row loses the option. See [Unreleased](../../../getting-started/versions.md#unreleased).
-:::
-
 <IridiumDemo id="key-value-deletable" :min-height="380" />
 
 A row your user adds then stays until the form is reloaded, and needs a key before the form saves.

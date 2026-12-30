@@ -315,10 +315,6 @@ In a `"create"` form `ctx.GetRecordID()` is empty. `ctx.Param("id")` still reads
 
 On an edit form, a field on the record's key (its `ID`, or a field its `GetID()` reads) is [read-only](./components/fields/index.md#readonly): a save never moves a record to another key. A create form lets the user type it. To rename keys, write an [action](../actions/index.md) that updates the key with your own query.
 
-:::warning Newer than v0.4.0-alpha.2
-Up to v0.4.0-alpha.2, a `"create"` form on a route with a record still loads that record and saves over it. See [Unreleased](../getting-started/versions.md#unreleased).
-:::
-
 <br/>
 
 ___

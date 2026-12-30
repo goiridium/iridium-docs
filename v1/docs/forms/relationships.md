@@ -171,8 +171,4 @@ type Review struct {
 Iridium then skips that field entirely: no form field or column can read through it, so tag the side you don't show. GORM ignores the `form` tag, so the relationship still works in your own queries. Iridium doesn't read `json` tags; add `json:"-"`
 only if your own code encodes these models as JSON and could meet a loop.
 
-:::info Up to v0.4.0-alpha.2
-Your app panicked when it started with a model like these, unless one side was tagged `form:"-"`. You can now remove that tag to show both sides.
-:::
-
 Two shapes still stop your app as it starts: a struct that **embeds** a pointer to itself (give it a field name: `Parent *Category`), and a model with an [interface field](../troubleshooting.md#model-x-has-an-interface-field).
