@@ -7,6 +7,8 @@ Create a basic switch like so:
 
 <IridiumDemo id="switch-basic" />
 
+A switch nobody touches on a new record is stored as `false`, a `*bool` too. To start it on, use [DefaultValue](./index.md#defaultvalue). A stored record's `NULL` shows as off, and stays `NULL` until someone changes it.
+
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 

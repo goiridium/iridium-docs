@@ -378,6 +378,9 @@ The form shows the model as it is, zeros included: a `Quantity` of `0` renders a
 in the model, e.g. with a nil pointer. Only a form for a new record *without* `FillModel` skips zero values, since its model is the empty struct.
 
 A record your driver loads keeps its empty values too: they don't turn into the field's [DefaultValue](./components/fields/index.md#defaultvalue).
+
+A new record is stored as its form shows it: a switch left off as `false`, a typed `0` as `0`, and a slider nobody moved as the value it starts at. That goes for a database column
+with a [default of its own](../drivers/data/gorm.md#column-defaults) too, which only fills in a field left empty.
 :::
 
 ### `FillState`

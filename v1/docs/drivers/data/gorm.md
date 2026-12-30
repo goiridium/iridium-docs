@@ -172,6 +172,34 @@ See [Relationships](../../forms/relationships.md) for forms, and for models that
 * `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
 * `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
 
+### Column defaults {#column-defaults}
+GORM can't tell a zero you chose from a field you left out, so it stores a column's default over both. Your forms know the difference, and tell the driver:
+```go
+type Product struct {
+	ID     uint
+	Name   string
+	Active bool `gorm:"default:true"`
+	Stock  int  `gorm:"default:5"`
+}
+```
+
+* A switch on `Active` that's left off is stored as `false`, and a `0` typed into `Stock` as `0`.
+* `Stock` left empty is stored as `5`, and so is one the user can't change (disabled, read-only or hidden).
+
+A new product's switch starts off, whatever its column says. To start it on, give the field the column's default:
+```go
+fields.NewSwitch[Product]("Active").DefaultValue(true)
+```
+
+When you create a record yourself, name the zeros you mean with `driver.WithZeros`, by pointers to their fields. Fields of related rows work too, and so does `Upsert`:
+```go
+product := &Product{Name: "Cup"}
+products.Create(driver.WithZeros(ctx, &product.Active), product)
+```
+In a form's `Action`, `ctx.FormModel()` does this for you: pass `ctx.Request.Context()` to the driver's `Create` after calling it. `ctx.Save()` needs nothing.
+
+A `BeforeCreate` or `BeforeSave` hook still has the last word on what's stored. A driver whose [global query](#global-queries) picks its columns with `Select` keeps GORM's way.
+
 ### After save
 `WithAfterSave` runs a function for each record after a successful `Create`, `Update` or `Upsert`:
 ```go
