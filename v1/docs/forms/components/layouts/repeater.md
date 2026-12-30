@@ -52,7 +52,7 @@ The repeater's header defaults to its name [in words](../fields/index.md#label).
 ## Reorderable, Deletable & Duplicable
 By default users can only add cards. Each of these adds a button to every card's toolbar:
 
-* `Reorderable`: a drag handle, to drag the cards into a new order.
+* `Reorderable`: a drag handle, to drag the cards into a new order. The up and down arrow keys on a handle move its card one place.
 * `Deletable`: a delete button.
 * `Duplicable`: a duplicate button, which inserts a copy of the card right after it. The copy takes the values the user can change, and those of read-only [Dehydrated](../fields/index.md#dehydrated) fields; other hidden, disabled and read-only fields start from their defaults.
 
@@ -76,6 +76,8 @@ Up to v0.4.0-alpha.2, these callbacks also run inside each row, where the fields
 `MinCount` keeps at least that many cards on screen: the repeater fills up to it with empty cards, and the delete buttons go away once it's reached.
 `MaxCount` caps how many cards users can add (it defaults to `100`): at the cap, the add and duplicate buttons go away, and the server refuses any more.
 A maximum of `0` allows no cards at all; pass `repeater.NoMaxCount` for no limit.
+
+The server holds every change to the limits too. When your user clicks *Add* six times while the page waits for a slow answer, and only four more cards fit, the repeater adds four and a message says why: *Maximum number of items: 5*. Saving is all or nothing: a save sent with a change that doesn't fit is refused.
 
 <<< @/sandbox/misc/repeater/repeater.go#count{go}
 

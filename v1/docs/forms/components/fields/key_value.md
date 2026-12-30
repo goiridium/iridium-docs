@@ -26,7 +26,9 @@ The key value field is built like a layout, so it takes the [common layout metho
 ## Keys & Values
 Every row needs a key. A row the user adds and leaves without one refuses the save until it gets a key or is deleted.
 
-Keys are also distinct: a key an earlier row already uses (ignoring spaces around it) is refused on the later row, so the pairs always convert to a map. Try renaming *Bulb* to *Colour* in the first example above.
+Keys are also distinct: a key an earlier row already uses, or one that looks the same, is refused on the later row, so the pairs always convert to a map. Try renaming *Bulb* to *Colour* in the first example above.
+
+Two keys look the same when only spaces around them, characters that don't show (a zero-width space from a copied text) or the way an accent was typed tell them apart. *Café* and *Cafe* are two keys, and so are *colour* and *Colour*.
 
 A value may be empty. Keys and values are saved without the spaces around them, as a [text input](./text.md#spaces)'s text is.
 
@@ -38,7 +40,7 @@ The field's label defaults to its name [in words](./index.md#label), and its col
 <IridiumDemo id="key-value-labels" :min-height="380" />
 
 ## Reorderable
-Rows can't be reordered by default. `Reorderable()` (or `ReorderableFn`) adds a drag handle to each row, and your model's slice takes the new order:
+Rows can't be reordered by default. `Reorderable()` (or `ReorderableFn`) adds a drag handle to each row, and your model's slice takes the new order. The up and down arrow keys on a handle move its row too:
 
 <<< @/sandbox/misc/keyvalue/keyvalue.go#reorderable{go}
 
