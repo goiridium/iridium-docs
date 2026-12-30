@@ -66,7 +66,6 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **A form for another model says what it does.** When an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model), set `Operation("create")` on it to add a new record, or `Operation("edit")` when both structs are the same record. Without one, your app doesn't start.
 * <Badge type="danger" text="Breaking" /> **A [`MaxLength`](../forms/components/fields/text_area.md#max-length) over 64 KB** is more than a form takes of one value, so your app doesn't start. Lower it, or raise `FormStateLimits.MaxStringBytes`.
-* <Badge type="danger" text="Breaking" /> **A widget of your own that registers `GET <slug>/widget`** needs another path for that route. Iridium answers [`ctx.RefreshWidget`](../widgets/custom.md#the-widget) there now.
 
 **Tests and selectors**
 
