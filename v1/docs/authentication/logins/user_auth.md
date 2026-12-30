@@ -184,6 +184,6 @@ A page that's still open when its user is no longer signed in, because their ses
 
 If something typed on it isn't saved, it stays open instead, unless they follow a link. It says "You are no longer logged in", with a link that opens the login page in a new tab. Once they've logged in there, they come back and save.
 
-That works because the same user, signing in again on that browser, carries on where they were: the forms they left open in other tabs still save, too. If someone else signs in first, the last user's open pages are refused, and what was typed on them is lost.
+That works because the same user, signing in again on that browser, carries on where they were: the forms they left open in other tabs still save, too. It takes the [CSRF middleware](../../security.md#csrf), which panels made by `iridium init` have: without it, the page goes to the login page. If someone else signs in first, the last user's open pages are refused, and what was typed on them is lost.
 
 A middleware of your own that sends htmx requests to a login page gets the same by setting the header `X-Iridium-Sign-In: true` (`routes.SignInHeader`, from `github.com/goiridium/iridium/network/routes`) beside `HX-Redirect`.

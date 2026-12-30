@@ -302,6 +302,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A row action can open a form [without a driver](../tables/actions/row_actions.md#a-form-without-a-driver), to ask for a reason for example.
 * Acting on a record that someone else has deleted says "This record no longer exists. It may have been deleted.", and the table refreshes, so its row goes. It said "Page not found", and the row stayed.
 * Selecting a row no longer pushes the rows down. The page scrolls by as much as the bars above them take, so the next row is where your user saw it.
+* A sort, a search or a filter leaves a table that's scrolled sideways where it was. It went back to its first column, so the column your user had just sorted by could be out of sight.
 * On a [coloured row](../tables/index.md#row-styling), links, buttons and badges stay readable. An [image column](../tables/columns/image.md#path) without an image is empty instead of showing a broken one.
 * [`Limit`](../forms/components/display/text.md#limit) never cuts inside a character, such as an accented letter, a flag or an emoji with a skin tone.
 * A right-to-left override in a value, such as a file's name, no longer reverses what follows it: a `Suffix`, the "…" of a `Limit`, or the next item of a list.
@@ -369,10 +370,12 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A screen reader reads an error toast at once. It waited its turn.
 * The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. An upload field shows that it has the focus.
 * In a high contrast mode such as Windows', buttons, links, selects and the buttons of an upload show that they have the focus, and the current tab of a strip can be told from the others.
+* On a computer set to dark, the light theme has light tick boxes, lists and scroll bars. The browser drew them dark.
 * All text grows with the browser's text size, and so do icons. What's typed on a phone, a toast's title, the bell's count and the number of a repeater's row stayed small. A calendar grows too; at 200% its weekdays ran into each other. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
 
 **Phones, small windows and right-to-left pages**
 
+* On a phone, a dialog opened from the sidebar's user menu closes the sidebar, as a link does. It opened behind the sidebar. A swipe across an open dialog leaves the sidebar closed, too.
 * Long labels, titles and words wrap inside cards, tables, tabs, buttons and modals instead of running out of them.
 * In a short or narrow window, or at 400% zoom, confirmations, [right-click menus](../tables/actions/context_menu.md), row menus, tooltips, a select's options and a field's errors stay on screen, and scroll when they have to. A table's Filters popup opens clear of the top bar, which could cover its title and Reset.
 * In a window too short for them, such as a phone on its side, a select's options and a table's filter and column panels show whole, over their button. They ran off the window's edge.

@@ -120,7 +120,7 @@ A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users 
 
 ## Requires Confirmation
 `RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. The modal names your action: one labelled *Delete* asks "Delete?", then "Are you sure you want to continue?", over a *Delete* button.
-An action without a label goes by its tooltip.
+An icon without a label goes by its `aria-label`, or by its tooltip if that's short, up to 40 characters.
 
 `ConfirmationTitle`, `ConfirmationMessage` and `ConfirmationButtonLabel` change each of these, and their `*Fn` variants build them per request:
 
