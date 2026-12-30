@@ -35,6 +35,7 @@ So:
 
 * A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
 * Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast that another page or a background job sends to a hidden tab is lost; it's not replayed.
+* A toast you send with a redirect that loads the whole page (`ctx.HardRedirect`, or a redirect to another panel) shows on the page it leads to.
 * [Standalone pages](../pages/index.md#standalone-pages) of a panel open the stream too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they only show the toasts of their own requests.
 * A response only carries toasts when htmx made the request (an action, a form, a live field, ...) and it's HTML or empty. For a request of your own, like a `fetch`, the toast takes the stream alone.
 

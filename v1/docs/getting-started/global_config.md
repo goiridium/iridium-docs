@@ -206,7 +206,7 @@ Asserts only panic when this is on and `AppEnv` is a development value (`cfg.Int
 
 **Field:** `ErrorReporter` · **Default:** `nil`
 
-A `func(r *http.Request, err error)` that Iridium calls with each error that fails a request, after logging it. Send it to your error tracker:
+A `func(r *http.Request, err error)` that Iridium calls with each error that fails a request, or a part of a page that goes on without it, after logging it. Send it to your error tracker:
 
 ```go
 cfg.ErrorReporter = func(r *http.Request, err error) {
@@ -224,7 +224,9 @@ It's told of:
 * a panic that `Recovery` or `ErrorPages` caught, as a `*report.Panic` with its value and stack
 * a guard, driver or render that failed
 * a [callback's error](./concepts.md#label-vs-labelfn)
-* a [widget that failed](../widgets/index.md#when-a-widget-fails), though its page still answers 200
+* an upload that couldn't be stored
+* a gate or policy check that panicked, and so refused access
+* what a page went on without, though it answers 200: a [widget that failed](../widgets/index.md#when-a-widget-fails), a select's options or a table's saved state that couldn't be loaded, a notification's action that couldn't be built
 
 Here `tracker` stands in for your error tracker's client. The reporter runs before the response is written, so it mustn't block: queue the error if sending it is slow. Without one, errors are only logged.
 
