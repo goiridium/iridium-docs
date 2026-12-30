@@ -27,6 +27,8 @@ Iridium's file upload component is powered by [FilePond](https://pqina.nl/filepo
 
 Files are uploaded as soon as your user picks them, into a temporary location tied to their form. When the form is saved, Iridium moves the form's files into permanent storage. If the user abandons the form, their temporary files never make it into storage.
 
+A save waits for the files that are still uploading. After a second, the form says so by its Submit button ("Saving when the uploads finish"). A file that didn't upload, or that your field refused, holds the save: the field says why, until your user tries the file again or removes it.
+
 Users can also paste a file, such as a screenshot. It goes to the upload field that has the focus, or else to the only one in view. While a modal is open, only the modal's own fields count.
 
 ## Drivers
@@ -100,6 +102,10 @@ The `Accept` method defines which types of files are accepted in your upload. It
 
 <IridiumDemo id="file-upload-accept" :min-height="160" />
 
+Someone who picks a file of another type is told what the field takes: "Expects .png or .jpg" above. Iridium names a type by the extension its files usually have, and a wildcard in words ("images"). `AcceptLabels` (or `AcceptLabelsFn`) names them your way:
+
+<<< @/sandbox/morefields/file_upload.go#accept-labels{go}
+
 `Accept` is another name for [AllowedMIMETypes](#allowed-mime-types). Both set the same list, so use one or the other.
 
 ## Capture
@@ -133,8 +139,7 @@ Files the user uploaded since opening the form can always be taken back. `Deleta
 A file the user can't see is still listed by name in the uploader, and a save keeps it.
 
 ## Max Size Bytes
-The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB.
-Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default), so raise that too if you allow larger files.
+The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB, and `0` means that the field has no limit of its own.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#max-size{go} [static]
@@ -144,6 +149,8 @@ Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../gett
 <IridiumDemo id="file-upload-max-size" :min-height="160" />
 
 The browser checks it to the byte as well, and shows sizes in units of 1024 bytes, as the server counts them: a limit of 5 MB is 5,242,880 bytes.
+
+Every form request is capped as well, at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default). The rest of the form is sent along with a file, so a field takes files up to 1 MB short of that: 31 MB by default. With `MaxSizeBytes(100 << 20)`, your user is told 31 MB, not 100, and in development your app logs a warning about it as it starts. To take larger files, raise the cap too.
 
 *Checked on every upload.*
 

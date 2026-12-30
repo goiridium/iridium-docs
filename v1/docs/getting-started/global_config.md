@@ -462,7 +462,9 @@ The maximum amount of multipart form data (in bytes) held in memory while parsin
 
 **Field:** `MaxMultiPartFormSizeBytes` · **Default:** 32 MB
 
-A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely (413), protecting you from oversized payloads. A file upload's maximum file size can't exceed it, so raise it if you accept larger uploads.
+A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely (413), protecting you from oversized payloads.
+
+The rest of the form is sent along with a file, so a file upload takes files up to 1 MB short of this, whatever its own [limit](../forms/components/fields/file_upload.md#max-size-bytes). Raise it if you accept larger uploads.
 
 ---
 

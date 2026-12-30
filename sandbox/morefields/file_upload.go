@@ -191,6 +191,12 @@ func fileUploadCallbacks() {
 		})
 	// #endregion accept-fn
 
+	// #region accept-labels
+	FormFileUpload("Contract").
+		Accept([]string{"application/pdf", "application/msword"}).
+		AcceptLabels([]string{"PDF", "Word"}) // "Expects PDF or Word"
+	// #endregion accept-labels
+
 	// #region capture
 	FormFileUpload("Photos").
 		Accept([]string{"image/*"}).
