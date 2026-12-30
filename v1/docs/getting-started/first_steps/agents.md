@@ -24,7 +24,9 @@ It opens with a short guide (keys, app layout, generated helpers, drivers, acces
 ## Point your agent at it
 Agents don't go looking in the Go module cache on their own. Tell them about the guide in the instructions file your agent loads at the start of every session: `CLAUDE.md` for Claude Code, `AGENTS.md` for the agents that read that one. To keep a single copy, write it in `AGENTS.md` and give Claude Code a `CLAUDE.md` holding just the line `@AGENTS.md`.
 
-The [CLI](./cli.md) does this for you: `go tool iridium make:agents` copies the guide into your module as `AGENTS.md`, beside a `CLAUDE.md` that imports it, and `init` does the same for a new project. If you already have either file, it's kept and the guide goes into `iridium_agents.md` (and `iridium_claude.md`) instead, for you to point your file at. Rerun `make:agents --force` after upgrading Iridium to refresh the copy. `--force` replaces both files, so add your own lines (like the ones below) back afterwards. If one of the two is a link to the other, it stays one.
+The [CLI](./cli.md) does this for you: `go tool iridium make:agents` copies the guide into your module as `AGENTS.md`, beside a `CLAUDE.md` that imports it, and `init` does the same for a new project. Rerun it after upgrading Iridium: it replaces the `AGENTS.md` it wrote. Keep your own lines (like the ones below) in `CLAUDE.md`, which it leaves as it is.
+
+If you already had an `AGENTS.md` or a `CLAUDE.md` of your own, it's kept, and the guide goes into `iridium_agents.md` (or `iridium_claude.md`) for you to point your file at. `--force` replaces your files instead. If one of the two is a link to the other, it stays one.
 
 If you write the instructions yourself, a few lines are enough:
 
