@@ -27,7 +27,7 @@ type IDriver[T core.Model] interface {
 
 What Iridium expects of each method:
 * `Query(ctx, q)` returns one page of records and the total number of records matching (the total drives the table's pagination).
-* `FindByID(ctx, id, relations...)` returns one record, or an error wrapping `driver.ErrNotFound` when there's none. `relations` names the relationships the form shows, for drivers that load them separately; ignore it if yours doesn't. One reached through another goes by its path: for a field named `Customer.Company.Name`, you're given `"Customer"` and `"Customer.Company"`. Skip a name that isn't a relationship, since a field inside an embedded struct (`Address.City`) names `"Address"` too.
+* `FindByID(ctx, id, relations...)` returns one record, or an error wrapping `driver.ErrNotFound` when there's none: `fmt.Errorf("order %s: %w", id, driver.ErrNotFound)`. Any other error means that the lookup failed: the request answers with a 500, not a 404, and your [error reporter](../../getting-started/global_config.md#error-reporter) gets it. `relations` names the relationships the form shows, for drivers that load them separately; ignore it if yours doesn't. One reached through another goes by its path: for a field named `Customer.Company.Name`, you're given `"Customer"` and `"Customer.Company"`. Skip a name that isn't a relationship, since a field inside an embedded struct (`Address.City`) names `"Address"` too.
 * `Create(ctx, models...)` saves new records and fills in their IDs.
 * `Update(ctx, models...)` replaces existing records, matched by ID. A record that doesn't exist is an error wrapping `driver.ErrNotFound`.
 * `Upsert(ctx, models...)` creates the records that don't exist and updates the rest.

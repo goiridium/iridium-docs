@@ -80,7 +80,7 @@ The driver names its own columns with your model's table (`orders.status`, `ORDE
 ## Filters, search and sorting
 Out of the box, the driver turns a table's request into SQL:
 * **Filters** match records whose column equals one of the values the user picked (`WHERE status IN (...)`), with the values converted to the field's Go type first, so a switch filter's `"true"` matches a boolean column. Filters name a field (`CountryCode`) or a column (`country_code`).
-* **Search** keeps records where any searchable column contains the search text, ignoring case (`LOWER(column) LIKE LOWER('%text%')`, with `%` and `_` in the text matched literally). Columns that don't hold text, such as a number or a `uuid`, are cast to text first. SQLite's `LOWER` only knows the letters A to Z, so there a search for `éclair` doesn't find `Éclair`; register a `WithSearch` if you need it to.
+* **Search** keeps records where any searchable column contains the search text, ignoring case (`LOWER(column) LIKE LOWER('%text%')`, with `%` and `_` in the text matched literally). Columns that don't hold text, such as a number or a `uuid`, are cast to text first.
 * **Sorting** orders by the column, then by primary key, so records that tie don't jump between pages.
 
 A filter on a time field, or on a field through a relation (`Customer.Name`), is refused with an error, as is a search or sort through a relation: register your own for those.
@@ -105,6 +105,18 @@ orders := gormdriver.New[models.Order](db).
 ```
 
 A custom search is OR-ed with the other searchable columns, like the default. A custom sort is only called with `asc` or `desc`, so `s.Direction.String()` is safe to put in SQL. The defaults are the functions `gormdriver.DefaultSearchQuery` and `gormdriver.DefaultSortQuery`, if you want to wrap them.
+
+:::info SQLite and accents
+SQLite ignores case only for the letters A to Z, so a search for `émile` doesn't find "Émile". To find it, keep a lower-case copy of the column and search that (or build SQLite with its ICU extension):
+
+```go
+clients := gormdriver.New[models.Client](db).
+	WithSearch("Name", func(q *gorm.DB, s driver.Search) *gorm.DB {
+		// NameLower is strings.ToLower(Name), set in a BeforeSave hook.
+		return q.Where("name_lower LIKE ?", "%"+strings.ToLower(s.Value)+"%")
+	})
+```
+:::
 
 See [Filters](../../tables/filters/index.md) and [Columns](../../tables/columns/index.md) for the table side.
 
@@ -152,7 +164,7 @@ orders := gormdriver.New[models.Order](db).
 See [Relationships](../../forms/relationships.md) for forms, and for models that point at each other or at themselves (`Book.Reviews` and `Review.Book`).
 
 ## Saving
-* `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`).
+* `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`). A record whose text key is still empty is refused: set the key in a `BeforeCreate` hook, or give its column a default (`gorm:"default:gen_random_uuid()"` on Postgres). If a trigger in your database fills the key in, say so with `gorm:"default:(-)"`.
 * `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It saves related records too when the context names them ([below](#saving-related-records)). It runs in one transaction, then reloads the record from the database with those relationships.
 * `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
 * `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
