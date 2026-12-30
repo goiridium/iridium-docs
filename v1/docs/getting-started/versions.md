@@ -214,6 +214,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Once a record is saved and its form closes or its page reloads, a callback that fails no longer makes the save look failed.
 * A save whose record was deleted in the meantime answers 404, not 500.
 * A record with a [stored text over 64 KB](../forms/components/fields/text_area.md#max-length) opens in a form, and a save leaves that text as it is until someone changes it. Its page showed an error, "Something went wrong", even where the form only displayed the text.
+* A stored text with broken characters in it, as imported data can hold (bytes that aren't UTF-8), is kept until someone changes that text. A save of any other field wrote `�` over them, or was refused when the text was in a read-only field or was a select's option. A record with a NUL character in a text opens too; its form answered with an error.
 * A JSON document in a [repeater's](../forms/components/layouts/repeater.md) row, such as a `datatypes.JSONMap`, is saved as it was when nobody changed it. Every save of the form read it back, which rounds a number of more than 15 digits.
 * A form that stays after a submit shows what your `Action` set with `ctx.SetStateValue`, also when the `Action` read `ctx.FormModel()` after it. It showed the values from before. The same goes for `AfterAction` and `AfterFill`.
 * A [key-value field](../forms/components/fields/key_value.md#keys-values) refuses two keys that look the same, such as *Café* typed in two ways, or one with a zero-width space in it. It saved both.
@@ -291,6 +292,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A record whose key is `.` or `..` can be opened and saved, and its row's actions work. Browsers take such a path for a folder, so its row had no link and its actions answered with a 404.
 * Rows whose keys differ only in characters an HTML id can't hold, such as two names in Japanese, have ids of their own for their checkboxes and selects.
 * A cell whose value is nothing but spaces or invisible characters, as imported data can hold, counts as empty: it shows its [`Placeholder`](../tables/columns/text.md#formatting-values), or no badge. So does a [display field](../forms/components/display/index.md#placeholder).
+* A row's [right-click menu](../tables/actions/context_menu.md) stays open while the mouse goes to it. It closed as soon as the mouse passed over another row, so it could be gone before your user got there.
+* On a Mac, a Ctrl+click, which opens a row's menu, no longer selects the row in a table with [`DragSelectRows()`](../tables/index.md#clicktoselect-doubleclick). Where the browser opened its own menu, every row the mouse then passed over was selected too.
 * A row action can open a form [without a driver](../tables/actions/row_actions.md#a-form-without-a-driver), to ask for a reason for example.
 * Acting on a record that someone else has deleted says "This record no longer exists. It may have been deleted.", and the table refreshes, so its row goes. It said "Page not found", and the row stayed.
 * Selecting a row no longer pushes the rows down. The page scrolls by as much as the bars above them take, so the next row is where your user saw it.
@@ -342,7 +345,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 **Keyboard, screen readers and contrast**
 
-* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level, and a submenu's `Shortcut` opens it. The key was shown and did nothing.
+* The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level, and a submenu's `Shortcut` opens it. The key was shown and did nothing. In Safari, a submenu opened by a key now has the focus on its first item.
 * Escape in a modal closes what's open in it first, such as a select's list or a calendar. It closed the modal along with it.
 * [Tabs](../forms/components/layouts/tabs.md#keyboard), a table's [tab filter](../tables/filters/tabs.md#keyboard) and a [page's tabs](../pages/common_methods.md#page-tabs) are one stop for Tab, and the arrow keys, Home and End move between them.
 * The up and down arrow keys on the drag handle of a [repeater's card](../forms/components/layouts/repeater.md#reorderable-deletable-duplicable) or a [key-value row](../forms/components/fields/key_value.md#reorderable) move it, and a screen reader hears its new place. They could only be dragged. The handle's name mentions the keys: if your catalogue sets `ui.repeater.reorder_item` or `ui.key_value.reorder_row`, mention them there too.
