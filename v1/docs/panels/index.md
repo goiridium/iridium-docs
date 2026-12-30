@@ -220,7 +220,7 @@ The defaults are read from your config each time the panel renders, so it doesn'
 Your panel can have a menu for the signed in user, at the bottom of the sidebar (or the right of the top bar). See [user menu](menu.md).
 
 ## Dashboard
-The page at your panel's root (`/admin`) is its dashboard. See [dashboard](dashboard.md).
+The page at your panel's root (`/admin`) is its dashboard. Without one, the root opens the first page of the sidebar that your user may open. See [dashboard](dashboard.md).
 
 ## Theme
 *For more on theming, see [here](../customization/themes.md)*

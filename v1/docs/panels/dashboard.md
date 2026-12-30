@@ -1,7 +1,7 @@
 # Panel Dashboard
 Your panel's dashboard is the 'home' page users see when they visit your panel's path (`/admin`). It's generally where you give your users an overview of your application, with [widgets](../widgets/index.md).
 
-There's nothing special about it: the dashboard is whichever page you register at the panel's root, `/`. Without one, visiting `/admin` answers with a 404, so you'll want one.
+There's nothing special about it: the dashboard is whichever page you register at the panel's root, `/`. Without one, visiting `/admin` opens the first page of the sidebar that your user may open.
 
 ## The default dashboard
 Iridium ships with a welcome page you can use while you get started (the [CLI](../getting-started/first_steps/cli.md) adds it to new panels). Register `example.GetDefaultDashboard()` from `github.com/goiridium/iridium/core/page/example` with your panel's items:

@@ -92,7 +92,7 @@ So set up your config, create your app, and then build your panels:
 ## Pages & panels
 
 ### Visiting `/admin` gives a 404
-Your panel has no page at its root. The dashboard is just whichever page you register at `/`, and there isn't one by default.
+Your panel has no page at its root, and none in its sidebar that this user may open, so there's nowhere to send them. A page with `NavHidden()`, a page whose `Authorize` refuses the user and a link of your own (`PanelNavLink`) don't count.
 Add `example.GetDefaultDashboard()` to your panel's items (or a page of your own with `Route("/")`). See [Dashboard](panels/dashboard.md).
 
 ### Pages show up unstyled, with no navigation
