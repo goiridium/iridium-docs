@@ -79,7 +79,8 @@ Updated:   2026-12-29, ahead of the next release: the changes on Iridium's
            view names that know what their views render, signing in again
            and what keeps a session, uploads, the drivers' failed lookups
            and empty keys, wizards and the other layouts, refreshing one
-           widget, and selecting every row that matches.
+           widget, selecting every row that matches, and toasts shown as
+           your server rendered them.
            The sandbox's code uses that branch's API, so it
            builds only against the next release; its go.mod and the
            committed live-example build are still on v0.4.0-alpha.2.

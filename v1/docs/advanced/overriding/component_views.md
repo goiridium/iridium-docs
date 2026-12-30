@@ -86,6 +86,7 @@ A few views have something of their own to keep:
 * **`MenuAction`**: give the item `role="menuitem"`, as the menu around it is a `role="menu"`.
 * **`BadgeColumn`**: when `BadgesArr` isn't empty, the cell holds a [list](../../tables/columns/index.md#lists), with a badge for each of its items. Draw them all: each has a `DisplayValue(ctx)`, `GetBadgeClasses()` and `GetCustomStyle()` of its own.
 * **`TableFooter`**: `LeftText` is already written for the reader's language ("1,234"). The number is `Paginator.TotalRecords`.
+* **`Notification`**: the toast shows your view's HTML as it is, so [escape what your users typed, and give htmx elements their nonce](../../notifications/index.md#customizing-the-toast).
 * **`PanelPage`**: render the widgets it gives you as they are, rather than asserting their types. Each is wrapped, so that [one that fails](../../widgets/index.md#when-a-widget-fails) doesn't take the page down.
 
 ## A single form page

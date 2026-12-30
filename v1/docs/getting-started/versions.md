@@ -137,6 +137,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Alpine's Persist and Resize plugins are no longer in the bundle.** If your views use `$persist` or `x-resize`, [register the plugin yourself](../customization/assets.md#alpine-components).
 * <Badge type="danger" text="Breaking" /> **An external script's URL tells one version of your app from the next.** A page that's open while you deploy [moves to the new version](../deployment/index.md#shipping-a-new-version) with its next link. If an `asset.JSURL` or `asset.CSSURL` changes at every start (`app.js?v=<start time>`), every start counts as a new version: put the file's own version in it.
 * <Badge type="danger" text="Breaking" /> **The table states saved in the browser are named for your app:** `iridium:<cookie prefix>table-state:<table ID>`. Two apps on one origin, each with a [cookie prefix](./global_config.md#cookie-prefix) of its own, no longer read or clear each other's. The states saved before are dropped once. A script of yours that clears them, on a [signed-out page](../authentication/logins/user_auth.md#signing-out) for example, needs the new names.
+* <Badge type="danger" text="Breaking" /> **A [`notify` event](../notifications/index.md#client-side) shows no HTML.** Its `html` is ignored, also when an `HX-Trigger` header sends the event. Send a toast with markup of its own from Go, or give the event a `message` and a `description`.
 
 **Views you override** ([what each has to keep](../advanced/overriding/component_views.md#table-column-views))
 
@@ -148,6 +149,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Tables:** a view that renders `BulkActionSection` renders `SelectionBar` too, right above the rows. Styles for `.ir-table-selection-summary`, which is gone, go on `.ir-table-selection-bar`.
 * <Badge type="danger" text="Breaking" /> **Table rows:** `TableRow` no longer gets `IsInfiniteTrigger`, `InfiniteTriggerURL`, `InfiniteTriggerNextPage` or `InfiniteRowAttributes`. Iridium's own view renders `data-infinite-page` and `aria-rowindex` instead, from `InfinitePage` and `RowNumber`.
 * <Badge type="danger" text="Breaking" /> **Table footers:** `LeftText` is written for the reader's language ("1,234"), and the number is `Paginator.TotalRecords`. `NewTableFooterConcrete` takes the request's context first.
+* <Badge type="danger" text="Breaking" /> **Toasts:** the HTML of your `Notification` view is shown as it is, so [escape what your users typed](../notifications/index.md#customizing-the-toast) in it. templ does in `{ }`, but not in `templ.Raw`. In CSP mode, its htmx elements need `csp.HTMXNonceAttrs(ctx)`. The `x-safe-html` directive is gone: a copy of Iridium's `NotificationCentre` writes `x-toast-html="toast.html"` instead.
 * <Badge type="danger" text="Breaking" /> **Pages:** the widgets `PanelPage` gets are wrapped. Render them as they are, rather than asserting their types.
 
 ### New and fixed {#unreleased-new-and-fixed}
@@ -296,6 +298,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * A [toast](../notifications/index.md#how-notifications-reach-the-browser) comes with the response to the request that sent it, so it shows even while the page's stream is closed. A request that keeps failing shows one toast, not one each time.
 * A toast sent with a redirect to another panel, or with `ctx.HardRedirect`, shows on the next page. It went with the old one after a blink.
+* The `Tooltip` of a toast's [action button](../notifications/index.md#action-buttons) works, and so do Alpine and every htmx attribute in a toast. Alpine's attributes, and all but a few of htmx's, were taken out.
 * A click on a toast over a modal leaves the modal open. It closed the modal, and what was typed in it was lost.
 * Back closes an open modal or confirmation along with its page.
 * A panel [without a page at its root](../panels/dashboard.md) opens the first page of its sidebar there. The logo, and an error page's "Back to home", led to a 404.
