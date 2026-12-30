@@ -290,6 +290,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * When the session has ended, a table goes back to what it shows: its sort, its filters, a select's stored value and the selected rows. It said that it was sorted while its rows were as before, and a select kept a value nothing had stored.
 * A live infinite table whose refresh fails goes on loading rows and refreshing. It used to stop until the page was reloaded.
 * A live infinite table waits until you stop scrolling to refresh, so the rows you scroll into load first.
+* In an infinite table, the active row stays below the column header when your user goes up with the arrow keys, and so does what Shift+Tab reaches. Both stopped behind the header.
+* A click on a row that the edge of the page cuts off selects or opens it. The row moved under the pointer, so the click was lost.
 * A row whose record has no key shows without a link. It failed the whole table.
 * A record whose key is `.` or `..` can be opened and saved, and its row's actions work. Browsers take such a path for a folder, so its row had no link and its actions answered with a 404.
 * Rows whose keys differ only in characters an HTML id can't hold, such as two names in Japanese, have ids of their own for their checkboxes and selects.
@@ -338,12 +340,13 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Leaving a form with [unsaved changes](./global_config.md#warn-on-unsaved-changes) asks once, where the browser could ask a second time. When your user presses Back and then Cancel, the address stays the form's.
 * A page the server refuses leaves the address and the page on screen as they were. The address changed, and the page's charts, selects and tables stopped working.
 * A resource with one entry in the [sidebar](../resources/index.md#navigation) stays marked there on its create, view and edit pages. An entry without an icon shows its name's first letter in the icon's place.
+* The current [page tab](../pages/common_methods.md#page-tabs) is marked whatever the record's key is, such as `Zoë` or `50%`, and so is a sidebar entry whose address has letters such as `Ü`.
 * A top bar that [waits for the pointer](../panels/index.md#top-bar-header) also comes out for Tab, and stays out on a touch screen. If `HideTopBar` takes your header actions or the notification bell with it, Iridium logs a warning when it starts.
 * The title and description of a [form card](../forms/components/layouts/card.md) start where its fields do. They stood 8 px to the left of them.
 * The collapsed sidebar has no line above its first group, and no empty row under the user's button. The initial in the user menu is a whole character, such as an "É" or an emoji with a skin tone.
 * Staying on a page at the browser's "Leave site?" keeps its live updates.
 * Iridium leaves `/favicon.ico` to your app when you register no [favicon](../customization/assets.md#favicon). An app with a route of its own there didn't start.
-* Printing a page prints all of it, without the navigation. A page without the panel scrolls.
+* Printing a page prints all of it, without the navigation. On paper, a table's footer comes after its last row, and every sheet names all of its columns. The footer was printed over the last rows, and a sortable column had its name on the first sheet only. A page without the panel scrolls.
 
 **Keyboard, screen readers and contrast**
 
