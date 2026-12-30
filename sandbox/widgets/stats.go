@@ -89,7 +89,7 @@ func init() {
 }
 
 // restockTable lists the books with a row action that flips a book in or out
-// of stock, then re-renders the page so the stats above follow.
+// of stock, then refreshes the stats above.
 func restockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 	// #region reload
 	return TableWidget("books", Table(booksDriver).
@@ -111,8 +111,8 @@ func restockTable() *tablewidget.TableWidgetResolvable[pages.Book] {
 					if _, err := booksDriver.Update(ctx.Request.Context(), ctx.Model); err != nil {
 						return err
 					}
-					// Re-render the page, so the stats are resolved again.
-					ctx.Reload()
+					ctx.RefreshTable()         // the row's own icon
+					ctx.RefreshWidget("stock") // the stats above
 					return nil
 				}),
 		))

@@ -29,7 +29,7 @@ Stats are usually computed from your data. Use `DescriptionFn`, and the numbers 
 
 <IridiumDemo id="widgets-stats-dynamic" :min-height="560" />
 
-The table under the stats is a [table widget](table.md) whose row action re-renders the page with `ctx.Reload()`, so the stats are resolved again and count to their new values:
+The table under the stats is a [table widget](table.md) whose row action [refreshes the stats widget](index.md#refreshing-a-widget) by its name, so the stats are resolved again and count to their new values:
 
 <<< @/sandbox/widgets/stats.go#reload{go}
 

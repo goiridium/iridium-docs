@@ -15,7 +15,7 @@ It's a full table: everything in the [tables](../tables/index.md) section works,
 `Label` adds a heading above the table. Leave it out if the table has a `Title` of its own, as above.
 
 ## Actions
-Row actions work as on a table page. A row action changing your data can call `ctx.RefreshTable()` to re-render the table, or `ctx.Reload()` to re-render the whole page, so the page's other widgets follow:
+Row actions work as on a table page. A row action changing your data can call `ctx.RefreshTable()` to re-render the table, [`ctx.RefreshWidget("in-stock")`](index.md#refreshing-a-widget) for another widget on the page, or `ctx.Reload()` to re-render the whole page, so all of its widgets follow:
 
 <<< @/sandbox/widgets/table.go#actions{go}
 

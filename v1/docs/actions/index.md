@@ -49,6 +49,7 @@ The context has helpers to tell the browser what to do once your callback is don
 * `ctx.RedirectRaw(url)`: the same, with the full path.
 * `ctx.HardRedirect("/tasks")` / `ctx.HardRedirectRaw(url)`: a full page load, also for links to other sites.
 * `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page. Both reload the page the action was clicked on.
+* `ctx.RefreshWidget("books")`: re-render one of the page's [widgets](../widgets/index.md#refreshing-a-widget), by its name, and leave the rest of the page as it is, a half-filled form included.
 * `ctx.Trigger("refresh-table", nil)`: redraw the tables on the page.
 * `ctx.RefreshNavigation()`: re-render the sidebar.
 

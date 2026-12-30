@@ -275,6 +275,9 @@ After a successful submit, Iridium reloads the page's content so it shows the sa
 * `DisableReloadAfterSubmit()` keeps the submitted form in place instead.
 * `RerenderAfterSubmit()` sends the form back with the state your hooks left it in, which is useful for summaries or previews that are part of the form.
 * `ReloadModalParentAfterSubmit()` reloads the page hosting a modal form, rather than refreshing its table.
+* A hook that calls `ctx.RefreshWidget("books")` [refreshes that widget](../widgets/index.md#refreshing-a-widget) instead, and leaves the rest of the page in place.
+
+A reload starts the page's other forms afresh: text your user typed in their inputs stays, but a date, a choice in a select and an added repeater row are gone.
 
 A create form that stays on its page once it has created a record comes back as a fresh create form, ready for the next record.
 

@@ -55,4 +55,4 @@ Give `series` several entries to draw several series on one chart.
 Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`. The chart types demo above sets `HeaderColumns(map[string]int{"md": 3})` on its page. See [layout](index.md#layout).
 
 ## Live charts
-Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.
+Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls [`ctx.RefreshWidget("in-stock")`](index.md#refreshing-a-widget) redraws that chart with fresh data. `ctx.Reload()` redraws the whole page, as in the dynamic example above.

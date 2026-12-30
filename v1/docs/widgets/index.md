@@ -87,9 +87,22 @@ A form widget puts a [form](../forms/index.md) on a page next to your other cont
 
 *Add a book: it shows up in the table below.*
 
-The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates the record through the form's driver. `ctx.Reload()` re-renders the page, so the other widgets show the change.
+The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates the record through the form's driver. `ctx.RefreshWidget("books")` then renders the table below again, so it shows the new book. The rest of the page stays as it is.
 
-## Live widgets
-Widgets render with the page, they don't poll or stream. To refresh them after a change, re-render the page from your action (`ctx.Reload()`, as above).
+## Refreshing a widget
+Widgets render with the page, they don't poll or stream. When a callback changes what one of them shows, call `ctx.RefreshWidget` with the widget's name, the first argument it was built with:
+
+```go
+ctx.RefreshWidget("books")
+```
+
+* It works in any callback of the page: a header, row or bulk action's, a hook of the page's form, or one of a widget's. Call it once for each widget to refresh.
+* Only that widget is replaced. A table keeps its page, sort, search and selection, and a form starts afresh. What your user entered in another form stays.
+* The browser asks the widget's own route for it, so its `HiddenFn` and the page's access checks run again. A widget that's hidden by now leaves the page. One that was hidden when the page loaded has no place on it yet: call `ctx.Reload()` to show it.
+* A name that none of the page's header and footer widgets has fails the request in development, and the error names the ones there are. In production it's logged.
+
+`ctx.Reload()` renders the whole page again, and starts every form on it afresh. Text your user typed in another form's inputs stays, but a date, a choice in a select and a repeater row they added are gone.
+
+A form reloads its page after a save [by default](../forms/index.md#after-a-submit). One whose hook calls `ctx.RefreshWidget` doesn't: it leaves the page in place, and a create form comes back empty, ready for the next record.
 
 To help build more widgets, see [contributing](../contributing.md).
