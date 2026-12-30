@@ -143,7 +143,7 @@ You can attach [bulk actions](./actions/bulk_actions.md) that operate over a sel
 
 <<< @/sandbox/tables/index.go#bulk-actions{go}
 
-Rows become selectable (a checkbox appears) once your table has a bulk action.
+Rows become selectable (a checkbox appears) once your table has a bulk action. Your users can select the rows on screen, or [every row that matches](./actions/bulk_actions.md#selecting-every-row) the search and filters.
 
 ### Bulk Actions Position
 You can change the position of your bulk actions using the `BulkActionPosition` method.

@@ -386,7 +386,7 @@ Limits failed sign-ins and concurrent password checks. The zero value uses Iridi
 
 **Field:** `BulkActionMaxSelection` · **Default:** `1000`
 
-The most rows a single [bulk action](../tables/actions/bulk_actions.md) may select. Larger selections are rejected (400) before any records are looked up.
+The most rows a single [bulk action](../tables/actions/bulk_actions.md) may take, and the most that [Select all](../tables/actions/bulk_actions.md#selecting-every-row) selects. Larger selections are rejected (400) before any records are looked up.
 
 With the GORM driver, the selected records are loaded with one `IN` query holding one bind parameter per row, with no batching, so this value must stay under your database's bind-parameter limit (2,100 on SQL Server, 32,766 on SQLite, 65,535 on PostgreSQL and MySQL). See [Large Selections](../tables/actions/bulk_actions.md#large-selections).
 

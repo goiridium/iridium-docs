@@ -96,7 +96,7 @@ A few things worth copying from it:
 * **Match exactly when you're asked to.** A form field marked [`Unique`](../../forms/validation.md#unique) looks for its value with a filter named after the field, whose `Exact` is `true`. If you answer that filter name in a way of your own, such as matching part of the text, compare the whole value instead when `Exact` is set.
 * **Break ties.** Finish your ordering with something unique (the ID), or records that sort equal can jump between pages.
 * **Clamp the window.** Treat a negative `Offset` as 0 and a `Limit` under 1 as 1, like the built-in drivers.
-* **Use the window you're given.** Read `Offset` and `Limit` from the query rather than working them out from the table's page and page size: a live refresh asks for several pages at once. In a column or filter callback, `ctx.PaginationBounds()` gives the same offset and limit.
+* **Use the window you're given.** Read `Offset` and `Limit` from the query rather than working them out from the table's page and page size: a live refresh asks for several pages at once, and [Select all](../../tables/actions/bulk_actions.md#selecting-every-row) for every matching row, up to 1001 by default. If yours returns fewer than there are, *Select all* asks for the rest. In a column or filter callback, `ctx.PaginationBounds()` gives the same offset and limit.
 
 Your driver only has to understand the filters, searchable columns and sortable columns your tables actually use.
 
