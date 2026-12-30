@@ -26,8 +26,8 @@ Keep your keys the same across restarts and instances: new keys sign every user 
 
 ### `pattern "..." conflicts with pattern "..."`
 ```text
-panic: pattern "POST /accounts/actions/table/actions/{id}/ping" (registered at ...) conflicts with
-pattern "POST /accounts/actions/table/actions/{id}/ping" (registered at ...)
+panic: pattern "POST /accounts/actions/table/actions/{iridiumRow}/ping" (registered at ...) conflicts with
+pattern "POST /accounts/actions/table/actions/{iridiumRow}/ping" (registered at ...)
 ```
 
 That's Go's `http.ServeMux` refusing to register the same route twice. Iridium builds routes from names, so this means two things got the same name in the same place:
@@ -37,8 +37,7 @@ That's Go's `http.ServeMux` refusing to register the same route twice. Iridium b
 Rename one of them.
 
 ### `the route "..." names {id} twice` {#the-route-names-id-twice}
-A table's own routes name its row `{id}`, so a page that shows a table can't use `{id}` for its own record. Give the page's record another name: `RecordParam("order")` on a
-record page, or `{order}` in the slug of any other page. See [nested pages](pages/common_methods.md#nested-pages). Up to v0.4.0-alpha.2, the message is Go's: `duplicate wildcard name "id"`.
+A record page nested beneath another record's page has both records in its route, so one of them needs a name of its own: `RecordParam("order")` on a record page, or `{order}` in the slug of any other page. See [nested pages](pages/common_methods.md#nested-pages).
 
 ### `action "..." opens a form for X from a record of Y, and the form sets no operation`
 The form would load, and save over, the `X` that happens to have the ID of the `Y`. Set `Operation("create")` on the form to add a new `X`, or `Operation("edit")` if both structs are the same record.
@@ -56,12 +55,19 @@ Front-end: http://localhost:3334 due to port 3333 not being available
 It tries ten ports before giving up with `iridium: ports 3333 to 3342 on localhost are all in use`. In production it never moves: your proxy only knows the one port. See [Environment](getting-started/global_config.md#environment).
 
 ### `table model "X" has no exported ID field`
-Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. See [IDs](drivers/data/index.md#ids).
+Tables need an exported `ID` (or `Id`) field on your model, to tell rows apart. Embed `gorm.Model`, or add an `ID` field. If your key has another name in the database, a tag keeps that name: ``ID string `gorm:"primaryKey;column:code"` ``. `GetID` and `SetID` methods don't replace the field. See [IDs](drivers/data/index.md#ids).
 
-### `Model X has a self-referential shape at X.Y[].X`
-Two of your model's relationships point at each other, like `Book.Reviews []Review` and `Review.Book Book`. Iridium checks each model the first time you build a form, table or page for it, as a loop like that would make turning it into form values recurse forever. Tag one side with `form:"-"`; Iridium then skips that field, so tag the side your forms and tables don't read through. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+### `Model X has an interface field at X.Y` {#model-x-has-an-interface-field}
+Iridium turns your model into form values, and can't tell what an interface field holds, so it panics the first time you build a form, table or page for the model. Tag the field `form:"-"`, and Iridium skips it. If your form shows it, map it to typed fields yourself.
 
-A message saying your model `has an interface field` comes from the same check: tag that field `form:"-"` too, and map it to typed fields yourself.
+A `map[string]any` holds interfaces too, so it stops your app the same way. A map type with JSON methods of its own, such as `datatypes.JSONMap`, doesn't: a [text area](forms/components/fields/text_area.md) edits it as its JSON.
+
+`Model X embeds itself at X.Y` comes from the same check: a struct that embeds a pointer to its own type has no end of fields. Give the pointer a field name (`Parent *X`), or tag it `form:"-"`.
+
+### `model X holds itself: X.Y is X again`
+A page fails, or shows an error in place of its table, because the record it loaded links back to itself: a category that is its own `Parent`, say. Turning it into form values would never end. Link the two records one way, or tag one of the fields `form:"-"`. See [Relationships that point back](forms/relationships.md#relationships-that-point-back).
+
+Models that only *can* link back to themselves, like `Book.Reviews []Review` and `Review.Book *Book`, are fine.
 
 ### Other panics while building your app
 Iridium panics on purpose when a misconfiguration would only break later, so you find it before your users do. The message says what's wrong, for example:
@@ -84,7 +90,7 @@ So set up your config, create your app, and then build your panels:
 ## Pages & panels
 
 ### Visiting `/admin` gives a 404
-Your panel has no page at its root. The dashboard is just whichever page you register at `/`, and there isn't one by default.
+Your panel has no page at its root, and none in its sidebar that this user may open, so there's nowhere to send them. A page with `NavHidden()`, a page whose `Authorize` refuses the user and a link of your own (`PanelNavLink`) don't count.
 Add `example.GetDefaultDashboard()` to your panel's items (or a page of your own with `Route("/")`). See [Dashboard](panels/dashboard.md).
 
 ### Pages show up unstyled, with no navigation
@@ -94,6 +100,9 @@ Your panel is missing `middleware.Spa`. It's what wraps your pages in the panel 
 
 See [middleware](panels/index.md#middleware).
 
+### The panel has no styles behind a proxy
+Your proxy forwards the panel's path, but not `/static/assets/` and `/static/registered/`, where Iridium's scripts and styles are. Forward those too: see [under a path of your site](deployment/index.md#under-a-path-of-your-site).
+
 ### `panel.Path("/"): a panel needs a path such as "admin"; it can't be mounted at the site root`
 You gave your panel `Path("")` or `Path("/")`, so it panics as it's built. That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
 
@@ -101,7 +110,7 @@ You gave your panel `Path("")` or `Path("/")`, so it panics as it's built. That 
 If you turned on [CSP mode](security.md#csp-mode), your panel needs `middleware.SecurityHeadersCSP` (in place of `SecurityHeaders`). Without its nonce, htmx refuses to run.
 
 ### "We encountered an error rendering this component."
-A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. The log says why, in a `failed:` line:
+A piece of your page failed to render, and Iridium put this in its place so the rest of the page still works. A [widget that fails](widgets/index.md#when-a-widget-fails) shows it too. The log says why, in a `failed:` line:
 
 ```text
 [ERROR] MustResolveConcreteWithRequest failed: table requires a driver: pass one to table.New/Table, call .Driver(...), or configure .DriverFn(...) to return a driver
@@ -115,7 +124,7 @@ See [When something fails](advanced/overriding/index.md#when-something-fails).
 ### My view (or resolver) override isn't used
 Overrides are keyed by name **and** Go types:
 * Registered with `RegisterNamedView`, `RegisterStaticView` or `RegisterContextResolver`? Those are registrations, and the last one wins: Iridium registers its own as it starts (and some lazily, when the first field of a type is built), so it can replace yours. Use `bootstrap.OverrideView`, `OverrideStaticView` or `OverrideResolver`: an override wins whenever you make it.
-* Registered for a slightly different type (another concrete, another context)? That's a separate entry that nothing looks up. Registering a non-pointer type panics with `Iridium Bootstrap Error: ... requires a POINTER`.
+* A resolver, or the view of a column or a tab filter, registered for a slightly different type (another concrete, another context)? That's a separate entry that nothing looks up. (For any other view, [the compiler refuses](advanced/overriding/component_views.md#the-type-has-to-match) another type.) Registering a non-pointer type panics with `Iridium Bootstrap Error: ... requires a POINTER`.
 
 See [Where to register](advanced/overriding/index.md#where-to-register).
 
@@ -135,14 +144,14 @@ Iridium keeps each form's state in an encrypted token (with a key derived from y
 Your log has two lines about it. The `debug` one, shown once you set `InternalLogLevel` to `config.LogLevelDebug`, says why:
 
 ```text
-[DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control ...
+[DEBUG] form state rejected request=- form=/contact/form ... stage=complete_submission ... reason=undeclared_control control=Kind ...
 [ERROR] form action resolve failed: This form can no longer be continued. Reload it to continue.
 ```
 
 | `reason=` | What happened |
 |---|---|
 | `checkpoint_authentication` | The token doesn't belong to this browser (any more). See below. |
-| `undeclared_control` | The browser posted an input the form didn't render, like an `<input name="...">` in a custom component or view of yours. |
+| `undeclared_control` | The browser posted an input the form didn't render, like an `<input name="...">` in a custom component or view of yours. `control=` is the input's name. In a [repeater](forms/components/layouts/repeater.md)'s row, a [custom field](forms/components/fields/custom.md)'s input needs the row in its name: `Phones[0].Kind`, not `Kind`. |
 | `editable_control_omitted` | A field posted nothing at all, usually a built-in one whose input was removed from the page. (A [custom field](forms/components/fields/custom.md#component) that posts nothing just keeps its value.) |
 | `multiple_values` | A single value field posted several values (two inputs of yours with the field's name, say). |
 | `changed_non_editable` | A [read-only](forms/components/fields/index.md#readonly) field came back with a different value, changed by a script. |
@@ -150,10 +159,10 @@ Your log has two lines about it. The `debug` one, shown once you set `InternalLo
 `checkpoint_authentication` means one of:
 * **The session cookie didn't come back.** In production, cookies are `Secure`, so a browser drops them over plain HTTP (browsers make an exception for `localhost`, except Safari). Serve your app over HTTPS, or set `AppEnv` to `config.EnvDevelopment` for local work. See [the next section](#signing-in-sends-me-back-to-the-login-page).
 * **Your keys changed** since the form was opened: new keys at a restart, or several instances that don't share the same keys.
-* **The user signed in or out** (in another tab, say) since the form was opened.
+* **Someone else signed in** on that browser (in another tab, say) since the form was opened, or it was opened before anyone had signed in. The same user signing in again [carries on with it](authentication/logins/user_auth.md#when-a-session-ends).
 * **The form was left open too long:** idle (no live request or submit) for more than `FormStateTokenLifetime` (8 hours), or open for more than `FormStateDraftLifetime` (24 hours) in all.
 
-Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form went over `FormStateLimits`) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
+Reloading the page starts the form over with a fresh token. The other two messages from the same check are `This form holds too much. Shorten or remove some of it and try again.` (the form as a whole went over [`FormStateLimits`](forms/advanced.md#configuration): too many values or rows, or too much text; the log names the limit) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
 
 ### A field stays empty, or its value never reaches my model
 * **The field's name must be the Go field's name, exactly**: `FormInput("Name")` for `Name`, case included, and `Customer.Name` for a nested one. Unexported fields and fields tagged `form:"-"` are skipped, and a field with a `form:"other"` tag is named `other` instead (Iridium decodes your model with [go-playground/form](https://github.com/go-playground/form), which reads those tags). A name that doesn't match is an [orphaned name](./forms/index.md#orphaned-names): it saves without an error and the field stays empty.
@@ -163,11 +172,11 @@ Reloading the page starts the form over with a fresh token. The other two messag
 ### "form contains duplicate data paths"
 Two fields have the same name at the same level (two `FormInput("Name")` in one schema, say), so Iridium panics when it renders the form. Give each field its own name.
 
-### "Invalid CSRF token"
+### "This page is out of date. Reload it to continue."
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
 * Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to htmx requests.
 * The CSRF cookie was dropped, for the same reasons as the session cookie above (a `Secure` cookie over plain HTTP).
-* The user signed in or out in another tab, which replaces the token. Reloading the page fixes it.
+* Someone else signed in, in another tab, or the page was opened before anyone had signed in: signing in replaces the token. Reloading the page fixes it. The same user signing in again gets theirs back.
 
 See [CSRF](security.md#csrf).
 
@@ -194,7 +203,7 @@ The GORM driver can't see your database at that point, so it only reports time f
 ## Notifications
 
 ### Toasts don't show
-Toasts reach the browser over your panel's [SSE stream](panels/index.md#sse), so a toast only shows on a page that's listening when it's sent:
+The page whose request sent a toast gets it with the response. Every other toast (from another page or user, a goroutine, a job, or a request htmx didn't make) reaches the browser over your panel's [SSE stream](panels/index.md#sse), so it only shows on a page that's listening when it's sent:
 * **The tab was hidden.** Iridium closes the stream while a tab is hidden, and toasts sent meanwhile are lost.
 * **It's a page with a `ViewFn` of its own.** A [standalone page](pages/index.md#standalone-pages)'s default view listens on its panel's stream. The view your `ViewFn` returns has to wrap its content in `root.StandaloneShell`, inside `root.Root`, to do the same.
 * **It's an [external page](pages/index.md#external-pages).** It sits outside every panel, so there's no stream to send to.

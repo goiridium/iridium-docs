@@ -25,14 +25,20 @@ func LoginPage() page.IPage {
 // #endregion login-page
 
 // #region login-form
+// loginRefused is the event the page gets when a sign-in is refused.
+const loginRefused = "login-refused"
+
 func loginForm() *AccountForm {
 	return Form().
 		Schema(
-			FormInput("Email").Email().Required(),
-			FormInput("Password").Password().Required(),
+			// Autocomplete tells a password manager what each box is for.
+			FormInput("Email").Email().Required().Autocomplete("username"),
+			FormInput("Password").Password().Required().Autocomplete("current-password").
+				Attributes(templ.Attributes{"x-on:" + loginRefused + ".window": "clear"}),
 		).
-		SubmitLabel("Sign in").
+		SubmitLabel("Log in").
 		DisableSuccessNotification().
+		RerenderAfterSubmit(). // a refused sign-in keeps the email they typed
 		Action(func(ctx *ctxform.FormSubmit[Account]) error {
 			login, err := ctx.FormModel()
 			if err != nil {
@@ -42,12 +48,14 @@ func loginForm() *AccountForm {
 			switch {
 			case errors.Is(err, ctxbase.ErrInvalidCredentials):
 				notification.New("Wrong email or password").Danger().Send(ctx)
+				ctx.Trigger(loginRefused, nil)
 				return nil
 			case errors.Is(err, ctxbase.ErrTooManyAttempts):
 				notification.New("Too many attempts").
 					Description("Wait a few minutes, then try again.").
 					Danger().
 					Send(ctx)
+				ctx.Trigger(loginRefused, nil)
 				return nil
 			case err != nil:
 				return err

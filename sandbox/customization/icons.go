@@ -98,6 +98,12 @@ func attributes() []iconSample {
 	return []iconSample{{"click me", bell}}
 }
 
+func namedIcon() {
+	// #region name
+	icons.CircleCheck.Attributes(templ.Attributes{"aria-label": "Paid", "role": "img"})
+	// #endregion name
+}
+
 // #region custom
 // Logo is your own icon: the SVG's inner markup, drawn on a 24×24 grid
 // like Lucide's.
@@ -118,5 +124,6 @@ func globalIcons() {
 
 var (
 	_ = usingIcons
+	_ = namedIcon
 	_ = globalIcons
 )

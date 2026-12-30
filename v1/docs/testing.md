@@ -80,7 +80,7 @@ A form that fails validation answers `422` (with an `X-Iridium-Validation: true`
 
 <<< @/sandbox/testguide/app_test.go#invalid{go}
 
-`ctx.Halt` in an action answers `422` too, with an `X-Iridium-Halt: true` header so you can tell it from a validation failure. Its message is a toast sent over the panel's SSE stream, so it's not in the response. Assert on the header and on what didn't happen, and test the message with the logic itself ([below](#testing-your-logic)):
+`ctx.Halt` in an action answers `422` too, with an `X-Iridium-Halt: true` header so you can tell it from a validation failure. Its message is a toast, which the response carries encoded in its last comment, for Iridium's script to show. Assert on the header and on what didn't happen, and test the message with the logic itself ([below](#testing-your-logic)):
 
 <<< @/sandbox/testguide/app_test.go#halt{go}
 
@@ -111,8 +111,20 @@ If you wrote your own [driver](./drivers/data/custom.md), run it through Iridium
 
 `drivertest.RunScopedSuite` covers drivers that scope records. See [Testing your driver](./drivers/data/custom.md#testing-your-driver) for what the suites check.
 
+## In a browser
+The tests above check what the server sends, not what the page does with it: modals opening, a repeater's drag and drop, toasts. For that, run your app and drive it with a browser tool like [Playwright](https://playwright.dev). Iridium tests itself that way too.
+
+Find things by their role and name, as your users do. A menu's items are `menuitem`s, and a [confirmation](./actions/index.md#requires-confirmation) is a dialog named by its title, whose button says the action's label. Here's a test deleting Ada from a table:
+
+```js
+await page.getByRole('row', { name: 'Ada' }).getByRole('button', { name: 'Row actions' }).click();
+await page.getByRole('menuitem', { name: 'Delete' }).click();
+await page.getByRole('dialog', { name: 'Delete?' }).getByRole('button', { name: 'Delete' }).click();
+```
+
+A field's input and a table's search box, filters and page size select also have ids that stay the same: see [fields](./forms/components/fields/index.md#element-ids) and [tables](./tables/index.md#element-ids).
+
 ## Tips
 * **Run with `-race`.** `go test -race ./...` catches the data races a server hides until it's busy.
-* **Don't `t.Parallel()` tests that build an app.** Iridium keeps the app, its config and its session store in package globals, so two apps built at once race. Building one per test, one after another, is fine (and fast).
+* **Give each test an app of its own.** It's fast, and each app keeps its own config, sessions and broker, so `t.Parallel()` works too. What the whole process shares is the logger's level and [asserts](./other/logger.md#assert), and what you register at startup (views, assets, translations): set those up once, in `TestMain`.
 * **Pin the time zone.** Set `TimeZone` in the test config, and run with `TZ=UTC go test ./...` if your own code uses `time.Local`.
-* **Alpine and htmx behaviour needs a real browser.** These tests check what the server sends, not what the page does with it (modals opening, a repeater's drag and drop, toasts). For that, run your app and drive it with a browser tool like [Playwright](https://playwright.dev). Iridium tests itself that way too.

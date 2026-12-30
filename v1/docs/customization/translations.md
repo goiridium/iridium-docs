@@ -1,7 +1,9 @@
 # Translations
 Iridium translates the text its own components show (buttons, validation messages, table controls, error pages, notifications, ...) into the reader's language.
 
-It ships with English (`en`), French (`fr`), Spanish (`es`), German (`de`), Portuguese (`pt`), Japanese (`ja`), Korean (`ko`), Chinese (`zh`) and Arabic (`ar`). Regional tags fall back to their language (`fr-CA` uses `fr`), and Arabic pages are laid out right-to-left.
+It ships with English (`en`), French (`fr`), Spanish (`es`), German (`de`), Brazilian Portuguese (`pt`), Japanese (`ja`), Korean (`ko`), Chinese (`zh`) and Arabic (`ar`). Regional tags fall back to their language (`fr-CA` uses `fr`), and Arabic pages are laid out right-to-left. The Chinese is simplified.
+
+A reader whose language is `pt-PT` gets the Brazilian Portuguese, too. For European Portuguese, [add your own](#adding-or-changing-text) `pt-PT` catalogue. An upload field then has its own texts in European Portuguese as well.
 
 :::info Do I have to use your translation hooks?
 No. Your own labels, titles and notifications are just strings, so translate them however you like. If you want to, you can also [add your keys](#adding-or-changing-text) to Iridium's catalogue and use the same function we do.
@@ -25,7 +27,7 @@ A locale Iridium doesn't have is ignored, so the next one applies. Setting the c
 
 <IridiumDemo id="p/translations-panel/books/create" :min-height="520" />
 
-Iridium's text follows the language you pick (the select's placeholder, the submit button, the date picker, ...), while the labels you wrote stay as they are.
+Iridium's text follows the language you pick (the select's placeholder, the submit button, the date picker, ...), while the labels you wrote stay as they are. Counts, such as a table's total or its page numbers, are written the way the language writes numbers: 12,340 records are *12.340* in German. [Dates](#dates) follow the language too: in German, 10 Feb 2024 is *10. Feb. 2024*.
 
 :::warning Put `Lang` before `Spa`
 `middleware.Spa` renders the page around your content (the `<html lang dir>`, navigation, and the strings Iridium's scripts use) itself. Middleware listed after it only affects the content, so list `Lang` before `Spa` in your `PanelMiddleware`.
@@ -68,9 +70,33 @@ Iridium's messages live in `github.com/goiridium/iridium/i18n/translations`, one
 * Copy a map before changing it (`maps.Clone`): ours are shared.
 * `NewTranslator(locale, fallback, catalog)`: `locale` is the default language, and `fallback` the one a missing key falls back to. When your app initializes, Iridium keeps your catalogue and its fallback, and sets the default language to `AppLocale`.
 
-Iridium's keys are grouped by prefix: `validation.*` (rule messages), `errors.*` (error pages & responses), `fields.*`, and `ui.*` (everything else on screen). `ui.*` keys are also sent to the browser for Iridium's scripts, so a change to one shows up there too.
+Iridium's keys are grouped by prefix: `validation.*` (rule messages), `errors.*` (error pages & responses), `fields.*`, `format.*` (how a [date](#dates) is written), and `ui.*` (everything else on screen, down to the units of a file's size in `ui.size.*` and the words for a bool in `ui.display.true` and `ui.display.false`). `ui.*` keys are also sent to the browser for Iridium's scripts, so a change to one shows up there too.
 
 To add a new language, add a map under its code (e.g. `"it"`). Translate every key: one you skip shows in your fallback language instead, or as the bare key when that doesn't have it either.
+
+### Dates
+`Date()` and `DateTime()`, on a [text column](../tables/columns/text.md#formatting-values) or a [display text field](../forms/components/display/text.md#dates), write a date as your catalogue says for the reader's language:
+
+* `format.date` and `format.date_time` are Go [time layouts](https://pkg.go.dev/time#Layout), such as `2 Jan 2006` and `2 Jan 2006, 15:04`. `January` in one becomes the month's name, and `Jan` its short name.
+* `format.months` and `format.months_short` are those names, all twelve in one text: `janvier|février|mars|...`.
+
+Here a date in French reads *10 février 2024*, where it was *10 févr. 2024*:
+
+```go
+fr := maps.Clone(translations.Fr)
+fr["format.date"] = "2 January 2006"
+```
+
+Only months are translated: a weekday in a layout (`Monday`) stays English. A layout you pass in your code, as in `Date("Jan 2, 2006")`, doesn't use these keys.
+
+### Regional languages
+A regional entry only needs the words that differ from its language's:
+
+<<< @/sandbox/customization/translations.go#regional{go}
+
+A reader in Canadian French gets *Soumettre* on a submit button, and French for everything else: a key the regional entry doesn't have comes from its language, then from the fallback.
+
+Write the code however you like: `fr-CA`, `fr_CA` and `fr-ca` are the same language.
 
 ## Translating your own text
 Turn on `TranslateText` in your [config](../getting-started/global_config.md#translate-text) (it's off by default) and Iridium translates your own static text too: labels, titles, descriptions, tooltips, tab names and the labels of static option lists. It looks each string up in the reader's locale, then in the fallback locale, using the text as written as the key. A string with no entry shows as written, so your default language needs no entries at all:

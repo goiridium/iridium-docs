@@ -74,6 +74,8 @@ Every entry is keyed by a name **and** the Go types of its function:
 
 The names are constants in `bootstrap/resolvers` and `bootstrap/views`. Because the types are part of the key, one name serves every model: the input resolver for `*fields.InputResolvable[User]` and the one for `*fields.InputResolvable[Post]` are two entries. It also means a function with a slightly different type (an interface where Iridium uses a pointer type or the reverse, another context) is a separate entry that nothing ever looks up. A type that is neither a pointer nor an interface panics when you register it.
 
+For a view, the compiler tells you: its name knows the type it renders (`views.FormInput` is a `views.Name[*fields.InputConcrete]`), so a function for another type doesn't compile. It can't check a resolver, or the view of a column or a tab filter, which [take your model in their type](./component_views.md#table-column-views).
+
 Iridium walks the steps with its registry's `Resolve*` functions, which are internal to it. A package that adds a component of its own walks them with the `Must*` versions in `bootstrap/extend`. A form does this for each of its inputs:
 
 <<< @/sandbox/advanced/pipeline.go#by-hand{go}
@@ -90,6 +92,12 @@ Iridium walks the steps with its registry's `Resolve*` functions, which are inte
 Each `Resolve*` function returns an error: nothing registered under the key, a nil context or concrete, or your function's own error. Iridium's pages and forms use them, and answer the request with an error.
 
 The `Must*` versions (`extend.MustResolveConcreteWithContext`, `extend.MustResolveTypedView`, ...) log the error instead. A `Must` concrete is then `nil` (check it before using it), and a `Must` component is a small inline "rendering error" component, so the rest of the page still renders. Most components render through these: if a piece of your page shows a rendering error, Iridium's log says which key was missing.
+
+So when a resolver of yours returns an error, what your users see depends on the component:
+* **A form field, a display field or a column**: the request fails, as it does for a [callback's error](../../getting-started/concepts.md). A page load gets the error page, anything else an error toast, and your log names the field or column: `page "/people/{id}/edit" failed: Email: its resolver failed`.
+* **A table's cell**: the rendering error shows in that cell.
+* **An action**: its button is left out.
+* **A [widget](../../widgets/index.md)**: the rendering error shows in its place, and the rest of the page is fine.
 
 ## What you can override
 

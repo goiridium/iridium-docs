@@ -49,6 +49,7 @@ The context has helpers to tell the browser what to do once your callback is don
 * `ctx.RedirectRaw(url)`: the same, with the full path.
 * `ctx.HardRedirect("/tasks")` / `ctx.HardRedirectRaw(url)`: a full page load, also for links to other sites.
 * `ctx.Reload()`: re-render the current page's content (header actions included). `ctx.HardReload()` reloads the whole page. Both reload the page the action was clicked on.
+* `ctx.RefreshWidget("books")`: re-render one of the page's [widgets](../widgets/index.md#refreshing-a-widget), by its name, and leave the rest of the page as it is, a half-filled form included.
 * `ctx.Trigger("refresh-table", nil)`: redraw the tables on the page.
 * `ctx.RefreshNavigation()`: re-render the sidebar.
 
@@ -70,6 +71,7 @@ Give an action a `URL` and it becomes a link: it renders as an `<a href>` and go
 
 ## Label, Icon & Tooltip
 An action's label defaults to its name. `Label` changes it, `Icon` adds a prefix icon, and `Tooltip` shows some help text on hover.
+The tooltip closes as the pointer leaves the button, so that it never covers the next one. Keep it to a few words, and put longer help in a [field's tooltip](../forms/components/fields/index.md#tooltip), which stays open, or in the text around the action.
 
 <<< @/sandbox/actions/index.go#label{go}
 
@@ -100,7 +102,11 @@ Clearing the label (`Label("")`) gives you an icon-only button; add a `Tooltip` 
 `Shortcut` binds a keyboard shortcut to your action, so pressing it is the same as clicking the button. Write it as modifiers and a key joined by `+`:
 `Ctrl`, `Alt` (or `Option`), `Shift`, `Meta` (or `Win`), and `Cmd` (or `Mod`), which is ⌘ on a Mac and Ctrl everywhere else.
 
-The shortcut is printed on the button. `HideShortcut` leaves it off while keeping it working. A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users are typing in a field, and while a modal is open only the buttons inside it answer.
+The key is a character (`S`, `1`, `?`), or a key by its [browser name](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values): `Escape`, `Enter`, `Delete`, `ArrowUp`, `F2`, and so on. The usual short names work too: `Esc`, `Return`, `Del`, `Ins`, `Up`, `Down`, `Left`, `Right`, `PgUp` and `PgDn`. `Space` is the space bar and `Plus` is `+`, as in `Ctrl+Space`.
+
+The shortcut is printed on the button, the way a keyboard labels it: `Ctrl+ArrowUp` reads *Ctrl+↑*, or *⌃↑* on a Mac. `HideShortcut` leaves it off while keeping it working.
+
+A press runs one action. When several on the page have the same shortcut, an open menu's item goes first, then the one in the row, table, form or widget that has focus, then the first on the page. In development, the browser's console names a shortcut that more than one button has.
 
 <<< @/sandbox/actions/index.go#shortcut{go}
 
@@ -110,9 +116,13 @@ The shortcut is printed on the button. `HideShortcut` leaves it off while keepin
 
 `ShortcutFn` and `HideShortcutFn` decide per request.
 
+A shortcut without `Ctrl`, `Cmd`, `Alt` or `Meta` doesn't fire while your users are typing in a field. A checkbox, radio, slider, colour or file input only keeps the keys it uses itself (Space, Enter, the arrows, Home, End, Page Up and Page Down), so `Shift+A` still works right after ticking a row. While a modal is open, only the buttons inside it answer.
+
 ## Requires Confirmation
-`RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. `ConfirmationTitle` and `ConfirmationMessage`
-change its text (the defaults are *Please confirm* and *Are you sure you want to continue?*), and their `*Fn` variants build it per request:
+`RequiresConfirmation` opens a modal asking your users to confirm before the request is sent. The modal names your action: one labelled *Delete* asks "Delete?", then "Are you sure you want to continue?", over a *Delete* button.
+An icon without a label goes by its `aria-label`, or by its tooltip if that's short, up to 40 characters.
+
+`ConfirmationTitle`, `ConfirmationMessage` and `ConfirmationButtonLabel` change each of these, and their `*Fn` variants build them per request:
 
 <<< @/sandbox/actions/index.go#confirm{go}
 
@@ -122,7 +132,9 @@ change its text (the defaults are *Please confirm* and *Are you sure you want to
 
 `RequiresConfirmationFn` decides per request whether to ask at all.
 
-The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels.
+The dialog opens with its confirm button focused, so <kbd>Enter</kbd> confirms and <kbd>Escape</kbd> cancels. The browser's Back button leaves the page and closes the dialog, unanswered.
+
+To word the default title some other way for every action, change `ui.confirm.title_action` in your [catalogue](../customization/translations.md#adding-or-changing-text) (`"%s?"`, where `%s` is the label).
 
 ## Modal Forms
 Pass a form to `ModalForm` and clicking the action opens it in a modal instead of running a callback. The form's own `Action` runs
@@ -196,10 +208,10 @@ the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `
 
 <IridiumDemo id="p/actions-record/2/edit" :min-height="460" />
 
-If the record doesn't exist (anymore), the request fails with a 404 and your callback isn't called.
+If the record doesn't exist (anymore), the request fails with a 404, your callback isn't called, and the user is told "This record no longer exists. It may have been deleted."
 
 ## Panel Header Actions
-Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. They're built with `panel.NewHeaderAction`
+Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. On a phone, those that don't fit are in the bar's [More menu](../panels/index.md#header-actions). They're built with `panel.NewHeaderAction`
 (from `github.com/goiridium/iridium/core/panel`) and their callbacks get a `*ctxaction.Action`:
 
 <<< @/sandbox/actions/index.go#panel{go}

@@ -131,11 +131,12 @@ func withDriver(personDriver driver.IDriver[Person]) []*PersonForm {
 				return ctx.SetStateValue("LanguageIDs", formstate.Present(ids...))
 			}).
 			Action(func(ctx *ctxform.FormSubmit[Person]) error {
+				// Read the picks before saving
+				ids, _ := ctx.State().Get("LanguageIDs")
 				person, err := ctx.Save() // saves Name
 				if err != nil {
 					return err
 				}
-				ids, _ := ctx.State().Get("LanguageIDs")
 				// e.g. db.Model(person).Association("Languages").Replace(...)
 				return replaceLanguages(person, ids.Values())
 			})

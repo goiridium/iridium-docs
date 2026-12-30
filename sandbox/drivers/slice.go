@@ -3,9 +3,13 @@ package drivers
 import (
 	"strings"
 	"sync"
+	"uuid"
 
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/field/fields"
+	"github.com/goiridium/iridium/core/form"
 )
 
 // Examples for v1/docs/drivers/data/slice.md (the slice driver). Each region
@@ -132,4 +136,31 @@ func sliceSnippets() {
 	planetsMu.RUnlock()
 	// #endregion outside
 	_ = count
+}
+
+// Ticket has an ID the driver can't give out.
+type Ticket struct {
+	ID    uuid.UUID
+	Title string
+}
+
+var (
+	ticketRows []Ticket
+	tickets    = slicedriver.New(&ticketRows, nil)
+)
+
+func createTicket() *form.FormDefinitionResolvable[Ticket] {
+	return form.New(tickets).
+		Schema(fields.NewInput[Ticket]("Title").Required()).
+		// #region uuid
+		Action(func(ctx *ctxform.FormSubmit[Ticket]) error {
+			ticket, err := ctx.FormModel()
+			if err != nil {
+				return err
+			}
+			ticket.ID = uuid.New() // from the standard library's uuid
+			_, err = tickets.Create(ctx.Request.Context(), ticket)
+			return err
+		})
+	// #endregion uuid
 }

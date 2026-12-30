@@ -326,19 +326,22 @@ func NotReserved(words ...string) *rules.Rule {
 // #endregion reusable-rule
 
 // #region query-rule
-// UniqueHandle is a rule that asks the database. ctxrules.Context gives it
+// KnownInvite is a rule that asks the database. ctxrules.Context gives it
 // the context of the request it validates, for the query (and
 // context.Background() when the rule is called outside a request).
-func UniqueHandle(taken func(ctx context.Context, handle string) (bool, error)) *rules.Rule {
+func KnownInvite(exists func(ctx context.Context, code string) (bool, error)) *rules.Rule {
 	return &rules.Rule{
 		ValidationCallback: func(ctx ctxrules.ICtxRule, value []string) error {
 			for _, v := range value {
-				exists, err := taken(ctxrules.Context(ctx), v)
+				if v == "" {
+					continue // Required's job
+				}
+				known, err := exists(ctxrules.Context(ctx), v)
 				if err != nil {
 					return err // the request fails: not a message for the user
 				}
-				if exists {
-					return rules.NewValidationError(v + " is taken")
+				if !known {
+					return rules.NewValidationError("We don't know this code")
 				}
 			}
 			return nil

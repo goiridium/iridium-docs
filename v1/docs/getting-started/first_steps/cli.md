@@ -51,9 +51,9 @@ package models
 import "time"
 
 type Appointment struct {
-    ID   uint
-    Name string
-    Date time.Time
+	ID   uint
+	Name string
+	Date time.Time
 }
 ```
 
@@ -69,9 +69,18 @@ go mod tidy
 This creates `iridium/resources/appointments_resource/` with two files:
 
 * `driver.go` keeps the appointments in a slice, and `Driver()` returns the one driver every table, form and page uses.
-* `resource.go` has the table, the forms and the pages.
+* `resource.go` has the table, the forms and the pages, already joined up:
+  * The sidebar has one entry, which opens the list. A **Create** button above the list opens the create page.
+  * Clicking a row opens that record's edit page, and each row has **View** and **Edit** buttons.
+  * Saving a new record says "Appointment created" and goes back to the list. Saving an edit says "Saved" and stays on the page.
+
+It's all ordinary code for you to change.
 
 `go generate` writes `resource_iridium.go`, typed [helpers](../code_gen.md) like `TextColumn("Name")`. Don't edit it by hand. `go mod tidy` adds the packages the new code imports; without it the build fails with `missing go.sum entry`.
+
+:::tip Using a database
+Add `--driver gorm` to keep the records in a database, through the [GORM driver](../../drivers/data/gorm.md). The resource's functions then take your `*gorm.DB`: `ListTable(db)`, `RecordForm(db)` and `Details(db)` in the next step, and `appointments_resource.New(db)` when you register the resource. The model's table is yours to create, with `db.AutoMigrate(&models.Appointment{})` for example.
+:::
 
 ## 5. Fill in the table and forms
 The table and forms start empty. Add your fields in `resource.go`:
@@ -83,14 +92,15 @@ func ListTable() *AppointmentTable {
 		Columns(
 			TextColumn("Name"),
 			TextColumn("Date").DateTime(),
-		)
+		).
+		EmptyMessage("No records found. Use Create to add one.")
 }
 
 func RecordForm() *AppointmentForm {
 	return Form(Driver()).
 		Schema(
 			FormInput("Name").Required(),
-			FormTime("Date"),
+			FormTime("Date").ShowTime(),
 		)
 }
 
@@ -112,15 +122,15 @@ Add the resource to `PanelItems` in `iridium/panels/admin_panel.go`:
 ```go
 // iridium/panels/admin_panel.go
 import (
-    // ...
-    "my-app/iridium/resources/appointments_resource"
+	// ...
+	"my-app/iridium/resources/appointments_resource"
 )
 
 // ...
-        PanelItems(
-            example.GetDefaultDashboard(),
-            appointments_resource.New(),
-        ).
+		PanelItems(
+			example.GetDefaultDashboard(),
+			appointments_resource.New(),
+		).
 ```
 
 ## 7. Serve the panel
@@ -131,31 +141,31 @@ Write `main.go`:
 package main
 
 import (
-    "log"
-    "net/http"
-    "os"
+	"log"
+	"net/http"
+	"os"
 
-    "my-app/iridium/panels"
+	"my-app/iridium/panels"
 
-    "github.com/goiridium/iridium/config"
-    "github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/iridium"
 )
 
 func main() {
-    cfg := config.New()
-    cfg.AppName = "My App"
-    cfg.AppEnv = config.EnvDevelopment
-    cfg.AppKey = os.Getenv("APP_KEY")
-    cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
+	cfg := config.New()
+	cfg.AppName = "My App"
+	cfg.AppEnv = config.EnvDevelopment
+	cfg.AppKey = os.Getenv("APP_KEY")
+	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-    app, err := iridium.NewApp(cfg) // an error names what the config is missing
-    if err != nil {
-        log.Fatal(err)
-    }
-    mux := http.NewServeMux()
-    if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
-        log.Fatal(err)
-    }
+	app, err := iridium.NewApp(cfg) // an error names what the config is missing
+	if err != nil {
+		log.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
@@ -168,7 +178,7 @@ go mod tidy
 go run .
 ```
 
-Open `http://localhost:3333/admin`, pick **Appointments** in the sidebar, and add one from **Create**. The appointments live in memory, so they're gone when the app stops.
+Open `http://localhost:3333/admin`, pick **Appointments** in the sidebar, and add one with the **Create** button. The appointments live in memory, so they're gone when the app stops.
 
 :::warning
 The panel has no login yet. Add [authentication](../../authentication/index.md) before exposing it to a network.

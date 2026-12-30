@@ -18,6 +18,16 @@ func valueArraysSnippet() {
 	// #endregion value-arrays-rule
 }
 
+func uniqueSnippet() {
+	_ =
+		// #region unique
+		FormInput("Email").
+			Email().
+			Required().
+			Unique()
+	// #endregion unique
+}
+
 func noImplicitRulesSnippet() {
 	_ =
 		// #region no-implicit

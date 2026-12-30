@@ -31,6 +31,8 @@ The key of each pair is the value submitted with your form, the value is the lab
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules): the server only accepts the keys of your options.*
 
+When a record's stored option [is gone](./select.md#when-an-option-is-gone), nothing is picked, and saving is refused with "This option is no longer available. Choose another." until your user picks one.
+
 ## Options Unordered
 If you don't care about order, you can also provide a `map[string]string` for your options:
 

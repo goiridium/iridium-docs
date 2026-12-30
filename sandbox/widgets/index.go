@@ -67,7 +67,7 @@ func init() {
 				if _, err := ctx.Save(); err != nil { // create the book through the driver
 					return err
 				}
-				ctx.Reload() // re-render the page, so the table shows it
+				ctx.RefreshWidget("books") // the table below shows it
 				return nil
 			})).
 			Label("Add a book")

@@ -25,17 +25,21 @@ Forms can send a notification for you once they've saved. See [success notificat
 :::
 
 ## How notifications reach the browser
-Toasts travel over your panel's [SSE stream](../panels/index.md#sse) (`<panel path>/ir/sse`), which every page of your panel opens. `Send` pushes the toast down that stream
-right away (it doesn't wait for your callback's response) to every open page of the current user: a signed-in user is found by their ID, everyone else by the
+A toast takes two ways, and a page that gets it both ways shows it once:
+
+* **With the response**, to the page whose request sent it. So a save's toast reaches the page that saved, whatever the state of its stream.
+* **Over your panel's [SSE stream](../panels/index.md#sse)** (`<panel path>/ir/sse`), to every open page of the current user. `Send` pushes it down the stream right away, without waiting for your callback to finish. A signed-in user is found by their ID, everyone else by the
 anonymous session cookie their browser was given.
 
-So a toast only shows on a page that's listening when it's sent:
+So:
 
-* Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast sent to a hidden tab is lost; it's not replayed.
 * A signed-in user with your app open in two tabs (or two browsers) sees the toast in both.
-* [Standalone pages](../pages/index.md#standalone-pages) of a panel open it too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they get no toasts.
+* Iridium closes the stream while a tab is hidden (and reopens it when it's shown again). A toast that another page or a background job sends to a hidden tab is lost; it's not replayed.
+* A toast you send with a redirect that loads the whole page (`ctx.HardRedirect`, or a redirect to another panel) shows on the page it leads to.
+* [Standalone pages](../pages/index.md#standalone-pages) of a panel open the stream too, unless a custom `ViewFn` leaves out `root.StandaloneShell`. Pages outside every panel have no stream, so they only show the toasts of their own requests.
+* A response only carries toasts when htmx made the request (an action, a form, a live field, ...) and it's HTML or empty. For a request of your own, like a `fetch`, the toast takes the stream alone.
 
-`Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast still goes to the user who made the request
+`Send(ctx)` also works after your callback has returned, from work it started in a goroutine, say. The toast then takes the stream, to the user who made the request
 (signed in or not), on the pages they have open when it's sent:
 
 <<< @/sandbox/notifications/notifications.go#background{go}
@@ -125,7 +129,7 @@ Then attach it to a notification with `Actions(notification.Invoke(action, paylo
 * The payload is stored in the button (signed with your [App Key](../getting-started/global_config.md#app-key)) and decoded into your callback's `ctx.Payload`. Keep it small, like an ID: a payload over 8 KiB leaves the button off the notification (and logs an error).
 * The button works for the user (or browser) the toast was sent to, for 24 hours. `Invoke(...).ValidFor(time.Hour)` changes that. Until then it can be clicked more than once, so an action that must not run twice should check what it changes.
 * Once your callback returns without an error, the toast is closed.
-* The button's htmx attributes are trimmed before the toast is shown. It keeps only `hx-post`, `hx-swap`, `hx-push-url`, `hx-target`, `hx-confirm` and `hx-confirm-title`: anything else you add through `Attributes` (like `hx-vals` or `hx-include`) is dropped.
+* The button takes any htmx attribute you add through `Attributes` (like `hx-vals` or `hx-include`), and a `Tooltip`.
 
 ## Sending to Other Users
 `Send(ctx)` notifies the user making the request. `SendTo(ctx, users...)` notifies signed-in users by account, from anywhere: a background job, a goroutine, or another user's request. Its `ctx` carries your app (its settings and its broker): in a request, the request's context (`r.Context()`, or `ctx.Request.Context()` on a callback context); in a job, `app.Context(ctx)` on the app `iridium.NewApp` returned. If your user type has a `GetLocale()` method, each user gets the toast in their own language.
@@ -161,9 +165,10 @@ The event's `detail` takes:
 | `mustBeDismissed` | `false`                     | Stays until it's closed.                                                                                        |
 | `dismissable`     | `true`                      | `false` takes away the close button (and shift-click and swiping).                                              |
 | `position`        | the user's or your `NotificationPosition` | `'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'` or `'bottom-right'`.                          |
-| `id`              | a random id                 | Lets you close it later.                                                                                        |
-| `html`            |                             | Shown instead of `message`, `description` and the icon. It's sanitised first, so scripts and event handlers are dropped. |
-| `padHtml`         | `true`                      | `false` removes the padding around your `html`.                                                                 |
+| `id`              | a random id                 | Lets you close it later. A toast with the `id` of one on screen takes its place and starts its time again, so a message you repeat shows once. |
+| `padHtml`         | `true`                      | `false` removes the padding around the toast's content.                                                         |
+
+The event can't carry HTML. A toast shows HTML only when your server sent it, [over the stream or with a response](#how-notifications-reach-the-browser). An `html` in the `detail` of an event is ignored, also of one that an `HX-Trigger` header sends, and the browser's console says so. To show a toast with markup of your own, send it from Go and [customize the toast](#customizing-the-toast).
 
 To close a toast, dispatch `toast-burn` with its `id`. That's what the *Start upload* and *Finish upload* buttons above do:
 
@@ -214,3 +219,8 @@ Clicking one doesn't mark it read; `ctx.CloseNotificationPanel()` closes the inb
 
 ## Customizing the toast
 A notification is rendered by the `views.Notification` view, which you can [override](../advanced/overriding/component_views.md) to change how every toast looks.
+
+Your view works like any other. Alpine and htmx run in it, and `@click="dismiss"` on a button closes the toast.
+
+* **Escape what your users typed.** The toast shows your view's HTML as it is. templ escapes what you write in `{ }`. In HTML you put together yourself, do it too: `templ.Raw("Saved <b>" + templ.EscapeString(name) + "</b>")`.
+* **In [CSP mode](../security.md#csp-mode), give each element with htmx attributes its nonce,** as elsewhere: `{ csp.HTMXNonceAttrs(ctx)... }`, or `hx-nonce={ csp.HTMXNonce(ctx) }` (from `github.com/goiridium/iridium/core/security/csp`). htmx ignores an element without it.

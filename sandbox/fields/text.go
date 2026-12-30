@@ -219,16 +219,34 @@ func textCallbacks() {
 	// #endregion mode-fn
 
 	// #region autocomplete
-	FormInput("Name").
-		Autocomplete()
+	FormInput("Email").
+		Autocomplete("email")
+
+	FormInput("Phone").
+		Autocomplete("shipping", "tel")
 	// #endregion autocomplete
 
 	// #region autocomplete-fn
 	FormInput("Name").
-		AutocompleteFn(func(ctx *ctxform.Field[Account]) (bool, error) {
-			return true, nil
+		AutocompleteFn(func(ctx *ctxform.Field[Account]) (string, error) {
+			if ctx.HasModel() {
+				return "off", nil // editing somebody else's account
+			}
+			return "name", nil
 		})
 	// #endregion autocomplete-fn
+
+	// #region keep-spaces
+	FormInput("Code").
+		KeepSpaces()
+	// #endregion keep-spaces
+
+	// #region keep-spaces-fn
+	FormInput("Code").
+		KeepSpacesFn(func(ctx *ctxform.Field[Account]) (bool, error) {
+			return ctx.HasModel(), nil
+		})
+	// #endregion keep-spaces-fn
 
 	// #region max-length-fn
 	FormInput("Username").

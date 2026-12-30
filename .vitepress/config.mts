@@ -110,7 +110,7 @@ export default defineConfig({
                     {
                         text: 'Components', collapsed: false, items: [
                             {
-                                text: 'Fields', link: '/v1/docs/forms/components/fields', collapsed: false, items: [
+                                text: 'Fields', link: '/v1/docs/forms/components/fields/', collapsed: false, items: [
                                     { text: 'Introduction', link: '/v1/docs/forms/components/fields/index.md' },
                                     { text: 'Text', link: '/v1/docs/forms/components/fields/text' },
                                     { text: 'Select', link: '/v1/docs/forms/components/fields/select' },
@@ -126,7 +126,7 @@ export default defineConfig({
                                 ]
                             },
                             {
-                                text: 'Display Fields', link: '/v1/docs/forms/components/display', collapsed: false, items: [
+                                text: 'Display Fields', link: '/v1/docs/forms/components/display/', collapsed: false, items: [
                                     { text: 'Introduction', link: '/v1/docs/forms/components/display/index.md' },
                                     { text: 'Text', link: '/v1/docs/forms/components/display/text' },
                                     { text: 'Badge', link: '/v1/docs/forms/components/display/badge' },
@@ -138,7 +138,7 @@ export default defineConfig({
                                 ]
                             },
                             {
-                                text: 'Layouts', link: '/v1/docs/forms/components/layouts', collapsed: false, items: [
+                                text: 'Layouts', link: '/v1/docs/forms/components/layouts/', collapsed: false, items: [
                                     { text: 'Introduction', link: '/v1/docs/forms/components/layouts/index.md' },
                                     { text: 'Grid', link: '/v1/docs/forms/components/layouts/grid' },
                                     { text: 'Card', link: '/v1/docs/forms/components/layouts/card' },
@@ -165,7 +165,7 @@ export default defineConfig({
                     { text: 'Introduction', link: '/v1/docs/tables/' },
                     { text: 'Data Source', link: '/v1/docs/tables/data_source' },
                     {
-                        text: 'Columns', link: '/v1/docs/tables/columns', collapsed: false, items: [
+                        text: 'Columns', link: '/v1/docs/tables/columns/', collapsed: false, items: [
                             { text: 'Introduction', link: '/v1/docs/tables/columns/index.md' },
                             { text: 'Text', link: '/v1/docs/tables/columns/text' },
                             { text: 'Badge', link: '/v1/docs/tables/columns/badge' },
@@ -175,7 +175,7 @@ export default defineConfig({
                         ]
                     },
                     {
-                        text: 'Filters', link: '/v1/docs/tables/filters', collapsed: false, items: [
+                        text: 'Filters', link: '/v1/docs/tables/filters/', collapsed: false, items: [
                             { text: 'Introduction', link: '/v1/docs/tables/filters/index.md' },
                             { text: 'Text', link: '/v1/docs/tables/filters/text' },
                             { text: 'Select', link: '/v1/docs/tables/filters/select' },
@@ -185,7 +185,7 @@ export default defineConfig({
                         ]
                     },
                     {
-                        text: 'Actions', link: '/v1/docs/tables/actions', collapsed: false, items: [
+                        text: 'Actions', link: '/v1/docs/tables/actions/', collapsed: false, items: [
                             { text: 'Introduction', link: '/v1/docs/tables/actions/index.md' },
                             { text: 'Row', link: '/v1/docs/tables/actions/row_actions' },
                             { text: 'Bulk', link: '/v1/docs/tables/actions/bulk_actions' },

@@ -7,10 +7,17 @@ You can create a badge column like so:
 
 <IridiumDemo id="badge-intro" />
 
-Cells with an empty value show no badge at all.
+Cells with an empty value, or one of nothing but spaces and invisible characters, show no badge at all.
+
+A field that holds a list shows a badge for each item, on one line that is cut when it's too long for its cell. The callbacks about a badge (`VariantFn`, `CustomColorFn`, `PrefixIconFn`, `PostfixIconFn`) are asked about each: `ctx.Value` is that badge's item.
 
 ### Common Methods
 For a list of common column component methods, see [here](./index.md).
+
+## Options
+A badge on a field that stores a key (`on_hold`) shows the key. `Options` shows its label instead, as on a [text column](./text.md#options), while `VariantFn`, `CustomColorFn` and the icon callbacks still get the key:
+
+<<< @/sandbox/columns/badge.go#options{go}
 
 ## Prefix Icon
 The `PrefixIcon` method allows you to specify an icon to precede the text of your badge:

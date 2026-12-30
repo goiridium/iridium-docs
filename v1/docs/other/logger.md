@@ -28,6 +28,14 @@ We have four levels:
 * Warn
 * Error
 
+An error that failed a request ends with the route it came through, so you can tell which form or action it was:
+
+```
+[ERROR] form action failed: UNIQUE constraint failed: teams.name (POST /teams/create/form/action)
+```
+
+It's the route's pattern, never the address itself, which may hold a secret such as a password reset link's token. To send these errors to an error tracker, set an [`ErrorReporter`](../getting-started/global_config.md#error-reporter) rather than reading the log.
+
 ### Assert
 We have a special additional level called `Assert`, for when you critically misconfigure part of your application (passing the wrong types into one of our components, say) and need to be stopped until it's fixed. Iridium uses `Assert` throughout.
 

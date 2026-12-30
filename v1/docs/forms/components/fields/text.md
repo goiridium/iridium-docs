@@ -36,8 +36,9 @@ You're also able to set the type to any string of your choosing, statically or v
 
 Each of these tells Iridium the input holds a number, so the `As` builders (like [AfterStateUpdatedAs](./index.md#afterstateupdated)) may read its state as one even when its struct field is a `string`. The type itself comes from your callback, not from these methods: `AfterStateUpdatedAs(func(state int, ...) (int, error))` reads an `int`, and the plain builders still take a `string`. See [Field Types](../../field_types.md).
 
-On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). On a float field it keeps
-its decimals.
+On an integer struct field (`int`, `uint`, ...), a `Number` input steps by 1 and the server refuses a fraction (*Must be an integer*). A whole number is read however it's typed: `1e3` is 1000, and `12.0` is 12. On a float field, a `Number` input keeps its decimals.
+
+A number pasted with a true minus sign or a dash (`−5`, `–5`), or in an accountant's brackets (`(5)`), is -5. Chrome and Safari drop any other character a number box can't hold, so `1,234` is 1234.
 
 To tell an empty input apart from a real `0`, read its state as a pointer: an `As` callback that takes a `*int` or `*float32` gets `nil` for an empty input, on any number input. `NullableInteger` and `NullableFloat` mark an input that may be empty, and check its value as `Integer` and `Float` do:
 
@@ -155,12 +156,30 @@ Write an expression both Go and JavaScript understand. Browsers compile patterns
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 
 ## Autocomplete
-Autocompletion defaults to false (`autocomplete="off"`). You can enable [autocompletion](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) of your input element using:
+`Autocomplete` tells browsers and password managers what your input holds, so they can fill it in. It takes the tokens of the [autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) attribute:
 
 ::: code-group
 <<< @/sandbox/fields/text.go#autocomplete{go} [static]
 <<< @/sandbox/fields/text.go#autocomplete-fn{go} [callback]
 :::
+
+* `Autocomplete()` without tokens is `on`: the browser fills the input in as it sees fit.
+* An input that doesn't call it is `off`, as with `Autocomplete("off")`.
+* `AutocompleteFn` returns the whole attribute: `"on"`, `"off"`, or tokens with a space between them.
+* On a sign-in form, use `username` and `current-password`. Where a user picks a new password, use `new-password`.
+* An `autocomplete` of your own in [Attributes](./index.md#attributes) takes its place.
+
+## Spaces
+A text input saves what's typed without the spaces around it: from a pasted `" Ada "`, your model gets `"Ada"`. Its rules see that text too, so [Required](./index.md#required) refuses a box with only spaces in it, and [Min Length](#min-length) counts what's saved. Spaces inside the text stay.
+
+If the spaces matter (in a separator or a prefix, say), keep them with `KeepSpaces`:
+
+::: code-group
+<<< @/sandbox/fields/text.go#keep-spaces{go} [static]
+<<< @/sandbox/fields/text.go#keep-spaces-fn{go} [callback]
+:::
+
+`Password` and `VisualPassword` inputs always keep them, and so do [text areas](./text_area.md). A stored value your user doesn't touch is saved as it was.
 
 ## Max Length
 Text inputs have no maximum length by default. You can set one using:
@@ -171,6 +190,10 @@ Text inputs have no maximum length by default. You can set one using:
 :::
 
 <IridiumDemo id="text-max-length" />
+
+Iridium doesn't know the size of your database's columns. For one that has a size, such as a `varchar(100)`, set `MaxLength(100)` on its field: a longer text then gets a message on the field, where your database would refuse it and fail the whole save.
+
+A form takes at most 64 KB of one value, so a `MaxLength` over that stops your app as it starts. See [the text area's](./text_area.md#max-length).
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 

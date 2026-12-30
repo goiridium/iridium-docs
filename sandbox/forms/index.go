@@ -233,18 +233,19 @@ func init() {
 		// #region mutate-before-validation
 		Form().
 			MutateStateBeforeValidation(func(ctx *ctxform.FormSubmit[Order]) error {
-				// Trim whatever the user typed before the rules check it
-				customer, ok := ctx.State().Get("Customer")
-				if !ok || len(customer.Values()) == 0 {
+				// Write the address in lower case before the rules check it
+				email, ok := ctx.State().Get("Email")
+				if !ok || len(email.Values()) == 0 {
 					return nil
 				}
-				trimmed := strings.TrimSpace(customer.Values()[0])
-				return ctx.SetStateValue("Customer", formstate.Present(trimmed))
+				lower := strings.ToLower(email.Values()[0])
+				return ctx.SetStateValue("Email", formstate.Present(lower))
 			}).
 			Schema(
-				FormInput("Customer").
+				FormInput("Email").
+					Email().
 					Required().
-					MaxLength(5),
+					EndsWith("@example.com"),
 			)
 		// #endregion mutate-before-validation
 	demoForm("forms-mutate-before-validation", mutateBeforeValidation)

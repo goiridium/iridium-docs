@@ -66,11 +66,11 @@ The choice is kept in the browser's `localStorage` (`iridium-theme`), and Iridiu
 ## Dark mode
 Each theme provides two sets of values: `:root` for light mode and `.dark` for dark mode. Iridium toggles the `dark` class on `<html>`, so every theme above (switchable ones included) keeps working in both.
 
-Panels come with a light/dark switcher in their top bar. Until the reader picks a mode with it, pages follow their system's light or dark setting (`prefers-color-scheme`), changes included. The reader's choice is saved in `localStorage` (`theme`), and wins from then on. You can remove the switcher:
+Panels come with a light/dark switcher in their top bar. Until the reader picks a mode with it, pages follow their system's light or dark setting (`prefers-color-scheme`), changes included. The reader's choice is saved in `localStorage` (`theme`), and wins from then on. A page always prints in light mode. What the browser draws itself, such as tick boxes, lists and scroll bars, goes with the mode. If your theme's `:root` is dark as well, add `color-scheme: dark` to it. You can remove the switcher:
 
 <<< @/sandbox/customization/themes.go#hide-switcher{go}
 
-From your own components, `$store.darkMode.on` tells you the current mode and `$store.darkMode.toggle()` switches it.
+From your own components, `$store.darkMode.on` tells you the current mode and `$store.darkMode.toggle()` switches it. While a page prints, `<html>` has the `light` class and a `data-printing` attribute, and `$store.darkMode.on` stays the reader's choice.
 
 ## Other CSS
 For values that come from your backend (a customer's brand colour, say), see [CSS variables](./assets.md#css-variables), and [per-request head tags](./assets.md#per-request-head-tags) for values that differ per user. To use Tailwind classes with these colours in your own components, see [Compiling your own Tailwind CSS](./assets.md#compiling-your-own-tailwind-css).

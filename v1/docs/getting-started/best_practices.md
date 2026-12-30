@@ -79,11 +79,9 @@ my-app/
     │   └── access.go             # Authorize checks your pages share
     ├── resources/                # one package per resource
     │   ├── users_resource/
-    │   │   ├── resource.go       # the resource, its table and form, and its go:generate line
-    │   │   ├── resource_iridium.go # generated aliases
-    │   │   ├── view.go
-    │   │   ├── create.go
-    │   │   └── edit.go
+    │   │   ├── driver.go         # where the records are kept
+    │   │   ├── resource.go       # the resource, its table, forms and pages, and its go:generate line
+    │   │   └── resource_iridium.go # generated aliases
     │   └── appointments_resource/
     ├── pages/                    # one package per custom page
     │   └── reports/

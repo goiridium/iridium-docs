@@ -9,6 +9,7 @@ Create one like so:
 
 Browsers send a text area's line breaks as `\r\n`. Iridium turns them into `\n`, so your model, `ctx.FormModel()` and `ctx.FormValues()` all see `\n`.
 `ctx.Request.FormValue(...)` still has the `\r\n`, so read values through the form instead.
+Unlike a [text input](./text.md#spaces), a text area keeps the spaces around its text.
 
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
@@ -55,6 +56,12 @@ You can set a maximum length for your text area:
 <IridiumDemo id="text-area-max-length" />
 
 Text areas have no maximum length by default. `MaxLength` sets the browser's [maxlength](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength) attribute *and* adds an implicit [Max Length](../../validation.md#max-length) rule, so it's checked again on the server.
+
+However long you let a text be, a form takes at most 64 KB (65,536 bytes) of one value. A longer one is refused on its field, with a message that gives its size: *This is too long: it takes up 83.1 KB, and the limit is 64 KB*. The limit counts bytes, so accented letters and other scripts reach it in fewer characters.
+
+A record can hold a longer text than that, such as one your own code imported. Its form shows the text, and a save keeps it as it is until someone changes it. The new text is then held to the limit.
+
+A `MaxLength` over the limit stops your app as it starts. To take longer texts, raise [`FormStateLimits.MaxStringBytes`](../../advanced.md#configuration) first.
 
 *[Has implicit rule](../../validation.md#which-methods-have-implicit-rules)*
 

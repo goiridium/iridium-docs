@@ -62,6 +62,8 @@ The same resource can be registered across multiple panels. Each time it is regi
 ### Navigation groups & ordering
 Resources and pages can also be grouped under a heading in the sidebar with `NavGroup`, without changing their routes. `NavOrder`, `NavIcon`, `NavLabel` & `NavTooltip` control the entry itself.
 
+Give each entry a `NavIcon`: a collapsed sidebar shows nothing else. An entry without one shows the first letter of its name instead, so *Customers* is a "C".
+
 Groups are shown in the order they first appear, unless you pin them with `NavGroupOrder`. Lower numbers come first, groups you leave out count as `0` (that includes the entries with no group, under the name `""`), so use negative values to lift a group up and positive ones to push it down:
 
 <<< @/sandbox/panels/panel.go#groups{go}
@@ -118,14 +120,18 @@ This is the set the [CLI](../getting-started/first_steps/cli.md) starts your pan
 | Middleware | What it does |
 |---|---|
 | `middleware.Spa` | **Required.** Wraps your pages in the panel (navigation, header, ...) on full page loads, and sends just the content to htmx requests. Without it your pages render bare. |
-| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
+| `middleware.ErrorPages` | Replaces error responses (404, 403, 500, ...) with proper error pages, with a button back to the panel. A panic beneath it gets the 500 page too. `ErrorPagesWithHome(route)` points that button elsewhere ([error pages](../advanced/overriding/static_views.md#error-pages)). |
 | `middleware.Compression` | Gzips larger responses. Place it before `Spa`. |
-| `middleware.Recovery` | Turns a panic in a handler into a 500 instead of a dropped connection (once part of the response is sent, it aborts the connection instead). |
+| `middleware.Recovery` | Turns a panic into a 500 with a plain message instead of a dropped connection (once part of the response is sent, it aborts the connection instead). List it first in `Middleware`: it catches what `ErrorPages` can't, such as a panic on a route `ErrorPages` doesn't wrap. |
 | `middleware.SecurityHeaders` | Sends the usual security headers (no framing from other sites, no MIME sniffing, HSTS in production, ...). With `config.CSPMode` on, use `middleware.SecurityHeadersCSP` in its place: it also sends the Content-Security-Policy that mode needs. |
 | `middleware.CSRF` | Protects your forms & actions against cross-site request forgery. |
 | `middleware.RequireUserAccount` | Sends anyone who isn't signed in to the panel's `/login` page. Goes in `AuthMiddleware`. |
 
 `middleware.Lang`, `middleware.CORS`, `middleware.MaxRequestBodySize` & `middleware.RemoveTrailingSlash` are also there if you need them. If you use `Lang`, list it before `Spa` in `PanelMiddleware`, see [translations](../customization/translations.md#per-reader-language).
+
+:::info Your own middleware and panics
+`ErrorPages` and `Recovery` both send a panic to your [`ErrorReporter`](../getting-started/global_config.md#error-reporter), once. A middleware of your own that recovers panics to report them only sees the ones from your pages when you list it after `ErrorPages`, so setting `ErrorReporter` is simpler.
+:::
 
 ### Authentication
 To make users sign in, register your user model, give the panel a login page and put `RequireUserAccount` in its auth middleware:
@@ -171,8 +177,8 @@ With left navigation in the traditional [sidebar style](#sidebar-style), your pa
 
 *Move your pointer to the top of the example to bring the header in.*
 
-* `HideTopBar()` removes the header entirely (along with everything in it).
-* `RevealTopBar()` keeps it hidden until the pointer approaches the top of the page. `RevealTopBarFn(func(ctx *ctxbase.Context) (bool, error))` decides per request.
+* `HideTopBar()` removes the header from a desktop, and what it holds goes too: your [header actions](#header-actions), the notification bell, the theme & sidebar position switchers and the collapse button. Only the user menu, which is in the sidebar, stays. If your panel has header actions or a [notification inbox](../notifications/index.md#notification-inbox), Iridium logs a warning when it starts. `RevealTopBar()` keeps them within reach, and the modern [sidebar style](#sidebar-style) shows them in the sidebar. A phone keeps its header.
+* `RevealTopBar()` keeps it collapsed until the pointer approaches the top of the page, or <kbd>Tab</kbd> reaches one of its controls. A touch screen has no pointer to approach with, so the header stays out there. `RevealTopBarFn(func(ctx *ctxbase.Context) (bool, error))` decides per request.
 * `HideCollapser()`, `HideThemeSwitcher()` & `HideSidebarSwitcher()` remove the individual controls. In the modern style, `HideCollapser()` removes the pin button.
 
 Each of these (apart from `RevealTopBarFn`) takes an optional bool, so `HideTopBar(false)` (or `HideTopBar(cond)`) turns it back off. `HideTopBar` and `RevealTopBar` only apply to the traditional style, since the modern style has no top bar on a desktop.
@@ -188,7 +194,13 @@ With top navigation, these controls sit at the right of the top bar instead.
 
 An action's name is also its route (`<panel>/header-actions/new-customer`), so keep names unique within the panel. `HeaderActions` replaces the panel's header actions each time it's called.
 
-In the modern [sidebar style](#sidebar-style), header actions sit in the sidebar's bottom row. `Priority()` keeps one in sight instead: it becomes an entry above the user menu, with its icon showing while the sidebar is collapsed, so give it an `Icon`. The top bar and the traditional style ignore it.
+The header above your pages keeps to one line. When its controls don't all fit, as on a phone, some go into a **More** menu at its end, where one that has only an icon shows its name. Your header actions go first, starting with the last, then the theme and sidebar switchers and what you [add to the header](../advanced/overriding/static_views.md#view-hooks) yourself. The notifications bell always stays. An action's [shortcut](../actions/index.md#shortcut) works while it's in the menu.
+
+`Priority()` keeps an action in sight:
+* In that header, it's the last to go into the menu.
+* In the modern [sidebar style](#sidebar-style), where header actions sit in the sidebar's bottom row, it becomes an entry above the user menu instead. Its icon shows while the sidebar is collapsed, so give it an `Icon`.
+
+On a desktop with top navigation, it makes no difference.
 
 ### Branding
 The top left of your navigation shows your app's icon, name & description, taken from your [config](../getting-started/global_config.md) (`AppIcon`, `AppName` & `AppDescription`). Clicking it goes to your panel's root. Each panel can override them:
@@ -208,7 +220,7 @@ The defaults are read from your config each time the panel renders, so it doesn'
 Your panel can have a menu for the signed in user, at the bottom of the sidebar (or the right of the top bar). See [user menu](menu.md).
 
 ## Dashboard
-The page at your panel's root (`/admin`) is its dashboard. See [dashboard](dashboard.md).
+The page at your panel's root (`/admin`) is its dashboard. Without one, the root opens the first page of the sidebar that your user may open. See [dashboard](dashboard.md).
 
 ## Theme
 *For more on theming, see [here](../customization/themes.md)*

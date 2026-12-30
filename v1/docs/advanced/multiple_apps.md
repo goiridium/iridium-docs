@@ -63,6 +63,7 @@ Open `http://localhost:3000` for the back office and `http://localhost:4000` for
 * **A mux each.** Every app registers its own routes, assets included, on the mux it serves. Don't give two apps one mux.
 * **A port each.** Set `AppPort` per app. Outside development, a port that's already in use is an error, not a move to the next free port.
 * **A cookie prefix each.** Browsers keep cookies per host name, not per port, so two apps on `localhost` overwrite each other's session cookies (signing in to one signs you out of the other) unless their [`CookiePrefix`](../getting-started/global_config.md#cookie-prefix) differs.
+* **On one origin, that prefix keeps saved tables apart too.** Apps behind one proxy, on one host and port, share the browser's local storage as well as its cookies. The table states [`Persist`](../tables/index.md#persist) saves there are named for the app's cookie prefix, so give each app its own.
 * **Background code keeps its app.** A job that sends live updates or notifications outside a request uses the app it belongs to: `app.Broker()`, or `app.Context(ctx)` to send notifications.
 
 The keys can be shared or different. Each app signs its own cookies, and with different prefixes their cookies never meet.

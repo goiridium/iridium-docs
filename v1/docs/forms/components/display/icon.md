@@ -2,7 +2,7 @@
 The icon display field shows each value as an icon. Each icon carries its value's text for screen readers, and as its tooltip.
 
 ## Getting Started
-A true/false value needs no options: true shows a green check, and false a red cross (read out as *Yes* and *No*):
+A true/false value needs no options: true shows a green check, and false a red cross (read out as *true* and *false*, in the reader's language):
 
 <<< @/sandbox/displayfields/icon.go#icon-bool{go}
 

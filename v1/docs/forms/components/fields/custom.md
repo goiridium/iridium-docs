@@ -15,8 +15,8 @@ Iridium renders exactly your component: there's no label, description or validat
 
 :::warning Input names
 A form only accepts the inputs it rendered, and it knows your component's inputs by their `name`:
-* **Name an input after its field.** `FormCustom("Note")` accepts an `<input name="Note">` from its component.
-* **Any other name makes the whole submit fail.** A second named input in your component, or one rendered outside a field, is refused, and your action never runs. See [troubleshooting](../../../troubleshooting.md#this-form-can-no-longer-be-continued-reload-it-to-continue). To post a second value, add a second `FormCustom` with that name.
+* **Name an input after its field.** `ctx.FieldPath()` in your [ComponentFn](#component-callback) is that name: `Note` for `FormCustom("Note")`, and `Phones[0].Kind` for a `FormCustom("Kind")` in the first row of a `Phones` [repeater](../layouts/repeater.md). Leave the row out, and every request of the form is refused.
+* **Any other name makes the whole submit fail.** A second named input in your component, or one rendered outside a field, is refused, and your action never runs. See [troubleshooting](../../../troubleshooting.md#this-form-can-no-longer-be-continued-reload-it-to-continue), which shows how to find the input. To post a second value, add a second `FormCustom` with that name.
 * **Leave helper inputs without a `name`.** Browsers don't submit an input without one, so a search box or toggle that only drives your component is never checked.
 * **One value per field.** A custom field accepts a single value, so several inputs (a group of checkboxes, say) all posting under the field's name are refused.
 
@@ -61,7 +61,7 @@ So for your custom field to behave like a real one, with its value landing on yo
 
 <<< @/sandbox/morefields/custom.templ#plan-picker{templ}
 
-And the field that renders it, passing in its current value so a re-render keeps the user's choice:
+And the field that renders it, passing in its name and its current value, so a re-render keeps the user's choice:
 
 <<< @/sandbox/morefields/custom.go#templ-field{go}
 

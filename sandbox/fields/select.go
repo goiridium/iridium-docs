@@ -134,7 +134,6 @@ func init() {
 	search :=
 		// #region search-results-using
 		FormSelect("City").
-			Searchable().
 			SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 				return searchCities(ctx.Search), nil
 			}).
@@ -299,7 +298,6 @@ func selectCallbacks() {
 
 	// #region search-results-using-unordered
 	FormSelect("City").
-		Searchable().
 		SearchResultsUsingUnordered(map[string]string{"toronto": "Toronto"})
 	// #endregion search-results-using-unordered
 
@@ -314,7 +312,6 @@ func selectCallbacks() {
 
 	// #region validate-key
 	FormSelect("City").
-		Searchable().
 		SearchResultsUsing(func(ctx *ctxform.SelectSearch) ([]Pair, error) {
 			return searchCities(ctx.Search), nil
 		}).

@@ -9,6 +9,8 @@ Add a range to your form like so:
 
 <IridiumDemo id="range-basic" />
 
+A slider always shows a number. On a new record it starts at its [Min](#min), or at its [DefaultValue](./index.md#defaultvalue), and that's what is stored if nobody moves it. A stored record's `NULL` shows at `Min` too, and stays `NULL` until someone moves the slider.
+
 ### Common Methods
 For a list of common field component methods, see [here](./index.md).
 

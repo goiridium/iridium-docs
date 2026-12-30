@@ -80,7 +80,7 @@ The driver names its own columns with your model's table (`orders.status`, `ORDE
 ## Filters, search and sorting
 Out of the box, the driver turns a table's request into SQL:
 * **Filters** match records whose column equals one of the values the user picked (`WHERE status IN (...)`), with the values converted to the field's Go type first, so a switch filter's `"true"` matches a boolean column. Filters name a field (`CountryCode`) or a column (`country_code`).
-* **Search** keeps records where any searchable column contains the search text, ignoring case (`LOWER(column) LIKE LOWER('%text%')`, with `%` and `_` in the text matched literally). Columns that don't hold text are cast to text first.
+* **Search** keeps records where any searchable column contains the search text, ignoring case (`LOWER(column) LIKE LOWER('%text%')`, with `%` and `_` in the text matched literally). Columns that don't hold text, such as a number or a `uuid`, are cast to text first.
 * **Sorting** orders by the column, then by primary key, so records that tie don't jump between pages.
 
 A filter on a time field, or on a field through a relation (`Customer.Name`), is refused with an error, as is a search or sort through a relation: register your own for those.
@@ -106,10 +106,27 @@ orders := gormdriver.New[models.Order](db).
 
 A custom search is OR-ed with the other searchable columns, like the default. A custom sort is only called with `asc` or `desc`, so `s.Direction.String()` is safe to put in SQL. The defaults are the functions `gormdriver.DefaultSearchQuery` and `gormdriver.DefaultSortQuery`, if you want to wrap them.
 
+:::info SQLite and accents
+SQLite ignores case only for the letters A to Z, so a search for `émile` doesn't find "Émile". To find it, keep a lower-case copy of the column and search that (or build SQLite with its ICU extension):
+
+```go
+clients := gormdriver.New[models.Client](db).
+	WithAfterSave(func(c *models.Client) {
+		// NameLower is the copy. Go knows the lower case of every letter.
+		db.Model(c).UpdateColumn("name_lower", strings.ToLower(c.Name))
+	}).
+	WithSearch("Name", func(q *gorm.DB, s driver.Search) *gorm.DB {
+		return q.Where("name_lower LIKE ?", "%"+strings.ToLower(s.Value)+"%")
+	})
+```
+:::
+
 See [Filters](../../tables/filters/index.md) and [Columns](../../tables/columns/index.md) for the table side.
 
 ## Relationships
-The driver `Preload`s the relationships your table uses: a column named `Customer.Name` loads each order's `Customer`. Forms do the same when loading a record (`FindByID` preloads the relationships of the form's fields).
+The driver `Preload`s the relationships your table uses: a column named `Customer.Name` loads each order's `Customer`, and one named `Customer.Company.Name` loads each customer's `Company` too. Forms do the same when loading a record (`FindByID` preloads the relationships of the form's fields).
+
+A list it preloads (`Lines`) comes in the order of its rows' primary keys, so rows stay where they are after a save.
 
 A column that reads a relationship without naming it in its key, like a custom column showing the whole customer, names it with `Relationship`:
 ```go
@@ -120,12 +137,12 @@ CustomColumn("Customer").
 	})
 ```
 
-A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads:
+A relationship you already `Preload` in your global query isn't loaded twice, so use the global query to control how it loads, such as in another order:
 ```go
 orders := gormdriver.New[models.Order](db).
 	WithGlobalQuery(func(q *gorm.DB) *gorm.DB {
 		return q.Preload("Lines", func(q *gorm.DB) *gorm.DB {
-			return q.Order("id")
+			return q.Order("position")
 		})
 	})
 ```
@@ -147,15 +164,41 @@ orders := gormdriver.New[models.Order](db).
 	})
 ```
 
-A pair of relationships that point at each other (`Book.Reviews` and `Review.Book`) needs one side tagged `form:"-"`, or your app panics when it starts. See [Relationships that point back](../../forms/relationships.md#relationships-that-point-back).
-
-See [Relationships](../../forms/relationships.md) for forms.
+See [Relationships](../../forms/relationships.md) for forms, and for models that point at each other or at themselves (`Book.Reviews` and `Review.Book`).
 
 ## Saving
-* `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`).
+* `Create` inserts your records, and their related records, using GORM's defaults (a driver with a [global query](#global-queries) leaves the related records out unless you call `WithAssociations()`). A record, or a related one, whose text key is still empty is refused: set the key in a `BeforeCreate` hook, or give its column a default (`gorm:"default:gen_random_uuid()"` on Postgres). If a trigger in your database fills the key in, say so with `gorm:"default:(-)"`. `Upsert`, and an `Update` that adds a related row, refuse it too. A new record with a row under a key that's taken, such as a variant under the code of another product's, is refused as well: GORM would move the other product's variant. To move a row on purpose, load it and give it to the new record as it is.
 * `Update` writes **all** of the record's own columns (zero values included, so clearing a field sticks), never its primary key, and only within the [global query](#global-queries). It saves related records too when the context names them ([below](#saving-related-records)). It runs in one transaction, then reloads the record from the database with those relationships.
 * `Upsert` inserts records, or updates every column of those that already exist (`ON CONFLICT ... DO UPDATE`).
 * `Delete` deletes by primary key. A model without one is an error rather than a delete of everything. Models with a `gorm.DeletedAt` field are soft deleted, as usual with GORM.
+
+### Column defaults {#column-defaults}
+GORM can't tell a zero you chose from a field you left out, so it stores a column's default over both. Your forms know the difference, and tell the driver:
+```go
+type Product struct {
+	ID     uint
+	Name   string
+	Active bool `gorm:"default:true"`
+	Stock  int  `gorm:"default:5"`
+}
+```
+
+* A switch on `Active` that's left off is stored as `false`, and a `0` typed into `Stock` as `0`.
+* `Stock` left empty is stored as `5`, and so is one the user can't change (disabled, read-only or hidden).
+
+A new product's switch starts off, whatever its column says. To start it on, give the field the column's default:
+```go
+fields.NewSwitch[Product]("Active").DefaultValue(true)
+```
+
+When you create a record yourself, name the zeros you mean with `driver.WithZeros`, by pointers to their fields. Fields of related rows work too, and so does `Upsert`:
+```go
+product := &Product{Name: "Cup"}
+products.Create(driver.WithZeros(ctx, &product.Active), product)
+```
+In a form's `Action`, `ctx.FormModel()` does this for you: pass `ctx.Request.Context()` to the driver's `Create` after calling it. `ctx.Save()` needs nothing.
+
+A `BeforeCreate` or `BeforeSave` hook still has the last word on what's stored. A driver whose [global query](#global-queries) picks its columns with `Select` keeps GORM's way.
 
 ### After save
 `WithAfterSave` runs a function for each record after a successful `Create`, `Update` or `Upsert`:
@@ -166,11 +209,49 @@ orders := gormdriver.New[models.Order](db).
 	})
 ```
 
+### GORM's hooks {#hooks}
+Your model's [hooks](https://gorm.io/docs/hooks.html) run for what a panel saves and deletes, as they do for `db.Save` and `db.Delete`:
+```go
+type Post struct {
+	ID    uint
+	Title string
+	Slug  string
+}
+
+// BeforeSave keeps the slug in step with the title, on a new post and an edited one.
+func (p *Post) BeforeSave(tx *gorm.DB) error {
+	if p.Title == "" {
+		return errors.New("a post needs a title")
+	}
+	p.Slug = slugify(p.Title)
+	return nil
+}
+```
+
+* `BeforeSave` and `BeforeUpdate` get the record with its key and its new values, and what they set is saved. An error from one refuses the save.
+* `AfterUpdate` and `AfterSave` run once the record's relationships are stored.
+* `BeforeDelete` and `AfterDelete` get each deleted record, in one transaction with the delete.
+
+An edited record holds only the relationships your form's fields read. A hook that adds up `o.Lines` finds none if the form doesn't show them, so load them in the hook. To see what an edit changes, read the stored record there too:
+```go
+func (p *Post) BeforeUpdate(tx *gorm.DB) error {
+	var stored Post
+	if err := tx.First(&stored, p.ID).Error; err != nil {
+		return err
+	}
+	if stored.Title != p.Title {
+		p.TitleChangedAt = time.Now()
+	}
+	return nil
+}
+```
+`tx.Statement.Changed` doesn't tell you: it compares the record with itself, as it does in a `db.Save`.
+
 ### Saving related records
 An edit form's `ctx.Save()` passes `Update` the relationships its fields read, and `Update` saves the form's edits to them:
 
 * **belongs-to** (`Customer.Name`): the related row's changed columns, as long as the record still points at it. If the form also changed the key (`CustomerID`, from a select), the new key wins and the old customer is left alone.
-* **has-one and has-many** (a [repeater](../../forms/components/layouts/repeater.md) over `Lines`): new rows are created under the record, edited rows are updated, and rows removed in the form are deleted. A row carrying the key of a row that belongs to another record is refused with `driver.ErrNotFound`, and nothing is saved.
+* **has-one and has-many** (a [repeater](../../forms/components/layouts/repeater.md) over `Lines`): new rows are created under the record, edited rows are updated, and rows removed in the form are deleted. A key that your database doesn't give out, such as an order line's number or a code your users type, can be new or taken. A row with a new one is created, and a taken one is refused, as your database refuses it. A row carrying a number from the database that isn't one of the record's (another record has it, or the row was deleted meanwhile) is refused with `driver.ErrNotFound`. After a refusal nothing is saved.
 * **many-to-many**: the join rows follow the related keys. The related records themselves aren't edited.
 
 Only columns that changed are written, so a relationship the form only shows is left untouched. It goes one level deep: `Lines` are saved, but not a `Product` you edited through `Lines.Product.Name`. A driver with a [global query](#global-queries) leaves related records out unless you call `WithAssociations()`.

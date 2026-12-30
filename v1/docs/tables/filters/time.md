@@ -31,7 +31,7 @@ Read them with the filter's `Range()`, which returns the first and last day (the
 
 <IridiumDemo id="filter-time-range" :min-height="420" />
 
-`Range()` reports `false` when the filter holds no days. It also reads the older `2006-01-02 to 2006-01-09` form, so links made before
+Clearing the picker removes the filter. `Range()` reports `false` when the filter holds no days. It also reads the older `2006-01-02 to 2006-01-09` form, so links made before
 ranges were sent as two values keep working.
 
 ## Multiple
@@ -50,8 +50,8 @@ You can use one of our configuration constants (`config.ModeSingle`, `config.Mod
 These mode constants are based on [flatpickr](https://flatpickr.js.org/)'s modes.
 
 ## Show Time
-`ShowTime` lets your users pick a time as well as a date. The value is then written as `2006-01-02 15:04`,
-and `Time24Hr` shows the time in a 24 hour format:
+`ShowTime` lets your users pick a time as well as a date. The box, and the chip in the *Active filters* bar, show the time on the picker's clock: *2:30 PM*,
+or *14:30* with `Time24Hr`. Your query receives `2006-01-02 15:04` either way:
 
 <<< @/sandbox/filters/time.go#show-time{go}
 
@@ -102,6 +102,7 @@ By default, phones get the same picker as everyone else. `NativeMobile` uses the
 
 ## Allow Input
 `AllowInput` lets your users type their dates directly into the input box. See more [here](https://flatpickr.js.org/options/).
+Text that isn't one of the filter's dates stays in the box, with [a message](../../forms/components/fields/time.md#allow-input) that says what's wrong, and the table keeps the dates it had.
 
 <<< @/sandbox/filters/time.go#allow-input{go}
 
