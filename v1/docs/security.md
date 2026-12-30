@@ -72,6 +72,9 @@ CSP mode needs `middleware.SecurityHeadersCSP` on your panel, in place of `Secur
 Certain Alpine expressions **will no longer work**, in both the attribute system and your custom templ components: template literals, globals (`window`, `document`, `JSON`, ...), `new`, arrow functions, `?.` and `??`, DOM calls that write markup or attributes (`setAttribute`, `appendChild`, ...), and assigning to a DOM object's property (`$el.textContent = ...`).
 Such behaviour must instead be registered with `Alpine.data()` in a registered script. Your own inline `<script>` and `<style>` tags need the page's nonce, and hand-written htmx elements need `csp.HTMXNonceAttrs(ctx)`.
 
+Give each of those elements its own nonce, as `hx-nonce:inherited` is ignored. htmx runs the script in its attributes (`js:` values, `hx-on` handlers and trigger filters) only as your server wrote it, so write it in the attribute itself instead of binding it with Alpine. Binding a URL or JSON (`:hx-post`, `:hx-vals`) works.
+An Alpine expression can't read an htmx event's `$event.detail.ctx` either: pass `$event` to a method of your `Alpine.data()` component, and read it there.
+
 htmx runs the `<script>` tags in the HTML it swaps in. Under CSP mode they only run if they come from your own site or carry the page's nonce, so never serve user uploads as JavaScript from your own domain.
 
 If you heavily rely on the attribute system for scripting, or have heavy inline scripting in your custom components,
