@@ -121,6 +121,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **Only a record that doesn't exist answers with a 404.** A lookup that failed, such as a query your database refused, is a 500 and reaches your error reporter. It read as a missing record. If you [wrote a driver](../drivers/data/custom.md), return an error wrapping `driver.ErrNotFound` (or `nil, nil`) for a record it doesn't have.
 * <Badge type="danger" text="Breaking" /> **The [GORM driver](../drivers/data/gorm.md#saving) refuses to create a record whose text key is empty,** and says how to fill it in. It stored the first under the key `""`, and every one after it failed. A key that a trigger in your database fills in needs `gorm:"default:(-)"`.
+* <Badge type="danger" text="Breaking" /> **Your models' [GORM hooks](../drivers/data/gorm.md#hooks) get the record on an edit and a delete.** They got an empty one: a slug that `BeforeSave` makes stayed the old title's, and a `BeforeDelete` that protects a record let it go. Read the update and delete hooks of the models your panels edit, because what they do now happens there too. `tx.Statement.Changed` now always says no, as with `db.Save`.
 * <Badge type="danger" text="Breaking" /> **The [slice driver](../drivers/data/slice.md#ids) refuses a new record without an ID when it can't number it,** such as one with a `uuid.UUID`. It stored the first under the UUID of zeros, and refused the next as a duplicate. Set the ID before you create the record.
 
 **Callbacks and middleware**
@@ -282,6 +283,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 **The GORM driver**
 
+* A row added to a many-to-many list, such as a [repeater](../drivers/data/gorm.md#saving-related-records) of a member's teams, is saved. An edit took rows off and never put one on, so swapping a team for another left the member with neither.
 * A dotted name loads every [relationship](../drivers/data/gorm.md#relationships) it passes through (`Customer.Company.Name`), and a column can show a field of an embedded struct (`Address.City`).
 * The records of a table named with one of SQL's own words (`group`, `order`), or on Postgres with a capital letter, can be opened and saved. Every lookup by ID failed.
 * A key the column can't hold, such as `/orders/abc` with whole-number IDs, answers with a 404 without asking your database, which Postgres logged as an error.

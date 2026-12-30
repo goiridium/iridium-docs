@@ -181,6 +181,44 @@ orders := gormdriver.New[models.Order](db).
 	})
 ```
 
+### GORM's hooks {#hooks}
+Your model's [hooks](https://gorm.io/docs/hooks.html) run for what a panel saves and deletes, as they do for `db.Save` and `db.Delete`:
+```go
+type Post struct {
+	ID    uint
+	Title string
+	Slug  string
+}
+
+// BeforeSave keeps the slug in step with the title, on a new post and an edited one.
+func (p *Post) BeforeSave(tx *gorm.DB) error {
+	if p.Title == "" {
+		return errors.New("a post needs a title")
+	}
+	p.Slug = slugify(p.Title)
+	return nil
+}
+```
+
+* `BeforeSave` and `BeforeUpdate` get the record with its key and its new values, and what they set is saved. An error from one refuses the save.
+* `AfterUpdate` and `AfterSave` run once the record's relationships are stored.
+* `BeforeDelete` and `AfterDelete` get each deleted record, in one transaction with the delete.
+
+An edited record holds only the relationships your form's fields read. A hook that adds up `o.Lines` finds none if the form doesn't show them, so load them in the hook. To see what an edit changes, read the stored record there too:
+```go
+func (p *Post) BeforeUpdate(tx *gorm.DB) error {
+	var stored Post
+	if err := tx.First(&stored, p.ID).Error; err != nil {
+		return err
+	}
+	if stored.Title != p.Title {
+		p.TitleChangedAt = time.Now()
+	}
+	return nil
+}
+```
+`tx.Statement.Changed` doesn't tell you: it compares the record with itself, as it does in a `db.Save`.
+
 ### Saving related records
 An edit form's `ctx.Save()` passes `Update` the relationships its fields read, and `Update` saves the form's edits to them:
 
