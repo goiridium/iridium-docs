@@ -15,7 +15,7 @@ The rest of this page covers what's specific to tables.
 ## Callback
 The callback receives a `*ctxtable.TableRowAction[T]` context. The most useful fields on it are:
 
-* `Model`: a pointer to the row's record, loaded through your table's driver before your callback runs. If the record can't be found (deleted in the meantime, say), the request fails with a 404 and your callback isn't called.
+* `Model`: a pointer to the row's record, loaded through your table's driver before your callback runs. If someone has deleted it in the meantime, your callback isn't called: the user is told "This record no longer exists. It may have been deleted.", and the table refreshes, so the row goes.
 * `TableRequest`: the table's state when the button was clicked (search, filters, sort, page, ...).
 * `Request` / `Writer`: the underlying `*http.Request` and `http.ResponseWriter`.
 * `RowIndex`: the row's position among the rows on screen, starting at `0`.

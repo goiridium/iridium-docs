@@ -207,7 +207,7 @@ the action a driver of its own: `RecordAction(name, driver)`, `.Driver(d)`, or `
 
 <IridiumDemo id="p/actions-record/2/edit" :min-height="460" />
 
-If the record doesn't exist (anymore), the request fails with a 404 and your callback isn't called.
+If the record doesn't exist (anymore), the request fails with a 404, your callback isn't called, and the user is told "This record no longer exists. It may have been deleted."
 
 ## Panel Header Actions
 Actions passed to your panel's `HeaderActions` sit in the top bar (or, with the modern [sidebar style](../panels/index.md#sidebar-style), the sidebar's bottom row), on every page of the panel. On a phone, those that don't fit are in the bar's [More menu](../panels/index.md#header-actions). They're built with `panel.NewHeaderAction`

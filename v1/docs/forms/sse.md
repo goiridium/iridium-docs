@@ -85,9 +85,9 @@ Every form that is editing a record listens for record events addressed to its F
 <<< @/sandbox/forms/report/sse.go#record-changed{go}
 
 Editors of report `42` in an open `report-edit` form are warned with your title and message (both optional). The broker also has:
-* `RecordDeleted(feID, recordID, ...)` for a record that's gone,
-* `RecordInvalid(feID, recordID, ...)` for a record that can no longer be edited (editors have to dismiss the form, and `RecordAdvisory.Url` can send them elsewhere),
-* `MassRecordsChanged` / `MassRecordsDeleted` / `MassRecordsInvalid` for every record the form might be editing,
+* `RecordDeleted(feID, recordID, ...)` for a record that's gone. Editors have to leave the form: a modal closes, and a page goes to your panel's root. `RecordAdvisory.Url` sends both elsewhere.
+* `RecordInvalid(feID, recordID, ...)` for a record that can no longer be edited. Editors have to dismiss the form, and `RecordAdvisory.Url` can send them elsewhere.
+* `MassRecordsChanged` / `MassRecordsDeleted` / `MassRecordsInvalid` for every record the form might be editing.
 * `...ByFEIDPrefix` variants of all of the above.
 
 <<< @/sandbox/forms/report/sse.go#record-deleted{go}
