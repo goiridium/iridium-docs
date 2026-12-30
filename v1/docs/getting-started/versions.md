@@ -29,8 +29,8 @@ against that exact version, compiled to WebAssembly and running in your browser.
 4. Re-run your tests.
 5. If you [override views](../advanced/overriding/component_views.md) or write your own components, regenerate your templ files (`templ generate`)
    with the templ version Iridium's `go.mod` asks for, and check your overrides against the views they replace.
-6. If you keep Iridium's [agent guide](./first_steps/agents.md) in your repository, refresh it with `go tool iridium make:agents --force`.
-   This replaces your `AGENTS.md` and `CLAUDE.md`, so add your own lines back afterwards.
+6. If you keep Iridium's [agent guide](./first_steps/agents.md) in your repository, refresh it with `go tool iridium make:agents`.
+   This replaces the `AGENTS.md` it wrote, and leaves your `CLAUDE.md` as it is.
 7. Read the [changelog](#changelog) for every version you're skipping over, especially anything marked <Badge type="danger" text="Breaking" />.
    Some changes are behaviour only and won't show up as compile errors.
 
@@ -42,9 +42,18 @@ Newest first. Each release lists what you'd notice as a user of Iridium; the man
 ### Unreleased {#unreleased}
 _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn't have these changes._
 
-[What to change](#unreleased-what-to-change) comes first, sorted by where you'd meet it. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) has the same changes as a checklist, in more detail. [New and fixed](#unreleased-new-and-fixed) lists the rest.
+[What to change](#unreleased-what-to-change) comes first. Most apps meet the few at its top; the others are sorted by where you'd meet them, so skip the parts you don't use. Iridium's [MIGRATING.md](https://github.com/goiridium/iridium/blob/main/MIGRATING.md) has the same changes as a checklist, in more detail. [New and fixed](#unreleased-new-and-fixed) lists the rest.
 
 ### What to change {#unreleased-what-to-change}
+
+**In most apps**
+
+* <Badge type="danger" text="Breaking" /> **Labels in words.** A field, column, filter or layout [without a label](../forms/components/fields/index.md#label) shows its name in words: `FirstName` is "First name" and `CategoryID` "Category ID". To keep the old one, set it: `Label("FirstName")`.
+* <Badge type="danger" text="Breaking" /> **A page loads its widgets at the same time,** [up to eight at once](../widgets/index.md#loading-together), so the callbacks of two widgets can run at the same moment. Guard what they share (a map in a variable, a transaction in the request's context) with a lock, or call `WidgetsOneAtATime()` on the page.
+* <Badge type="danger" text="Breaking" /> **A create form has no record,** even when its route names one (a row action, a page at `/{id}/...`): with [`Operation("create")`](../forms/index.md#operation), it starts empty, and saving creates. It used to load, and save over, the record with the route's ID, even another model's. `ctx.GetRecordID()` is empty in such a form: read the route's value with `ctx.Param("id")`. A "duplicate" form returns the copy from [`FillModel`](../forms/index.md#fillmodel), without its ID.
+* <Badge type="danger" text="Breaking" /> **A default no longer replaces a value your record stores empty.** To fill a column you added to existing records, backfill it: a field's [`DefaultValue`](../forms/components/fields/index.md#defaultvalue) is for new ones. A required field that's stored empty now asks for a value on save.
+* <Badge type="danger" text="Breaking" /> **Text inputs drop the spaces around what's typed,** and their rules see the text without them. Call [`KeepSpaces()`](../forms/components/fields/text.md#spaces) on a field whose spaces matter, such as a separator or a prefix. Text areas and passwords keep theirs.
+* <Badge type="danger" text="Breaking" /> **Time pickers show the clock they're set to:** 2:30 PM, where the box of a field or a filter showed 14:30. [`Time24Hr()`](../forms/components/fields/time.md#time24hr) gives the box and the clock 24 hours. What's posted and stored is the same.
 
 **Code that no longer compiles**
 
@@ -56,22 +65,71 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * <Badge type="danger" text="Breaking" /> **A form for another model says what it does.** When an action on a record opens a [form for another model](../tables/actions/row_actions.md#a-form-for-another-model), set `Operation("create")` on it to add a new record, or `Operation("edit")` when both structs are the same record. Without one, your app doesn't start.
 * <Badge type="danger" text="Breaking" /> **A [`MaxLength`](../forms/components/fields/text_area.md#max-length) over 64 KB** is more than a form holds of one value, so your app doesn't start. Lower it, or raise `FormStateLimits.MaxStringBytes`.
+* <Badge type="danger" text="Breaking" /> **A widget of your own that registers `GET <slug>/widget`** needs another path for that route. Iridium answers [`ctx.RefreshWidget`](../widgets/custom.md#the-widget) there now.
 
-**What a form loads and saves**
+**Tests and selectors**
 
-* <Badge type="danger" text="Breaking" /> **A create form has no record,** even when its route names one (a row action, a page at `/{id}/...`): with [`Operation("create")`](../forms/index.md#operation), it starts empty, and saving creates. It used to load, and save over, the record with the route's ID, even another model's. `ctx.GetRecordID()` is empty in such a form: read the route's value with `ctx.Param("id")`. A "duplicate" form returns the copy from [`FillModel`](../forms/index.md#fillmodel), without its ID.
-* <Badge type="danger" text="Breaking" /> **A default no longer replaces a value your record stores empty.** To fill a column you added to existing records, backfill it: a field's [`DefaultValue`](../forms/components/fields/index.md#defaultvalue) is for new ones. A required field that's stored empty now asks for a value on save.
-* <Badge type="danger" text="Breaking" /> **Text inputs drop the spaces around what's typed,** and their rules see the text without them. Call [`KeepSpaces()`](../forms/components/fields/text.md#spaces) on a field whose spaces matter, such as a separator or a prefix. Text areas and passwords keep theirs.
+* <Badge type="danger" text="Breaking" /> **The ids of a table's controls [hold the table's own id](../tables/index.md#element-ids):** the search box of `ID("employees")` is `employees-search`, where it was `Search`. The filters and the page size select follow.
+* <Badge type="danger" text="Breaking" /> **The ids of the fields in a modal or a form widget [start with the action's or the widget's name](../forms/components/fields/index.md#element-ids):** `edit-FirstName` in the modal of an `edit` action. A field's `name` is the same, and so are the ids in a page's own form. To find the `<form>` of a modal or widget, give its definition an `ID`.
+* <Badge type="danger" text="Breaking" /> **The items of a menu have the role `menuitem`,** in the user menu and a row's, where it was `button`: `getByRole('menuitem', { name: 'Delete' })`. See [testing in a browser](../testing.md#in-a-browser).
+* <Badge type="danger" text="Breaking" /> **Some text reads differently:** labels, as above, and what's under "The text your users read" below (confirmations, counts, dates, booleans, a few messages). A test that looks for the old text needs the new.
+* <Badge type="danger" text="Breaking" /> **Each control of the top bar is in a box of its own,** `.ir-nav-header-item`. A stylesheet or script that finds one with `.ir-nav-header-right > button` looks inside the box, and a test on a phone-sized window opens the bar's [More menu](../panels/index.md#header-actions) first.
+* <Badge type="danger" text="Breaking" /> **Each widget of a page is in an element of its own,** `<div class="contents" data-widget="...">`, which [`ctx.RefreshWidget`](../widgets/index.md#refreshing-a-widget) renders again. A stylesheet or script that finds a widget as the child of its cell goes through it: `.ir-panel-page-widgets-grid > * > [data-widget] > .ir-card`.
+
+**Forms and fields**
+
 * <Badge type="danger" text="Breaking" /> **A field on the record's key is [read-only on an edit form](../forms/index.md#operation).** A change to it was dropped without a word, or saved over the record that has the new key. If your app renames keys, write an [action](../actions/index.md) for it.
+* <Badge type="danger" text="Breaking" /> **A date typed wrongly stays in its box,** [with a message](../forms/components/fields/time.md#allow-input), and the form isn't saved until it's corrected. It was read as another date, or the box and the field were emptied. Until then, a callback that reads the field with `GetRaw` gets an empty value.
+* <Badge type="danger" text="Breaking" /> **A select says when its option is gone:** ["No longer available"](../forms/components/fields/select.md#when-an-option-is-gone), where it showed the stored key. Saving asks for another option.
+* <Badge type="danger" text="Breaking" /> **A select with [`SearchResultsUsing`](../forms/components/fields/select.md#search-results-using) shows its search box** without `Searchable()`. It had none, and no way to search. `Searchable(false)` leaves it out.
+* <Badge type="danger" text="Breaking" /> **A form isn't saved while an upload field lists a file that didn't upload,** or one it refused. The [field says so](../forms/components/fields/file_upload.md#getting-started), where the form was saved without the file. A browser test that saves past such a file removes it first.
+* <Badge type="danger" text="Breaking" /> **An upload field with [`MaxSizeBytes(0)`](../forms/components/fields/file_upload.md#max-size-bytes) has no limit of its own.** The server refused every file. If your `MaxSizeBytesFn` returns 0 to take no files, hide the field instead.
+* <Badge type="danger" text="Breaking" /> **An upload field takes files up to 1 MB short of [what a request may carry](./global_config.md#max-multipart-form-size),** 31 MB by default, whatever its own limit. A field with a limit of 100 MB promised that, and the server refused a file of 33 MB. To take files of 100 MB, set `MaxMultiPartFormSizeBytes` to `101 << 20`.
+* <Badge type="danger" text="Breaking" /> **A wizard has the form's Submit [only when it's alone](../forms/components/layouts/wizard.md#submitting) and directly in the form's schema.** With one in a tab, a card or a repeater, or with two, the form keeps its own Submit below the fields, where any wizard hid it. Its words are the form's `SubmitLabel`, and a browser test clicks that one.
+* <Badge type="danger" text="Breaking" /> **A fieldset with [`HideBorder()`](../forms/components/layouts/fieldset.md#hide-border)** has no padding and no legend, so its fields line up with the ones around it. It showed its name as a legend. To keep one, set it: `Label("Address")`.
+
+**Tables**
+
+* <Badge type="danger" text="Breaking" /> **A column shows every item of a [list](../tables/columns/index.md#lists),** such as a `[]string`, where it showed the first: a text column joins them with commas, and a badge column shows a badge for each. `Limit` or `MaxTextWidth` keeps a long list short.
+* <Badge type="danger" text="Breaking" /> **A click-to-copy cell [copies the text it shows](../tables/columns/index.md#click-to-copy),** such as "$1,250.00". A date or an amount copied its stored value, which for a date could be the day before. To go on copying that, name it in the cell's `data-copy-value`.
+* <Badge type="danger" text="Breaking" /> **A table shows only the [page sizes](../tables/index.md#pagination) it offers.** A link or a saved state could ask for any up to 500; another size gets the default now. Add a size your links use to `PerPage`.
+* <Badge type="danger" text="Breaking" /> **An [infinite table](../tables/index.md#infinite-scrolling)'s scrollbar stands for every row,** not only the rows loaded so far, and the rows load where you stop. The back-to-top button is gone: Home goes to the top. `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded. No row carries `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
+* <Badge type="danger" text="Breaking" /> **The number of selected rows, and the button that clears the selection, have a bar of their own** above the rows, beside the new [Select all](../tables/actions/bulk_actions.md#selecting-every-row). They were in the bulk actions' bar, and "Clear" is now "Remove selections".
+
+**Pages, shortcuts and the top bar**
+
+* <Badge type="danger" text="Breaking" /> **Plain HTML in a [custom page](../pages/custom.md#creating-a-custom-page) has a look:** headings in sizes, lists with bullets, underlined links, code. It looked like any other text. An element with a `class` or `style`, and what's inside it, is as it was; give one to what should stay plain.
+* <Badge type="danger" text="Breaking" /> **The top bar keeps one line on a phone.** Header actions and other controls that don't fit go into a [More menu](../panels/index.md#header-actions) at its end, where they wrapped onto more lines. `Priority()` keeps an action in the bar longest.
+* <Badge type="danger" text="Breaking" /> **One key press runs one button.** It clicked every button with that [shortcut](../actions/index.md#shortcut). Now it's the one where the focus is, else the first on the page. To run several things with one key, give one action the shortcut and have it do the work of all.
+* <Badge type="danger" text="Breaking" /> **A menu item's shortcut works with its menu shut:** a [row menu's](../tables/actions/grouped_row_actions.md#menu-actions) on the row that has focus, and the [user menu's](../panels/menu.md#menu-actions) anywhere. If a key shouldn't answer outside its menu, such as a plain letter on an item that deletes, take the `Shortcut` off or add `RequiresConfirmation()`.
+
+**The text your users read**
+
+* <Badge type="danger" text="Breaking" /> **Confirmations name their action.** They ask "Delete?" over a "Delete" button, where they said "Please confirm" and "Continue", and a bulk action's says how many rows it's for. [`ConfirmationButtonLabel`](../actions/index.md#requires-confirmation) sets other words.
+* <Badge type="danger" text="Breaking" /> **Counts are a label and a number, in the reader's language:** a table's total is "Records: 1,234" in English and "Datensätze: 1.234" in [German](../customization/translations.md#per-reader-language), where it said "Total: 1234 records". If your catalogue sets `ui.table.total_records` or `ui.notifications.count_many`, word it for any number, one included: `ui.table.total_records_one` and `ui.notifications.count_one` are gone.
+* <Badge type="danger" text="Breaking" /> **Dates in the reader's language:** `Date()` and `DateTime()`, on a [text column](../tables/columns/text.md#formatting-values) or a [display field](../forms/components/display/text.md#dates), write "10 févr. 2024" for a French reader, where it was "10 Feb 2024" in every language. To keep the English form, pass it as the layout: `Date(columns.DateLayout)`, `DateTime(columns.DateTimeLayout)`.
+* <Badge type="danger" text="Breaking" /> **Booleans in the reader's language.** `true` shows as "vrai" to a French reader. For other words, such as "Yes" and "No", change [`ui.display.true` and `ui.display.false`](../forms/components/display/index.md#true-and-false) in your catalogue. The check and cross of a display icon are read out with the same words.
+* <Badge type="danger" text="Breaking" /> **Messages name options by their labels, and speak of one value:** "Must be one of: Founders, Research", where a select said "All values must be one of: 1, 2". If your catalogue has words of its own for [`validation.in`](../forms/validation.md#in) or `validation.not_in`, add the new `validation.in_one`, `validation.in_all`, `validation.not_in_one` and `validation.not_in_all`.
+* <Badge type="danger" text="Breaking" /> **A whole number field says "Must be an integer", once,** of a value that isn't one, where it showed up to four messages. If a field [words](../forms/validation.md#custom-messages) `validation.numeric`, `validation.step_from` or `validation.decimal` itself for such a value, word `validation.integer` instead.
+
+**Signing in and sessions**
+
+* <Badge type="danger" text="Breaking" /> **A page that polls no longer [keeps its user signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in):** someone who has left is signed out within `SessionMaxAge`. A page left open on a polled table stayed signed in for a day. For a screen nobody touches, such as a wall display, raise [`SessionMaxAge`](./global_config.md#session-lifetime) and the guard's `MaxLifetime`. A `guard.Refresher` of your own isn't called for what a page asks by itself.
+* <Badge type="danger" text="Breaking" /> **A script's request gets a [401](../authentication/logins/user_auth.md#securing-your-panel) once the session has ended,** with "Your session ended. Log in again to carry on." It was redirected, and got the login page with a 200. A script of yours that looks at `response.redirected` looks for the 401 instead.
+
+**Drivers**
+
+* <Badge type="danger" text="Breaking" /> **Only a record that doesn't exist answers with a 404.** A lookup that failed, such as a query your database refused, is a 500 and reaches your error reporter. It read as a missing record. If you [wrote a driver](../drivers/data/custom.md), return an error wrapping `driver.ErrNotFound` (or `nil, nil`) for a record it doesn't have.
+* <Badge type="danger" text="Breaking" /> **The [GORM driver](../drivers/data/gorm.md#saving) refuses to create a record whose text key is empty,** and says how to fill it in. It stored the first under the key `""`, and every one after it failed. A key that a trigger in your database fills in needs `gorm:"default:(-)"`.
+* <Badge type="danger" text="Breaking" /> **The [slice driver](../drivers/data/slice.md#ids) refuses a new record without an ID when it can't number it,** such as one with a `uuid.UUID`. It stored the first under the UUID of zeros, and refused the next as a duplicate. Set the ID before you create the record.
 
 **Callbacks and middleware**
 
-* <Badge type="danger" text="Breaking" /> **A page loads its widgets at the same time,** [up to eight at once](../widgets/index.md#loading-together), so the callbacks of two widgets can run at the same moment. Guard what they share (a map in a variable, a transaction in the request's context) with a lock, or call `WidgetsOneAtATime()` on the page.
 * <Badge type="danger" text="Breaking" /> **A widget that fails no longer fails its page.** [Its place says so](../widgets/index.md#when-a-widget-fails), your error reporter gets the error, and the page answers 200. If a page should answer 403, 404 or 500 instead, check for that in its `Authorize`.
 * <Badge type="danger" text="Breaking" /> **`ErrorPages` answers a panic** with the panel's error page, and sends it to your [`ErrorReporter`](./global_config.md#error-reporter). A middleware of your own that recovers panics to report them no longer sees these: set `ErrorReporter` instead, or [list it after `ErrorPages`](../panels/index.md#middleware).
-* <Badge type="danger" text="Breaking" /> **A field's hooks are nil until you set them:** `AfterStateUpdatedFn`, `MutateStateBeforeFillFn` and `MutateStateBeforeValidateFn`. Code of yours that calls a field's hook itself checks for nil first.
 * <Badge type="danger" text="Breaking" /> **A `StateFn` on a column that holds a [list](../tables/columns/index.md#lists) gets every item, as one text,** where it got the first alone. To go on with the first, read `ctx.Values[0]` once `len(ctx.Values) > 0`. A `StateFnAs` on such a column names a slice (`[]time.Time`).
 * <Badge type="danger" text="Breaking" /> **A table's routes name the row `{iridiumRow}`,** and the column of an inline edit `{iridiumColumn}`, so that a page at `{id}` [can show a table](../widgets/table.md#on-a-record-s-page). `ctx.Param("id")` and `r.PathValue("id")` still read the row. Code that compares route patterns (`r.Pattern`, `ObserveRoutes`), or a test that sets a row's path value by hand, needs the new names.
+* <Badge type="danger" text="Breaking" /> **A field's hooks are nil until you set them:** `AfterStateUpdatedFn`, `MutateStateBeforeFillFn` and `MutateStateBeforeValidateFn`. Code of yours that calls a field's hook itself checks for nil first.
 
 **Scripts**
 
@@ -85,53 +143,19 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * <Badge type="danger" text="Breaking" /> **Selects:** `FormSelectNative` and `SelectNativeBlock` render an option for a stored value that's [no longer offered](../forms/components/fields/select.md#when-an-option-is-gone). Without it, saving clears the field. In `FormSelect` and `SelectBlock`, Alpine's `fieldDisabled` says whether the field is disabled, where `disabled` did.
 * <Badge type="danger" text="Breaking" /> **Text inputs** call `GetAutocomplete()`, where they called `IsAutocomplete()`.
 * <Badge type="danger" text="Breaking" /> **Menus:** `MenuAction` gives its item `role="menuitem"`.
+* <Badge type="danger" text="Breaking" /> **Wizards** show a Submit only where `blocks.FormSubmitOf(ctx).Shown` says so, and `data-form-hide-footer-when-wizard` hides nothing any more. A layout of your own that shows the form's Submit gives its resolved type the method `ShowsFormSubmit()`.
 * <Badge type="danger" text="Breaking" /> **Badge columns** draw the badges in `BadgesArr` when the cell has any: one for each item of a [list](../tables/columns/index.md#lists).
-* <Badge type="danger" text="Breaking" /> **Table footers:** `LeftText` is written for the reader's language ("1,234"), and the number is `Paginator.TotalRecords`. `NewTableFooterConcrete` takes the request's context first.
+* <Badge type="danger" text="Breaking" /> **Tables:** a view that renders `BulkActionSection` renders `SelectionBar` too, right above the rows. Styles for `.ir-table-selection-summary`, which is gone, go on `.ir-table-selection-bar`.
 * <Badge type="danger" text="Breaking" /> **Table rows:** `TableRow` no longer gets `IsInfiniteTrigger`, `InfiniteTriggerURL`, `InfiniteTriggerNextPage` or `InfiniteRowAttributes`. Iridium's own view renders `data-infinite-page` and `aria-rowindex` instead, from `InfinitePage` and `RowNumber`.
+* <Badge type="danger" text="Breaking" /> **Table footers:** `LeftText` is written for the reader's language ("1,234"), and the number is `Paginator.TotalRecords`. `NewTableFooterConcrete` takes the request's context first.
 * <Badge type="danger" text="Breaking" /> **Pages:** the widgets `PanelPage` gets are wrapped. Render them as they are, rather than asserting their types.
-
-**Tests and selectors**
-
-* <Badge type="danger" text="Breaking" /> **The ids of a table's controls [hold the table's own id](../tables/index.md#element-ids):** the search box of `ID("employees")` is `employees-search`, where it was `Search`. The filters and the page size select follow.
-* <Badge type="danger" text="Breaking" /> **The ids of the fields in a modal or a form widget [start with the action's or the widget's name](../forms/components/fields/index.md#element-ids):** `edit-FirstName` in the modal of an `edit` action. A field's `name` is the same, and so are the ids in a page's own form. To find the `<form>` of a modal or widget, give its definition an `ID`.
-* <Badge type="danger" text="Breaking" /> **The items of a menu have the role `menuitem`,** in the user menu and a row's, where it was `button`: `getByRole('menuitem', { name: 'Delete' })`. See [testing in a browser](../testing.md#in-a-browser).
-* <Badge type="danger" text="Breaking" /> **Each control of the top bar is in a box of its own,** `.ir-nav-header-item`. A stylesheet or script that finds one with `.ir-nav-header-right > button` looks inside the box, and a test on a phone-sized window opens the bar's [More menu](../panels/index.md#header-actions) first.
-* <Badge type="danger" text="Breaking" /> **Some text reads differently,** as the next list shows: labels, a confirmation's buttons, booleans, counts, dates and a few messages. A test that looks for the old text needs the new.
-
-**The text your users read**
-
-* <Badge type="danger" text="Breaking" /> **Labels in words.** A field, column, filter or layout [without a label](../forms/components/fields/index.md#label) shows its name in words: `FirstName` is "First name" and `CategoryID` "Category ID". To keep the old one, set it: `Label("FirstName")`.
-* <Badge type="danger" text="Breaking" /> **Confirmations name their action.** They ask "Delete?" over a "Delete" button, where they said "Please confirm" and "Continue", and a bulk action's says how many rows it's for. [`ConfirmationButtonLabel`](../actions/index.md#requires-confirmation) sets other words.
-* <Badge type="danger" text="Breaking" /> **Booleans in the reader's language.** `true` shows as "vrai" to a French reader. For other words, such as "Yes" and "No", change [`ui.display.true` and `ui.display.false`](../forms/components/display/index.md#true-and-false) in your catalogue. The check and cross of a display icon are read out with the same words.
-* <Badge type="danger" text="Breaking" /> **Counts are a label and a number, in the reader's language:** a table's total is "Records: 1,234" in English and "Datensätze: 1.234" in [German](../customization/translations.md#per-reader-language), where it said "Total: 1234 records". If your catalogue sets `ui.table.total_records` or `ui.notifications.count_many`, word it for any number, one included: `ui.table.total_records_one` and `ui.notifications.count_one` are gone.
-* <Badge type="danger" text="Breaking" /> **Dates in the reader's language:** `Date()` and `DateTime()`, on a [text column](../tables/columns/text.md#formatting-values) or a [display field](../forms/components/display/text.md#dates), write "10 févr. 2024" for a French reader, where it was "10 Feb 2024" in every language. To keep the English form, pass it as the layout: `Date(columns.DateLayout)`, `DateTime(columns.DateTimeLayout)`.
-* <Badge type="danger" text="Breaking" /> **Messages name options by their labels, and speak of one value:** "Must be one of: Founders, Research", where a select said "All values must be one of: 1, 2". If your catalogue has words of its own for [`validation.in`](../forms/validation.md#in) or `validation.not_in`, add the new `validation.in_one`, `validation.in_all`, `validation.not_in_one` and `validation.not_in_all`.
-* <Badge type="danger" text="Breaking" /> **A whole number field says "Must be an integer", once,** of a value that isn't one, where it showed up to four messages. If a field [words](../forms/validation.md#custom-messages) `validation.numeric`, `validation.step_from` or `validation.decimal` itself for such a value, word `validation.integer` instead.
-
-**Fields**
-
-* <Badge type="danger" text="Breaking" /> **Time pickers show the clock they're set to:** 2:30 PM, where the box of a field or a filter showed 14:30. [`Time24Hr()`](../forms/components/fields/time.md#time24hr) gives the box and the clock 24 hours. What's posted and stored is the same.
-* <Badge type="danger" text="Breaking" /> **A date typed wrongly stays in its box,** [with a message](../forms/components/fields/time.md#allow-input), and the form isn't saved until it's corrected. It was read as another date, or the box and the field were emptied. Until then, a callback that reads the field with `GetRaw` gets an empty value.
-* <Badge type="danger" text="Breaking" /> **A select says when its option is gone:** ["No longer available"](../forms/components/fields/select.md#when-an-option-is-gone), where it showed the stored key. Saving asks for another option.
-* <Badge type="danger" text="Breaking" /> **A select with [`SearchResultsUsing`](../forms/components/fields/select.md#search-results-using) shows its search box** without `Searchable()`. It had none, and no way to search. `Searchable(false)` leaves it out.
-
-**Tables**
-
-* <Badge type="danger" text="Breaking" /> **A column shows every item of a [list](../tables/columns/index.md#lists),** such as a `[]string`, where it showed the first: a text column joins them with commas, and a badge column shows a badge for each. `Limit` or `MaxTextWidth` keeps a long list short.
-* <Badge type="danger" text="Breaking" /> **A click-to-copy cell [copies the text it shows](../tables/columns/index.md#click-to-copy),** such as "$1,250.00". A date or an amount copied its stored value, which for a date could be the day before. To go on copying that, name it in the cell's `data-copy-value`.
-* <Badge type="danger" text="Breaking" /> **A table shows only the [page sizes](../tables/index.md#pagination) it offers.** A link or a saved state could ask for any up to 500; another size gets the default now. Add a size your links use to `PerPage`.
-* <Badge type="danger" text="Breaking" /> **An [infinite table](../tables/index.md#infinite-scrolling)'s scrollbar stands for every row,** not only the rows loaded so far, and the rows load where you stop. The back-to-top button is gone: Home goes to the top. `InfiniteRowAttributes` go on the two elements that stand in for the rows not loaded. No row carries `data-infinite-trigger` any more: a test that waited for it waits for a row of the next page (`tr[data-infinite-page="2"]`).
-
-**Shortcuts and the top bar**
-
-* <Badge type="danger" text="Breaking" /> **One key press runs one button.** It clicked every button with that [shortcut](../actions/index.md#shortcut). Now it's the one where the focus is, else the first on the page. To run several things with one key, give one action the shortcut and have it do the work of all.
-* <Badge type="danger" text="Breaking" /> **A menu item's shortcut works with its menu shut:** a [row menu's](../tables/actions/grouped_row_actions.md#menu-actions) on the row that has focus, and the [user menu's](../panels/menu.md#menu-actions) anywhere. If a key shouldn't answer outside its menu, such as a plain letter on an item that deletes, take the `Shortcut` off or add `RequiresConfirmation()`.
-* <Badge type="danger" text="Breaking" /> **The top bar keeps one line on a phone.** Header actions and other controls that don't fit go into a [More menu](../panels/index.md#header-actions) at its end, where they wrapped onto more lines. `Priority()` keeps an action in the bar longest.
 
 ### New and fixed {#unreleased-new-and-fixed}
 
 **New**
 
+* [`ctx.RefreshWidget("books")`](../widgets/index.md#refreshing-a-widget) renders one widget of the page again and leaves the rest as it is. `ctx.Reload()`, the only way until now, starts every form on the page afresh: a date, a choice or a repeater row that isn't saved yet is gone.
+* While rows are selected, ["Select all 35"](../tables/actions/bulk_actions.md#selecting-every-row) above a table selects every row that matches its search and filters, whichever page it's on.
 * [`Unique()`](../forms/validation.md#unique) on a field refuses a value that another record has, with a message beside the field.
 * [`Options`](../forms/components/display/index.md#options) on a text or badge column, or a display field, shows the label of the key it holds, as your select does.
 * A date field that isn't required has a × that [clears it](../forms/components/fields/time.md#clearing-a-date).
@@ -139,14 +163,24 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Models that [point back at each other](../forms/relationships.md#relationships-that-point-back) work, such as a category with its parent and its children. An app with one didn't start.
 * A page at `{id}` [can show a table](../widgets/table.md#on-a-record-s-page) without a `RecordParam`, such as an order's page listing its lines. An app with one didn't start.
 * A row that an update adds to a [live table](../tables/live.md#triggering-an-update-request) is tinted for a moment, so your users can see why the rows below it moved.
+* [`AcceptLabels`](../forms/components/fields/file_upload.md#accept) names the types an upload field takes, for a user who picked a file of another.
 * A [regional language](../customization/translations.md#regional-languages) only needs the words that differ from its language's.
 * `Space` and `Plus` can be part of a [shortcut](../actions/index.md#shortcut), and so can a key's short name (`Esc`, `Up`, `Del`). Its hint shows keys the way a keyboard labels them (`Ctrl+↑`).
 
 **The scaffold and the example pages**
 
 * [`make:resource`](./first_steps/cli.md) writes one sidebar entry per resource, with an icon, buttons to add, view and edit a record, a toast for each save, and titles in words. With `--driver gorm`, it keeps the records in your database.
-* [`make:agents --force`](./first_steps/agents.md) keeps the guide when your `CLAUDE.md` is a link to `AGENTS.md`. It wrote one over the other.
+* [`make:agents`](./first_steps/agents.md) replaces the `AGENTS.md` it wrote, without `--force`, and leaves your `CLAUDE.md` as it is. If it left an `iridium_agents.md` or `iridium_claude.md` beside a guide it had written itself, delete them.
+* `make:agents --force` keeps the guide when your `CLAUDE.md` is a link to `AGENTS.md`. It wrote one over the other.
 * The [example login page](../authentication/logins/user_auth.md#a-login-page) lets a password manager fill it in and follows the user's language. A refused sign-in keeps the email and clears the password. A login page you copied from it does the same once you [change it the same way](../authentication/logins/login_page.md#signing-in).
+* The example login page's title is "Log in | Your app", where it was your app's name alone. It says "Wrong email or password." after a refused sign-in, "Your session ended. Log in to carry on." to someone whose session ran out, and that it needs JavaScript to a browser without it. A login page of your own [can do the same](../authentication/logins/login_page.md#the-view).
+
+**Signing in and sessions**
+
+* Someone who [logs in again](../authentication/logins/user_auth.md#when-a-session-ends), after signing out or once their session has ended, can save the forms they left open in other tabs. The first save was refused, and the second said "This form can no longer be continued."
+* A page with something typed on it that isn't saved [stays open](../authentication/logins/user_auth.md#when-a-session-ends) when its user has to log in again. It says "You are no longer logged in", with a link that opens the login page in a new tab, and saves once they're back. A save, a live field or a polled table took the page to the login page, and what was typed was lost.
+* A form left open in a tab whose user signed out in another says nothing until they do something on it. It said "This page is out of date. Reload it to continue."
+* Signing out ends the [event streams](../forms/sse.md) of the browser's other tabs. They went on showing the user's notifications, even once someone else had signed in there.
 
 **Speed**
 
@@ -169,6 +203,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * When two packages each have a model of the same name, a number field takes decimals if its own model's field does. The form opened first decided for both, so a field could refuse 2.5, or take it and fail to store it.
 * Once a record is saved and its form closes or its page reloads, a callback that fails no longer makes the save look failed.
 * A save whose record was deleted in the meantime answers 404, not 500.
+* A [key-value field](../forms/components/fields/key_value.md#keys-values) refuses two keys that look the same, such as *Café* typed in two ways, or one with a zero-width space in it. It saved both.
+* The [slice driver](../drivers/data/slice.md#ids) numbers new records past the IDs of the records saved with them. One `Create` with a new record, and after it one that carried the next ID, stored both under that ID.
 * When two people save the same record at the same moment, both get the form's [change warning](../forms/sse.md#record-change-warnings). Neither did.
 
 **Errors**
@@ -177,7 +213,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A refused save opens the tab or wizard step with the first error, and shows the errors again each time.
 * Your log names the route that failed: `form action failed: ... (POST /teams/create/form/action)`.
 * A field or column whose [resolver](../advanced/overriding/resolvers.md) fails, an override's say, fails the request with that error instead of a panic.
-* A change from a page that was opened before your user signed in or out is refused with "[This page is out of date. Reload it to continue.](../troubleshooting.md#this-page-is-out-of-date-reload-it-to-continue)", where it said "Invalid CSRF token".
+* Your [error reporter](./global_config.md#error-reporter) is also told of an upload that couldn't be stored, a select's options or a table's saved state that couldn't be loaded, a notification's action that couldn't be built, and a gate or policy check that panicked. They were only logged.
+* A change from a page that was opened before anyone signed in, or before someone else did, is refused with "[This page is out of date. Reload it to continue.](../troubleshooting.md#this-page-is-out-of-date-reload-it-to-continue)", where it said "Invalid CSRF token".
 * A text [longer than a form holds](../forms/components/fields/text_area.md#max-length) (64 KB) is refused on its field, with its size, and the rest of the form is kept. It had every live update and save of the form refused, and your user told to reload.
 * A number field with only a minimum says "Must be at least 1". It said "Must be between 1 and" a number of 309 digits.
 * A route Iridium can't register [says what to change](../troubleshooting.md#the-route-names-id-twice).
@@ -187,6 +224,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * A live change that makes a field read-only, disabled or hidden no longer ends with "This form can no longer be continued" when that field had just been edited, held a typed password or a new upload, or was changed and changed back. An edit made while the change was on its way is dropped, and the field shows the server's value.
 * A hook that rewrites the field your user is typing in leaves the cursor where it was.
 * A [repeater's](../forms/components/layouts/repeater.md) `DeletableFn`, `ReorderableFn`, `DuplicableFn`, `CollapsibleFn` and `DisabledFn`, and those of a key-value field, can read the fields beside it. Rows keep their own state when another row is removed, duplicated or dragged, and a native select works in a row.
+* Cards your user adds or removes while the page waits for the server are kept as far as the repeater's [limits](../forms/components/layouts/repeater.md#min-max-count) allow, and a message explains the rest. One click too many undid them all, and skipped the hooks of the fields edited meanwhile.
 * A copy of a [repeater](../forms/components/layouts/repeater.md), a [key-value field](../forms/components/fields/key_value.md) or a [displayed repeater](../forms/components/display/repeater.md) has row fields of its own. It shared them, so two forms made from one definition could show each other's settings, and a row's live update could go to the other form.
 * A select that a live update disables keeps its label, and its list closes. A select in a modal searches through its own form, even when the page behind has a field with the same name.
 * A select's list is no wider than 32rem, and a long option wraps in it. One long option made the list as wide as the window.
@@ -208,11 +246,15 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * A [file upload](../forms/components/fields/file_upload.md) keeps its files through live updates, a field hidden and shown again, a duplicated repeater row, and a modal over a page with the same field. Undoing or replacing an upload, even one still on its way, no longer stops the form from saving.
 * A pasted file goes to one field: the one your user is in, or else the only one in view. It went to every upload field on the page.
-* A file that's chosen, or finishes uploading, during a live update is kept. An upload made after the session ended fails, where it showed as done.
+* A file that's chosen, or finishes uploading, during a live update is kept. An upload made after the session ended says so, where it showed as done.
+* While a save [waits for an upload](../forms/components/fields/file_upload.md#getting-started), the form says "Saving when the uploads finish". It looked as if nothing had happened.
+* When your user replaces or removes a stored file, it leaves the list at once. If the connection dropped at that moment, the next save was refused, and they were told to reload the form.
 * When a form stays after a save, the files it stored are listed as stored. Undoing one made the next save fail.
-* A field with several files keeps them in the order stored, and removing the last one stores an empty list instead of `[""]`.
-* [`MaxSizeBytes`](../forms/components/fields/file_upload.md#max-size-bytes) is checked in the browser to the byte, and sizes are counted in units of 1024 bytes there too. Limits set with a callback follow live updates.
-* More files than a field takes, or a file of a type it doesn't take, get a message that says what the field takes.
+* A field with several files keeps them in the order stored, with new ones below them, where they went first. Removing the last one stores an empty list instead of `[""]`.
+* [`MaxSizeBytes`](../forms/components/fields/file_upload.md#max-size-bytes) is checked in the browser to the byte, and sizes are written there as in the server's messages: a file of 4,000 bytes is 3.9 KB, where the field said 3 KB. Limits set with a callback follow live updates.
+* More files than a field takes, or a file of a type it doesn't take, get a message that says what the field takes. It names the types [by their extensions](../forms/components/fields/file_upload.md#accept), ".pdf or .docx" for example.
+* A file that the server refuses for its type or size no longer offers to try again. Your user can always remove a new file, also from a field whose stored files can't be deleted.
+* An upload field on a page in Portuguese speaks Brazilian Portuguese, as the rest of the page does. Its own texts were European.
 
 **Tables**
 
@@ -228,6 +270,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Rows whose keys differ only in characters an HTML id can't hold, such as two names in Japanese, have ids of their own for their checkboxes and selects.
 * A cell whose value is nothing but spaces or invisible characters, as imported data can hold, counts as empty: it shows its [`Placeholder`](../tables/columns/text.md#formatting-values), or no badge.
 * A row action can open a form [without a driver](../tables/actions/row_actions.md#a-form-without-a-driver), to ask for a reason for example.
+* Acting on a record that someone else has deleted says "This record no longer exists. It may have been deleted.", and the table refreshes, so its row goes. It said "Page not found", and the row stayed.
+* Selecting a row no longer pushes the rows down. The page scrolls by as much as the bars above them take, so the next row is where your user saw it.
 * On a [coloured row](../tables/index.md#row-styling), links, buttons and badges stay readable. An [image column](../tables/columns/image.md#path) without an image is empty instead of showing a broken one.
 * [`Limit`](../forms/components/display/text.md#limit) never cuts inside a character, such as an accented letter, a flag or an emoji with a skin tone.
 * A right-to-left override in a value, such as a file's name, no longer reverses what follows it: a `Suffix`, the "…" of a `Limit`, or the next item of a list.
@@ -237,6 +281,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * A dotted name loads every [relationship](../drivers/data/gorm.md#relationships) it passes through (`Customer.Company.Name`), and a column can show a field of an embedded struct (`Address.City`).
 * The records of a table named with one of SQL's own words (`group`, `order`), or on Postgres with a capital letter, can be opened and saved. Every lookup by ID failed.
+* A key the column can't hold, such as `/orders/abc` with whole-number IDs, answers with a 404 without asking your database, which Postgres logged as an error.
 * A search covers text kept in another type of column, such as a `uuid` on Postgres. It failed the table.
 * A record's lists load in the order of their keys. On Postgres, a row that had just been saved moved to the end.
 * Saving a record leaves the `UpdatedAt` of its related rows alone when nothing in them changed. A row that holds a time was saved again with every save.
@@ -250,11 +295,16 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 **Pages, dialogs and toasts**
 
 * A [toast](../notifications/index.md#how-notifications-reach-the-browser) comes with the response to the request that sent it, so it shows even while the page's stream is closed. A request that keeps failing shows one toast, not one each time.
+* A toast sent with a redirect to another panel, or with `ctx.HardRedirect`, shows on the next page. It went with the old one after a blink.
+* A click on a toast over a modal leaves the modal open. It closed the modal, and what was typed in it was lost.
 * Back closes an open modal or confirmation along with its page.
+* A panel [without a page at its root](../panels/dashboard.md) opens the first page of its sidebar there. The logo, and an error page's "Back to home", led to a 404.
+* After [`RecordDeleted`](../forms/sse.md#record-change-warnings) without a `Url`, a deleted record's page goes to your panel's root. It offered to reload the page, which answered with a 404.
 * Leaving a form with [unsaved changes](./global_config.md#warn-on-unsaved-changes) asks once, where the browser could ask a second time. When your user presses Back and then Cancel, the address stays the form's.
 * A page the server refuses leaves the address and the page on screen as they were. The address changed, and the page's charts, selects and tables stopped working.
 * A resource with one entry in the [sidebar](../resources/index.md#navigation) stays marked there on its create, view and edit pages. An entry without an icon shows its name's first letter in the icon's place.
 * A top bar that [waits for the pointer](../panels/index.md#top-bar-header) also comes out for Tab, and stays out on a touch screen. If `HideTopBar` takes your header actions or the notification bell with it, Iridium logs a warning when it starts.
+* The title and description of a [form card](../forms/components/layouts/card.md) start where its fields do. They stood 8 px to the left of them.
 * The collapsed sidebar has no line above its first group, and no empty row under the user's button. The initial in the user menu is a whole character, such as an "É" or an emoji with a skin tone.
 * Staying on a page at the browser's "Leave site?" keeps its live updates.
 * Iridium leaves `/favicon.ico` to your app when you register no [favicon](../customization/assets.md#favicon). An app with a route of its own there didn't start.
@@ -264,15 +314,18 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 
 * The user menu and a row's menu [work from the keyboard](../tables/actions/grouped_row_actions.md#keyboard): the arrows, Home and End move between the items, and Escape gives the focus back. In a submenu, Escape goes back one level.
 * [Tabs](../forms/components/layouts/tabs.md#keyboard), a table's [tab filter](../tables/filters/tabs.md#keyboard) and a [page's tabs](../pages/common_methods.md#page-tabs) are one stop for Tab, and the arrow keys, Home and End move between them.
+* The up and down arrow keys on the drag handle of a [repeater's card](../forms/components/layouts/repeater.md#reorderable-deletable-duplicable) or a [key-value row](../forms/components/fields/key_value.md#reorderable) move it, and a screen reader hears its new place. They could only be dragged. The handle's name mentions the keys: if your catalogue sets `ui.repeater.reorder_item` or `ui.key_value.reorder_row`, mention them there too.
 * Columns sort from the keyboard and say how they're sorted, and the pager keeps the focus from one page to the next.
 * A [paused live table](../tables/live.md#pausing) tells a screen reader when an update is waiting, as its dot's tooltip does.
 * An open modal takes the focus and keeps it, and is named by its title. After a save that stays on the page, the focus returns to where it was.
 * A shortcut like `Shift+A` works right after ticking a row's checkbox.
 * On a phone, Tab passes over the closed sidebar, and Escape closes the open one.
 * Selects in a table's cells and footer have names, and the Filters and Columns buttons say whether their panels are open. A menu is named after its button, and the icon of an [icon column](../tables/columns/icon.md#icon) after its tooltip.
+* A field with [`Label("")`](../forms/components/fields/index.md#label) has a name for screen readers: its own, in words. When it's required, it no longer shows an asterisk with nothing beside it.
+* "Browse" in an upload field is a button to a screen reader.
 * A screen reader reads an error toast at once. It waited its turn.
 * The ring around a focused control shows whole in a row of tabs, and when Tab scrolls the control into view. In a high contrast mode such as Windows', buttons, links and selects show that they have the focus.
-* Icons grow with the browser's text size, as the text beside them does. A success badge can be read in the dark theme.
+* Icons grow with the browser's text size, as the text beside them does. A success badge can be read in the dark theme, and the numbers of a [repeater's](../forms/components/layouts/repeater.md) rows in both.
 
 **Phones, small windows and right-to-left pages**
 
@@ -280,6 +333,8 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * In a short or narrow window, or at 400% zoom, confirmations, [right-click menus](../tables/actions/context_menu.md), row menus, tooltips, a select's options and a field's errors stay on screen, and scroll when they have to.
 * In a window too short for them, such as a phone on its side, a select's options and a table's filter and column panels show whole, over their button. They ran off the window's edge.
 * [Aside tabs](../forms/components/layouts/tabs.md#aside) show every tab, and sit above their content on a phone.
+* The steps of a long [wizard](../forms/components/layouts/wizard.md) go onto a second line on a phone. The markers of twelve lay over one another.
+* In a narrow column, the headings and the add button of a [key-value field](../forms/components/fields/key_value.md) hyphenate a word that's too long, the fields in a [repeater](../forms/components/layouts/repeater.md) stay inside their row, and what an [upload field](../forms/components/fields/file_upload.md) says of a file wraps beside its name.
 * On a touch screen, a checkbox, radio or switch takes a tap that lands just beside it.
 * Pages in a right-to-left language line up with the start of the page, and values keep their own direction.
 

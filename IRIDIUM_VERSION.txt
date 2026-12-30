@@ -76,7 +76,10 @@ Updated:   2026-12-29, ahead of the next release: the changes on Iridium's
            top bar's More menu, popups that show whole in a short window,
            shortcuts, tabs and icons, the fields' fixes (numbers, long
            texts, the record's key, typed dates, a select's search box),
-           and view names that know what their views render.
+           view names that know what their views render, signing in again
+           and what keeps a session, uploads, the drivers' failed lookups
+           and empty keys, wizards and the other layouts, refreshing one
+           widget, and selecting every row that matches.
            The sandbox's code uses that branch's API, so it
            builds only against the next release; its go.mod and the
            committed live-example build are still on v0.4.0-alpha.2.
