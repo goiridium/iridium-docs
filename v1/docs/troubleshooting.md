@@ -102,6 +102,9 @@ Your panel is missing `middleware.Spa`. It's what wraps your pages in the panel 
 
 See [middleware](panels/index.md#middleware).
 
+### The panel has no styles behind a proxy
+Your proxy forwards the panel's path, but not `/static/assets/` and `/static/registered/`, where Iridium's scripts and styles are. Forward those too: see [under a path of your site](deployment/index.md#under-a-path-of-your-site).
+
 ### `panel.Path("/"): a panel needs a path such as "admin"; it can't be mounted at the site root`
 You gave your panel `Path("")` or `Path("/")`, so it panics as it's built. That isn't supported: a panel needs a [path](panels/index.md#path) of its own, like `/admin`.
 

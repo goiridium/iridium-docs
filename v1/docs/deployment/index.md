@@ -112,6 +112,15 @@ admin.example.com {
 }
 ```
 
+### Under a path of your site
+To serve your panel at `example.com/admin`, beside a site of your own, mount the panel at that path (`Path("admin")`) and have your proxy forward these paths to your app:
+
+* `/admin` and everything below it, and the same for each panel of your app,
+* `/static/assets/` and `/static/registered/`: Iridium's scripts and styles, and those [your app registers](../customization/assets.md),
+* `/favicon.ico`, if you registered one, and the URL of each of your [other files](../customization/assets.md#other-files).
+
+Forward them unchanged. A proxy that takes `/admin` off the address first doesn't work, since Iridium writes every link from the root of the site. Your site also can't keep files of its own under `/static/assets/` or `/static/registered/`.
+
 ## Content Security Policy
 For a stricter setup, turn on [CSP mode](../security.md#csp-mode) and use `middleware.SecurityHeadersCSP`: every page then carries a nonce, and the browser refuses scripts that don't have it.
 Check your [attributes](../advanced/attributes.md) and custom components still work under it before you ship.
