@@ -297,7 +297,9 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * Rows whose keys differ only in characters an HTML id can't hold, such as two names in Japanese, have ids of their own for their checkboxes and selects.
 * A cell whose value is nothing but spaces or invisible characters, as imported data can hold, counts as empty: it shows its [`Placeholder`](../tables/columns/text.md#formatting-values), or no badge. So does a [display field](../forms/components/display/index.md#placeholder).
 * A row's [right-click menu](../tables/actions/context_menu.md) stays open while the mouse goes to it. It closed as soon as the mouse passed over another row, so it could be gone before your user got there.
-* On a Mac, a Ctrl+click, which opens a row's menu, no longer selects the row in a table with [`DragSelectRows()`](../tables/index.md#clicktoselect-doubleclick). Where the browser opened its own menu, every row the mouse then passed over was selected too.
+* On a Mac, a Ctrl+click opens a row's menu in Safari too. It closed as soon as the button was let go. In a table with [`DragSelectRows()`](../tables/index.md#clicktoselect-doubleclick), a Ctrl+click no longer selects the row as well.
+* The click after a drag over the rows (holding shift, or with `DragSelectRows()`) works. If the drag ended on another row than it started on, that click did nothing.
+* The [table's keys](../tables/index.md#keyboard-support) work after a row's box is ticked, and the arrows go on from that row. They did nothing until you clicked elsewhere, except in Safari.
 * A row action can open a form [without a driver](../tables/actions/row_actions.md#a-form-without-a-driver), to ask for a reason for example.
 * Acting on a record that someone else has deleted says "This record no longer exists. It may have been deleted.", and the table refreshes, so its row goes. It said "Page not found", and the row stayed.
 * Selecting a row no longer pushes the rows down. The page scrolls by as much as the bars above them take, so the next row is where your user saw it.
@@ -346,7 +348,7 @@ _On Iridium's `main` branch, and part of the next release. v0.4.0-alpha.2 doesn'
 * The collapsed sidebar has no line above its first group, and no empty row under the user's button. The initial in the user menu is a whole character, such as an "É" or an emoji with a skin tone.
 * Staying on a page at the browser's "Leave site?" keeps its live updates.
 * Iridium leaves `/favicon.ico` to your app when you register no [favicon](../customization/assets.md#favicon). An app with a route of its own there didn't start.
-* Printing a page prints all of it, without the navigation. On paper, a table's footer comes after its last row, and every sheet names all of its columns. The footer was printed over the last rows, and a sortable column had its name on the first sheet only. A page without the panel scrolls.
+* Printing a page prints all of it, without the navigation. On paper, a table's footer comes after its last row, and every sheet names all of its columns. The footer was printed over the last rows, and a sortable column had its name on the first sheet only. Ticks, switches, sliders and colours show on paper: they printed blank. A page without the panel scrolls.
 
 **Keyboard, screen readers and contrast**
 

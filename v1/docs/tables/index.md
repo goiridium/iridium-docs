@@ -206,6 +206,7 @@ lines until they arrive. The row you're looking at stays where it is while rows 
 ### Notes
 * There are no pagination options while infinitely scrolling.
 * The browser keeps a window of up to 10 pages, or 500 rows when pages are large. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back.
+* Printing the page prints the rows in that window, not every row. Give a table people print pages instead.
 * The scrollbar's length comes from the total your driver reports. A driver whose total only says whether there are more rows gets a scrollbar that grows as rows load.
 * [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, and keep the row you're looking at where it is.
 * Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
