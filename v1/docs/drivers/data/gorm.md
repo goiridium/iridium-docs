@@ -111,8 +111,11 @@ SQLite ignores case only for the letters A to Z, so a search for `émile` doesn'
 
 ```go
 clients := gormdriver.New[models.Client](db).
+	WithAfterSave(func(c *models.Client) {
+		// NameLower is the copy. Go knows the lower case of every letter.
+		db.Model(c).UpdateColumn("name_lower", strings.ToLower(c.Name))
+	}).
 	WithSearch("Name", func(q *gorm.DB, s driver.Search) *gorm.DB {
-		// NameLower is strings.ToLower(Name), set in a BeforeSave hook.
 		return q.Where("name_lower LIKE ?", "%"+strings.ToLower(s.Value)+"%")
 	})
 ```
