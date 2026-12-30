@@ -51,7 +51,7 @@ Both have a callback variant:
 
 ## Navigation
 Users move through the wizard with the Back and Next buttons at the bottom. Back is hidden on the first step, and on the last step Next
-is replaced by the wizard's Submit button.
+is replaced by the wizard's [Submit button](#submitting).
 
 The step markers at the top show progress (current, completed, upcoming). By default they only reopen steps the user has already reached,
 so users can go back to fix something but can't leap ahead. Markers work with the mouse and the keyboard (Enter or Space).
@@ -85,7 +85,11 @@ Without a `SubmitLabel` of its own, the wizard's Submit button takes the form's 
 <IridiumDemo id="wizard-form-submit-label" :min-height="300" />
 
 ## Submitting
-The wizard brings its own Submit button, shown on the last step, and hides the form's own footer, so there's only ever one Submit.
+When a wizard is the only one directly in your form's schema, it has the form's Submit button, on its last step, and the form leaves out its own footer. There's only ever one Submit.
+
+A wizard inside another layout, such as a [tab](./tabs.md), a [card](./card.md) or a [repeater's](./repeater.md) rows, has only Back and Next, and so have two wizards in one form. The form keeps its footer, whose Submit your users can reach from every step. Its label is the [form's](../../index.md#submitlabel-submittooltip): `SubmitLabel` on such a wizard has no button to name.
+
+In another wizard's step, a wizard has only Back and Next too: the outer one has the Submit.
 
 The Submit button isn't rendered where the form wouldn't show one (a [disabled](../../index.md#disabled) form, or a record's view page), or when the
 wizard itself is [disabled](./index.md#disabled). Users can still walk through every step to read it.

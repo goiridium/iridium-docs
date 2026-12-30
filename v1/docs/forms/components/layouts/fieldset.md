@@ -13,7 +13,7 @@ You can create a fieldset like so:
 For a list of common layout component methods, see [here](./index.md).
 
 ## Label
-You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset shows its name [in words](../fields/index.md#label).
+You can specify the label present in your fieldset (its `<legend>`) like so. Without one, the fieldset shows its name [in words](../fields/index.md#label), unless you [hide its border](#hide-border).
 
 ::: code-group
 <<< @/sandbox/layouts/fieldset.go#label{go} [static]
@@ -31,3 +31,5 @@ You can hide the border of your fieldset like so (though a [grid](./grid.md) may
 :::
 
 <IridiumDemo id="fieldset-hide-border" />
+
+A fieldset without its border has no padding, so its fields line up with the ones around it. It has a legend only when you give it a [label](#label).
