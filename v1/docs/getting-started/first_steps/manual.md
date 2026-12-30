@@ -41,9 +41,9 @@ package models
 import "time"
 
 type Appointment struct {
-    ID   uint
-    Name string
-    Date time.Time
+	ID   uint
+	Name string
+	Date time.Time
 }
 ```
 
@@ -62,25 +62,25 @@ A [driver](../../drivers/data/index.md) tells Iridium how to read and write your
 package appointments_resource
 
 import (
-    "time"
+	"time"
 
-    "my-app/models"
+	"my-app/models"
 
-    "github.com/goiridium/iridium/core/driver"
-    "github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
 )
 
 // The appointments, kept in memory while the app runs.
 var appointments = []models.Appointment{
-    {ID: 1, Name: "Planning meeting", Date: time.Now()},
-    {ID: 2, Name: "Design review", Date: time.Now().Add(24 * time.Hour)},
+	{ID: 1, Name: "Planning meeting", Date: time.Now()},
+	{ID: 2, Name: "Design review", Date: time.Now().Add(24 * time.Hour)},
 }
 
 var appointmentsDriver = slicedriver.New(&appointments, nil)
 
 // Driver is the driver every table, form and page of this resource uses.
 func Driver() driver.IDriver[models.Appointment] {
-    return appointmentsDriver
+	return appointmentsDriver
 }
 ```
 
@@ -119,18 +119,18 @@ Tables power the list page. Add a function returning your table to `resource.go`
 package appointments_resource
 
 import (
-    "my-app/models"
+	"my-app/models"
 
-    "github.com/goiridium/iridium/core/context/ctxpanel" // used in step 6
+	"github.com/goiridium/iridium/core/context/ctxpanel" // used in step 6
 )
 
 // ListTable lists the appointments.
 func ListTable() *AppointmentTable {
-    return Table(Driver()).
-        Columns(
-            TextColumn("Name"),
-            TextColumn("Date").DateTime(),
-        )
+	return Table(Driver()).
+		Columns(
+			TextColumn("Name"),
+			TextColumn("Date").DateTime(),
+		)
 }
 ```
 
@@ -145,11 +145,11 @@ Forms power the view, create, and edit pages:
 // RecordForm has two fields, bound to the appointment's
 // Name and Date properties.
 func RecordForm() *AppointmentForm {
-    return Form(Driver()).
-        Schema(
-            FormInput("Name").Required(),
-            FormTime("Date"),
-        )
+	return Form(Driver()).
+		Schema(
+			FormInput("Name").Required(),
+			FormTime("Date").ShowTime(),
+		)
 }
 ```
 
@@ -163,31 +163,31 @@ The generated file also has ready-made list, create, view, and edit pages. Hand 
 
 // New is the Appointments resource.
 func New() AppointmentResource {
-    // The edit page saves the form; the view page shows it read-only,
-    // with an Edit button that opens the edit page.
-    edit := EditPage(RecordForm())
-    view := ViewPage(RecordForm()).
-        HeaderActions(
-            RecordAction("Edit").Callback(func(ctx *ctxpanel.PanelPageRecord[models.Appointment]) error {
-                // {id} comes from the current request: on /appointments/7/view
-                // this is /appointments/7/edit.
-                url, err := edit.URL(ctx.Request)
-                if err != nil {
-                    return err
-                }
-                ctx.Redirect(url)
-                return nil
-            }),
-        )
+	// The edit page saves the form; the view page shows it read-only,
+	// with an Edit button that opens the edit page.
+	edit := EditPage(RecordForm())
+	view := ViewPage(RecordForm()).
+		HeaderActions(
+			RecordAction("Edit").Callback(func(ctx *ctxpanel.PanelPageRecord[models.Appointment]) error {
+				// {id} comes from the current request: on /appointments/7/view
+				// this is /appointments/7/edit.
+				url, err := edit.URL(ctx.Request)
+				if err != nil {
+					return err
+				}
+				ctx.Redirect(url)
+				return nil
+			}),
+		)
 
-    return Resource("Appointments").
-        Pages(
-            // The list page shows your table; clicking a row opens the view page
-            ListPage(ListTable().ClickRecordPage(view)),
-            CreatePage(RecordForm()),
-            view,
-            edit,
-        )
+	return Resource("Appointments").
+		Pages(
+			// The list page shows your table; clicking a row opens the view page
+			ListPage(ListTable().ClickRecordPage(view)),
+			CreatePage(RecordForm()),
+			view,
+			edit,
+		)
 }
 ```
 
@@ -206,35 +206,35 @@ touch iridium/panels/admin_panel.go
 package panels
 
 import (
-    "net/http"
+	"net/http"
 
-    "my-app/iridium/resources/appointments_resource"
+	"my-app/iridium/resources/appointments_resource"
 
-    "github.com/goiridium/iridium/core/page/example"
-    "github.com/goiridium/iridium/core/panel"
-    "github.com/goiridium/iridium/network/middleware"
+	"github.com/goiridium/iridium/core/page/example"
+	"github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 )
 
 func NewAdminPanel(mux *http.ServeMux) *panel.Panel {
-    return panel.New(mux).
-        ID("admin").
-        Path("admin"). // served under /admin
-        PanelItems(
-            example.GetDefaultDashboard(), // a starter dashboard at /admin
-            appointments_resource.New(), // your resource <---
-        ).
-        // Runs on every route of the panel
-        Middleware(
-            middleware.Recovery,
-            middleware.SecurityHeaders,
-            middleware.CSRF,
-        ).
-        // Runs on the panel's pages, and on its "not found" answers
-        PanelMiddleware(
-            middleware.Compression,
-            middleware.Spa,
-            middleware.ErrorPages,
-        )
+	return panel.New(mux).
+		ID("admin").
+		Path("admin"). // served under /admin
+		PanelItems(
+			example.GetDefaultDashboard(), // a starter dashboard at /admin
+			appointments_resource.New(),   // your resource <---
+		).
+		// Runs on every route of the panel
+		Middleware(
+			middleware.Recovery,
+			middleware.SecurityHeaders,
+			middleware.CSRF,
+		).
+		// Runs on the panel's pages, and on its "not found" answers
+		PanelMiddleware(
+			middleware.Compression,
+			middleware.Spa,
+			middleware.ErrorPages,
+		)
 }
 ```
 
@@ -254,31 +254,31 @@ Finally, create your app in `main.go`, register the panel, and serve it.
 package main
 
 import (
-    "log"
-    "net/http"
-    "os"
+	"log"
+	"net/http"
+	"os"
 
-    "my-app/iridium/panels"
+	"my-app/iridium/panels"
 
-    "github.com/goiridium/iridium/config"
-    "github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/iridium"
 )
 
 func main() {
-    cfg := config.New()
-    cfg.AppName = "My App"
-    cfg.AppEnv = config.EnvDevelopment
-    cfg.AppKey = os.Getenv("APP_KEY")
-    cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
+	cfg := config.New()
+	cfg.AppName = "My App"
+	cfg.AppEnv = config.EnvDevelopment
+	cfg.AppKey = os.Getenv("APP_KEY")
+	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-    app, err := iridium.NewApp(cfg) // an error names what the config is missing
-    if err != nil {
-        log.Fatal(err)
-    }
-    mux := http.NewServeMux()
-    if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
-        log.Fatal(err)
-    }
+	app, err := iridium.NewApp(cfg) // an error names what the config is missing
+	if err != nil {
+		log.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 

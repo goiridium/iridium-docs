@@ -14,7 +14,7 @@ import Sponsors from './.vitepress/theme/components/Sponsors.vue'
 // The view, create and edit pages
 Form(d).Schema(
     FormInput("Name").Required(),
-    FormTime("Date"),
+    FormTime("Date").ShowTime(),
 )
 
 // The list page

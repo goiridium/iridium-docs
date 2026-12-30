@@ -51,9 +51,9 @@ package models
 import "time"
 
 type Appointment struct {
-    ID   uint
-    Name string
-    Date time.Time
+	ID   uint
+	Name string
+	Date time.Time
 }
 ```
 
@@ -100,7 +100,7 @@ func RecordForm() *AppointmentForm {
 	return Form(Driver()).
 		Schema(
 			FormInput("Name").Required(),
-			FormTime("Date"),
+			FormTime("Date").ShowTime(),
 		)
 }
 
@@ -122,15 +122,15 @@ Add the resource to `PanelItems` in `iridium/panels/admin_panel.go`:
 ```go
 // iridium/panels/admin_panel.go
 import (
-    // ...
-    "my-app/iridium/resources/appointments_resource"
+	// ...
+	"my-app/iridium/resources/appointments_resource"
 )
 
 // ...
-        PanelItems(
-            example.GetDefaultDashboard(),
-            appointments_resource.New(),
-        ).
+		PanelItems(
+			example.GetDefaultDashboard(),
+			appointments_resource.New(),
+		).
 ```
 
 ## 7. Serve the panel
@@ -141,31 +141,31 @@ Write `main.go`:
 package main
 
 import (
-    "log"
-    "net/http"
-    "os"
+	"log"
+	"net/http"
+	"os"
 
-    "my-app/iridium/panels"
+	"my-app/iridium/panels"
 
-    "github.com/goiridium/iridium/config"
-    "github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/iridium"
 )
 
 func main() {
-    cfg := config.New()
-    cfg.AppName = "My App"
-    cfg.AppEnv = config.EnvDevelopment
-    cfg.AppKey = os.Getenv("APP_KEY")
-    cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
+	cfg := config.New()
+	cfg.AppName = "My App"
+	cfg.AppEnv = config.EnvDevelopment
+	cfg.AppKey = os.Getenv("APP_KEY")
+	cfg.AppEncryptionKey = os.Getenv("APP_ENCRYPTION_KEY")
 
-    app, err := iridium.NewApp(cfg) // an error names what the config is missing
-    if err != nil {
-        log.Fatal(err)
-    }
-    mux := http.NewServeMux()
-    if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
-        log.Fatal(err)
-    }
+	app, err := iridium.NewApp(cfg) // an error names what the config is missing
+	if err != nil {
+		log.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	if err := app.RegisterPanels(panels.NewAdminPanel(mux)).Serve(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
