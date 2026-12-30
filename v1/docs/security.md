@@ -96,7 +96,7 @@ Leave [`AppEnv`](./getting-started/global_config.md#environment) unset (or set i
 Sign-ins are protected against password guessing with [login throttling](./authentication/logins/login_page.md#login-throttling). Behind a proxy or load balancer, set [`TrustedProxies`](./getting-started/global_config.md#trusted-proxies) so it counts your users rather than your proxy.
 
 ## Logging Users out
-Use the base context's `LogoutUser` method to log users out. It clears the session cookie in that browser, replaces the CSRF token, and (for an htmx request) clears what the panel saved in the browser for the user, like each table's search and filters.
+Use the base context's `LogoutUser` method to log users out. It clears the session cookie in that browser, replaces the CSRF token, and (for an htmx request) clears what the panel saved in the browser for the user, like each table's search and filters. The browser's other tabs stop receiving the user's notifications and live updates.
 
 It doesn't revoke the session: sessions live only in the cookie, so a copy of it taken earlier keeps working until it expires. Keep [`SessionMaxAge`](./getting-started/global_config.md#session-lifetime) short, and rotate your `AppKey` to sign everyone out after a suspected leak. See [signing out](./authentication/logins/user_auth.md#signing-out).
 

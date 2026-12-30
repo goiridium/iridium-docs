@@ -158,7 +158,7 @@ Your log has two lines about it. The `debug` one, shown once you set `InternalLo
 `checkpoint_authentication` means one of:
 * **The session cookie didn't come back.** In production, cookies are `Secure`, so a browser drops them over plain HTTP (browsers make an exception for `localhost`, except Safari). Serve your app over HTTPS, or set `AppEnv` to `config.EnvDevelopment` for local work. See [the next section](#signing-in-sends-me-back-to-the-login-page).
 * **Your keys changed** since the form was opened: new keys at a restart, or several instances that don't share the same keys.
-* **The user signed in or out** (in another tab, say) since the form was opened.
+* **Someone else signed in** on that browser (in another tab, say) since the form was opened, or it was opened before anyone had signed in. The same user signing in again [carries on with it](authentication/logins/user_auth.md#when-a-session-ends).
 * **The form was left open too long:** idle (no live request or submit) for more than `FormStateTokenLifetime` (8 hours), or open for more than `FormStateDraftLifetime` (24 hours) in all.
 
 Reloading the page starts the form over with a fresh token. The other two messages from the same check are `Form state is too large. Reload it to continue.` (the form as a whole went over [`FormStateLimits`](forms/advanced.md#configuration): too many values or rows, or too much text) and `Form state is unavailable. Contact an administrator.` (a configuration problem, check the log).
@@ -175,7 +175,7 @@ Two fields have the same name at the same level (two `FormInput("Name")` in one 
 A `POST` came without the token `middleware.CSRF` expects, and got a 403:
 * Your own `fetch` calls (or plain HTML forms) have to send the `X-CSRF-Token` header themselves. Iridium only adds it to htmx requests.
 * The CSRF cookie was dropped, for the same reasons as the session cookie above (a `Secure` cookie over plain HTTP).
-* The user signed in or out in another tab, which replaces the token. Reloading the page fixes it.
+* Someone else signed in, in another tab, or the page was opened before anyone had signed in: signing in replaces the token. Reloading the page fixes it. The same user signing in again gets theirs back.
 
 See [CSRF](security.md#csrf).
 

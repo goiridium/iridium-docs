@@ -36,7 +36,7 @@ func loginForm() *AccountForm {
 			FormInput("Password").Password().Required().Autocomplete("current-password").
 				Attributes(templ.Attributes{"x-on:" + loginRefused + ".window": "clear"}),
 		).
-		SubmitLabel("Sign in").
+		SubmitLabel("Log in").
 		DisableSuccessNotification().
 		RerenderAfterSubmit(). // a refused sign-in keeps the email they typed
 		Action(func(ctx *ctxform.FormSubmit[Account]) error {

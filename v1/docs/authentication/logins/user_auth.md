@@ -112,7 +112,8 @@ Put `middleware.RequireUserAccount` in your panel's `AuthMiddleware`:
 
 `RequireUserAccount` runs on every route of the panel, except pages marked `SkipAuth()` (like the login page). For each request it:
 * asks your guard who the user is: with `sessionguard`, it reads the session cookie, and checks it hasn't expired and its user still exists (through your provider's `FindByID`),
-* sends anyone else to `<panel>/login`, asking it to come back to the page they wanted once they sign in (a redirect, or an `HX-Redirect` for htmx requests),
+* sends anyone else to `<panel>/login`, asking it to come back to the page they wanted once they sign in (a redirect, or an `HX-Redirect` for htmx requests), unless [something they typed isn't saved](#when-a-session-ends),
+* answers a request that isn't for a page, such as a file upload or your own script's `fetch`, with a 401 and "Your session ended. Log in again to carry on." (`errors.session_ended`), which an upload field shows beside the file,
 * keeps an active user's session going (see [Sessions](#sessions)),
 * stops browsers caching the page (`Cache-Control: no-store`), so the back button can't show it after signing out.
 
@@ -136,7 +137,9 @@ For checks you reuse, put them in methods on your user type: see [Authorization]
 
 <<< @/sandbox/auth/panel.go#user-menu{go}
 
-It clears the session cookie in that browser, rotates the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an htmx request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the keys that start with `iridium:<cookie prefix>table-state:` (`iridium:ir-table-state:` unless you set a [prefix](../../getting-started/global_config.md#cookie-prefix)) from `localStorage` itself.
+It clears the session cookie in that browser, replaces the CSRF token, and tells the page to forget what the panel saved for the user (each table's search, filters and sorts). That last part only happens for an htmx request, which menu actions are. If you sign out with a plain form post or link instead, the saved table states stay in the browser for the next person, unless your signed-out page removes the keys that start with `iridium:<cookie prefix>table-state:` (`iridium:ir-table-state:` unless you set a [prefix](../../getting-started/global_config.md#cookie-prefix)) from `localStorage` itself.
+
+The browser's other tabs are signed out with it: they stop receiving the user's notifications and live updates, and [go to the login page](#when-a-session-ends) when they next ask your server for something.
 
 :::warning Signing out doesn't revoke the session
 Sessions are only stored in the cookie. A copy of the cookie taken before signing out (from a stolen laptop, a backup, ...) keeps working until it expires.
@@ -154,7 +157,9 @@ The cookie is `HttpOnly` and `SameSite=Strict`, and `Secure` unless [`AppEnv`](.
 The cookies are named `ir-session` (the session), `ir-csrf` (the CSRF token) and `ir-anon-id` (a visitor who isn't signed in). Browsers keep cookies per host name, not per port, so two Iridium apps on one host (`127.0.0.1:3000` and `127.0.0.1:4000`) overwrite each other's, and signing in to one signs you out of the other. Give each app its own [`CookiePrefix`](../../getting-started/global_config.md#cookie-prefix).
 
 ### Keeping active users signed in
-`sessionguard` keeps a working user signed in: each request through `RequireUserAccount` renews the session for another `SessionMaxAge` once half of it has passed. So an idle user is signed out `SessionMaxAge` after their last request, and a working one isn't, up to a cap of 24 hours after signing in. Only a session the guard accepted is renewed; an expired one is never revived.
+`sessionguard` keeps a working user signed in: each request they make through `RequireUserAccount` renews the session for another `SessionMaxAge` once half of it has passed. So someone who leaves is signed out within `SessionMaxAge`, and someone at work isn't, up to a cap of 24 hours after signing in. Only a session the guard accepted is renewed; an expired one is never revived.
+
+A request that a page makes by itself doesn't count: a [polled table](../../tables/index.md#polling) or a [live](../../tables/live.md) one that's left open overnight is at the login page in the morning. So is a screen nobody touches, such as a wall display. Give that a longer `SessionMaxAge`, and a longer `MaxLifetime` (below).
 
 Renewing is a trade-off: a copied cookie that keeps being used keeps working. That's what the cap is for: renewal stops there, and the session then expires as usual. Change either on the guard:
 
@@ -172,4 +177,13 @@ cfg.Guard = sessionguard.New(Users{}).
 | `MaxLifetime(d)` | 24 hours | The longest a session lasts from sign-in. `sessionguard.NoLifetimeLimit` removes the cap; only do that where a stolen cookie is an acceptable risk |
 | `NoRefresh()` | | Sessions keep the lifetime they were issued with: a user is signed out `SessionMaxAge` after signing in, however active |
 
-Requests that don't pass through `RequireUserAccount`, like an open [SSE](../../forms/sse.md) stream or a `SkipAuth` page, don't renew the session. A guard of your own renews sessions by implementing `guard.Refresher`.
+Requests that don't pass through `RequireUserAccount`, like an open [SSE](../../forms/sse.md) stream or a `SkipAuth` page, don't renew the session. A guard of your own renews sessions by implementing `guard.Refresher`, which isn't called for the requests a page makes by itself either. Those carry the header `X-Iridium-Background: true`: send it too from a script of yours that polls.
+
+### When a session ends
+A page that's still open when its user is no longer signed in, because their session ended or they signed out in another tab, goes to the login page when it next asks your server for something.
+
+If something typed on it isn't saved, it stays open instead, unless they follow a link. It says "You are no longer logged in", with a link that opens the login page in a new tab. Once they've logged in there, they come back and save.
+
+That works because the same user, signing in again on that browser, carries on where they were: the forms they left open in other tabs still save, too. If someone else signs in first, the last user's open pages are refused, and what was typed on them is lost.
+
+A middleware of your own that sends htmx requests to a login page gets the same by setting the header `X-Iridium-Sign-In: true` (`routes.SignInHeader`, from `github.com/goiridium/iridium/network/routes`) beside `HX-Redirect`.

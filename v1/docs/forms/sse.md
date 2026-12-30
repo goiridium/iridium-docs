@@ -120,5 +120,5 @@ A stream past either cap is refused with a `503`. A setting left at `0` takes it
 middleware again, so a user whose session expired or who lost access stops receiving events and their page reconnects (to the login page, for an expired session).
 Middleware with side effects, like counting visits, runs for these checks too.
 
-The check uses the cookie the stream opened with, so signing out in one tab doesn't end another tab's stream right away. That tab reconnects as signed out
-when it's next shown, or when its cookie expires.
+Signing out in one tab ends the streams of the browser's other tabs as well, a second after its next request (as a rule, the one for the login page). They reconnect as signed out, or as whoever signs in next.
+A copy of the session cookie in another browser keeps its own stream, until the session it opened with ends.

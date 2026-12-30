@@ -396,7 +396,7 @@ With the GORM driver, the selected records are loaded with one `IN` query holdin
 
 How long a signed-in session lasts. Sessions are stored entirely in cookies, so signing out doesn't revoke a copied cookie; it stays valid until this lifetime ends.
 
-With Iridium's session guard, an active user's session is renewed for another `SessionMaxAge` as they work, up to 24 hours after signing in. See [keeping active users signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in) to change that.
+With Iridium's session guard, an active user's session is renewed for another `SessionMaxAge` as they work, up to 24 hours after signing in. A page that polls while nobody is there doesn't count as work, so for a screen nobody touches, such as a wall display, raise both this and the guard's `MaxLifetime`. See [keeping active users signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in).
 
 ---
 

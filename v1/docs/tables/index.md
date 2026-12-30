@@ -228,6 +228,8 @@ Here sales come in every couple of seconds, and the table picks them up by polli
 
 :::tip
 Polling asks the server for your table every few seconds whether anything changed or not. To refresh only when something did, see [live tables](./live.md).
+
+Neither keeps a user who has left [signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in).
 :::
 
 ## Empty State

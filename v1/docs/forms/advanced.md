@@ -14,7 +14,7 @@ A file upload and a remote-search select have small routes of their own beneath 
 Iridium doesn't keep a form's draft on the server between requests. Each render puts the whole draft in a hidden `_iridium_state` field, as a token:
 
 * **Encrypted.** The token is sealed with XChaCha20-Poly1305 under a key derived (with HKDF-SHA256) from your `AppEncryptionKey`, which is never used directly. The browser can't read or change anything inside it.
-* **Bound.** The token is tied to the form, its route values, its panel, its operation (`create`, `edit`, `view`), its record, the signed-in user and the browser's session. A token taken from one of these doesn't open for another: it can't be replayed against a different record, by a different user, or after they sign out.
+* **Bound.** The token is tied to the form, its route values, its panel, its operation (`create`, `edit`, `view`), its record, the signed-in user and the browser's session. A token taken from one of these doesn't open for another: it can't be replayed against a different record, by a different user, or while its user is signed out. It opens again once the same user [signs back in](../authentication/logins/user_auth.md#when-a-session-ends) on that browser.
 * **Short-lived.** Every response issues a fresh token, valid for `FormStateTokenLifetime` (8 hours by default). A form can be kept going that way for at most `FormStateDraftLifetime` (24 hours) from its first render.
 
 Because the state travels with the form, any instance of your app can serve any request, as long as every instance shares the same keys. See [Deployment](../deployment/index.md).
