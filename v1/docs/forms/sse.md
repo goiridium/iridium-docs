@@ -47,7 +47,8 @@ When a form receives its refresh event, it posts its current values back to the 
 So to show new data, compute it in a callback rather than relying on a field's starting value.
 
 Several refreshes sent to the same form in a burst reach each browser once. A browser tab that's hidden closes its stream, and when it's shown
-again (or comes back online) it reconnects and refreshes the forms and tables on its page, since the events it missed are gone.
+again (or comes back online) it reconnects and refreshes the forms and tables on its page, since the events it missed are gone. One sent while
+a page is still opening reaches its forms and tables once the page has loaded.
 
 ## Addressing forms
 ### ID
