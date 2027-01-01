@@ -1,8 +1,8 @@
 # Install
 
 ## Requirements
-* A [Laravel for Go](https://github.com/laravel/go-framework) app on `go.laravel.com` v0.4.0 or newer
-* Iridium v0.4.0-alpha.2 or newer, which `go get` brings in with the plugin
+* A [Laravel for Go](https://github.com/laravel/go-framework) app on `go.laravel.com` v0.7.0 or newer
+* Iridium v0.4.1-alpha.3 or newer, which `go get` brings in with the plugin
 
 ## With the installer
 ```sh
@@ -105,8 +105,8 @@ laravel iridium:install --skill
 git clone https://github.com/goiridium/iridium-laravel
 cd iridium-laravel/demo
 cp .env.example .env
-go build . && ./app key:generate
 # in .env: DATABASE_URL=sqlite:storage/database.sqlite, SERVER_PORT=8410
+go build . && ./app key:generate
 ./app migrate && ./app db:seed && ./app serve
 ./app queue:work   # in another terminal: runs the queued jobs; the seeded ones for draft posts fail
 ```

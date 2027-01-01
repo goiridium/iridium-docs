@@ -17,7 +17,7 @@ func TestAdminsSeeThePosts(t *testing.T) {
 Iridium's forms and actions post as htmx does. Load the page first, then post with `HX-Request: true` and the `X-CSRF-Token` header the page's response carried.
 
 ## Toasts and refreshes
-Toasts and refreshes go over the user's event stream, not the response. To see them in a test, give the app's broker a relay function. It receives each message as it's sent:
+Toasts and refreshes go over the user's event stream. (The response to an htmx request [carries its toasts](../docs/notifications/index.md#how-notifications-reach-the-browser) too, but encoded in a comment.) To see them in a test, give the app's broker a relay function. It receives each message as it's sent:
 
 ```go
 broker := admin.App().Broker()
@@ -37,6 +37,6 @@ t.Cleanup(func() { broker.Relay(nil) })
 `iridiumtest.NewFakeS3(t, bucket)` is an in-memory bucket. Its `Env()` points the `s3` disk at it.
 
 ## One app per process
-Iridium is built once per process, from the first client's settings, and every client mounts that app. Tests that need other plugin settings go in a package of their own.
+The plugin builds the Iridium app once per process, from the first client's settings, and every client mounts that app. Tests that need other plugin settings go in a package of their own.
 
 A GORM pool (`WithGORM`) can't see a test's transaction. Test `gormdriver` panels with `laraveltest.New` on a migrated database file, without `RefreshDatabase`.

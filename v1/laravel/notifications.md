@@ -13,13 +13,17 @@ var admin = iridiumlaravel.New(panels.NewAdminApp).
 It also registers the `iridium` channel with Laravel's notifications, so Laravel code reaches a user's inbox and the pages they have open with a `Message`:
 
 ```go
-notification.Messages{Channels: []any{iridiumlaravel.Message{
-	Title: "Your posts are live",
-	Type:  "success",
-	Inbox: true,
-	Toast: true,
-}}}
+func (n PostsPublished) Messages(ctx context.Context, u *models.User) (notification.Messages, error) {
+	return notification.Messages{Channels: []any{iridiumlaravel.Message{
+		Title: lang.Get(ctx, "Your posts are live"),
+		Type:  "success",
+		Inbox: true,
+		Toast: true,
+	}}}, nil
+}
 ```
+
+`lang.Get` is Laravel's. It translates the title into the language of the user who gets it, if your user model has [`PreferredLocale()`](https://laravel.com/go/docs/localization#user-preferred-locales).
 
 | Field | |
 |---|---|

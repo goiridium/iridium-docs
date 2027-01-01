@@ -176,7 +176,7 @@ Form(posts).Schema(
 	}
 	return ctx.SetStateValue("TagIDs", formstate.Present(ids...))
 }).Action(func(ctx *ctxform.FormSubmit[models.Post]) error {
-	picked, _ := ctx.State().Get("TagIDs") // first: Save resets the fields a post doesn't have
+	picked, _ := ctx.State().Get("TagIDs")
 	post, err := ctx.Save()
 	if err != nil {
 		return err
@@ -192,7 +192,7 @@ Form(posts).Schema(
 })
 ```
 
-Read the picks before `ctx.Save()`, which resets every field your model doesn't have. The links are a second save, so the post's other fields are already saved if it fails.
+The links are a second save, so the post's other fields are already saved if it fails.
 
 ## Panels on GORM
 Panels still on Iridium's `gormdriver` need a GORM pool. `WithGORM()` opens one on `DATABASE_URL` through Laravel's own driver (SQLite or Postgres), so both pools share Laravel's settings, and writes timestamps in UTC as Laravel does:

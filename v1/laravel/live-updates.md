@@ -58,6 +58,6 @@ With the relay:
 
 A one-off command runs no ticks. The plugin's own updates (`Live`, `Track`, `Refresh`) are written at once there. If a command sends to Iridium's broker directly, call `Refresh(ctx)` with no FEIDs at its end.
 
-Each browser tab showing a panel holds a connection open, which counts against Laravel's `SERVER_MAX_CONNECTIONS` and Iridium's `MaxStreams`.
+Each browser tab showing a panel holds a connection open, which counts against Laravel's `SERVER_MAX_CONNECTIONS` and Iridium's [`Streams.Max`](../docs/forms/sse.md#stream-limits).
 
 The relay is the database only for now. A Redis relay can follow when an app needs lower latency.

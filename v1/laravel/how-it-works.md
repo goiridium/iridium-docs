@@ -1,5 +1,5 @@
 # How it works
-Laravel registers its packages in every process: the server, queue workers, each command, and once more inside `laravel.Migrations`. Iridium allows one app per process, so the plugin builds the app on the first `Register` and mounts it on every `Register`.
+Laravel registers its packages in every process: the server, queue workers, each command, and once more inside `laravel.Migrations`. The plugin serves one Iridium app per process: it builds the app on the first `Register` and mounts it on every `Register`.
 
 ## Building
 On the first `Register`, the plugin:
@@ -7,6 +7,7 @@ On the first `Register`, the plugin:
 1. Fills in the Iridium settings your builder left at their defaults, from Laravel's:
    * `AppKey` and `AppEncryptionKey`, two separate keys derived (HKDF) from `APP_KEY`;
    * the app name, from `APP_NAME`;
+   * the panels' language, from `APP_LOCALE` (see [Language](#language));
    * the environment, through Iridium's `config.ParseEnv`: `local` is development, `testing` is test, `staging` is staging, anything else is production;
    * UTC as the time zone, storage paths under Laravel's base path, and the log level.
 
@@ -55,6 +56,15 @@ RowAction("Delete").
 ```
 
 For a Laravel API that takes the request itself, `iridiumlaravel.WebRequest(ctx)` returns the `*web.Request`.
+
+## Language
+`APP_LOCALE` is the panels' language too. Iridium's own text (buttons, table controls, error pages) uses it if it's one of [Iridium's languages](../docs/customization/translations.md), and English if not. Laravel's messages, such as your form structs', are in it where your app's [`lang` files](https://laravel.com/go/docs/localization) translate them.
+
+To give each reader their own language, set it for both:
+* **Iridium's text:** list the [`Lang` middleware](../docs/customization/translations.md#per-reader-language) first in your panel's `PanelMiddleware`. It reads `GetLocale() string` from your user model, if that is [the user in callbacks](./sign-in.md#the-user-in-callbacks).
+* **Laravel's messages:** [set the request's language](https://laravel.com/go/docs/localization#choosing-the-language-of-a-request) in a middleware of Laravel's `Web` group, after `auth.Session`.
+
+The plugin's sign-in page is all in the request's language, Iridium's text on it included.
 
 ## What Laravel's middleware does to Iridium
 * `TrimStrings` and `ConvertEmptyStrings` don't touch Iridium's input. They change Laravel's parsed input, not the raw request Iridium reads.

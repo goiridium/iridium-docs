@@ -13,14 +13,14 @@ m.Web.Append(auth.Session[models.User]{})
 
 A Laravel logout, a changed password, or a user your `Users` provider no longer finds takes effect on the next request.
 
-The plugin serves a sign-in page at each panel's `/login`, throttled with Laravel's rate limiter. The user menu's "Log out" ends the Laravel session through a signed link.
+The plugin serves a sign-in page at each panel's `/login`, throttled with Laravel's rate limiter and in the request's [language](./how-it-works.md#language). The user menu's "Log out" ends the Laravel session through a signed link.
 
 ### Options
 ```go
 admin := iridiumlaravel.New(panels.NewAdminApp).SignInWithLaravel[models.User](
 	iridiumlaravel.Only(policies.AccessAdmin()),
 	iridiumlaravel.VerifiedEmail(),
-	iridiumlaravel.SignInLimit(rate.PerMinute(5)),
+	iridiumlaravel.SignInLimit(rate.PerHour(20)),
 )
 ```
 
@@ -30,7 +30,14 @@ admin := iridiumlaravel.New(panels.NewAdminApp).SignInWithLaravel[models.User](
 | `Only(ability)` | Admit only the users a Laravel ability allows, such as admins |
 | `VerifiedEmail()` | Admit only users who verified their email address |
 | `NameAsLogin()` | Name the first panel's sign-in page `login`, so the app's own pages sign in there too |
-| `SignInLimit(rate.PerMinute(n))` | How many failed sign-ins an email address may have from one IP address. The default is 5 a minute |
+| `SignInLimit(rate.PerHour(n))` | Limit the failed sign-ins an email address may have from one IP address (or one IPv6 /64 network). This adds to Laravel's own limit of 5 a minute, which always applies and counts the app's logins too |
+
+With `UseAppLogin()`, limiting sign-ins and asking for a two-factor code are your login handler's job. Laravel's `auth.Attempt` does both.
+
+### Two-factor authentication
+Users who turned on Laravel's [two-factor authentication](https://laravel.com/go/docs/two-factor-authentication) enter their password on the panel's sign-in page, and their code on your app's own page for it: the route named `two-factor.challenge`, which Laravel requires once your user model supports two-factor. There's nothing to add for the panels. When that page's handler ends with `auth.RedirectIntendedRoute`, as in Laravel's docs, it sends the user back to the panel page they asked for.
+
+They have ten minutes to enter the code. After that, the page in Laravel's docs sends them to the route named `login`. If your app has no login page of its own, add `NameAsLogin()`, so that's the panel's sign-in page.
 
 ### Remember me
 The sign-in page's "Remember me" is Laravel's. Its cookie signs the user back in, to the app and the panels alike, for 400 days. To shorten that:
@@ -64,7 +71,7 @@ func (u *User) GetID() string { return user.FormatID(u.ID) }
 ```
 
 ```go
-me, err := ctx.UserAs[*models.User]()
+me, ok := ctx.UserAs[*models.User]()
 ```
 
 Otherwise the user is a `*iridiumlaravel.User[models.User]`. Laravel's own `auth.User[models.User](ctx.GetRequest().Context())` works in either case.
@@ -77,6 +84,8 @@ iridiumlaravel.New(panels.NewAdminApp).Users(users)
 ```
 
 Signing in to the panels doesn't sign in to the app, and the other way round. Laravel's bcrypt hashes verify in Iridium. Rotating `APP_KEY` signs everyone out of the panels. Iridium's session guard rolls a session forward while the user works. Tune it through `admin.Config().Guard.(*sessionguard.Guard)` (`RefreshWindow`, `MaxLifetime`, `NoRefresh`).
+
+Iridium's sign-in asks for a password only, so `Users` refuses anyone who turned on Laravel's two-factor authentication. Their password fails like a wrong one, and your log says why. Turning it on also ends the sessions they have open in the panels. If your users can turn it on, use `SignInWithLaravel`.
 
 ## Asking for the password again
 `ConfirmPassword[T]()` is a field for an action's modal form. It accepts only the signed-in user's own password, checked with Laravel's `hash.Check` and throttled in Laravel's cache. Use it before something destructive:
@@ -103,5 +112,5 @@ page.NewHeaderRecordAction[models.Post]("Delete", d).
 ```
 
 :::warning
-An open event stream outlives a Laravel logout until it reconnects. See [Known gaps](./known-gaps.md).
+A page left open can go on getting live updates after its user logged out of the app. See [Known gaps](./known-gaps.md#event-streams-after-a-logout).
 :::
