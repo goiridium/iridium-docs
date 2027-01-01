@@ -61,6 +61,10 @@ Reviewed:  2026-12-15, bumped to v0.4.0-alpha.2: each change since alpha.1
            the CSP mode notes (configuration, security, best practices)
            follow Alpine 3.17's CSP build; the Versions page has the
            release's entry; the sandbox is rebuilt on v0.4.0-alpha.2.
+Added:     2026-12-16, the Laravel section (v1/laravel), checked against
+           goiridium/iridium-laravel's main (8588a41), on Laravel Go v0.4.0
+           and Iridium v0.4.0-alpha.2. The plugin has no tags yet, so check
+           the section against its main when any of them moves.
 Reviewed:  2026-12-30, bumped to v0.4.1-alpha.1, a large release of fixes
            with many small breaking changes. Its entry on the Versions page
            starts with what to change when upgrading, and every page it
@@ -73,6 +77,15 @@ Reviewed:  2026-12-31, v0.4.1-alpha.2 and v0.4.1-alpha.3, two small releases of
            fixes: their entries on the Versions page, and how live and
            infinite tables and live forms keep up with the data. The sandbox
            stays on v0.4.1-alpha.1: its examples use nothing newer.
+Reviewed:  2027-01-01, the Laravel section, checked against
+           goiridium/iridium-laravel's main (8f7b48b), on Laravel Go v0.7.0
+           and Iridium v0.4.1-alpha.3. New: two-factor sign-in, the panels'
+           language, flags decided per user, failing widgets in the error
+           reports. Corrected: event streams after a logout, the sign-in
+           limit, one app per process (the plugin's limit, not Iridium's),
+           and the demo's steps. Every Go sample was compiled, the installer's
+           and the demo's steps followed, and the tag forms, flags, tests and
+           notification run.
 
 The sandbox (sandbox/go.mod) builds the live examples against an earlier release:
     github.com/goiridium/iridium v0.4.1-alpha.1

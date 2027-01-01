@@ -7,6 +7,8 @@ There's no special plugin API to learn. A plugin uses the same extension points 
 * [overriding](../advanced/overriding/index.md) Iridium's own views and resolvers;
 * [registered assets](../customization/assets.md) for the CSS and JS a plugin's components need. Namespace them with `Package` (see [assets for a plugin](../customization/assets.md#assets-for-a-plugin)) so they never clash with the app's or another plugin's.
 
+The [plugin directory](https://goiridium.dev/plugins) lists plugins you can use today. [Iridium for Laravel](../../laravel/index.md), which serves your panels inside a Laravel for Go app, has its own section in these docs.
+
 To share a plugin with the community, post it in [GitHub Discussions](https://github.com/goiridium/iridium/discussions).
 
 ## Creating a Plugin

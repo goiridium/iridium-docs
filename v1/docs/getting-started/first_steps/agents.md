@@ -21,6 +21,8 @@ To read it in your browser, it's [on GitHub](https://github.com/goiridium/iridiu
 
 It opens with a short guide (keys, app layout, generated helpers, drivers, access control, saving, errors users see, live updates, middleware and testing, upgrading), walks through each part of Iridium, and ends with the mistakes to avoid. Next to it in the module are `test/e2e/server/resources` (a working app that uses nearly every feature) and `MIGRATING.md` (the breaking changes in each release, for upgrades).
 
+Is your app a [Laravel for Go](../../../laravel/index.md) app? The Laravel plugin has [a guide of its own](../../../laravel/install.md#with-a-coding-agent), which its installer writes into the app.
+
 ## Point your agent at it
 Agents don't go looking in the Go module cache on their own. Tell them about the guide in the instructions file your agent loads at the start of every session: `CLAUDE.md` for Claude Code, `AGENTS.md` for the agents that read that one. To keep a single copy, write it in `AGENTS.md` and give Claude Code a `CLAUDE.md` holding just the line `@AGENTS.md`.
 
