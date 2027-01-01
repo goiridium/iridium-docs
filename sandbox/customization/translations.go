@@ -88,11 +88,11 @@ func userLocalePanel(mux *http.ServeMux) *panel.Panel {
 	return panel.New(mux).
 		ID("admin").
 		Path("admin").
-		PanelMiddleware(middleware.Spa).
-		AuthMiddleware(
-			middleware.RequireUserAccount,
-			middleware.Lang, // after authentication, so it sees the user
-		)
+		PanelMiddleware(
+			middleware.Lang, // finds the signed-in user itself; before Spa
+			middleware.Spa,
+		).
+		AuthMiddleware(middleware.RequireUserAccount)
 	// #endregion lang-auth
 }
 

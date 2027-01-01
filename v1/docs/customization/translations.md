@@ -42,13 +42,9 @@ Give your user model a `GetLocale() string` method (the optional `user.LocalePro
 
 <<< @/sandbox/customization/translations.go#user-locale{go}
 
-`Lang` only sees the user once they're authenticated, so it has to run after your auth middleware:
+`Lang` asks your [guard](../authentication/logins/user_auth.md#setting-the-guard) who the user is, so it doesn't have to wait for your auth middleware. Keep it before `Spa` ([see above](#per-reader-language)), and the page around your content is in their language too:
 
 <<< @/sandbox/customization/translations.go#lang-auth{go}
-
-:::warning
-With `Spa` in your `PanelMiddleware`, a `Lang` placed after authentication translates the page's content but not the page around it ([see above](#per-reader-language)). So put `Lang` before `Spa` as well, and keep the account's language in the `iridium-locale` cookie too (set it when the user signs in or changes their preference).
-:::
 
 ## Translating in code
 `i18n.T` looks up a key. Pass the request's context first (any Iridium callback context, a `context.Context` or an `*http.Request`) so it uses that request's locale:
