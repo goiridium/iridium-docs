@@ -27,6 +27,10 @@ Iridium's file upload component is powered by [FilePond](https://pqina.nl/filepo
 
 Files are uploaded as soon as your user picks them, into a temporary location tied to their form. When the form is saved, Iridium moves the form's files into permanent storage. If the user abandons the form, their temporary files never make it into storage.
 
+A save waits for the files that are still uploading. After a second, the form says so by its Submit button ("Saving when the uploads finish"). A file that didn't upload, or that your field refused, holds the save: the field says why, until your user tries the file again or removes it.
+
+Users can also paste a file, such as a screenshot. It goes to the upload field that has the focus, or else to the only one in view. While a modal is open, only the modal's own fields count.
+
 ## Drivers
 The file upload component accepts a driver, which handles storing the files (following FilePond's server protocol).
 
@@ -98,6 +102,10 @@ The `Accept` method defines which types of files are accepted in your upload. It
 
 <IridiumDemo id="file-upload-accept" :min-height="160" />
 
+Someone who picks a file of another type is told what the field takes: "Expects .png or .jpg" above. Iridium names a type by the extension its files usually have, and a wildcard in words ("images"). `AcceptLabels` (or `AcceptLabelsFn`) names them your way:
+
+<<< @/sandbox/morefields/file_upload.go#accept-labels{go}
+
 `Accept` is another name for [AllowedMIMETypes](#allowed-mime-types). Both set the same list, so use one or the other.
 
 ## Capture
@@ -131,8 +139,7 @@ Files the user uploaded since opening the form can always be taken back. `Deleta
 A file the user can't see is still listed by name in the uploader, and a save keeps it.
 
 ## Max Size Bytes
-The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB.
-Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default), so raise that too if you allow larger files.
+The `MaxSizeBytes` option sets the maximum size of each file, in bytes. It defaults to 10 MB, and `0` means that the field has no limit of its own.
 
 ::: code-group
 <<< @/sandbox/morefields/file_upload.go#max-size{go} [static]
@@ -140,6 +147,10 @@ Every form request is also capped at [`MaxMultiPartFormSizeBytes`](../../../gett
 :::
 
 <IridiumDemo id="file-upload-max-size" :min-height="160" />
+
+The browser checks it to the byte as well, and shows sizes in units of 1024 bytes, as the server counts them: a limit of 5 MB is 5,242,880 bytes.
+
+Every form request is capped as well, at [`MaxMultiPartFormSizeBytes`](../../../getting-started/global_config.md#max-multipart-form-size) (32 MB by default). The rest of the form is sent along with a file, so a field takes files up to 1 MB short of that: 31 MB by default. With `MaxSizeBytes(100 << 20)`, your user is told 31 MB, not 100, and in development your app logs a warning about it as it starts. To take larger files, raise the cap too.
 
 *Checked on every upload.*
 
@@ -153,7 +164,8 @@ The `StorageMaxFileCount` option sets the maximum number of files your field can
 
 <IridiumDemo id="file-upload-max-count" :min-height="220" />
 
-On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted.
+On a single file field (without [Multiple](#multiple)), a new upload replaces the stored file, so only the new file is counted. When more files are
+dropped or picked at once than the field takes, none of them is added, and a message says how many it takes.
 
 *If you don't set a [TempMaxFileCount](#temp-max-file-count), it's 3 times the StorageMaxFileCount.*
 
@@ -250,6 +262,8 @@ The `AllowedMIMETypes` option sets the MIME types that can be uploaded. Wildcard
 The server detects the MIME type from the file's contents (with Go's `http.DetectContentType`), so prefer this option over extension rules, which can
 be spoofed.
 
+A file whose name passes but whose content doesn't, such as a text file named `photo.png`, is refused with the types your field takes: "The file's content isn't of the expected type: .jpg, .png". They have the same names as in the browser's own message, your [`AcceptLabels`](#accept) included.
+
 Content sniffing can't tell every format apart, so a few types also allow what they sniff as: text formats like `text/csv` or `application/json` allow plain text, XML formats like `image/svg+xml` allow XML, and Office documents allow zip archives (or any binary data, for the legacy formats). A file matched that way must also carry one of the type's usual extensions (`.csv`, `.json`, `.svg`, `.docx`, `.doc`, ...): `application/msword` takes `letter.doc`, but not a program named `setup.exe`. To take any file of the generic kind whatever its name, list the generic type itself (`text/plain`, `application/zip`, `application/octet-stream`).
 
 ## File Rules
@@ -276,5 +290,5 @@ Your field's ordinary rules (`Required`, `Rules`, `ValidateFn`, ...) check the f
 <IridiumDemo id="file-upload-required" :min-height="160" />
 
 ### Client side
-FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
+FilePond checks the file count, size, type, extension and name length in the browser as well, based on your component's options, so honest users get feedback before uploading anything. Options set with a callback, such as `MaxSizeBytesFn`, follow live updates. If you want greater control, we recommend [overriding](../../../advanced/overriding/index.md) the
 file upload component yourself.

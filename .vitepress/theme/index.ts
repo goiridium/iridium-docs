@@ -5,11 +5,13 @@ import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import Tooltip from './components/Tooltip.vue'
 import IridiumDemo from './components/IridiumDemo.vue'
+import GithubStars from './components/GithubStars.vue'
 
 export default {
   extends: DefaultTheme,
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
+      "nav-bar-content-after": () => h(GithubStars),
       "sidebar-nav-after": () =>
        h("div", { class: "my-nav-footer" }, [
           h(

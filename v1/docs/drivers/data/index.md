@@ -42,7 +42,7 @@ You can also call a driver yourself, in an action or anywhere else:
 
 <<< @/sandbox/drivers/index.go#direct{go}
 
-A record that doesn't exist (or is outside the driver's [scope](#scoping-rows)) comes back as an error wrapping `driver.ErrNotFound`, so check for it with `errors.Is`.
+A record that doesn't exist (or is outside the driver's [scope](#scoping-rows)) comes back as an error wrapping `driver.ErrNotFound`, so check for it with `errors.Is`. A request for such a record answers with a 404. When a lookup fails for another reason, such as a query your database refused, the request answers with a 500 and the error is logged.
 
 ## Picking a driver per request
 `Driver(d)` gives a table, form or action the same driver on every request. When the driver depends on the request (the signed-in user, their team, a route parameter, a filter the user picked), use `DriverFn` instead. It's called on each request and returns the driver to use, or an error to refuse it. See [Data Source](../../tables/data_source.md) for a live example.
@@ -59,11 +59,22 @@ Users choose their table filters, so never use a filter to hide rows a user must
 :::
 
 ## IDs
-Drivers find your model's ID through `core.GetID` and `core.SetID`. By default they read a field named `ID` (or `Id`) through reflection, and integer IDs use `0` for "not saved yet", as GORM does.
+Drivers find your model's ID through `core.GetID` and `core.SetID`. By default they read a field named `ID` (or `Id`) through reflection. An ID that holds its type's zero value (`0`, `""`, a `uuid.UUID` of zeros) means "not saved yet", as in GORM.
 
-If your model implements `core.IDAware`, drivers call its methods instead, which is much faster than reflection:
+A [table](../../tables/index.md) needs that field. When the key has another name in your database, keep the name with a tag:
+
+```go
+type Country struct {
+	ID   string `gorm:"primaryKey;column:code"`
+	Name string
+}
+```
+
+If your model implements `core.IDAware` as well, drivers call its methods instead, which is much faster than reflection:
 
 <<< @/sandbox/drivers/planet.go#id-aware{go}
+
+The methods only make reading a key faster. They don't stand in for the field.
 
 ## Limits of Iridium's prebuilt drivers
 Iridium's drivers need to be able to save, read, sort, etc. a struct they've never seen before, so you can plug and play with them immediately and wire up your data layer without writing any custom code.

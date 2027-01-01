@@ -1,8 +1,8 @@
 # Bulk Actions
 Bulk actions are actions that operate on a selection of records.
 
-Once a table has a bulk action, its rows get a checkbox. Select one or more rows and the table's bulk actions appear
-(with a count of the selected rows and a button to clear the selection).
+Once a table has a bulk action, its rows get a checkbox. Select one or more rows and the table's bulk actions appear.
+A bar above the rows counts the selected ones. It has a button that removes the selection, and one that [selects every row that matches](#selecting-every-row).
 
 You can define a bulk action like so:
 
@@ -25,8 +25,24 @@ A bulk action's callback receives a `*ctxtable.TableBulkAction[T]` context:
 
 A few things are handled for you before your callback runs:
 * A request without any selected rows is refused (400), so your callback always has at least one model.
-* Selected rows that no longer exist (deleted by someone else in the meantime) are skipped, and the user gets a warning notification saying how many were skipped. If none of them exists any more, the request fails with a 404.
+* Selected rows that no longer exist (deleted by someone else in the meantime) are skipped, and the user gets a warning notification saying how many were skipped. If none of them exists any more, your callback isn't called: the user is told so, and the table refreshes.
 * A selection bigger than the `BulkActionMaxSelection` [config](../../getting-started/global_config.md#bulk-action-max-selection) value (1000 by default) is refused (400).
+
+## Selecting Every Row
+The checkbox in the table's header selects the rows on screen. **Select all N**, in the bar above the rows, selects every row that matches the table's search and filters, whichever page it's on.
+Say a filter leaves 35 unpaid orders out of 240, ten to a page: *Select all 35* selects them all, and your callback gets those 35 records in `ctx.Models`.
+
+* The selection is a list of rows. It stays as it is when the search or a filter changes, so your users can select the unpaid orders, filter for the late ones and add those.
+* A row that starts to match later isn't selected. The button then offers one row more.
+* With more matches than the `BulkActionMaxSelection` [config](../../getting-started/global_config.md#bulk-action-max-selection) value, the button is greyed, and an icon beside it says why. Your users can narrow the table down with a filter, or you can raise the limit (see [below](#large-selections)).
+
+The button asks your table's driver for the matching rows. A driver that caps its answers, as an API's can, is asked again until it has given them all. Relationships aren't loaded, and none of your cells' callbacks (`StateFn`, `FormatFn`, ...) run.
+
+:::warning Showing some users fewer rows
+Do it in the driver's [scope](../data_source.md#scoping-rows), or in [OnTableRequest](../data_source.md#on-table-request): *Select all* follows both. It doesn't follow an [override of the resolver](../../advanced/overriding/resolvers.md) that lists the rows, so it would select the ones that override leaves out.
+:::
+
+A table with [`ClickToSelect`](../index.md#clicktoselect-doubleclick) has the bar too, with or without bulk actions.
 
 ## Large Selections
 The browser sends the selection as a list of row IDs, and Iridium loads the records with one query before your callback runs.
@@ -67,6 +83,8 @@ Use `RequiresConfirmation` for anything destructive, and send a [notification](.
 
 *Deleted rows stay deleted until you reload this page.*
 
+The dialog says how many rows it's about: "This applies to 3 selected rows." A `ConfirmationMessage` of your own takes its place.
+
 Bulk actions don't have to change anything. This one just adds up the selection:
 
 <<< @/sandbox/tableactions/bulk_actions.go#total{go}
@@ -89,6 +107,8 @@ By default bulk actions sit in the table's header. `BulkActionPosition` moves th
 * `BulkActionsHeader`: in the header, above the rows - default
 * `BulkActionsFooter`: below the rows
 * `BulkActionsHidden`: not shown
+
+The bar that counts the selected rows stays above the rows, wherever the bulk actions are. When the top of the table is scrolled out of view, the bar stays right below the top bar, over the rows.
 
 <<< @/sandbox/tableactions/bulk_actions.go#position{go}
 

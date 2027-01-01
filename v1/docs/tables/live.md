@@ -20,7 +20,7 @@ To refresh a table from your server, give it a fixed front-end id with `ID`, and
 
 <<< @/sandbox/tables/live.go#live{go}
 
-`LiveFn` decides per request:
+`LiveFn` decides when the page renders. A page that's already open keeps its answer until it's loaded again:
 
 <<< @/sandbox/tables/live.go#live-fn{go}
 
@@ -42,20 +42,25 @@ Call `UpdateByFEID` after your change is committed, not before. Otherwise the re
 
 When a live table refreshes:
 * Only its rows are fetched again, with the user's current search, filters, sorts and page. The rest of the table (and what the user is typing) is left alone.
-* Rows that disappeared are dropped from the user's selection.
-* An infinitely scrolling table re-fetches the pages it has loaded, up to 500 rows in total (the most recent pages, if it has loaded more), and keeps its scroll position.
+* A row the update adds starts out tinted (in your theme's `info` colour, like the live dot) and fades to its own background over a second and a half, so your users can see why the rows below it moved.
+  Rows they bring up themselves, by scrolling, sorting, filtering or changing page, aren't tinted, nor are rows whose values changed. There's no tint with [motion turned down](../getting-started/global_config.md#animation-mode).
+* Rows that disappeared are dropped from the user's selection. [Select all N](./actions/bulk_actions.md#selecting-every-row) counts the rows that match now, and new ones aren't selected by themselves.
+* An infinitely scrolling table re-fetches the pages it has loaded, and keeps the row you're looking at where it is, even while you scroll.
+  An update that arrives while you scroll waits until you stop, so the rows you scroll into load first. If it moved rows, the table catches up as those load,
+  so none is skipped or shown twice.
 * A burst of updates is coalesced: the table refreshes at most every 400ms or so, and never runs two refreshes at once.
 * A browser tab that's hidden stops listening, and refreshes the table once it's shown again (or after its connection comes back), since the
   updates it missed are gone.
+* An update sent while a page is still opening reaches its table once the page has loaded, and a refresh that fails is tried again.
 
 Tables that aren't `Live` ignore these updates.
 
 ### Pausing
 A live table shows a small dot in its toolbar (or by its title, or in its footer, when it has nothing else up there). Clicking it pauses live updates for that user (handy while they're reading), and clicking it again resumes them,
-catching up on anything they missed.
+catching up on anything they missed. While it's paused, the dot's tooltip and its name for screen readers say when an update is waiting.
 
 The dot flashes each time a refresh arrives. For a table that refreshes every second or so, the flash never stops; `LivePulse(false)` keeps the dot and
-its pause button but stops the flash (`LivePulseFn` decides per request):
+its pause button but stops the flash (`LivePulseFn` decides when the page renders):
 
 <<< @/sandbox/tables/live.go#live-pulse{go}
 

@@ -29,6 +29,33 @@ Widgets are resolved on every request: the callbacks above (`DescriptionFn`, the
 A widget object belongs to one page: its routes are nested under that page's route. Build a new widget (and table or form definition) for each page you show it on, a function returning the widget is the easy way.
 :::
 
+## Loading together
+A page loads its widgets at the same time, up to eight at once, so it takes as long as its slowest widget. A dashboard of six charts that each wait a second for another service opens in about a second, not six.
+
+This means that the callbacks of two widgets can run at the same moment. Each widget has its own copy of the request, its form values and cookie sessions included, but look out for what they share beyond that:
+* **A database transaction, or a cache, that your middleware puts in the request's context**, or a variable of your own: guard it with a lock. Go ends the whole program when two goroutines write to one map at once.
+* **A field your user model fills in the first time it's asked for**, like the user's roles.
+* **A header, cookie or session**: when two widgets set the same one, the later widget on the page wins.
+
+If your widgets can't share what they need, call `WidgetsOneAtATime()` on the page, and they load one after another:
+
+```go
+PanelCustomPage("Dashboard").
+	HeaderWidgets(sales, orders, stock).
+	WidgetsOneAtATime()
+```
+
+:::tip Tests on SQLite's `:memory:`
+Each connection to a `:memory:` database gets an empty database of its own. Call `SetMaxOpenConns(1)` on your `*sql.DB`, so every widget reads the one you filled.
+:::
+
+## When a widget fails
+When a widget's callback returns an error or panics (the service behind a chart is down, say), your users see "We encountered an error rendering this component." under that widget's label, and the rest of the page as usual. The error goes to your log and your [error reporter](../getting-started/global_config.md#error-reporter), with the widget it came from: `widget "/dashboard/sales" failed: ...`.
+
+* The page still answers `200`. If something should stop the whole page (the record it's about doesn't exist, say), check it in the page's [Authorize](../pages/common_methods.md#access), and return `auth.DenyAsNotFound()`, `auth.Deny(...)` or an error.
+* A widget is left out instead when its `HiddenFn` or `VisibleFn` failed, or the error declares a 401 or a 403, so your users don't learn of a widget they may not see.
+* A widget's own routes (a table's data, a form's submit) still answer with the error.
+
 ## Layout
 By default, widgets are stacked, each taking the page's full width.
 
@@ -60,9 +87,22 @@ A form widget puts a [form](../forms/index.md) on a page next to your other cont
 
 *Add a book: it shows up in the table below.*
 
-The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates the record through the form's driver. `ctx.Reload()` re-renders the page, so the other widgets show the change.
+The form's `Action` runs on submit, as on a form page, and `ctx.Save()` creates the record through the form's driver. `ctx.RefreshWidget("books")` then renders the table below again, so it shows the new book. The rest of the page stays as it is.
 
-## Live widgets
-Widgets render with the page, they don't poll or stream. To refresh them after a change, re-render the page from your action (`ctx.Reload()`, as above).
+## Refreshing a widget
+Widgets render with the page, they don't poll or stream. When a callback changes what one of them shows, call `ctx.RefreshWidget` with the widget's name, the first argument it was built with:
+
+```go
+ctx.RefreshWidget("books")
+```
+
+* It works in any callback of the page: a header, row or bulk action's, a hook of the page's form, or one of a widget's. Call it once for each widget to refresh.
+* Only that widget is replaced. A table keeps its page, sort, search and selection, and a form starts afresh. What your user entered in another form stays.
+* The browser asks the widget's own route for it, so its `HiddenFn` and the page's access checks run again. A widget that's hidden by now leaves the page. One that was hidden when the page loaded has no place on it yet: call `ctx.Reload()` to show it.
+* A name that none of the page's header and footer widgets has fails the request in development, and the error names the ones there are. In production it's logged.
+
+`ctx.Reload()` renders the whole page again, and starts every form on it afresh. Text your user typed in another form's inputs stays, but a date, a choice in a select and a repeater row they added are gone.
+
+A form reloads its page after a save [by default](../forms/index.md#after-a-submit). One whose hook calls `ctx.RefreshWidget` doesn't: it leaves the page in place, and a create form comes back empty, ready for the next record.
 
 To help build more widgets, see [contributing](../contributing.md).

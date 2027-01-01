@@ -15,6 +15,8 @@ Build one with `pages.NewCustomPanelPage(name, slug)` from `github.com/goiridium
 `Content` accepts any `templ.Component`. Your component should render only the page's content area; Iridium wraps it in the surrounding panel layout.
 The component is rendered on every request, so it can read fresh data (and the request's context, `ctx`) as it renders.
 
+Plain HTML in it needs no classes: headings, paragraphs, lists, links, `code` and `pre` look like the rest of the panel. To style an element yourself, give it a `class` or a `style`: Iridium then leaves it, and everything inside it, alone. A rule for a whole kind of element in your own [stylesheet](../customization/assets.md), such as `h2 { ... }`, wins too.
+
 Register the page with your panel's `PanelItems`, like any [panel page](index.md#panel-pages):
 
 <<< @/sandbox/pages/custom.go#register-custom{go}

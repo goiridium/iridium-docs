@@ -18,7 +18,7 @@ columnOrder: [],    // column keys, in the user's order
 loading: false,     // true while the table is fetching
 ```
 
-Changing `search`, `page`, `perPage`, `sorts` or `filters` refreshes the table for you. There are helpers too, such as `setSearch(value)`, `setPage(page)`, `setPerPage(size)` and `setFilter(name, value)`.
+Changing `search`, `page`, `perPage`, `sorts` or `filters` refreshes the table for you. There are helpers too, such as `setSearch(value)`, `setPage(page)`, `setPerPage(size)` and `setFilter(name, value)`, which leaves a [disabled](./filters/index.md#disabled) filter as it is.
 
 ## More Table State
 For everything you can hook into, read the table component's JavaScript: [table.js](https://github.com/goiridium/iridium/blob/main/static/js/components/table.js).

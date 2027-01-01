@@ -14,7 +14,7 @@ A file upload and a remote-search select have small routes of their own beneath 
 Iridium doesn't keep a form's draft on the server between requests. Each render puts the whole draft in a hidden `_iridium_state` field, as a token:
 
 * **Encrypted.** The token is sealed with XChaCha20-Poly1305 under a key derived (with HKDF-SHA256) from your `AppEncryptionKey`, which is never used directly. The browser can't read or change anything inside it.
-* **Bound.** The token is tied to the form, its route values, its panel, its operation (`create`, `edit`, `view`), its record, the signed-in user and the browser's session. A token taken from one of these doesn't open for another: it can't be replayed against a different record, by a different user, or after they sign out.
+* **Bound.** The token is tied to the form, its route values, its panel, its operation (`create`, `edit`, `view`), its record, the signed-in user and the browser's session. A token taken from one of these doesn't open for another: it can't be replayed against a different record, by a different user, or while its user is signed out. It opens again once the same user [signs back in](../authentication/logins/user_auth.md#when-a-session-ends) on that browser.
 * **Short-lived.** Every response issues a fresh token, valid for `FormStateTokenLifetime` (8 hours by default). A form can be kept going that way for at most `FormStateDraftLifetime` (24 hours) from its first render.
 
 Because the state travels with the form, any instance of your app can serve any request, as long as every instance shares the same keys. See [Deployment](../deployment/index.md).
@@ -52,9 +52,11 @@ These [config](../getting-started/global_config.md) fields tune form state. The 
 |---|---|---|
 | `FormStateTokenLifetime` | 8 hours | How long each token is valid. A form idle for longer has to be reloaded |
 | `FormStateDraftLifetime` | 24 hours | How long a form can be kept going in all, however active it is. Must be at least `FormStateTokenLifetime` |
-| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A form over a limit is told "Form state is too large. Reload it to continue." |
+| `FormStateLimits` | `formstate.DefaultLimits()` | Caps on the token's size, the number of fields and values, repeater rows, and so on. A person whose form goes over a limit is told "This form holds too much. Shorten or remove some of it and try again.", and your log names the limit. A value over `MaxStringBytes` (64 KB) that a browser sends is refused on its field instead, and the rest of the form is kept. A longer text that a record already holds counts only towards `MaxPlaintextBytes` (768 KB), which bounds all of a form's values together |
 | `FormStateKeyID` | `"app"` | The name of the current key, written into each token |
 | `FormStatePreviousKeys` | none | Up to two older keys (`formstate.Key{ID, Material}`), each with its own ID and 32 bytes of key material, whose tokens still open while you rotate keys. New tokens always use the current key |
+
+When you raise `MaxStringBytes` for [long texts](./components/fields/text_area.md#max-length), raise the limits on the whole form with it if a form holds several: `MaxPlaintextBytes` (768 KB), and `MaxEncodedTokenBytes` (1 MB), which has to be at least a third more than that.
 
 ## Testing Against It
 A test that posts to a form has to send the `_iridium_state` it was given, untouched, with every field the form rendered. See [Testing](../testing.md).

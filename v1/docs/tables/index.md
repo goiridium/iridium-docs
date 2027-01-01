@@ -143,7 +143,7 @@ You can attach [bulk actions](./actions/bulk_actions.md) that operate over a sel
 
 <<< @/sandbox/tables/index.go#bulk-actions{go}
 
-Rows become selectable (a checkbox appears) once your table has a bulk action.
+Rows become selectable (a checkbox appears) once your table has a bulk action. Your users can select the rows on screen, or [every row that matches](./actions/bulk_actions.md#selecting-every-row) the search and filters.
 
 ### Bulk Actions Position
 You can change the position of your bulk actions using the `BulkActionPosition` method.
@@ -162,7 +162,7 @@ Tables are paginated. `PerPage` sets the page sizes your users can pick from, an
 
 <IridiumDemo id="tables-per-page" :min-height="340" />
 
-A page holds at most 500 rows. A larger `PerPage` size is capped at 500.
+These are the only sizes your table shows: a link or a saved state asking for another (`?per_page=7`) gets the default. A page holds at most 500 rows, and a larger `PerPage` size is capped at that.
 
 `PaginationStyle` picks how the page buttons look:
 * `config.PaginationStyleFull` shows numbered pages - default
@@ -182,8 +182,8 @@ A table answers these keys while focus is inside it, or anywhere on a page that 
 | --- | --- | --- |
 | Left arrow, Page Up | Previous page | Page Up scrolls up by the visible rows |
 | Right arrow, Page Down | Next page | Page Down scrolls down by the visible rows |
-| Home | First page | Scrolls to the first row, reloading page 1 if the loaded rows have moved past it |
-| End | Last page | Scrolls to the last row, reloading at the last page if the loaded rows haven't reached it |
+| Home | First page | Goes to the first row |
+| End | Last page | Goes to the last row |
 
 ## Infinite Scrolling
 You can enable infinitely scrolling tables by applying the `InfiniteScroll` method:
@@ -192,17 +192,26 @@ You can enable infinitely scrolling tables by applying the `InfiniteScroll` meth
 
 <IridiumDemo id="tables-infinite" :min-height="560" />
 
-*Infinite scroll loads around 30 rows (whole pages) to start, then the first of your [PerPage](#pagination) sizes for each additional request.*
+*The scrollbar stands for every row: drag it anywhere, and the rows there load once you stop.*
+
+Infinite scroll loads around 30 rows (whole pages) to start, then pages of the first of your [PerPage](#pagination) sizes as you scroll.
+The scrollbar covers every row of the result, not only the rows loaded so far, so it keeps its length while you scroll. A drag of it, a click
+in its track, Home and End go straight to their place, and the rows there load in one request once the scrolling pauses, with placeholder
+lines until they arrive. The row you're looking at stays where it is while rows load above it or are dropped.
 
 `InfiniteScrollingBottomBar()` shows the record count below the table. `InfiniteScrollFn` and `InfiniteScrollingBottomBarFn` are their callback aliases, and
-`InfiniteRowAttributes` adds [attributes](../advanced/attributes.md) to the row that asks for the next page.
+`InfiniteRowAttributes` adds [attributes](../advanced/attributes.md) to the two elements that stand in for the rows not loaded, which send the requests for rows
+(an `hx-include` of a form beside the table, say).
 
 ### Notes
 * There are no pagination options while infinitely scrolling.
-* The browser keeps a window of up to 10 pages. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back up.
-* [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, so they play nicely with infinite scroll.
-* Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
-* There's no cursor pagination yet. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
+* The browser keeps a window of up to 10 pages, or 500 rows when pages are large. Scroll far enough and earlier pages are dropped, then fetched again when you scroll back.
+* Printing the page prints the rows in that window, not every row. Give a table people print pages instead.
+* The scrollbar's length comes from the total your driver reports. A driver whose total only says whether there are more rows gets a scrollbar that grows as rows load.
+* [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, and keep the row you're looking at where it is.
+* Infinite scroll uses offset pagination, and rows that load have to join the ones already there. When rows were added or removed above them in the meantime, the table loads all of its rows again,
+  so none is skipped or shown twice. Rows added or removed above the loaded pages move the rows a live refresh brings by as many.
+* There's no cursor pagination yet, and your users can scroll past a record that moves from below them to above. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
 * Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="Restoring them would mean caching the loaded rows. It may come in a later release."/>
 
 ## Polling
@@ -220,6 +229,8 @@ Here sales come in every couple of seconds, and the table picks them up by polli
 
 :::tip
 Polling asks the server for your table every few seconds whether anything changed or not. To refresh only when something did, see [live tables](./live.md).
+
+Neither keeps a user who has left [signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in).
 :::
 
 ## Empty State
@@ -246,6 +257,8 @@ Providing `ClickURL` with an empty string will prevent redirects on click. So wi
 `ClickRecordPage` sends a click to one of your panel's record pages, filling in the row's ID for you:
 
 <<< @/sandbox/tables/index.go#click-record-page{go}
+
+A record without an ID has no page to open, so its row isn't clickable.
 
 ### Click
 `Click` runs a server side callback instead. It gets the same context as a [row action](./actions/row_actions.md), so you can redirect, refresh the table, send a notification, etc.
@@ -291,11 +304,13 @@ Try it on the [Click](#click) example above.
 <IridiumDemo id="tables-density" :min-height="420" />
 
 ## Row Styling
-`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and for an opaque hex colour picks a readable (black or white) text colour for you:
+`RowBackgroundColor` / `RowBackgroundColorFn` colours a row's background, and for an opaque hex colour picks a readable (black or white) text colour for you, which the row's link buttons and outline badges use too:
 
 <<< @/sandbox/tables/index.go#row-color{go}
 
 <IridiumDemo id="tables-row-color" :min-height="460" />
+
+Write an opaque colour in hex. The text colour is worked out from a hex colour only: with any other, such as `navy` or `rgb(253 230 138)`, the row keeps your theme's text colour, which may not be readable on it in light or in dark mode. That is what you want of a translucent tint (`#2563eb20`, `color-mix(...)`), as your theme's background shows through it.
 
 For anything else, `Attributes` adds [attributes](../advanced/attributes.md) to the table itself, and `RowAttributes` / `RowAttributesFn` to each row:
 
@@ -314,6 +329,17 @@ The positions are `HookBeforeTable`, `HookAfterTable`, `HookTitleLeft`, `HookTit
 `HookHeaderActionsAfter`, `HookBeforeContent`, `HookAfterContent`, `HookFooterStart`, `HookFooterCentre` and `HookFooterEnd` (from `github.com/goiridium/iridium/core/table`).
 Add as many hooks to one position as you like.
 
+## Element ids
+The ids of a table's controls hold the table's own [ID](./live.md#getting-started), so two tables on a page never share one. Here they are for a table with `ID("employees")`, for your scripts and browser tests:
+
+| Control | Its id |
+| --- | --- |
+| The search box | `employees-search` |
+| A filter named `Region` | `filter-employees-Region` |
+| The page size select | `pagination-employees` |
+
+`[data-table-search]` finds a table's search box without the id, and `.ir-table-footer [role=combobox]` its page size select.
+
 ## Persist
 A table keeps its state (search, filters, sorts, page, hidden and reordered columns) in the URL. `Persist` also saves it in your user's browser (local storage), and restores it when they come back:
 
@@ -321,17 +347,28 @@ A table keeps its state (search, filters, sorts, page, hidden and reordered colu
 
 Give a persisted table a fixed [ID](./live.md#getting-started). Without one, the table gets a random id each time your app starts, and the saved state is lost. `PersistFn` decides per request.
 
-Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches. That only happens
-when the sign-in or sign-out is an htmx request (`hx-post`), as Iridium's own login form and logout action are.
+The state kept is the last one your user saw, wherever it came from. A link that carries a state, such as one a colleague sent of their filtered table, replaces the state they had: a later plain visit shows the link's filters again. That goes for the browser and for your own store alike.
 
-A saved state (or a link) naming a filter or a sortable column your table no longer has, say after you renamed it, is ignored.
+Signing in or out clears every table state saved in that browser, so the next person to sign in doesn't see the last user's searches.
+
+Your table may have changed since the state was saved, or the link was made. What no longer fits is ignored:
+* a filter, or a sort on a column, that your table no longer has (say after you renamed it),
+* a sort on a column that's no longer [sortable](./columns/index.md#sortable),
+* a value a select or tab filter no longer offers,
+* a value for a filter that's now [disabled](./filters/index.md#disabled), which keeps the value you give it.
+
+Only the columns your user showed or hid themselves stay that way. The others follow your table, so a column you add with `HiddenByDefault` starts out hidden for them too.
 
 ### Load Table State Using / Save Table State Using
 To keep table state on your server instead (e.g. to follow a user between devices), provide `LoadTableStateUsing` and `SaveTableStateUsing` alongside `Persist`:
 
 <<< @/sandbox/tables/index.go#persist-server{go}
 
-The state is loaded when a request doesn't say what to show (a plain visit), and saved whenever the user changes it. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
+The stored state is shown when your user opens the table without a link that says what to show, and saved whenever they change it, or open a link to another one. Nothing is stored in the browser then. An error from either is logged and never stops the table from rendering.
+
+* `LoadTableStateUsing` runs when your user opens the table, and with each request the table sends as they search, filter, sort, page or scroll, so that only a state that changed is saved. Keep it quick.
+* A refresh by [polling](#polling) or by a [live](./live.md) update runs neither.
+* Store `HiddenColumnsSet` along with `HiddenColumns` if you don't store the whole state. It's `false` while a user's columns are your table's defaults, and an empty `HiddenColumns` with it set to `true` means they show every column.
 
 ## On Table Request
 `OnTableRequest` lets you change what a table shows (its search, filters, sorts, page...) before anything is fetched. See [Data Source](./data_source.md#on-table-request).

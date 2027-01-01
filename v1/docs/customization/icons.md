@@ -15,7 +15,7 @@ Anywhere Iridium takes an icon (a field's `PrefixIcon`, an action's `Icon`, a re
 Icons have a series of methods to customize them. Each returns a **copy**, so the shared `icons.X` value is never changed.
 
 ### Size
-`Size` sets the icon's width & height. Icons are `sm` (16px) by default.
+`Size` sets the icon's width & height. Icons are `sm` (16px) by default. The sizes below are at the browser's usual text size: an icon grows with it, as text does.
 
 <<< @/sandbox/customization/icons.go#size{go}
 
@@ -48,6 +48,13 @@ Iridium's stylesheet only contains the classes its own views use. Theme colours 
 `Attributes` sets the icon's [attributes](../advanced/attributes.md). It **replaces** any it had, including a `class` from `Class`, so call `Class` after it.
 
 <<< @/sandbox/customization/icons.go#attributes{go}
+
+### Naming an icon
+An icon that stands alone needs a name for a screen reader. Give it an `aria-label`:
+
+<<< @/sandbox/customization/icons.go#name{go}
+
+In an [icon column](../tables/columns/icon.md) the cell's tooltip is the name.
 
 ### Component
 `Component` returns the icon as a templ component, for your own templ files:

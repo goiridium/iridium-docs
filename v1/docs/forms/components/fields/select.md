@@ -51,8 +51,15 @@ If you already have an ordered map (see above), pass its pairs with `Items()`:
 
 Keys are always strings, even for a numeric field: to pick a related record by its ID, key each option by the ID as a string (`"42"`), and Iridium saves it into your `uint` field. See [Picking the related record](../../relationships.md#picking-the-related-record).
 
-A stored value that is no longer one of your options (your options changed, or an `OptionsFn` depends on another field) stays selected
-and is shown, so your user sees it. Saving is refused until they pick one of the options, rather than silently dropping the value.
+### When an Option is Gone
+A stored value that is no longer one of your options (your options changed, or an `OptionsFn` depends on another field) is kept rather than silently dropped. The select shows it as *No longer available*,
+and saving is refused with "This option is no longer available. Choose another." until your user picks one that is.
+
+For example, a member is saved with the team *Sales*, and that team is later deleted. Their edit form shows *No longer available* under Team, and saves again once you pick another team (or clear the field, if it's [Nullable](#nullable)).
+
+Both texts can be [translated](../../../customization/translations.md) (`fields.select.unavailable` and `validation.option_unavailable`), and [ValidationMessages](../../validation.md) words the second for one field.
+
+A value that never was an option is refused with the labels to choose from: "Must be one of: Founders, Research". The value itself isn't repeated.
 
 :::warning Preloading Considerations
 By default, when using any of the `Options` methods, all options are sent directly to the client and searched client side.
@@ -138,8 +145,9 @@ If you're using a `GORM` driver, keep in mind it does not natively support `[]st
 <IridiumDemo id="select-searchable" :min-height="340" />
 
 ### Searchable Notes
-* If you've set `SearchResultsUsing`, your search box searches on the server.
+* [SearchResultsUsing](#search-results-using) adds this box on its own, and it searches on the server.
 * If you've provided `Options` instead, your search box searches in the browser.
+* Spaces around what's typed are ignored, so a pasted `" Beta "` finds *Beta*.
 
 ## Scrollable
 `Scrollable` caps the height of your select options popover and makes it a scrollable area, rather than showing all your options on the screen.
@@ -196,9 +204,9 @@ You can provide a message to show when your dropdown has no options to list (eit
 ## Search Results Using
 *Pair this with [OptionLabelFromValue](#option-label-from-value) (or [ValidateKey](#validate-key)).*
 
-`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records.
+`SearchResultsUsing` searches your dropdown's options on the server, which suits a large number of records. It adds the [search box](#searchable) for you. `Searchable(false)` leaves the box out, so the dropdown lists only what an empty search returns.
 
-The callback you create will fire whenever a user searches in your dropdown box. The results for an empty search are the options the dropdown opens with.
+The callback you create will fire whenever a user searches in your dropdown box. `ctx.Search` holds what they typed, without the spaces around it. The results for an empty search are the options the dropdown opens with.
 
 <<< @/sandbox/fields/select.go#search-results-using{go}
 

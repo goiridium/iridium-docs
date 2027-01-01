@@ -34,7 +34,11 @@ If your data is naturally a `[]*T` (your model has pointer-receiver methods, or 
 `nil` entries are skipped. Note the driver stores the very pointers you pass to `Create`, `Update` and `Upsert`, so don't keep changing a model after saving it, or you'll change the stored record without the lock. Reads (`FindByID`, `Query`) hand back copies.
 
 ## IDs
-The driver reads and writes your model's `ID` field (see [IDs](index.md#ids)). `Create` (and `Upsert`) give records without an ID (`0` or `""`) the next one after the largest numeric ID in your slice, so records you append to the slice yourself (under the lock) never have their ID handed out again. `Create` refuses an ID that already exists.
+The driver reads and writes your model's `ID` field (see [IDs](index.md#ids)). `Create` (and `Upsert`) give records without an ID (`0` or `""`) the next one after the largest numeric ID in your slice and among the records saved with them, so records you append to the slice yourself (under the lock) never have their ID handed out again. `Create` refuses an ID that already exists.
+
+The driver only gives out numbers. A model with another kind of ID, such as a `uuid.UUID`, needs one before it's saved, or the driver refuses it with an error that names the type. Set it in the `Action` of your create form, and create the record yourself, in place of `ctx.Save()` (which builds a model of its own, without your ID):
+
+<<< @/sandbox/drivers/slice.go#uuid{go}
 
 ## Querying
 Out of the box the driver handles everything a table asks of it:

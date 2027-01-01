@@ -1,16 +1,21 @@
 package auth
 
+import "github.com/goiridium/iridium/core/context/ctxkeys"
 import "github.com/goiridium/iridium/view/root"
 
 // #region login-templ
-// loginLayout is the whole document of the login page. root.Root adds
-// Iridium's <html>, <head>, scripts and styles. root.StandaloneShell connects
-// the page to the panel's notification stream, so the form's toasts show.
+// loginLayout is the whole document of the login page: root.Root adds
+// Iridium's <html>, <head>, scripts and styles, root.StandaloneShell the
+// #content a reload replaces and the panel's notification stream.
 templ loginLayout(form templ.Component) {
 	@root.Root() {
 		@root.StandaloneShell() {
 			<main style="max-width: 24rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem;">
-				<h1 style="font-size: 1.5rem; font-weight: 600;">Sign in to Acme</h1>
+				<h1 style="font-size: 1.5rem; font-weight: 600;">Log in to Acme</h1>
+				if ended, _ := ctx.Value(ctxkeys.SessionEnded).(bool); ended {
+					<p>Your session ended. Log in to carry on.</p>
+				}
+				<noscript>Logging in needs JavaScript. Turn it on in your browser.</noscript>
 				<p>Try <strong>demo@example.com</strong> with the password <strong>password</strong>.</p>
 				@form
 			</main>

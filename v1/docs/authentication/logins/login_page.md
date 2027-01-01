@@ -32,7 +32,11 @@ The form's action passes what the user typed to `ctx.LoginUser(identifier, passw
 * `guard.ErrNoPasswordSignIn` when your app's guard doesn't sign in with passwords,
 * any other error (writing the cookie, say) as it is. Return it from your action, rather than showing it as a wrong password.
 
-Every call takes at least half a second, whatever the outcome, so its timing reveals as little as possible about the account. Signing in also replaces the visitor's anonymous session and CSRF token.
+Every call takes at least half a second, whatever the outcome, so its timing reveals as little as possible about the account. Signing in also starts a new session, and replaces the visitor's anonymous session and CSRF token. Someone who signs in again, with nobody else in between, gets back the ones they had, so the forms they left open in other tabs [still save](user_auth.md#when-a-session-ends).
+
+After a refused sign-in, the form stays as it was (`RerenderAfterSubmit`), so a user who mistyped their password keeps their email. The `login-refused` event empties the password and puts the cursor in it: `ctx.Trigger` sends it, and the `Password` field listens for it with an [attribute](../../advanced/attributes.md#server-to-client).
+
+[`Autocomplete`](../../forms/components/fields/text.md#autocomplete) names each field for browsers and password managers, so they fill in the right account: `username` for what your users sign in with, even when that's an email address, and `current-password`.
 
 Once signed in, send the user on. A guest `RequireUserAccount` sent here came with the page they asked for (`/admin/login?return=...`): `ctx.ReturnPage()` gives it back, when there is one inside your panel, for `ctx.HardRedirectRaw(page)`. Otherwise `ctx.HardRedirect("/")` is a full page load of your panel's home page (the path is relative to the panel).
 
@@ -41,7 +45,13 @@ Once signed in, send the user on. A guest `RequireUserAccount` sent here came wi
 
 <<< @/sandbox/auth/views.templ#login-templ{templ}
 
-`root.Root()` (from `github.com/goiridium/iridium/view/root`) adds Iridium's `<html>`, `<head>`, scripts and styles around your content. `root.StandaloneShell()` gives your page what the panel gives its own pages: the notification stream, so the form's toasts show, and the `#content` element a form reloads after a submit. Leave it out and your toasts won't show.
+`root.Root()` (from `github.com/goiridium/iridium/view/root`) adds Iridium's `<html>`, `<head>`, scripts and styles around your content. `root.StandaloneShell()` gives your page what the panel gives its own pages: the `#content` element a form reloads after a submit, and the notification stream, for toasts the page's own requests didn't send.
+
+Two lines tell people what they'd otherwise have to guess:
+* `ctxkeys.SessionEnded` (from `github.com/goiridium/iridium/core/context/ctxkeys`) is true on the request's context when someone is asked to log in because their session ran out, and not when they signed out themselves.
+* A script sends the form, so nobody can log in with JavaScript turned off. The `<noscript>` line says so.
+
+Iridium's example page has both.
 
 ## Login Throttling
 Outside development, `LoginUser` counts failed sign-ins in memory and refuses further ones once a limit is reached, with `ErrTooManyAttempts`. It refuses before checking any password, the same way for accounts that exist and ones that don't.

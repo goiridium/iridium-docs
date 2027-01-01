@@ -47,7 +47,8 @@ When a form receives its refresh event, it posts its current values back to the 
 So to show new data, compute it in a callback rather than relying on a field's starting value.
 
 Several refreshes sent to the same form in a burst reach each browser once. A browser tab that's hidden closes its stream, and when it's shown
-again (or comes back online) it reconnects and refreshes the forms and tables on its page, since the events it missed are gone.
+again (or comes back online) it reconnects and refreshes the forms and tables on its page, since the events it missed are gone. One sent while
+a page is still opening reaches its forms and tables once the page has loaded.
 
 ## Addressing forms
 ### ID
@@ -85,14 +86,14 @@ Every form that is editing a record listens for record events addressed to its F
 <<< @/sandbox/forms/report/sse.go#record-changed{go}
 
 Editors of report `42` in an open `report-edit` form are warned with your title and message (both optional). The broker also has:
-* `RecordDeleted(feID, recordID, ...)` for a record that's gone,
-* `RecordInvalid(feID, recordID, ...)` for a record that can no longer be edited (editors have to dismiss the form, and `RecordAdvisory.Url` can send them elsewhere),
-* `MassRecordsChanged` / `MassRecordsDeleted` / `MassRecordsInvalid` for every record the form might be editing,
+* `RecordDeleted(feID, recordID, ...)` for a record that's gone. Editors have to leave the form: a modal closes, and a page goes to your panel's root. `RecordAdvisory.Url` sends both elsewhere.
+* `RecordInvalid(feID, recordID, ...)` for a record that can no longer be edited. Editors have to dismiss the form, and `RecordAdvisory.Url` can send them elsewhere.
+* `MassRecordsChanged` / `MassRecordsDeleted` / `MassRecordsInvalid` for every record the form might be editing.
 * `...ByFEIDPrefix` variants of all of the above.
 
 <<< @/sandbox/forms/report/sse.go#record-deleted{go}
 
-To have forms warn each other, add `WarnOnRecordChange`: when one user saves the record, everyone else editing it in that form is warned.
+To have forms warn each other, add `WarnOnRecordChange`: when one user saves the record, everyone else editing it in that form is warned, including someone whose own save is on its way at that moment.
 It needs a fixed `ID` or `IDPrefix`.
 
 <<< @/sandbox/forms/report/sse.go#warn{go}
@@ -120,5 +121,5 @@ A stream past either cap is refused with a `503`. A setting left at `0` takes it
 middleware again, so a user whose session expired or who lost access stops receiving events and their page reconnects (to the login page, for an expired session).
 Middleware with side effects, like counting visits, runs for these checks too.
 
-The check uses the cookie the stream opened with, so signing out in one tab doesn't end another tab's stream right away. That tab reconnects as signed out
-when it's next shown, or when its cookie expires.
+Signing out in one tab ends the streams of the browser's other tabs as well, a second after its next request (as a rule, the one for the login page). They reconnect as signed out, or as whoever signs in next.
+A copy of the session cookie in another browser keeps its own stream, until the session it opened with ends.

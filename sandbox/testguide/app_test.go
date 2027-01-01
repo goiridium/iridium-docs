@@ -94,8 +94,8 @@ func TestDuplicateTitleIsRefused(t *testing.T) {
 
 	res := b.submit("/admin/books/create", url.Values{"Title": {"Dune"}, "Author": {"Someone"}})
 	// ctx.Halt answers 422 too, marked with X-Iridium-Halt. Its message is a
-	// toast, sent over the panel's SSE stream, so it isn't in this response:
-	// AddBook's test checks it.
+	// toast, encoded at the end of the response for Iridium's script to show:
+	// AddBook's test checks the text.
 	if res.Code != http.StatusUnprocessableEntity || res.Header.Get("X-Iridium-Halt") != "true" || len(books) != 1 {
 		t.Fatalf("status %d, halt %q, books %+v", res.Code, res.Header.Get("X-Iridium-Halt"), books)
 	}

@@ -14,7 +14,7 @@ To better understand how overrides work, take a look at Iridium's default regist
 
 <<< @/sandbox/advanced/pipeline.go#default-view{go}
 
-`views.FormInput` is the view's name, a constant from `github.com/goiridium/iridium/bootstrap/views`. `fieldViews` is Iridium's templ package for fields (`github.com/goiridium/iridium/view/core/field/components`): most view structs just embed their concrete and have a `Component` method that returns the actual `templ.Component`.
+`views.FormInput` is the view's name, a constant from `github.com/goiridium/iridium/bootstrap/views`. It knows what its view renders, a `*fields.InputConcrete`. `fieldViews` is Iridium's templ package for fields (`github.com/goiridium/iridium/view/core/field/components`): most view structs just embed their concrete and have a `Component` method that returns the actual `templ.Component`.
 
 :::details Explanation
 When you define a `FormInput` on a form, you're interacting with its `resolvable` variant when you call methods like `Label` or `LabelFn`. It's called a `resolvable` because those callbacks you write need to be ***resolved*** at runtime based on the current request.
@@ -56,14 +56,18 @@ Somewhere in your <Tooltip text="initialization logic" tip="Your main function, 
 
 *The Name input below it is untouched.*
 
-### The key has to match
-A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*fields.InputConcrete` here, a pointer). `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
+### The type has to match
+A view is looked up by its name **and** the concrete's exact type, so your function must take the same type as Iridium's (`*fields.InputConcrete` here, a pointer). The compiler checks it: `views.FormInput` is a `views.Name[*fields.InputConcrete]`, so a function for another type doesn't compile, and the error names the type to use.
+
+[Columns and tab filters](#table-column-views) take your model in their type, so their names are plain strings, which the compiler can't check. There, `OverrideView` panics if the type isn't a pointer or an interface, but a function for a different pointer type is stored under a different key and silently never used.
+
+To pass a name you keep in a `string` variable, give it its type: `views.Name[*fields.InputConcrete](name)`.
 
 ### Finishing Up
 That's all it takes to override Iridium's input.
 
 ## Table & column views
-A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*columns.TextColumnInstance[Account]`), so you can override them for one model only:
+A table, its rows and a table widget have one view for every model. Columns and tab filters take your model in their type (`*columns.TextColumnInstance[Account]`), so you can override them for one model only. Copy the type with care: the compiler [doesn't check it](#the-type-has-to-match).
 
 <<< @/sandbox/advanced/resolvers.go#column-view{go}
 
@@ -74,6 +78,16 @@ An override wins whenever you make it, before or after Iridium registers its own
 :::warning Keep what the scripts rely on
 Tables, forms and selects are driven by Iridium's JavaScript, which finds its elements by their attributes (`data-col-key` on a cell, `name` on an input, ...). When you replace a view, keep those, ideally by rendering the attributes the concrete gives you, like the `<td>` above. Rendering Iridium's own view inside yours (like the counter) is the safest.
 :::
+
+A few views have something of their own to keep:
+
+* **`FormSelect`, `SelectBlock`**: in the select's Alpine component, `fieldDisabled` says whether the field is disabled. Inside an option, `disabled` says whether that option is.
+* **`FormSelectNative`, `SelectNativeBlock`**: render an option for a stored value that's [no longer offered](../../forms/components/fields/select.md#when-an-option-is-gone) (`HasOption` tells you). Without it, saving the form clears the field.
+* **`MenuAction`**: give the item `role="menuitem"`, as the menu around it is a `role="menu"`.
+* **`BadgeColumn`**: when `BadgesArr` isn't empty, the cell holds a [list](../../tables/columns/index.md#lists), with a badge for each of its items. Draw them all: each has a `DisplayValue(ctx)`, `GetBadgeClasses()` and `GetCustomStyle()` of its own.
+* **`TableFooter`**: `LeftText` is already written for the reader's language ("1,234"). The number is `Paginator.TotalRecords`.
+* **`Notification`**: the toast shows your view's HTML as it is, so [escape what your users typed, and give htmx elements their nonce](../../notifications/index.md#customizing-the-toast).
+* **`PanelPage`**: render the widgets it gives you as they are, rather than asserting their types. Each is wrapped, so that [one that fails](../../widgets/index.md#when-a-widget-fails) doesn't take the page down.
 
 ## A single form page
 A `PanelFormPage` can render its form in a view of its own with `ViewFn`, without touching any other page. Your function gets the resolved form, `*form.FormConcrete` (`github.com/goiridium/iridium/core/form`), and returns the page's content:
@@ -94,7 +108,7 @@ A `PanelFormPage` can render its form in a view of its own with `ViewFn`, withou
     * Yes, in your function you can use if statements and still call out to our original components, like the counter above. <Tooltip tip="Your function only gets the concrete, not the request. The templ component you return does get the request's context when it renders, though."/>
 
 ## View List
-The view names are constants in `github.com/goiridium/iridium/bootstrap/views`. Each is registered for the concrete type listed next to it; type it exactly as shown in your function.
+The view names are constants in `github.com/goiridium/iridium/bootstrap/views`. Each renders the concrete type listed next to it, which is the type your function takes.
 
 ### Fields
 From `github.com/goiridium/iridium/core/field/fields`:

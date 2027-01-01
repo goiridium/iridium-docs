@@ -12,7 +12,7 @@ For a list of common layout component methods, see [here](./index.md).
 
 
 ## Label
-You can specify the label displayed in the card's header like so. Without one, the card's name is shown.
+You can specify the label displayed in the card's header like so. Without one, the card shows its name [in words](../fields/index.md#label): `shipping_address` reads *Shipping address*.
 
 ::: code-group
 <<< @/sandbox/layouts/card.go#label{go} [static]

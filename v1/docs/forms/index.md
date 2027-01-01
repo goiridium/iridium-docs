@@ -116,7 +116,8 @@ when it's toggled. See the [rules](./validation.md) & [reactivity](./reactivity.
 
 <IridiumDemo id="forms-orphaned" />
 
-Your hooks can still read an orphaned value through `ctx.State()` (see [hooks](#form-lifecycle-hooks)).
+Your hooks can still read an orphaned value through `ctx.State()` (see [hooks](#form-lifecycle-hooks)). In your [Action](#action), it's there after `ctx.Save()` too.
+`Save` resets the field once the `Action` returns, so [AfterAction](#afteraction) no longer sees it.
 
 ### Relationships
 Names can also represent relationships, which let you source data from embedded structs or database relationships. Here `Person` has a `Car` field:
@@ -274,6 +275,11 @@ After a successful submit, Iridium reloads the page's content so it shows the sa
 * `DisableReloadAfterSubmit()` keeps the submitted form in place instead.
 * `RerenderAfterSubmit()` sends the form back with the state your hooks left it in, which is useful for summaries or previews that are part of the form.
 * `ReloadModalParentAfterSubmit()` reloads the page hosting a modal form, rather than refreshing its table.
+* A hook that calls `ctx.RefreshWidget("books")` [refreshes that widget](../widgets/index.md#refreshing-a-widget) instead, and leaves the rest of the page in place.
+
+A reload starts the page's other forms afresh: text your user typed in their inputs stays, but a date, a choice in a select and an added repeater row are gone.
+
+A create form that stays on its page once it has created a record comes back as a fresh create form, ready for the next record.
 
 A redirect from your hooks (e.g. `ctx.Redirect(...)`) always wins.
 
@@ -292,7 +298,7 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 
 ## Other options
 * `Operation("create" | "edit" | "view" | ...)` tells the form what it's for, see [Operation](#operation).
-* `WarnOnUnsavedChanges()` asks the browser to warn the user before they navigate away from (or close the modal of) a form with unsaved edits.
+* `WarnOnUnsavedChanges()` asks users before they leave a form with unsaved edits, or close its modal. A link, Back and Forward ask in Iridium's own dialog, once, and cancelling keeps the form as it was. Closing or reloading the tab asks in the browser's dialog.
 * `ID` and `IDPrefix` give the form an id the server can address, and `WarnOnRecordChange` warns editors when someone else saves the record, see [SSE](./sse.md).
 
 ### Operation
@@ -307,9 +313,7 @@ turns it off for one form. Notifications you send yourself from hooks are unaffe
 
 In a `"create"` form `ctx.GetRecordID()` is empty. `ctx.Param("id")` still reads the route, so a form that adds a comment to a post gets the post's ID there.
 
-:::warning Newer than v0.4.0-alpha.2
-Up to v0.4.0-alpha.2, a `"create"` form on a route with a record still loads that record and saves over it. See [Unreleased](../getting-started/versions.md#unreleased).
-:::
+On an edit form, a field on the record's key (its `ID`, or a field its `GetID()` reads) is [read-only](./components/fields/index.md#readonly): a save never moves a record to another key. A create form lets the user type it. To rename keys, write an [action](../actions/index.md) that updates the key with your own query.
 
 <br/>
 
@@ -325,7 +329,7 @@ Every hook receives the form's context, a `*ctxform.FormSubmit[T]` (from `github
 | Method | What it does |
 |--------|--------------|
 | `ctx.FormModel()` | Builds a fresh `*T` from the form's current values (on top of the loaded record, if there is one) |
-| `ctx.Save()` | Saves `FormModel()` through the form's driver: updates when editing a record, creates otherwise. Returns the driver's model |
+| `ctx.Save()` | Saves `FormModel()` through the form's driver: updates when editing a record, creates otherwise. Returns the driver's model. If the record was deleted after the form loaded it, the error wraps `driver.ErrNotFound`, and returning it answers the request with a 404 |
 | `ctx.Record()` | The record the form is editing, loaded by the driver or [FillModel](#fillmodel). `nil` on a create form, unless `FillModel` returns one |
 | `ctx.State()` | A read-only snapshot of the form's values, by path: `ctx.State().Get("Email")` |
 | `ctx.SetStateValue(path, value)` | Sets a field's value, e.g. `ctx.SetStateValue("Quantity", formstate.Present("1"))` |
@@ -370,6 +374,9 @@ The form shows the model as it is, zeros included: a `Quantity` of `0` renders a
 in the model, e.g. with a nil pointer. Only a form for a new record *without* `FillModel` skips zero values, since its model is the empty struct.
 
 A record your driver loads keeps its empty values too: they don't turn into the field's [DefaultValue](./components/fields/index.md#defaultvalue).
+
+A new record is stored as its form shows it: a switch left off as `false`, a typed `0` as `0`, and a slider nobody moved as the value it starts at. That goes for a database column
+with a [default of its own](../drivers/data/gorm.md#column-defaults) too, which only fills in a field left empty.
 :::
 
 ### `FillState`
@@ -407,7 +414,9 @@ Validation hooks relate to validating each form's fields during submission. Fiel
 
 <IridiumDemo id="forms-mutate-before-validation" />
 
-*Type `  Ada  ` (with spaces) and submit: the spaces are trimmed before `MaxLength(5)` checks it.*
+*Type `Ada@Example.com` and submit: the address is in lower case before `EndsWith("@example.com")` checks it.*
+
+Text inputs already drop the [spaces around what's typed](./components/fields/text.md#spaces), so you don't need this hook for that.
 
 ## Action Hooks
 These hooks **only run on a final submission** (e.g., clicking **Submit**) and **after** your fields' validation rules & your form's validation hooks have passed.

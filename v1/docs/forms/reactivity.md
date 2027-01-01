@@ -104,7 +104,7 @@ The attributes applied to a live field are similar to the following:
 <!-- For inputs like a switch, there is no included delay: hx-trigger="change" -->
 ```
 
-While a request is in flight, text fields stay editable and their newest value is sent once it finishes. Switches, selects and other click-to-change fields are locked until it does.
+While a request is in flight, text fields stay editable and their newest value is sent once it finishes. Switches, selects and other click-to-change fields are locked until it does, and the pointer over them shows that they wait.
 :::
 
 ## AfterStateUpdated
@@ -331,7 +331,8 @@ If you return one of these errors from your `AfterStateUpdated`, the live reques
 ### Chain Validation
 During a live request, Iridium validates the fields the *user* has changed: the one they're editing now, and any they changed earlier on this form. Those errors stay
 until they're fixed. Fields you change with `Set` along a chain aren't validated then, so they keep whatever validation state the user last saw.
-Everything is validated when the form is submitted.
+
+Everything is validated when the form is submitted. If that save is refused, every field it checked counts as changed, so its errors stay until they're fixed too.
 
 Iridium doesn't validate the entire form during live requests, so a user who has only started on one field isn't shown errors for all the others.
 

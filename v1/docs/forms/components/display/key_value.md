@@ -11,7 +11,7 @@ Name the field after a `[]Pair` (`[]collections.Pair[string, string]`) on your m
 Underneath, it's a disabled key value field: its rows come from the record, and the server refuses adding, removing or reordering them.
 
 ## Labels
-The field's label defaults to its name, and its columns are headed *Key* and *Value*. `Label`, `KeyLabel` and `ValueLabel` change those:
+The field's label defaults to its name in words, and its columns are headed *Key* and *Value*. `Label`, `KeyLabel` and `ValueLabel` change those:
 
 <<< @/sandbox/displayfields/keyvalue.go#key-value-labels{go}
 

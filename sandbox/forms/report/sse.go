@@ -134,6 +134,8 @@ func broadcasts(app *iridium.IridiumApp) {
 	// #endregion record-changed
 
 	// #region record-deleted
-	app.Broker().RecordDeleted("report-edit", "42")
+	app.Broker().RecordDeleted("report-edit", "42", sse.RecordAdvisory{
+		Url: "/admin/reports", // where its editors go next
+	})
 	// #endregion record-deleted
 }

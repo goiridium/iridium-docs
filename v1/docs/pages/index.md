@@ -38,7 +38,7 @@ The generated `StandaloneFormPage(name, form)` alias builds one around a form, a
 
 *Send a request: the toast shows, and the form reloads, empty.*
 
-`root.StandaloneShell()` (from `github.com/goiridium/iridium/view/root`) gives your view what the panel gives its pages: the panel's notification stream, so toasts show, and the `#content` element that `ctx.Reload` and a form's reload after a submit replace. Without a `ViewFn`, a standalone page renders in Iridium's default document, which has both. Here's the table page:
+`root.StandaloneShell()` (from `github.com/goiridium/iridium/view/root`) gives your view what the panel gives its pages: the `#content` element that `ctx.Reload` and a form's reload after a submit replace, and the panel's notification stream, for toasts the page's own requests didn't send. Without a `ViewFn`, a standalone page renders in Iridium's default document, which has both. Here's the table page:
 
 <IridiumDemo id="p/pages-standalone/catalogue" :min-height="420" />
 
@@ -61,4 +61,4 @@ The app has a hook for them:
 
 <<< @/sandbox/pages/pages.go#external{go}
 
-`RegisterStandalonePages` registers each page's routes on your mux, at its slug, when your app initializes. An external page doesn't run any panel middleware, so add your own (`Middleware(...)` on the page) for CSRF protection and the like. It's standalone, like the pages above, but with no panel there's no notification stream: toasts don't show on it.
+`RegisterStandalonePages` registers each page's routes on your mux, at its slug, when your app initializes. An external page doesn't run any panel middleware, so add your own (`Middleware(...)` on the page) for CSRF protection and the like. It's standalone, like the pages above, but with no panel there's no notification stream: it shows the toasts its own requests send, and no others.

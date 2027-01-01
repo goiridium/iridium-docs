@@ -206,7 +206,29 @@ Asserts only panic when this is on and `AppEnv` is a development value (`cfg.Int
 
 **Field:** `ErrorReporter` · **Default:** `nil`
 
-A `func(r *http.Request, err error)` that Iridium calls with each error that fails a request, after logging it: a panic `Recovery` caught (a `*report.Panic`, with its stack), a guard, driver or render that failed, a [callback's error](./concepts.md#label-vs-labelfn). Send it to your error tracker. It runs before the response is written, so it mustn't block: queue the error if sending it is slow. Without one, errors are only logged.
+A `func(r *http.Request, err error)` that Iridium calls with each error that fails a request, or a part of a page that goes on without it, after logging it. Send it to your error tracker:
+
+```go
+cfg.ErrorReporter = func(r *http.Request, err error) {
+    var p *report.Panic // github.com/goiridium/iridium/core/report
+    if errors.As(err, &p) {
+        tracker.CapturePanic(r, p.Value, p.Stack)
+        return
+    }
+    tracker.Capture(r, err)
+}
+```
+
+It's told of:
+
+* a panic that `Recovery` or `ErrorPages` caught, as a `*report.Panic` with its value and stack
+* a guard, driver or render that failed
+* a [callback's error](./concepts.md#label-vs-labelfn)
+* an upload that couldn't be stored
+* a gate or policy check that panicked, and so refused access
+* what a page went on without, though it answers 200: a [widget that failed](../widgets/index.md#when-a-widget-fails), a select's options or a table's saved state that couldn't be loaded, a notification's action that couldn't be built
+
+Here `tracker` stands in for your error tracker's client. The reporter runs before the response is written, so it mustn't block: queue the error if sending it is slow. Without one, errors are only logged.
 
 ## Interface
 
@@ -364,7 +386,7 @@ Limits failed sign-ins and concurrent password checks. The zero value uses Iridi
 
 **Field:** `BulkActionMaxSelection` · **Default:** `1000`
 
-The most rows a single [bulk action](../tables/actions/bulk_actions.md) may select. Larger selections are rejected (400) before any records are looked up.
+The most rows a single [bulk action](../tables/actions/bulk_actions.md) may take, and the most that [Select all](../tables/actions/bulk_actions.md#selecting-every-row) selects. Larger selections are rejected (400) before any records are looked up.
 
 With the GORM driver, the selected records are loaded with one `IN` query holding one bind parameter per row, with no batching, so this value must stay under your database's bind-parameter limit (2,100 on SQL Server, 32,766 on SQLite, 65,535 on PostgreSQL and MySQL). See [Large Selections](../tables/actions/bulk_actions.md#large-selections).
 
@@ -376,7 +398,7 @@ With the GORM driver, the selected records are loaded with one `IN` query holdin
 
 How long a signed-in session lasts. Sessions are stored entirely in cookies, so signing out doesn't revoke a copied cookie; it stays valid until this lifetime ends.
 
-With Iridium's session guard, an active user's session is renewed for another `SessionMaxAge` as they work, up to 24 hours after signing in. See [keeping active users signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in) to change that.
+With Iridium's session guard, an active user's session is renewed for another `SessionMaxAge` as they work, up to 24 hours after signing in. A page that polls while nobody is there doesn't count as work, so for a screen nobody touches, such as a wall display, raise both this and the guard's `MaxLifetime`. See [keeping active users signed in](../authentication/logins/user_auth.md#keeping-active-users-signed-in).
 
 ---
 
@@ -407,6 +429,8 @@ cfg.CookiePrefix = "billing-" // billing-session, billing-csrf, billing-anon-id
 ```
 
 Use letters, digits, `-`, `_` and `.`; `NewApp` panics on anything else. Changing it signs everyone out, since the browser's cookies no longer carry the app's names. Read the resulting names with `cfg.SessionCookieName()`, `cfg.CSRFCookieName()` and `cfg.AnonCookieName()`.
+
+The prefix also names the table states saved in your users' browsers (`iridium:<prefix>table-state:<table ID>`, see [Persist](../tables/index.md#persist)), so changing it starts those over.
 
 ---
 
@@ -440,7 +464,9 @@ The maximum amount of multipart form data (in bytes) held in memory while parsin
 
 **Field:** `MaxMultiPartFormSizeBytes` · **Default:** 32 MB
 
-A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely (413), protecting you from oversized payloads. A file upload's maximum file size can't exceed it, so raise it if you accept larger uploads.
+A hard limit on the total size (including files) of multipart forms Iridium will parse. Larger requests are rejected entirely (413), protecting you from oversized payloads.
+
+The rest of the form is sent along with a file, so a file upload takes files up to 1 MB short of this, whatever its own [limit](../forms/components/fields/file_upload.md#max-size-bytes). Raise it if you accept larger uploads.
 
 ---
 

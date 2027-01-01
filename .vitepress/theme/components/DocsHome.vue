@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
+import GithubStars from './GithubStars.vue'
 import {
   AppWindowMac, ArrowRight, ArrowUpRight, Bell, Bot, ChartColumn, EthernetPort, FlaskConical,
   Hammer, LayoutTemplate, Paintbrush, Send, ShieldCheck, Sheet, SquareTerminal, Wrench, Zap,
@@ -125,6 +126,7 @@ const groups = [
           <a class="ir-btn primary" :href="withBase('/v1/docs/getting-started/')">
             Get started <ArrowRight :size="16" />
           </a>
+          <GithubStars hero />
           <a class="ir-btn" :href="withBase('/v1/docs/getting-started/concepts')">Core concepts</a>
           <a class="ir-btn" href="https://demo.goiridium.dev/admin/login" target="_blank" rel="noopener">
             Live demo <ArrowUpRight :size="15" />

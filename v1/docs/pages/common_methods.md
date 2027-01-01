@@ -8,6 +8,7 @@ Methods ending in `Fn` take a callback, resolved for each request, receiving a `
 | `HeaderActions`, `HeaderComponents` | Buttons, and components of your own, to the right of the title | [Header Actions](#header-actions) |
 | `HeaderWidgets`, `FooterWidgets` | Widgets above and below the content | [Widgets](#widgets) |
 | `HeaderColumns`, `HeaderColumnsFixed`, `FooterColumns`, `FooterColumnsFixed` | Lay those widgets out in a grid | [Widgets](#widgets) |
+| `WidgetsOneAtATime` | Loads those widgets one after another, instead of at the same time | [Loading together](../widgets/index.md#loading-together) |
 | `ContentSize` | The page's maximum width | [Content Size](#content-size) |
 | `VerticalPadding`, `CompactVerticalPadding`, `NoVerticalPadding` | The spacing around and within the page | [Content Size](#content-size) |
 | `Attributes`, `HeaderAttributes` | HTML attributes on the page and its header | [Attributes](#attributes) |
@@ -28,12 +29,14 @@ Here's a table page with a title, a description, a header action and a header wi
 <IridiumDemo id="p/pages-header/shelf" :min-height="520" />
 
 * `Title` & `Description` (and `TitleFn` & `DescriptionFn`) sit at the top of the page. The title is also the browser tab's title.
-* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)). An action of the wrong kind (a table's row action, say) compiles here, but is left out of the page, with an error in your log (a panic in development).
+* `HeaderActions` adds buttons to the right of the title. Build them with the generated `Action(name)` alias: they're regular [actions](../actions/index.md), with a callback, an icon, a confirmation, a modal form, ... Record pages take `RecordAction(name)` instead, whose callback receives the page's record (see [resources](../resources/index.md#linking-the-pages)). An action of the wrong kind (a table's row action, say) compiles here, but is left out of the page, with an error in your log (a panic in development). Pass them all in one call: calling it again replaces the first set.
 * `HeaderComponents` renders templ components of your own after the header actions.
 
 ## Widgets
 `HeaderWidgets` shows [widgets](../widgets/index.md) between the header and the content, and `FooterWidgets` below the content (beneath the submit button of a form page).
 They're stacked by default: `HeaderColumns(map[string]int{"md": 2, "xl": 3})` (or `HeaderColumnsFixed(3)`) lays them out in a grid, `FooterColumns` & `FooterColumnsFixed` do the same for the footer.
+
+A page loads its widgets [at the same time](../widgets/index.md#loading-together), and one that [fails](../widgets/index.md#when-a-widget-fails) doesn't take the page down.
 
 ## Content Size
 `ContentSize` sets the page's maximum width, from `enum.PageSize3xs` up to `enum.PageSize12Xl`, or `enum.PageSizeFull`. It defaults to your config's `DefaultScreenSize` (`8xl`), the generated `ListPage` uses `6xl`. `ContentSizeFn` picks it per request.
@@ -62,12 +65,14 @@ Each page's tab is configured separately from its sidebar entry:
 * `TabHidden` hides the page's tab while leaving it in the sidebar, `NavHidden` does the opposite. `TabVisible` shows it again.
 * `TabShortcut("Alt+B")` opens the tab from the keyboard, `TabShortcutHidden` keeps the shortcut but hides its hint.
 
+<kbd>Tab</kbd> stops once at the strip, on the open page's tab. <kbd>←</kbd> and <kbd>→</kbd> move between the tabs, and <kbd>Enter</kbd> or <kbd>Space</kbd> opens the one you're on.
+
 All of them except the shortcut methods have `Fn` variants (`TabLabelFn`, `TabIconFn`, ...). The pages directly inside a [navigation group](../panels/index.md#panel-items) share a strip of tabs too.
 
 ### Nested Pages
 `NestedPages("reviews", pages...)` mounts pages beneath a page too (`/books/{id}/edit/reviews/...`), but keeps them out of its tabs. It's meant for related records, like a book's reviews, while `SubPages` is for other views of the same thing.
 
-Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a nested page can have its own `{id}`), and any page can take `Route(pattern)` for a route other than its name. A page's `URL(r, ...)` method builds its path within the panel, filling route values from the current request.
+Record pages use `RecordParam("book")` to rename their `{id}` parameter (so a nested page can have its own `{id}`, and a table's row callbacks can read the page's record beside the row's `id`), and any page can take `Route(pattern)` for a route other than its name. A page's `URL(r, ...)` method builds its path within the panel, filling route values from the current request.
 
 Here a building's edit page lists its rooms, and each room opens in its own edit page, nested beneath the building:
 

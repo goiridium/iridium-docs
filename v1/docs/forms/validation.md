@@ -1,7 +1,7 @@
 # Validation
 Iridium renders on the server, so validation is written once, in Go, and runs on the server for requests like submitting your form or a live request.
 
-When a rule fails, its message is shown under the field and the form isn't submitted. Every demo on this page is
+When a rule fails, its message is shown under the field and the form isn't submitted. The message stays until the field is fixed, even while your user edits other fields. Every demo on this page is
 live, so go ahead and try to break them.
 
 ### Directly Accessible
@@ -77,8 +77,8 @@ When you configure a form input, Iridium often applies a matching server-side ru
 to validate what that configuration allows.
 
 ### Integer Example
-`Integer` not only sets the `<input/>` type to `number` (with a step of 1), but automatically applies both
-the `Numeric` and `Integer` rule on your behalf.
+`Integer` not only sets the `<input/>` type to `number` (with a step of 1), but automatically applies the `Integer`
+rule on your behalf.
 
 <<< @/sandbox/validation/validation.go#implicit-integer{go}
 
@@ -106,10 +106,10 @@ The field pages mention implicit rules where they apply. Here's what each field 
 | `FormInput().Email()` | `Email` |
 | `FormInput().URL()` | `URL` (http and https only) |
 | `FormInput().Pattern(p)` | `Regex`, matched against the whole value like the browser does |
-| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default). On an integer model field, `Number()` also adds `Integer`, with a step of 1 unless you set `NumericStep` |
-| `FormInput().Integer()` | The same as `Number()`, plus `Integer` with a step of 1 |
+| `FormInput().Number()` / `Float()` | `Numeric`, `NumberBetween(MinValue, MaxValue)`, and `Step` + `Decimals` from `NumericStep` (0.01 by default). On an integer model field, `Number()` has `Integer`'s rules |
+| `FormInput().Integer()` | `Integer`. A value that passes it is then checked with `NumberBetween(MinValue, MaxValue)` and `Step`, from `NumericStep` (1 by default) |
 | `FormTextArea` | `Single`, plus `MinLength` / `MaxLength` when you set them |
-| `FormSelect` | `In` (the options' keys), `NotIn` (any `DisabledOptions`), `Single` |
+| `FormSelect` | `In` (the options' keys), `NotIn` (any `DisabledOptions`), `Single`. The messages name the options by their labels, and [say so](./components/fields/select.md#when-an-option-is-gone) when a stored option is gone |
 | `FormSelect().Multiple()` | `In`, `NotIn`, and `ArrayCountBetween(Min, Max)`. `Min` is 1 unless the select is `Nullable()`; `Max` defaults to the number of options |
 | `FormRadio` | `In` (the options' keys), and `Single` unless it's `Multiple()` |
 | `FormSwitch` | `Single`, `Boolean` |
@@ -173,6 +173,24 @@ Fails if more than one value is submitted. Most single-value fields already appl
 
 ### Is
 Fails unless the submitted values are exactly the ones you expect, e.g. `Is([]string{"draft"})`.
+
+### Unique
+Refuses a value that another record already has, with "This value is already taken":
+
+<<< @/sandbox/validation/snippets.go#unique{go}
+
+`FormInput`, `FormTextArea`, `FormSelect`, `FormRadio`, `FormRange` and `FormColorPicker` have it. It looks for the value through the form's [driver](../drivers/data/index.md), so only among the records that driver sees: with a driver
+[scoped](../drivers/data/index.md#scoping-rows) to a tenant, two tenants can use the same value. The record being edited doesn't count, and an empty value passes. It looks on every save, and when a live update brings a new value.
+
+Text is compared the way your database compares it: SQLite and Postgres tell `Ada@example.com` from `ada@example.com`, while MySQL usually doesn't. If they should count as one, [lower-case the value first](./index.md#mutatestatebeforevalidation).
+
+:::warning Keep your unique index
+Two people can save the same value at the same moment, and a record outside the driver's scope isn't seen. `Unique` tells your users what's wrong, but only the column's unique index in your database keeps the values apart.
+Without `Unique`, that index's refusal reads "An unexpected error occurred".
+:::
+
+The field must be a column of the form's model that holds one text, number or boolean, and the form needs a driver. Otherwise your app panics when it starts, with the reason. For anything else
+(two columns that are unique together, a value in a repeater's rows), write a [custom rule](#custom-rules).
 
 ### Max Length
 Ensures all values have lengths below or at the max length `N`. Lengths are counted in characters, not bytes.
@@ -321,7 +339,7 @@ Ensures each value is a whole number, i.e. passes `strconv.ParseInt`. On `FormIn
 applies this rule [implicitly](#integer-example). On `FormRange` it's a rule method, and elsewhere use `rules.Integer()`.
 
 ### Number Between
-Parsed number within `[min, max]`, inclusive: `NumberBetween(12.00, 99.99)`
+Parsed number within `[min, max]`, inclusive: `NumberBetween(12.00, 99.99)`. A number input applies it from its `MinValue` and `MaxValue`; with only one of them, its message names that one ("Must be at least 1").
 
 ### Digits
 Ensures each value is exactly `N` digits (0-9) long: `Digits(2)` refuses 2, 323 and 0, but accepts 22 and 03.
@@ -378,8 +396,10 @@ implicitly; `FormTextArea` and `FormSelect` have an `Email()` rule method.
 ### In
 Every value must be in the allowed set (exact match): `In("small", "medium", "large")`
 
+The message lists the set: "Must be one of: small, medium, large", or "Must be small" for a set of one. If your users know the values by other words, use the rule itself and add those: `Rules(rules.In([]string{"s", "m"}, "Small", "Medium"))` says "Must be one of: Small, Medium".
+
 ### Not In
-No value may be in the forbidden set: `NotIn("admin", "root")`
+No value may be in the forbidden set: `NotIn("admin", "root")`. Its message lists the set ("Can't be one of: admin, root"), and `rules.NotIn` takes other words for it like `rules.In` does.
 
 ### Regex
 Must match the provided regular expression: `Regex("^[A-Z]{3}-\\d{3}$")`. The pattern isn't anchored for you, so
@@ -444,7 +464,7 @@ and reuse it on any field through `Rules`:
 
 <IridiumDemo id="validation-custom" />
 
-A rule that needs a database (a unique username, say) gets the request's context from `ctxrules.Context(ctx)`, to run its query in. An error that isn't a `rules.NewValidationError` fails the request rather than the field, so a broken query never reads as "that's taken":
+To check that no other record has a value, use [Unique](#unique). Any other rule that needs a database (an invitation code that must exist, say) gets the request's context from `ctxrules.Context(ctx)`, to run its query in. An error that isn't a `rules.NewValidationError` fails the request rather than the field, so a broken query never reads as "we don't know this code":
 
 <<< @/sandbox/validation/validation.go#query-rule{go}
 

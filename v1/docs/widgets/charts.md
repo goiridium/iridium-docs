@@ -22,6 +22,8 @@ Then add it to a page with `HeaderWidgets` or `FooterWidgets` (see [widgets](ind
 | `height` | a number | The chart's height in pixels (an `int`, a `float64` or a numeric string). Defaults to `280`. |
 | `description` | `string` | A line under the title. |
 
+A chart whose series have no values shows "No data to show" in its place, at the same height. Zeros are values, so a chart of zeros is drawn. A `NaN` or an infinity (a rate of 0/0, say) leaves a gap in its series.
+
 Other keys are ignored: the rest of the chart's options (colours, grid, tooltips, animations, dark mode) are set by Iridium so charts match your [theme](../customization/themes.md). Each series (or slice) takes the next of your theme's chart colours, `--chart-1` to `--chart-5`.
 
 ## Chart types
@@ -34,7 +36,7 @@ Other keys are ignored: the rest of the chart's options (colours, grid, tooltips
 Give `series` several entries to draw several series on one chart.
 
 ### Pie & donut charts
-`pie` and `donut` charts take the same data, with one value per category: the categories label the slices, and the chart gets a legend and a percentage on each slice.
+`pie` and `donut` charts take the same data, with one value per category: the categories label the slices, and the chart gets a legend and a percentage on each slice it fits on. A negative value's slice is drawn at its size, and counts for that size in the percentages.
 
 <<< @/sandbox/widgets/charts.go#pie{go}
 
@@ -53,4 +55,4 @@ Give `series` several entries to draw several series on one chart.
 Charts take the full width of the page by default. Put them side by side with the page's `HeaderColumns`/`FooterColumns` and the chart's `Span`, `SpanFixed` & `SpanFull`. The chart types demo above sets `HeaderColumns(map[string]int{"md": 3})` on its page. See [layout](index.md#layout).
 
 ## Live charts
-Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls `ctx.Reload()` redraws them with fresh data, as in the dynamic example above.
+Chart widgets are drawn when the page renders: they don't poll or stream. `ChartDataFn` builds their data again on every render, so an action that calls [`ctx.RefreshWidget("in-stock")`](index.md#refreshing-a-widget) redraws that chart with fresh data. `ctx.Reload()` redraws the whole page, as in the dynamic example above.

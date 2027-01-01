@@ -25,12 +25,16 @@ Check the `ok` that `ctx.User()` (or `ctx.UserAs`) returns: on a panel page mark
 ## Menu actions
 Menu actions are regular Iridium [actions](../actions/index.md): they take a `Label`, an `Icon`, a `Shortcut`, styles (`Destructive()`, ...), `RequiresConfirmation()`, `Hidden()`/`Disabled()` (and their `Fn` versions), `Authorize` and even a `ModalForm`.
 
+An action's `Shortcut` works anywhere in the panel, whether the menu is open or shut.
+
 Their `Callback` receives a `*ctxpanel.PanelMenu`. From there you can:
 * send the user somewhere: `ctx.Redirect("/profile")` (relative to the panel), or `ctx.HardRedirect(...)` for a full page load.
 * send a [notification](../notifications/index.md): `notification.New("...").Send(ctx)`.
 * sign them out: `ctx.LogoutUser()` clears their session and sends them to the panel's login page, as in the example above.
 
 `Actions` replaces the menu's actions each time it's called.
+
+Your users can open the menu and move through it [from the keyboard](../tables/actions/grouped_row_actions.md#keyboard), like the menu of a table's row.
 
 ## Groups
 Give actions a `GroupName` to split the menu into sections, with a separator between them. `ShowGroupNames()` also prints each group's name above it:
@@ -51,7 +55,7 @@ panel.NewMenuAction("language").Label("Language").Icon(icons.Languages).Submenu(
 )
 ```
 
-The items are ordinary menu actions, and an item can have a submenu of its own. A trigger can't also have a `Callback`, `URL` or `ModalForm`, and its `Authorize`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
+The items are ordinary menu actions, and an item can have a submenu of its own. A trigger's `Shortcut` opens its submenu. The trigger can't have a `Callback`, `URL` or `ModalForm`, and its `Authorize`, `Hidden` and `Disabled` cover every item beneath it. See [submenus](../tables/actions/grouped_row_actions.md#submenus) on the row menu, which works the same way.
 
 ## Position
 The menu opens below its button by default, and flips when there isn't room (like at the bottom of the sidebar). `Position` picks another side, using the `menu.MenuOffset...` constants from `github.com/goiridium/iridium/core/layout/menu` (`MenuOffsetBottom`, `MenuOffsetBottomEnd`, `MenuOffsetTopStart`, `MenuOffsetRight`, ...), and `OffsetPx` sets the gap between the button and the menu:

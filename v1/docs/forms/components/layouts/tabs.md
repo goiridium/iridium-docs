@@ -49,7 +49,7 @@ You can position your tabs to the left of their content like so:
 On a phone there's no room beside the content, so the tabs sit above it.
 
 ## Tab - Title
-You're able to specify the title of your tab using the `Title` method. Without one, the tab's name is shown.
+You're able to specify the title of your tab using the `Title` method. Without one, the tab shows its name [in words](../fields/index.md#label).
 
 <<< @/sandbox/layouts/tabs.go#title{go}
 
@@ -113,6 +113,9 @@ Disabling the `FormTabs` itself, or a layout or form around it, disables the fie
 
 <IridiumDemo id="tabs-hidden" />
 
+## Keyboard
+<kbd>Tab</kbd> stops once at a row of tabs, on the open one. From there <kbd>←</kbd> and <kbd>→</kbd> open the tab before and after (<kbd>↑</kbd> and <kbd>↓</kbd> in an [aside](#aside) container), and <kbd>Home</kbd> and <kbd>End</kbd> the first and last. A disabled tab is passed over.
+
 ## Tab - Shortcut
 You can give a tab a keyboard shortcut with `Shortcut`. Its hint is shown on the tab button, and pressing it switches to that tab.
 Click into the example below (outside a text field), then press `1` or `2`:
@@ -125,7 +128,7 @@ Click into the example below (outside a text field), then press `1` or `2`:
 <IridiumDemo id="tabs-shortcut" />
 
 Shortcuts are written like `"Ctrl+K"` or `"Cmd+Shift+P"` (`Cmd`/`Mod` mean Cmd on macOS and Ctrl elsewhere). A shortcut without Ctrl, Cmd or Alt is ignored
-while the user is typing in a field.
+while the user is typing in a field. See an [action's shortcut](../../../actions/index.md#shortcut) for the names of the keys.
 
 ## Tab Order
 Tabs are shown in the order you pass them to `Schema`, and the first one is open by default.
