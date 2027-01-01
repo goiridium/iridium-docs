@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.4.1-alpha.1
-Everything here is written and checked against **v0.4.1-alpha.1**, whose changes are [below](#v0-4-1-alpha-1). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
-against that exact version, compiled to WebAssembly and running in your browser.
+::: tip These docs match v0.4.1-alpha.3
+Everything here is written and checked against **v0.4.1-alpha.3**, whose changes are [below](#v0-4-1-alpha-3). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
+with v0.4.1-alpha.1, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.4.1-alpha.1
+   go get github.com/goiridium/iridium@v0.4.1-alpha.3
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh
@@ -38,6 +38,28 @@ against that exact version, compiled to WebAssembly and running in your browser.
 Newest first. Each release lists what you'd notice as a user of Iridium; the many smaller fixes in between are summed up in a line.
 
 <Badge type="danger" text="Breaking" /> means you may need to change your code or config when upgrading.
+
+### v0.4.1-alpha.3 {#v0-4-1-alpha-3}
+_December 31, 2026_
+
+Live tables and forms stay true to your data, and a few small things sit still. Only a page shell of your own has something to change, at the end.
+
+* **An infinite table's rows always join up.** When rows were added or removed above the reader, the next ones to load skipped or repeated some, until the next live update. Now the
+  table notices, and loads its rows again. See [infinite scrolling](../tables/index.md#infinite-scrolling).
+* **A live refresh that fails is tried again,** after a second and then after longer waits. The old rows stayed until the next update.
+* **An update sent while a page is still opening,** or while your user goes back to it, reaches its [tables](../tables/live.md) and [forms](../forms/sse.md). It was lost.
+* **A live infinite table that isn't on screen,** in a tab that isn't open say, asked for its rows over and over after an update. It waits until it's shown.
+* **The bell counts** what arrived while the browser tab was hidden or the page was opening.
+* **The page size select** sits in the centre of a table's footer at every width.
+* **The buttons at the bottom of the modern sidebar** keep still while it opens.
+* **Back, pressed while a page is still loading,** shows the page it goes back to. The page left stayed on screen, under the other's address.
+* **A date with its time** shows whole in a box up to 16rem wide, where the end of "12:58 PM" could be cut off.
+* If you render the element with `data-sse-route` yourself, give it `data-sse-since={ sse.PageRequested(ctx) }` too, so it hears of updates sent while the page opens.
+
+### v0.4.1-alpha.2 {#v0-4-1-alpha-2}
+_December 31, 2026_
+
+* On an iPhone, the flat strip above Safari's floating toolbar goes away again once a modal or a toast at the bottom has closed.
 
 ### v0.4.1-alpha.1 {#v0-4-1-alpha-1}
 _December 30, 2026_

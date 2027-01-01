@@ -209,9 +209,9 @@ lines until they arrive. The row you're looking at stays where it is while rows 
 * Printing the page prints the rows in that window, not every row. Give a table people print pages instead.
 * The scrollbar's length comes from the total your driver reports. A driver whose total only says whether there are more rows gets a scrollbar that grows as rows load.
 * [Polling](#polling) and [live](./live.md) refreshes re-fetch the pages currently loaded, and keep the row you're looking at where it is.
-* Infinite scroll uses offset pagination. If rows are added or removed ahead of the loaded pages between two requests, the next page can repeat or skip a row (a live refresh puts it right).
-  Rows added or removed above the loaded pages move the rows a live refresh brings by as many.
-* There's no cursor pagination yet. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
+* Infinite scroll uses offset pagination, and rows that load have to join the ones already there. When rows were added or removed above them in the meantime, the table loads all of its rows again,
+  so none is skipped or shown twice. Rows added or removed above the loaded pages move the rows a live refresh brings by as many.
+* There's no cursor pagination yet, and your users can scroll past a record that moves from below them to above. If every record must be seen exactly once while the data changes (an export, say), page through it yourself.
 * Infinite scroll pages are not preserved when leaving or re-visiting your page. <Tooltip text="Why?" tip="Restoring them would mean caching the loaded rows. It may come in a later release."/>
 
 ## Polling

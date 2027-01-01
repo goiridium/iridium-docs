@@ -46,10 +46,12 @@ When a live table refreshes:
   Rows they bring up themselves, by scrolling, sorting, filtering or changing page, aren't tinted, nor are rows whose values changed. There's no tint with [motion turned down](../getting-started/global_config.md#animation-mode).
 * Rows that disappeared are dropped from the user's selection. [Select all N](./actions/bulk_actions.md#selecting-every-row) counts the rows that match now, and new ones aren't selected by themselves.
 * An infinitely scrolling table re-fetches the pages it has loaded, and keeps the row you're looking at where it is, even while you scroll.
-  An update that arrives while you scroll waits until you stop, so the rows you scroll into load first.
+  An update that arrives while you scroll waits until you stop, so the rows you scroll into load first. If it moved rows, the table catches up as those load,
+  so none is skipped or shown twice.
 * A burst of updates is coalesced: the table refreshes at most every 400ms or so, and never runs two refreshes at once.
 * A browser tab that's hidden stops listening, and refreshes the table once it's shown again (or after its connection comes back), since the
   updates it missed are gone.
+* An update sent while a page is still opening reaches its table once the page has loaded, and a refresh that fails is tried again.
 
 Tables that aren't `Live` ignore these updates.
 
