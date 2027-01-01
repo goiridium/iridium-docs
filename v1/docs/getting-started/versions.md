@@ -8,15 +8,15 @@ What that means for you:
 * There's no compatibility promise until v1. After that, we'll follow semantic versioning.
 * Pin a version in your `go.mod` (`go get` does this for you) and upgrade on purpose, not by accident.
 
-::: tip These docs match v0.4.1-alpha.1
-Everything here is written and checked against **v0.4.1-alpha.1**, whose changes are [below](#v0-4-1-alpha-1). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
-against that exact version, compiled to WebAssembly and running in your browser.
+::: tip These docs match v0.4.1-alpha.3
+Everything here is written and checked against **v0.4.1-alpha.3**, whose changes are [below](#v0-4-1-alpha-3). If you're on an earlier alpha, read the entries since yours before upgrading. The live examples aren't screenshots: they're a real Iridium app built
+with v0.4.1-alpha.1, compiled to WebAssembly and running in your browser.
 :::
 
 ## Upgrading
 1. Pull in the new version:
    ```sh
-   go get github.com/goiridium/iridium@v0.4.1-alpha.1
+   go get github.com/goiridium/iridium@v0.4.1-alpha.3
    ```
 2. Regenerate your [type aliases](./code_gen.md). The generated `*_iridium.go` files have to match the Iridium version you build with:
    ```sh

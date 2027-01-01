@@ -1,8 +1,8 @@
 The last Iridium version these docs were reviewed against.
 Update this whenever the docs are checked against a newer release.
 
-Version:   v0.4.1-alpha.1
-Commit:    05cd87534 (2026-12-30)
+Version:   v0.4.1-alpha.3
+Commit:    54f1e8f5d (2026-12-31)
 Reviewed:  2026-12-04, a launch pass: each getting-started path (manual, CLI,
            agents) was followed from an empty folder and its app clicked
            through; the sandbox builds and renders every example against this
@@ -69,8 +69,12 @@ Reviewed:  2026-12-30, bumped to v0.4.1-alpha.1, a large release of fixes
            signing in again, dialogs, menus and shortcuts, the top bar,
            widgets, CSP mode, the CLI and the first steps. The sandbox's
            code uses the new API, and is rebuilt on v0.4.1-alpha.1.
+Reviewed:  2026-12-31, v0.4.1-alpha.2 and v0.4.1-alpha.3, two small releases of
+           fixes: their entries on the Versions page, and how live and
+           infinite tables and live forms keep up with the data. The sandbox
+           stays on v0.4.1-alpha.1: its examples use nothing newer.
 
-The sandbox (sandbox/go.mod) builds the live examples against the same release:
+The sandbox (sandbox/go.mod) builds the live examples against an earlier release:
     github.com/goiridium/iridium v0.4.1-alpha.1
 
 The committed live-example build (public/sandbox/rt/, public/static/assets/)
@@ -81,4 +85,4 @@ github.com/goiridium/iridium in alpha.25, and iridium-icons from github.com/irid
 github.com/goiridium/iridium-icons in v1.1.0 (Iridium v0.2.0-alpha.5).
 
 To see what's changed since, in the Iridium repo:
-    git log --oneline v0.4.1-alpha.1..main
+    git log --oneline v0.4.1-alpha.3..main
