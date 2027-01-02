@@ -46,6 +46,8 @@ when the port is in use. It never exits the process for you: that's the `log.Fat
 `Serve` is optional. Call `app.Initialize(mux)` instead and serve `mux` with your own `http.Server` (for TLS, other timeouts, or alongside other handlers).
 Leave its `WriteTimeout` unset or long, as SSE streams stay open.
 
+Using Chi, Gin, Echo or Fiber? See [using your own router](../advanced/routers.md).
+
 Call `app.Initialize(mux)` only once. `Serve` and `ServeListener` skip it when `app.Initialized()` is already true.
 To put a handler of your own in front of the mux, use the package-level `iridium.ServeListener(ctx, handler, app, ln)`, which takes any `http.Handler`.
 :::

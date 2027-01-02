@@ -322,6 +322,7 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     { text: 'Attributes', link: '/v1/docs/advanced/attributes' },
+                    { text: 'Using Your Own Router', link: '/v1/docs/advanced/routers' },
                     { text: 'Running Several Apps', link: '/v1/docs/advanced/multiple_apps' },
                     {
                         text: 'Overriding', items: [
