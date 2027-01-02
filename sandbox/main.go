@@ -1,6 +1,6 @@
 // Command sandbox is the Iridium app behind the live examples in the docs.
 // Built for GOOS=js GOARCH=wasm it runs inside a service worker in the
-// reader's browser (bridge_js.go); built natively it is a plain HTTP server
+// reader's browser (serve_js.go); built natively it is a plain HTTP server
 // for working on examples (serve.go).
 package main
 

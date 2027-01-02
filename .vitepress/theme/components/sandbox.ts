@@ -4,29 +4,18 @@ export type SandboxRequest = { method: string; path: string; status: number; ms:
 type Ready = { iridium: string }
 
 let ready: Promise<Ready> | undefined
-let worker: ServiceWorker | undefined
+let registration: ServiceWorkerRegistration | undefined
 const listeners = new Map<string, Set<(r: SandboxRequest) => void>>()
 let listening = false
 
 export function sandbox(): Promise<Ready> {
   listen()
   ready ??= (async () => {
-    const reg = await navigator.serviceWorker.register('/sandbox/sw.js', { scope: '/sandbox/' })
-    // prefer a newer worker that's still installing (a deploy changed sw.js)
-    const pending = reg.installing ?? reg.waiting
-    worker = pending ? await activated(pending) : reg.active!
-    return await new Promise<Ready>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Iridium took too long to start')), 90_000)
-      const onMessage = (e: MessageEvent) => {
-        if (e.data?.type !== 'iridium-ready' && e.data?.type !== 'iridium-error') return
-        clearTimeout(timeout)
-        navigator.serviceWorker.removeEventListener('message', onMessage)
-        if (e.data.type === 'iridium-error') reject(new Error(e.data.message))
-        else resolve(e.data)
-      }
-      navigator.serviceWorker.addEventListener('message', onMessage)
-      worker!.postMessage('boot')
-    })
+    // the Iridium WASM plugin's, built with the examples rather than the docs
+    const { start } = await import(/* @vite-ignore */ new URL('/sandbox/rt/start.js', location.href).href)
+    const started = await start({ url: '/sandbox/sw.js', scope: '/sandbox/' })
+    registration = started.registration
+    return started
   })().catch(err => {
     ready = undefined
     throw err
@@ -47,7 +36,7 @@ let timer: ReturnType<typeof setInterval> | undefined
 export function keepAlive(): () => void {
   if (watchers++ === 0) {
     timer = setInterval(() => {
-      if (document.visibilityState === 'visible') worker?.postMessage('ping')
+      if (document.visibilityState === 'visible') registration?.active?.postMessage('ping')
     }, 20_000)
   }
   let stopped = false
@@ -67,13 +56,4 @@ function listen() {
     listeners.get(slug)?.forEach(fn => fn({ method, path, status, ms, stream: !!stream }))
   })
   navigator.serviceWorker.startMessages()
-}
-
-function activated(w: ServiceWorker): Promise<ServiceWorker> {
-  return new Promise(resolve => {
-    if (w.state === 'activated') return resolve(w)
-    w.addEventListener('statechange', () => {
-      if (w.state === 'activated') resolve(w)
-    })
-  })
 }

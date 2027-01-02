@@ -1,5 +1,5 @@
 {
-  "wasm": "iridium.0041bffaa9.wasm.gz",
+  "wasm": "iridium.72c7f48223.wasm.gz",
   "iridium": "v0.4.1-alpha.1",
   "examples": [
     "badge-intro",
