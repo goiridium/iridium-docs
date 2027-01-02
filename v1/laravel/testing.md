@@ -19,8 +19,9 @@ Iridium's forms and actions post as htmx does. Load the page first, then post wi
 ```go
 var formState = regexp.MustCompile(`name="_iridium_state" value="([^"]*)"`)
 
-// submit posts the form on page with values. A switch is "true" or "false",
-// and one left out of values is saved as off.
+// submit posts the form on page. Give it every field of the form, the empty
+// ones too: most answer 400 when they're left out, and a switch is saved as
+// off. A switch is "true" or "false", and a date "2027-01-31T00:00:00Z".
 func submit(t *testing.T, browser *laraveltest.Client, page string, values url.Values) *webtest.Response {
 	t.Helper()
 	loaded := browser.Get(page).AssertOK()
@@ -29,10 +30,21 @@ func submit(t *testing.T, browser *laraveltest.Client, page string, values url.V
 		t.Fatalf("no Iridium form on %s", page)
 	}
 	values.Set("_iridium_state", html.UnescapeString(state[1]))
+	return send(browser, loaded, page+"/form/action", values)
+}
+
+// press posts to an action on page, as its button does.
+func press(t *testing.T, browser *laraveltest.Client, page, action string, values url.Values) *webtest.Response {
+	t.Helper()
+	return send(browser, browser.Get(page).AssertOK(), page+action, values)
+}
+
+// send posts values to path the way htmx does from the page loaded.
+func send(browser *laraveltest.Client, loaded *webtest.Response, path string, values url.Values) *webtest.Response {
 	return browser.
 		WithHeader("HX-Request", "true").
 		WithHeader("X-CSRF-Token", loaded.Header.Get("X-CSRF-Token")).
-		Post(page+"/form/action", values)
+		Post(path, values)
 }
 ```
 
@@ -44,6 +56,15 @@ submit(t, browser, "/admin/post/create", url.Values{"Title": {""}, "Body": {"Wor
 submit(t, browser, "/admin/post/create", url.Values{"Title": {"Hello"}, "Body": {"World"}}).AssertOK()
 client.AssertDatabaseHas("posts", db.Values{"title": "Hello"})
 ```
+
+Each action has an address, made from its name: `Mark as paid` is `mark-as-paid`.
+
+| To test | Use |
+|---|---|
+| A row's action | `press(t, browser, "/admin/post", "/actions/table/actions/7/delete", nil)` |
+| A bulk action | ``press(t, browser, "/admin/post", "/table/bulk-actions/publish", url.Values{"ids": {`["7","8"]`}})`` |
+| A button at the top of a page | `press(t, browser, "/admin/post/7/view", "/header-actions/edit", nil)` |
+| What the table finds | `browser.Get("/admin/post/table/data?search=hello&sort[Title]=asc")`, and `filter[Status]=paid` for a filter |
 
 ## Toasts and refreshes
 Toasts and refreshes go over the user's event stream. (The response to an htmx request [carries its toasts](../docs/notifications/index.md#how-notifications-reach-the-browser) too, but encoded in a comment.) To see them in a test, give the app's broker a relay function. It receives each message as it's sent:

@@ -4,6 +4,9 @@ What the plugin doesn't do yet, and what to do in the meantime.
 ## Picking related records
 Iridium has no field that picks related records yet, such as a post's tags. `laraveldriver` saves many-to-many links, and a form edits them with a repeater or a multi-select: see [Many-to-many](./models.md#many-to-many).
 
+## Laravel's date type
+Iridium's tables and forms only know `time.Time`. A field of Laravel's `date.Date` shows blank, and saving one fails. Use `time.Time` in the model, for a `date` column too.
+
 ## Event streams after a logout
 When a user logs out of the app, rather than from a panel's menu, the panel pages they left open in that browser keep their event streams. So they go on getting the user's toasts and live updates. The browser's next request to a panel is signed out as expected, and ends those streams a second later. They reconnect as whoever is signed in then.
 

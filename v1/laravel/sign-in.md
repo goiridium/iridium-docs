@@ -15,6 +15,8 @@ A Laravel logout, a changed password, or a user your `Users` provider no longer 
 
 The plugin serves a sign-in page at each panel's `/login`, throttled with Laravel's rate limiter and in the request's [language](./how-it-works.md#language). The user menu's "Log out" ends the Laravel session through a signed link.
 
+The page also shows the message another page of your app left for it with `r.Session().Flash("status", "...")`, such as that the password was reset.
+
 ### Options
 ```go
 admin := iridiumlaravel.New(panels.NewAdminApp).SignInWithLaravel[models.User](

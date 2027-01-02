@@ -80,16 +80,21 @@ A field through a relationship needs a Laravel query of its own. Without one it'
 
 ```go
 laraveldriver.New[models.Post]().
-	WithFilter("Author.Name", func(q *model.Builder[models.Post], f driver.Filter) *model.Builder[models.Post] {
-		// ...
-	}).
 	WithSearch("Author.Name", func(q *model.Builder[models.Post], s driver.Search) *model.Builder[models.Post] {
-		// ...
+		return q.HasWhere("author", func(users *model.Builder[models.User]) *model.Builder[models.User] {
+			return users.WhereContains("name", s.Value)
+		})
 	}).
 	WithSort("Author.Name", func(q *model.Builder[models.Post], s driver.Sort) *model.Builder[models.Post] {
-		// ...
+		name := db.Table("users").Select("name").WhereColumn("users.id", "=", "posts.user_id")
+		if s.Direction.Desc() {
+			return q.OrderBySubDesc(name)
+		}
+		return q.OrderBySub(name)
 	})
 ```
+
+`WithFilter` takes a function of the same shape for a filter, with a `driver.Filter`.
 
 ## Writes
 Writes go through `model.Create`, `model.Update` (only the columns that changed) and `model.Delete`, one transaction per call, so your model hooks and events run. A `Creating` hook can fill in the author from the signed-in user:

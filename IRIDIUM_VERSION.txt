@@ -78,7 +78,7 @@ Reviewed:  2026-12-31, v0.4.1-alpha.2 and v0.4.1-alpha.3, two small releases of
            infinite tables and live forms keep up with the data. The sandbox
            stays on v0.4.1-alpha.1: its examples use nothing newer.
 Reviewed:  2027-01-01, the Laravel section, checked against
-           goiridium/iridium-laravel's main (8f7b48b), on Laravel Go v0.7.0
+           goiridium/iridium-laravel's main (5c74fee), on Laravel Go v0.7.0
            and Iridium v0.4.1-alpha.3. New: two-factor sign-in, the panels'
            language, flags decided per user, failing widgets in the error
            reports. Corrected: event streams after a logout, the sign-in
