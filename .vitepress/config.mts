@@ -19,10 +19,9 @@ export default defineConfig({
     title: "Iridium Documentation",
     description: "Documentation for Iridium",
     lastUpdated: true,
-    // Hidden until there's a tested desktop guide (no Wails integration yet).
     // Tutorials are hidden until there's more than one to show; the pages stay in v1/tutorials.
     // README.md is the repository's readme (how to build this site), not a docs page.
-    srcExclude: ['v1/docs/deployment/desktop.md', 'v1/tutorials/**', 'README.md'],
+    srcExclude: ['v1/tutorials/**', 'README.md'],
     // Follows the visitor's system, like goiridium.dev; the toggle overrides it.
     appearance: true,
     markdown: {
@@ -346,6 +345,7 @@ export default defineConfig({
                     { text: 'Deployment', link: '/v1/docs/deployment/index.md' },
                     { text: 'WebAssembly', link: '/v1/docs/deployment/webassembly' },
                     { text: 'Mobile Apps', link: '/v1/docs/deployment/mobile' },
+                    { text: 'Desktop Apps', link: '/v1/docs/deployment/desktop' },
                 ]
             },
             {
